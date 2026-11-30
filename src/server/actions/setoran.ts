@@ -97,18 +97,94 @@ export async function createSetoran(formData: FormData) {
       }
 
       const assignedPayments = await tx
-        .select({ pembayaranId: setoranPembayaran.pembayaranId })
+        .select({
+          pembayaranId: setoranPembayaran.pembayaranId,
+          setoranId: setoranPembayaran.setoranId,
+        })
         .from(setoranPembayaran)
         .where(inArray(setoranPembayaran.pembayaranId, pembayaranIds));
-
-      if (assignedPayments.length > 0) {
-        return { error: 'Sebagian pembayaran sudah dimasukkan ke setoran lain' };
-      }
 
       const totalNominal = paymentRows.reduce((sum, payment) => sum + payment.nominal, 0n);
       if (!hasValidDiscrepancyReason(totalNominal, totalDisetor, alasanSelisih)) {
         return {
           error: 'Alasan selisih wajib diisi ketika uang disetor berbeda dari total tercatat',
+        };
+      }
+
+      if (assignedPayments.length > 0) {
+        if (assignedPayments.length !== pembayaranIds.length) {
+          return { error: 'Pembayaran campuran: sebagian sudah masuk setoran harian dan sebagian belum.' };
+        }
+        const depositIds = new Set(assignedPayments.map((item) => item.setoranId));
+        if (depositIds.size !== 1) {
+          return { error: 'Pembayaran terpilih berasal dari lebih dari satu setoran.' };
+        }
+        const depositId = assignedPayments[0].setoranId;
+        const [existingDeposit] = await tx
+          .select()
+          .from(setoran)
+          .where(
+            and(
+              eq(setoran.id, depositId),
+              eq(setoran.petugasId, session.user.id),
+              eq(setoran.status, SetoranStatus.MENUNGGU),
+              isNull(setoran.totalDisetor)
+            )
+          )
+          .for('update')
+          .limit(1);
+        if (!existingDeposit) {
+          return { error: 'Setoran harian sudah diserahkan, diverifikasi, atau bukan milik akun Anda.' };
+        }
+
+        const allDepositPayments = await tx
+          .select({ pembayaranId: setoranPembayaran.pembayaranId })
+          .from(setoranPembayaran)
+          .where(eq(setoranPembayaran.setoranId, depositId));
+        const submittedIds = new Set(pembayaranIds);
+        if (
+          allDepositPayments.length !== submittedIds.size ||
+          allDepositPayments.some((item) => !submittedIds.has(item.pembayaranId))
+        ) {
+          return { error: 'Semua pembayaran dalam setoran harian harus diserahkan bersama.' };
+        }
+        if (existingDeposit.totalNominal !== totalNominal) {
+          return { error: 'Total pembayaran tidak cocok dengan total setoran harian.' };
+        }
+
+        const alasanFinal = totalDisetor === totalNominal ? null : alasanSelisih?.trim() ?? null;
+        await tx
+          .update(setoran)
+          .set({
+            totalDisetor,
+            alasanSelisih: alasanFinal,
+            catatan: catatan ?? existingDeposit.catatan,
+            updatedAt: recordedAt,
+          })
+          .where(eq(setoran.id, depositId));
+
+        await withAudit(tx, {
+          userId: session.user.id,
+          aksi: 'SETORAN_SUBMIT',
+          entitas: 'setoran',
+          entitasId: depositId,
+          dataLama: {
+            totalDisetor: null,
+            status: existingDeposit.status,
+          },
+          dataBaru: {
+            nomorSetoran: existingDeposit.nomorSetoran,
+            totalNominal: totalNominal.toString(),
+            totalDisetor: totalDisetor.toString(),
+            alasanSelisih: alasanFinal,
+            pembayaranIds,
+          },
+        });
+
+        return {
+          success: true,
+          setoranId: depositId,
+          nomorSetoran: existingDeposit.nomorSetoran,
         };
       }
 
@@ -169,6 +245,7 @@ export async function createSetoran(formData: FormData) {
       });
 
       return { success: true, setoranId: newSetoran.id, nomorSetoran };
+
     });
 
     if ('error' in result) {
