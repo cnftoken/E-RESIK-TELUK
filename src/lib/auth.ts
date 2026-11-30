@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 
@@ -16,6 +18,11 @@ export const auth = betterAuth({
       verification: schema.verifications,
     },
   }),
+  advanced: {
+    database: {
+      generateId: () => randomUUID(),
+    },
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
@@ -76,6 +83,7 @@ export const auth = betterAuth({
       wilayahId: {
         type: 'string',
         required: false,
+        input: false,
       },
       isActive: {
         type: 'boolean',

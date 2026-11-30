@@ -829,6 +829,21 @@ export const permintaanPersetujuan = pgTable(
   })
 );
 
+export const loginAttempt = pgTable(
+  'login_attempt',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    email: varchar('email', { length: 255 }).notNull().unique(),
+    gagal: integer('gagal').notNull().default(0),
+    jendelaMulai: timestamp('jendela_mulai', { withTimezone: true }).notNull().defaultNow(),
+    terkunciSampai: timestamp('terkunci_sampai', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    emailIdx: uniqueIndex('login_attempt_email_idx').on(table.email),
+  })
+);
+
 export const usersRelations = relations(users, ({ one, many: _many }) => ({
   wilayah: one(wilayah, { fields: [users.wilayahId], references: [wilayah.id] }),
   verifiedPelanggan: _many(pelanggan, { relationName: 'verifiedBy' }),

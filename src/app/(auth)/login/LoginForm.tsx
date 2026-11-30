@@ -6,6 +6,7 @@ import { useState, FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { masukAction } from '@/server/actions/auth';
 
 export function LoginForm() {
   const router = useRouter();
@@ -29,19 +30,10 @@ export function LoginForm() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/auth/sign-in/email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password, callbackURL: callbackUrl }),
-        credentials: 'include',
-      });
+      const result = await masukAction(email, password);
 
-      const data = await response.json();
-
-      if (!response.ok || data.error) {
-        setFormError(data?.message || 'Email atau kata sandi salah');
+      if (!result.success) {
+        setFormError(result.error || 'Email atau kata sandi salah');
       } else {
         router.push(callbackUrl);
         router.refresh();

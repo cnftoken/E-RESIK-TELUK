@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { isSameOriginRequest } from '@/lib/origin';
 import { createSetoran } from '@/server/actions/setoran';
 
 interface CreateSetoranResult {
@@ -9,6 +10,9 @@ interface CreateSetoranResult {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: 'Permintaan tidak valid' }, { status: 403 });
+  }
   const formData = await request.formData();
   const result = (await createSetoran(formData)) as CreateSetoranResult | { error: string };
 

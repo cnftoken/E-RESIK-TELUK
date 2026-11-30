@@ -57,6 +57,7 @@ const expectedTables = [
   'periode_kunci',
   'job_run',
   'permintaan_persetujuan',
+  'login_attempt',
 ];
 
 const expectedMigrations = [
@@ -71,6 +72,7 @@ const expectedMigrations = [
   '0008_invoice_allocation_reversals.sql',
   '0009_prd_invoice_status_lifecycle.sql',
   '0010_prd_role_and_foundation_alignment.sql',
+  '0011_login_attempt.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {

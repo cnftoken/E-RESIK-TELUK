@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  ALL_PERMISSIONS,
+  ALL_ROLES,
+  Permission,
+  ROLE_PERMISSIONS,
+  UserRole,
+  getPermissions,
+  hasPermission,
+} from '@/lib/domain';
+
+// Matriks hak akses PRD Bagian 4.2 + Lampiran B sebagai satu sumber kebenaran.
+// Setiap sel (peran x permission) diuji eksplisit, termasuk yang ditolak.
+const EXPECTED: Record<UserRole, Permission[]> = {
+  [UserRole.PELINDUNG]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.WILAYAH_KELOLA,
+    Permission.TARIFF_SETUJUI,
+    Permission.LAPORAN_BACA,
+    Permission.AUDIT_BACA,
+  ],
+  [UserRole.KETUA]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.WILAYAH_KELOLA,
+    Permission.TARIFF_SETUJUI,
+    Permission.PERIODE_BUKA,
+    Permission.PENGUMUMAN_TULIS,
+    Permission.PENGGUNA_KELOLA,
+    Permission.PENGATURAN_UBAH,
+    Permission.LAPORAN_BACA,
+    Permission.AUDIT_BACA,
+    Permission.PEMBAYARAN_SETUJUI_BATAL,
+  ],
+  [UserRole.SEKRETARIS]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.PELANGGAN_UBAH,
+    Permission.WILAYAH_KELOLA,
+    Permission.TAGIHAN_BATALKAN,
+    Permission.KELUAHAN_PROSES,
+    Permission.PENGUMUMAN_TULIS,
+    Permission.PENGGUNA_KELOLA,
+    Permission.PENGATURAN_UBAH,
+    Permission.LAPORAN_BACA,
+  ],
+  [UserRole.BENDAHARA]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.TARIFF_USUL,
+    Permission.TAGIHAN_TERBITKAN,
+    Permission.PEMBAYARAN_BATALKAN,
+    Permission.PEMBAYARAN_SETUJUI_BATAL,
+    Permission.SETORAN_VERIFIKASI,
+    Permission.KAS_TULIS,
+    Permission.PERIODE_TUTUP,
+    Permission.PENGATURAN_UBAH,
+    Permission.LAPORAN_BACA,
+    Permission.AUDIT_BACA,
+  ],
+  [UserRole.SEKSI_IURAN]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.TAGIHAN_GENERATE,
+    Permission.PEMBAYARAN_CATAT,
+    Permission.SETORAN_AJUHKAN,
+    Permission.KELUAHAN_PROSES,
+    Permission.LAPORAN_BACA,
+  ],
+  [UserRole.SEKSI_OPERASIONAL]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.OPERASIONAL_TULIS,
+    Permission.KELUAHAN_PROSES,
+    Permission.LAPORAN_BACA,
+  ],
+  [UserRole.SEKSI_PENYULUHAN]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.PENYULUHAN_TULIS,
+    Permission.PENGUMUMAN_TULIS,
+    Permission.LAPORAN_BACA,
+  ],
+  [UserRole.WARGA]: [Permission.PELANGGAN_BACA],
+};
+
+describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
+  it('covers all eight roles and every permission code', () => {
+    expect(ALL_ROLES).toHaveLength(8);
+    for (const role of ALL_ROLES) {
+      expect(EXPECTED[role]).toBeDefined();
+    }
+  });
+
+  for (const role of ALL_ROLES) {
+    it(`role ${role}: allows exactly the matrix permissions and denies the rest`, () => {
+      const allowed = new Set(EXPECTED[role]);
+      for (const permission of ALL_PERMISSIONS) {
+        const expected = allowed.has(permission);
+        expect(
+          hasPermission(role, permission),
+          `${role} -> ${permission} expected ${expected}`
+        ).toBe(expected);
+      }
+      expect(getPermissions(role).sort()).toEqual([...allowed].sort());
+      expect(ROLE_PERMISSIONS[role].sort()).toEqual([...allowed].sort());
+    });
+  }
+
+  it('denies unknown roles', () => {
+    expect(hasPermission('tidak_ada' as UserRole, Permission.DASHBOARD_BACA)).toBe(false);
+    expect(getPermissions('tidak_ada' as UserRole)).toEqual([]);
+  });
+
+  it('keeps maker-checker separation for payment cancellation', () => {
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_BATALKAN)).toBe(true);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(true);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.PEMBAYARAN_BATALKAN)).toBe(false);
+  });
+});
