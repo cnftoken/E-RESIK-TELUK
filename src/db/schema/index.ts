@@ -787,6 +787,11 @@ export const tagihanRelations = relations(tagihan, ({ one, many: _many }) => ({
     relationName: 'cancelledBy',
   }),
   pembayaran: _many(pembayaran),
+  allocations: _many(pembayaranAlokasi),
+  historicalBalance: one(tagihanSaldoHistoris, {
+    fields: [tagihan.id],
+    references: [tagihanSaldoHistoris.tagihanId],
+  }),
 }));
 
 export const pembayaranRelations = relations(pembayaran, ({ one, many: _many }) => ({
@@ -814,6 +819,48 @@ export const pembayaranRelations = relations(pembayaran, ({ one, many: _many }) 
   }),
   setoranDetail: _many(setoranDetail),
   setoranPembayaran: _many(setoranPembayaran),
+  allocations: _many(pembayaranAlokasi),
+  allocationReversals: _many(pembayaranAlokasiReversal),
+}));
+
+export const pembayaranAlokasiRelations = relations(
+  pembayaranAlokasi,
+  ({ one, many: _many }) => ({
+    pembayaran: one(pembayaran, {
+      fields: [pembayaranAlokasi.pembayaranId],
+      references: [pembayaran.id],
+    }),
+    tagihan: one(tagihan, {
+      fields: [pembayaranAlokasi.tagihanId],
+      references: [tagihan.id],
+    }),
+    reversals: _many(pembayaranAlokasiReversal),
+  })
+);
+
+export const pembayaranAlokasiReversalRelations = relations(
+  pembayaranAlokasiReversal,
+  ({ one }) => ({
+    allocation: one(pembayaranAlokasi, {
+      fields: [pembayaranAlokasiReversal.pembayaranAlokasiId],
+      references: [pembayaranAlokasi.id],
+    }),
+    pembayaran: one(pembayaran, {
+      fields: [pembayaranAlokasiReversal.pembayaranId],
+      references: [pembayaran.id],
+    }),
+    tagihan: one(tagihan, {
+      fields: [pembayaranAlokasiReversal.tagihanId],
+      references: [tagihan.id],
+    }),
+  })
+);
+
+export const tagihanSaldoHistorisRelations = relations(tagihanSaldoHistoris, ({ one }) => ({
+  tagihan: one(tagihan, {
+    fields: [tagihanSaldoHistoris.tagihanId],
+    references: [tagihan.id],
+  }),
 }));
 
 export const tunggakanRelations = relations(tunggakan, ({ one, many: _many }) => ({
