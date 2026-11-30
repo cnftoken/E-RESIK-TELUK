@@ -3,15 +3,18 @@
 import { and, count, desc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { fromZonedTime } from 'date-fns-tz';
 
 import { db } from '@/db';
 import { setoran, setoranDetail, pembayaran, nomorUrut, users, pelanggan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode, Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
-import { fromZonedTime } from 'date-fns-tz';
 import { withAudit } from '@/server/services/audit';
-import { hasValidDiscrepancyReason, reconcileSetoran } from '@/server/services/setoran-reconciliation';
+import {
+  hasValidDiscrepancyReason,
+  reconcileSetoran,
+} from '@/server/services/setoran-reconciliation';
 
 const createSetoranSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
@@ -20,7 +23,9 @@ const createSetoranSchema = z.object({
     .min(1)
     .refine((ids) => new Set(ids).size === ids.length, 'Pembayaran tidak boleh duplikat'),
   catatan: z.string().max(500).optional().nullable(),
-  totalDisetor: z.string().regex(/^\d{1,15}$/, 'Jumlah uang disetor harus berupa angka bulat non-negatif'),
+  totalDisetor: z
+    .string()
+    .regex(/^\d{1,15}$/, 'Jumlah uang disetor harus berupa angka bulat non-negatif'),
   alasanSelisih: z.string().max(500).optional().nullable(),
 });
 
@@ -49,7 +54,13 @@ export async function createSetoran(formData: FormData) {
     return { error: 'Data setoran tidak valid', details: parsed.error.flatten().fieldErrors };
   }
 
-  const { periode, pembayaranIds, catatan, totalDisetor: totalDisetorInput, alasanSelisih } = parsed.data;
+  const {
+    periode,
+    pembayaranIds,
+    catatan,
+    totalDisetor: totalDisetorInput,
+    alasanSelisih,
+  } = parsed.data;
   const recordedAt = new Date();
   const totalDisetor = BigInt(totalDisetorInput);
   const todayWIB = formatWIB(recordedAt, 'yyyy-MM-dd');
@@ -79,7 +90,9 @@ export async function createSetoran(formData: FormData) {
         .for('update');
 
       if (paymentRows.length !== pembayaranIds.length) {
-        return { error: 'Pembayaran harus berupa pembayaran tunai aktif yang dicatat oleh akun Anda' };
+        return {
+          error: 'Pembayaran harus berupa pembayaran tunai aktif yang dicatat oleh akun Anda',
+        };
       }
 
       const assignedPayments = await tx
@@ -93,7 +106,9 @@ export async function createSetoran(formData: FormData) {
 
       const totalNominal = paymentRows.reduce((sum, payment) => sum + payment.nominal, 0n);
       if (!hasValidDiscrepancyReason(totalNominal, totalDisetor, alasanSelisih)) {
-        return { error: 'Alasan selisih wajib diisi ketika uang disetor berbeda dari total tercatat' };
+        return {
+          error: 'Alasan selisih wajib diisi ketika uang disetor berbeda dari total tercatat',
+        };
       }
 
       const [sequence] = await tx
@@ -184,11 +199,20 @@ export async function verifySetoran(id: string, _formData: FormData) {
       }
 
       if (current.totalDisetor === null) {
-        return { error: 'Jumlah uang fisik belum dicatat. Setoran lama perlu direkonsiliasi terlebih dahulu.' };
+        return {
+          error:
+            'Jumlah uang fisik belum dicatat. Setoran lama perlu direkonsiliasi terlebih dahulu.',
+        };
       }
 
       const reconciliation = reconcileSetoran(current.totalNominal, current.totalDisetor);
-      if (!hasValidDiscrepancyReason(current.totalNominal, current.totalDisetor, current.alasanSelisih)) {
+      if (
+        !hasValidDiscrepancyReason(
+          current.totalNominal,
+          current.totalDisetor,
+          current.alasanSelisih
+        )
+      ) {
         return { error: 'Alasan selisih wajib diisi sebelum verifikasi' };
       }
 
