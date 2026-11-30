@@ -21,7 +21,7 @@ export default async function PelangganPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
