@@ -1,4 +1,4 @@
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, or, sql } from 'drizzle-orm';
 import { FileText, ArrowLeft, Download, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
@@ -6,7 +6,7 @@ import { redirect, notFound } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
-import { tagihan, pelanggan, tarif, wilayah, users, pembayaran } from '@/db/schema';
+import { tagihan, pelanggan, tarif, wilayah, users, pembayaran, pembayaranAlokasi } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
@@ -84,7 +84,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
     .select({
       id: pembayaran.id,
       nomorPembayaran: pembayaran.nomorPembayaran,
-      nominal: pembayaran.nominal,
+      nominal: sql<bigint>`COALESCE(${pembayaranAlokasi.nominal}, ${pembayaran.nominal})`,
       metode: pembayaran.metode,
       referensi: pembayaran.referensi,
       dicatatPada: pembayaran.dicatatPada,
@@ -92,8 +92,9 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
       dibatalkanPada: pembayaran.dibatalkanPada,
     })
     .from(pembayaran)
+    .leftJoin(pembayaranAlokasi, eq(pembayaranAlokasi.pembayaranId, pembayaran.id))
     .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
-    .where(eq(pembayaran.tagihanId, id))
+    .where(or(eq(pembayaranAlokasi.tagihanId, id), eq(pembayaran.tagihanId, id)))
     .orderBy(desc(pembayaran.dicatatPada));
 
   return (
