@@ -12,7 +12,8 @@ export const runtime = 'nodejs';
 
 function rupiah(value: bigint | null): string {
   if (value === null) return 'Belum dicatat';
-  return `Rp ${new Intl.NumberFormat('id-ID').format(Number(value))}`;
+  const grouped = value.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');
+  return `Rp ${grouped}`;
 }
 
 export async function GET(
