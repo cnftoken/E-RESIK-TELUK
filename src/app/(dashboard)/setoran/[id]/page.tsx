@@ -58,10 +58,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
 
   const s = setoranResult[0];
 
-  if (
-    session.user.role === UserRole.PETUGAS &&
-    s.petugasId !== session.user.id
-  ) {
+  if (session.user.role === UserRole.PETUGAS && s.petugasId !== session.user.id) {
     redirect('/dashboard');
   } else if (!hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)) {
     redirect('/dashboard');
