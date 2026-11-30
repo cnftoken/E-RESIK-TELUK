@@ -1,3 +1,4 @@
+import { fromZonedTime } from 'date-fns-tz';
 import { eq, and, gte, isNull, lt } from 'drizzle-orm';
 import { ArrowLeft, Calculator, Check } from 'lucide-react';
 import Link from 'next/link';
@@ -20,8 +21,6 @@ import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode, Permission, PelangganStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB, getCurrentPeriod } from '@/lib/wib';
-import { fromZonedTime } from 'date-fns-tz';
-
 export default async function SetoranTambahPage(
   searchParams: Promise<{ pelanggan?: string; periode?: string }>
 ) {
@@ -180,8 +179,8 @@ export default async function SetoranTambahPage(
                   required
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Isi jumlah uang tunai yang benar-benar diterima bendahara. Total tercatat
-                  dihitung dari pembayaran terpilih.
+                  Isi jumlah uang tunai yang benar-benar diterima bendahara. Total tercatat dihitung
+                  dari pembayaran terpilih.
                 </p>
               </div>
               <div>
