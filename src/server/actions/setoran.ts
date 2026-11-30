@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { db } from '@/db';
 import { setoran, setoranDetail, pembayaran, nomorUrut, users, pelanggan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { PembayaranMetode, SetoranStatus } from '@/lib/domain';
+import { PembayaranMetode, Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
 import { hasValidDiscrepancyReason, reconcileSetoran } from '@/server/services/setoran-reconciliation';
@@ -24,11 +24,11 @@ const createSetoranSchema = z.object({
 });
 
 function canAccessSetoran(role: string): boolean {
-  return ['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(role);
+  return hasPermission(role as UserRole, Permission.SETORAN_READ);
 }
 
 function canVerifySetoran(role: string): boolean {
-  return ['SUPER_ADMIN', 'ADMIN'].includes(role);
+  return hasPermission(role as UserRole, Permission.SETORAN_VERIFY);
 }
 
 export async function createSetoran(formData: FormData) {
