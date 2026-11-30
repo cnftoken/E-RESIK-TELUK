@@ -25,7 +25,8 @@ const expectedTables = [
   'users', 'sessions', 'accounts', 'verifications', 'wilayah', 'kategori', 'pelanggan',
   'tarif', 'tagihan', 'pembayaran', 'tunggakan', 'setoran', 'setoran_detail', 'buku_kas',
   'kas_transaksi', 'keluhan', 'pengangkutan', 'penyuluhan', 'pengumuman', 'audit_log',
-  'nomor_urut', 'outbox_notifikasi', 'settings',
+  'nomor_urut', 'outbox_notifikasi', 'settings', 'pembayaran_alokasi', 'kredit_ledger',
+  'setoran_pembayaran', 'pembayaran_rekonsiliasi',
 ];
 
 const expectedMigrations = [
@@ -33,6 +34,7 @@ const expectedMigrations = [
   '0001_better_auth_user_model.sql',
   '0002_setoran_reconciliation.sql',
   '0003_prd_constraints_and_indexes.sql',
+  '0004_normalized_payment_ledger.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -55,6 +57,10 @@ const expectedConstraints = [
   'pembayaran_nominal_positive',
   'setoran_total_disetor_nonnegative',
   'setoran_selisih_requires_reason',
+  'pembayaran_alokasi_payment_invoice_unique',
+  'kredit_ledger_tipe_check',
+  'kredit_ledger_mutasi_nonzero',
+  'pembayaran_rekonsiliasi_completion_check',
 ];
 
 const expectedIndexes = [
@@ -64,6 +70,11 @@ const expectedIndexes = [
   'tagihan_periode_status_idx',
   'pembayaran_dicatat_pada_idx',
   'audit_log_entity_idx',
+  'pembayaran_alokasi_tagihan_idx',
+  'kredit_ledger_pelanggan_created_idx',
+  'kredit_ledger_pembayaran_idx',
+  'setoran_pembayaran_setoran_idx',
+  'pembayaran_rekonsiliasi_status_idx',
 ];
 
 function requireDisposableLocalDatabase(): string {
@@ -225,7 +236,44 @@ async function verifyConstraintBehavior(pool: Pool): Promise<void> {
     'Satu pembayaran hanya boleh masuk satu setoran'
   );
 
+  await expectConstraintViolation(
+    pool,
+    `INSERT INTO public.kredit_ledger (pelanggan_id, tipe, mutasi, idempotency_key)
+     VALUES (gen_random_uuid(), 'penerimaan', 0, 'CHECK-KREDIT-ZERO')`,
+    [],
+    '23514',
+    'Kredit ledger rejects zero mutation'
+  );
+
   await verifyAuditLogAppendOnly(pool);
+  await verifyCreditLedgerAppendOnly(pool);
+}
+
+async function verifyCreditLedgerAppendOnly(pool: Pool): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const customer = await client.query<{ id: string }>(
+      "INSERT INTO public.pelanggan (nomor_pelanggan, nama, nik_encrypted, nik_iv, nik_auth_tag, alamat, rt, rw, wilayah_id, kategori_id) VALUES ('CHECK-CREDIT-CUSTOMER', 'Check', 'x', 'x', 'x', 'x', '01', '01', gen_random_uuid(), gen_random_uuid()) RETURNING id"
+    );
+    const ledger = await client.query<{ id: string }>(
+      "INSERT INTO public.kredit_ledger (pelanggan_id, tipe, mutasi, idempotency_key) VALUES ($1, 'penerimaan', 100, 'CHECK-CREDIT-APPEND-ONLY') RETURNING id",
+      [customer.rows[0].id]
+    );
+    let updateCode: string | undefined;
+    try {
+      await client.query("UPDATE public.kredit_ledger SET mutasi = 200 WHERE id = $1", [ledger.rows[0].id]);
+    } catch (error) {
+      updateCode = getPostgresErrorCode(error);
+    }
+    await client.query('ROLLBACK');
+    if (updateCode !== 'P0001') {
+      throw new Error(`Credit ledger must reject UPDATE; received ${updateCode ?? 'no error'}`);
+    }
+    console.log('✓ Credit ledger rejects UPDATE operations');
+  } finally {
+    client.release();
+  }
 }
 
 async function verifyMigration(connectionString: string): Promise<void> {
