@@ -65,7 +65,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
 
   const t = tagihanResult[0];
 
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === 'petugas') {
     const petugasWilayah = await db
       .select({ wilayahId: users.wilayahId })
       .from(users)
@@ -74,7 +74,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
     if (petugasWilayah.length > 0 && petugasWilayah[0].wilayahId !== t.pelangganWilayahId) {
       redirect('/dashboard');
     }
-  } else if (!['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  } else if (!['super_admin', 'admin'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
