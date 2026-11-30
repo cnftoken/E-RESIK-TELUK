@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { NextResponse } from 'next/server';
-import { alias } from 'drizzle-orm/pg-core';
 
 import { db } from '@/db';
 import { setoran, setoranDetail, pembayaran, pelanggan, users } from '@/db/schema';
@@ -16,10 +16,7 @@ function rupiah(value: bigint | null): string {
   return `Rp ${grouped}`;
 }
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
   if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
     return NextResponse.json({ error: 'Tidak berhak mengakses' }, { status: 403 });
@@ -51,7 +48,9 @@ export async function GET(
     .where(eq(setoran.id, id))
     .limit(1);
 
-  if (!record) return NextResponse.json({ error: 'Setoran tidak ditemukan' }, { status: 404 });
+  if (!record) {
+    return NextResponse.json({ error: 'Setoran tidak ditemukan' }, { status: 404 });
+  }
   if (session.user.role === 'PETUGAS' && record.petugasId !== session.user.id) {
     return NextResponse.json({ error: 'Tidak berhak mengakses setoran ini' }, { status: 403 });
   }
@@ -83,15 +82,26 @@ export async function GET(
     body: [
       ['Nomor Setoran', record.nomorSetoran, 'Periode', record.periode],
       ['Nama Petugas', record.petugasNama ?? '-', 'Status', record.status.toUpperCase()],
-      ['Tanggal Setor', record.disetorPada.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }), 'Bendahara', record.bendaharaNama ?? 'Belum diverifikasi'],
+      [
+        'Tanggal Setor',
+        record.disetorPada.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }),
+        'Bendahara',
+        record.bendaharaNama ?? 'Belum diverifikasi',
+      ],
       ['Total Tercatat', rupiah(record.totalNominal), 'Total Disetor', rupiah(record.totalDisetor)],
-      ['Selisih', record.totalDisetor === null ? '-' : rupiah(record.totalDisetor - record.totalNominal), 'Tanggal Verifikasi', record.diverifikasiPada?.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) ?? '-'],
+      [
+        'Selisih',
+        record.totalDisetor === null ? '-' : rupiah(record.totalDisetor - record.totalNominal),
+        'Tanggal Verifikasi',
+        record.diverifikasiPada?.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) ?? '-',
+      ],
     ],
     styles: { fontSize: 9, cellPadding: 2.5 },
     columnStyles: { 0: { fontStyle: 'bold' }, 2: { fontStyle: 'bold' } },
   });
 
-  const tableStart = (pdf as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 75;
+  const tableStart =
+    (pdf as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 75;
   pdf.setFont('helvetica', 'bold');
   pdf.text('RINCIAN PEMBAYARAN TUNAI', 14, tableStart + 10);
   autoTable(pdf, {
@@ -110,7 +120,9 @@ export async function GET(
     footStyles: { fontStyle: 'bold' },
   });
 
-  let finalY = (pdf as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? tableStart + 25;
+  let finalY =
+    (pdf as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ??
+    tableStart + 25;
   if (record.alasanSelisih) {
     finalY += 9;
     pdf.setFont('helvetica', 'bold');
