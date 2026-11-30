@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import { randomUUID } from 'node:crypto';
 import { eq, and, or } from 'drizzle-orm';
 import { ArrowLeft, RotateCcw, Calculator } from 'lucide-react';
 import Link from 'next/link';
@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { db } from '@/db';
-import { pelanggan, tagihan, nomorUrut } from '@/db/schema';
+import { pelanggan, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
@@ -82,15 +82,6 @@ export default async function PembayaranTambahPage(
     }
   }
 
-  const nextNomorUrutResult = await db
-    .select({ lastNumber: nomorUrut.lastNumber })
-    .from(nomorUrut)
-    .where(and(eq(nomorUrut.prefix, 'PMB'), eq(nomorUrut.periode, format(new Date(), 'yyyy-MM'))))
-    .limit(1);
-
-  const nextNomorUrut = nextNomorUrutResult[0]?.lastNumber ?? 0;
-  const nextNomor = `PMB-${format(new Date(), 'yyyyMM')}-${String(nextNomorUrut + 1).padStart(6, '0')}`;
-
   const totalSisa = openTagihan.reduce((sum, t) => sum + (t.nominal - t.dibayar), 0n);
 
   return (
@@ -119,7 +110,7 @@ export default async function PembayaranTambahPage(
           </CardHeader>
           <CardContent>
             <form action="/api/pembayaran" method="POST" className="space-y-4" id="pembayaranForm">
-              <input type="hidden" name="idempotencyKey" id="idempotencyKey" />
+              <input type="hidden" name="idempotencyKey" id="idempotencyKey" value={randomUUID()} />
 
               <div>
                 <Label htmlFor="pelangganId">Pelanggan *</Label>
@@ -149,7 +140,7 @@ export default async function PembayaranTambahPage(
                 <Input
                   id="nomorPembayaran"
                   name="nomorPembayaran"
-                  value={nextNomor}
+                  value="Dibuat otomatis"
                   readOnly
                   className="bg-muted font-mono"
                 />
@@ -172,14 +163,16 @@ export default async function PembayaranTambahPage(
 
               <div>
                 <Label htmlFor="metode">Metode *</Label>
-                <Select name="metode" required defaultValue="TUNAI">
+                <Select name="metode" required defaultValue="tunai">
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih metode" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="TUNAI">Tunai</SelectItem>
-                    <SelectItem value="TRANSFER">Transfer</SelectItem>
-                    <SelectItem value="QRIS">QRIS</SelectItem>
+                    <SelectItem value="tunai">Tunai</SelectItem>
+                    <SelectItem value="transfer">Transfer</SelectItem>
+                    <SelectItem value="qris">QRIS</SelectItem>
+                  <SelectItem value="ewallet">E-wallet</SelectItem>
+                    <SelectItem value="lainnya">Lainnya</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -209,10 +202,10 @@ export default async function PembayaranTambahPage(
                 <Button
                   type="submit"
                   className="btn-primary w-full"
-                  disabled={openTagihan.length === 0}
+                  
                 >
                   <Calculator className="mr-2 size-4" />
-                  Simpan & Alokasikan (FIFO)
+                  Simpan Pembayaran (FIFO + Kredit)
                 </Button>
               </div>
             </form>
