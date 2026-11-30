@@ -15,6 +15,7 @@ import { TagihanStatus, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { PelangganSelector } from './pelanggan-selector';
+import { PaymentPreviewEnhancer } from './payment-preview-enhancer';
 
 export default async function PembayaranTambahPage(
   searchParams: Promise<{ tagihan?: string; pelanggan?: string }>
@@ -198,7 +199,7 @@ export default async function PembayaranTambahPage(
             </CardTitle>
             <CardDescription>
               Pembayaran dialokasikan ke tagihan tertua (berdasarkan jatuh tempo) yang belum lunas.
-              Masukkan nominal di sebelah kiri untuk melihat pratinjau alokasi.
+              Masukkan nominal pembayaran untuk melihat alokasi FIFO dan sisa kredit sebelum disimpan.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -261,6 +262,7 @@ export default async function PembayaranTambahPage(
                     </table>
                   </div>
                 )}
+                <p id="creditPreview" className="mt-3 text-sm font-medium text-muted-foreground">Masukkan nominal untuk menghitung kredit pelanggan.</p>
               </>
             ) : (
               <div className="py-8 text-center text-muted-foreground">
@@ -270,6 +272,7 @@ export default async function PembayaranTambahPage(
           </CardContent>
         </Card>
       </div>
+      <PaymentPreviewEnhancer />
     </div>
   );
 }
