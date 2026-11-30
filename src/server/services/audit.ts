@@ -12,8 +12,7 @@ export interface AuditData {
   userAgent?: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function withAudit(tx: any, data: AuditData): Promise<void> {
+export async function withAudit(tx: any, data: AuditData): Promise<void> { // any: tx can be db or transaction (PgTransaction)
   await tx.insert(auditLog).values({
     userId: data.userId,
     action: data.aksi,

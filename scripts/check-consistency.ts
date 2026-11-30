@@ -260,6 +260,8 @@ function checkPlaceholderText() {
     'src/app/(dashboard)/tarif/[id]/edit/page.tsx',
     'src/app/(dashboard)/tagihan/page.tsx',
     'src/app/(dashboard)/tagihan/generate/page.tsx',
+    'src/app/(dashboard)/pembayaran/page.tsx',
+    'src/app/(dashboard)/pembayaran/tambah/page.tsx',
     'src/components/ui/select.tsx',
     'src/components/ui/textarea.tsx',
   ];
