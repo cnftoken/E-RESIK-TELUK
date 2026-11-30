@@ -32,7 +32,7 @@ function requireDisposableLocalDatabase(): string {
     throw new Error('Database checks are restricted to localhost PostgreSQL.');
   }
 
-  const databaseName = decodeURIComponent(databaseUrl.pathname.replace(/^\\/+/, ''));
+  const databaseName = decodeURIComponent(databaseUrl.pathname.replace(/^\/+/, ''));
   if (!/(?:_test|_ci)$/.test(databaseName)) {
     throw new Error('CHECK_DATABASE_URL database name must end in _test or _ci.');
   }
@@ -54,7 +54,7 @@ function runCommand(cmd: string, cwd: string = process.cwd()): string {
       env: { ...process.env },
     });
   } catch (error) {
-    throw new Error(`Command failed: ${cmd}\\n${error}`);
+    throw new Error(`Command failed: ${cmd}\n${error}`);
   }
 }
 
@@ -92,13 +92,13 @@ function checkEnumConsistency() {
 
   const domainPath = path.resolve(process.cwd(), 'src/lib/domain/index.ts');
   const domainContent = fs.readFileSync(domainPath, 'utf-8');
-  const enumMatches = domainContent.match(/export enum (\\w+)\\s*{([^}]+)}/g);
+  const enumMatches = domainContent.match(/export enum (\w+)\s*{([^}]+)}/g);
   if (!enumMatches) {
     throw new Error('No enums found in domain/index.ts');
   }
 
   for (const enumMatch of enumMatches) {
-    const enumName = enumMatch.match(/export enum (\\w+)/)?.[1];
+    const enumName = enumMatch.match(/export enum (\w+)/)?.[1];
     const values =
       enumMatch
         .match(/{([^}]+)}/)?.[1]
@@ -118,9 +118,9 @@ function checkConstraints() {
   const schemaPath = path.resolve(process.cwd(), 'src/db/schema/index.ts');
   const schemaContent = fs.readFileSync(schemaPath, 'utf-8');
 
-  const uniqueIndexes = (schemaContent.match(/uniqueIndex\\(/g) || []).length;
-  const indexes = (schemaContent.match(/index\\(/g) || []).length;
-  const foreignKeys = (schemaContent.match(/references\\(/g) || []).length;
+  const uniqueIndexes = (schemaContent.match(/uniqueIndex\(/g) || []).length;
+  const indexes = (schemaContent.match(/index\(/g) || []).length;
+  const foreignKeys = (schemaContent.match(/references\(/g) || []).length;
 
   console.log(`  Unique indexes: ${uniqueIndexes}`);
   console.log(`  Indexes: ${indexes}`);
@@ -161,7 +161,7 @@ function checkInvariants() {
 }
 
 async function main() {
-  console.log('Checking database safety and schema...\\n');
+  console.log('Checking database safety and schema...\n');
   const connectionString = requireDisposableLocalDatabase();
 
   await resetDatabase(connectionString);
@@ -171,10 +171,10 @@ async function main() {
   checkSeed();
   checkInvariants();
 
-  console.log('\\nAll database checks passed!');
+  console.log('\nAll database checks passed!');
 }
 
 main().catch((error: Error) => {
-  console.error('\\nDatabase check failed:', error.message);
+  console.error('\nDatabase check failed:', error.message);
   process.exit(1);
 });
