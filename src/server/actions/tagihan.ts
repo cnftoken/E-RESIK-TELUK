@@ -8,6 +8,7 @@ import { db } from '@/db';
 import { pelanggan, tarif, tagihan, nomorUrut, auditLog, kreditLedger, pembayaran, pembayaranAlokasi } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus, PelangganStatus, StatusPembayaran, TarifStatus } from '@/lib/domain';
+import { allocateCustomerCreditFifo } from '@/server/services/credit-allocation';
 
 const generateTagihanSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
@@ -173,53 +174,46 @@ export async function generateTagihan(formData: FormData) {
           .orderBy(tagihan.jatuhTempo, tagihan.periode)
           .for('update');
 
-        for (const invoice of openInvoices) {
-          let outstanding = invoice.nominal - invoice.dibayar;
-          if (outstanding <= 0n) continue;
-          let paid = invoice.dibayar;
-          const allocationRows: Array<{ pembayaranId: string; tagihanId: string; nominal: bigint }> = [];
-          const ledgerRows: Array<{
-            pelangganId: string;
-            pembayaranId: string;
-            tipe: 'pemakaian';
-            mutasi: bigint;
-            idempotencyKey: string;
-            catatan: string;
-          }> = [];
+        const creditResult = allocateCustomerCreditFifo(
+          openInvoices.map((invoice) => ({
+            tagihanId: invoice.id,
+            nominal: invoice.nominal,
+            dibayar: invoice.dibayar,
+          })),
+          [...creditByPayment.entries()].map(([pembayaranId, saldo]) => ({
+            pembayaranId,
+            saldo,
+          }))
+        );
 
-          for (const [sourcePaymentId, availableCredit] of creditByPayment) {
-            if (outstanding === 0n) break;
-            if (availableCredit <= 0n) continue;
-            const used = availableCredit < outstanding ? availableCredit : outstanding;
-            allocationRows.push({
-              pembayaranId: sourcePaymentId,
-              tagihanId: invoice.id,
-              nominal: used,
-            });
-            ledgerRows.push({
+        if (creditResult.allocations.length > 0) {
+          await tx.insert(pembayaranAlokasi).values(creditResult.allocations);
+          await tx.insert(kreditLedger).values(
+            creditResult.allocations.map((allocation) => ({
               pelangganId: customerId,
-              pembayaranId: sourcePaymentId,
-              tipe: 'pemakaian',
-              mutasi: -used,
-              idempotencyKey: `kredit-pakai:${sourcePaymentId}:${invoice.id}`,
-              catatan: `Kredit otomatis FIFO untuk tagihan ${invoice.id}.`,
-            });
-            creditByPayment.set(sourcePaymentId, availableCredit - used);
-            outstanding -= used;
-            paid += used;
-          }
+              pembayaranId: allocation.pembayaranId,
+              tipe: 'pemakaian' as const,
+              mutasi: -allocation.nominal,
+              idempotencyKey: `kredit-pakai:${allocation.pembayaranId}:${allocation.tagihanId}`,
+              catatan: `Kredit otomatis FIFO untuk tagihan ${allocation.tagihanId}.`,
+            }))
+          );
 
-          if (allocationRows.length > 0) {
-            await tx.insert(pembayaranAlokasi).values(allocationRows);
-            await tx.insert(kreditLedger).values(ledgerRows);
+          const invoiceById = new Map(openInvoices.map((invoice) => [invoice.id, invoice]));
+          for (const balance of creditResult.invoiceBalances) {
+            const invoice = invoiceById.get(balance.tagihanId);
+            if (!invoice) throw new Error('Tagihan kredit tidak ditemukan.');
             await tx
               .update(tagihan)
               .set({
-                dibayar: paid,
-                status: paid >= invoice.nominal ? TagihanStatus.LUNAS : TagihanStatus.SEBAGIAN,
+                dibayar: balance.dibayar,
+                status:
+                  balance.dibayar >= invoice.nominal
+                    ? TagihanStatus.LUNAS
+                    : TagihanStatus.SEBAGIAN,
                 updatedAt: new Date(),
               })
-              .where(eq(tagihan.id, invoice.id));
+              .where(eq(tagihan.id, balance.tagihanId));
           }
         }
       }
