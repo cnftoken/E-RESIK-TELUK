@@ -31,8 +31,7 @@ After backing up and confirming that the target database is empty:
 pnpm db:migrate
 ```
 
-Do not run `pnpm db:seed` against production; seed scripts may reset or replace
-application data.
+Belum ada perintah seed. Seed baru boleh ditambahkan setelah model domain dan invariant I-1 sampai I-7 selaras dengan PRD serta seluruh data seed dapat dibuat secara non-destruktif pada database lokal disposable.
 
 
 ## Satu jalur migrasi
