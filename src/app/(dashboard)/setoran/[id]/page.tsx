@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
-import { setoran, setoranDetail, pembayaran, pelanggan, users } from '@/db/schema';
+import { setoran, setoranPembayaran, pembayaran, pelanggan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
@@ -66,9 +66,9 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
 
   const detailResult = await db
     .select({
-      id: setoranDetail.id,
-      pembayaranId: setoranDetail.pembayaranId,
-      nominal: setoranDetail.nominal,
+      id: setoranPembayaran.id,
+      pembayaranId: setoranPembayaran.pembayaranId,
+      nominal: setoranPembayaran.nominal,
       pembayaranNomor: pembayaran.nomorPembayaran,
       pembayaranNominal: pembayaran.nominal,
       pembayaranMetode: pembayaran.metode,
@@ -76,10 +76,10 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
       pelangganNama: pelanggan.nama,
       pelangganKode: pelanggan.nomorPelanggan,
     })
-    .from(setoranDetail)
-    .leftJoin(pembayaran, eq(setoranDetail.pembayaranId, pembayaran.id))
+    .from(setoranPembayaran)
+    .leftJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
     .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-    .where(eq(setoranDetail.setoranId, id))
+    .where(eq(setoranPembayaran.setoranId, id))
     .orderBy(pembayaran.dicatatPada);
 
   const canVerify =
