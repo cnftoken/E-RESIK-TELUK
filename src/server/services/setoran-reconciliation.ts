@@ -1,4 +1,4 @@
-import { SetoranStatus } from '@/lib/domain';
+import { PembayaranMetode, SetoranStatus } from '@/lib/domain';
 
 export interface SetoranReconciliation {
   selisih: bigint;
@@ -32,4 +32,32 @@ export function hasValidDiscrepancyReason(
   reason: string | null | undefined
 ): boolean {
   return totalTercatat === totalDisetor || Boolean(reason?.trim());
+}
+
+export interface SetoranPaymentSnapshot {
+  detailNominal: bigint;
+  paymentNominal: bigint;
+  metode: string;
+  dibatalkanPada: Date | null;
+  dicatatOleh: string;
+}
+
+export function areSetoranPaymentsConsistent(
+  totalNominal: bigint,
+  petugasId: string,
+  payments: SetoranPaymentSnapshot[]
+): boolean {
+  if (payments.length === 0) return false;
+
+  const totalDetail = payments.reduce((sum, payment) => sum + payment.detailNominal, 0n);
+  return (
+    totalDetail === totalNominal &&
+    payments.every(
+      (payment) =>
+        payment.detailNominal === payment.paymentNominal &&
+        payment.metode === PembayaranMetode.TUNAI &&
+        payment.dibatalkanPada === null &&
+        payment.dicatatOleh === petugasId
+    )
+  );
 }
