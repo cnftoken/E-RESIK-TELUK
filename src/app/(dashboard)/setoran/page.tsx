@@ -64,6 +64,7 @@ export default async function SetoranPage(
         nomorSetoran: setoran.nomorSetoran,
         periode: setoran.periode,
         totalNominal: setoran.totalNominal,
+        totalDisetor: setoran.totalDisetor,
         status: setoran.status,
         disetorPada: setoran.disetorPada,
         diverifikasiPada: setoran.diverifikasiPada,
@@ -82,6 +83,7 @@ export default async function SetoranPage(
     { value: '', label: 'Semua Status' },
     { value: SetoranStatus.MENUNGGU, label: 'Menunggu' },
     { value: SetoranStatus.DITERIMA, label: 'Diterima' },
+    { value: SetoranStatus.SELISIH, label: 'Selisih' },
     { value: SetoranStatus.DITOLAK, label: 'Ditolak' },
   ];
 
@@ -207,6 +209,16 @@ export default async function SetoranPage(
                 className: 'text-right',
               },
               {
+                key: 'totalDisetor',
+                header: 'Total Disetor',
+                render: (row) => (
+                  <div className="text-right font-mono">
+                    {row.totalDisetor === null ? '-' : formatRupiah(row.totalDisetor)}
+                  </div>
+                ),
+                className: 'text-right',
+              },
+              {
                 key: 'status',
                 header: 'Status',
                 render: (row) => {
@@ -214,6 +226,7 @@ export default async function SetoranPage(
                   const colors: Record<string, string> = {
                     [SetoranStatus.MENUNGGU]: 'bg-yellow-100 text-yellow-800',
                     [SetoranStatus.DITERIMA]: 'bg-green-100 text-green-800',
+                    [SetoranStatus.SELISIH]: 'bg-orange-100 text-orange-800',
                     [SetoranStatus.DITOLAK]: 'bg-red-100 text-red-800',
                   };
                   return (
