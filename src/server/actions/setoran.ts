@@ -198,6 +198,41 @@ export async function verifySetoran(id: string, _formData: FormData) {
         return { error: 'Setoran sudah diverifikasi atau ditolak' };
       }
 
+      const linkedPayments = await tx
+        .select({
+          detailNominal: setoranDetail.nominal,
+          paymentNominal: pembayaran.nominal,
+          metode: pembayaran.metode,
+          dibatalkanPada: pembayaran.dibatalkanPada,
+          dicatatOleh: pembayaran.dicatatOleh,
+        })
+        .from(setoranDetail)
+        .innerJoin(pembayaran, eq(setoranDetail.pembayaranId, pembayaran.id))
+        .where(eq(setoranDetail.setoranId, id))
+        .for('update');
+
+      const totalDetail = linkedPayments.reduce(
+        (sum, payment) => sum + payment.detailNominal,
+        0n
+      );
+      const invalidPayment = linkedPayments.some(
+        (payment) =>
+          payment.detailNominal !== payment.paymentNominal ||
+          payment.metode !== PembayaranMetode.TUNAI ||
+          payment.dibatalkanPada !== null ||
+          payment.dicatatOleh !== current.petugasId
+      );
+
+      if (
+        linkedPayments.length === 0 ||
+        invalidPayment ||
+        totalDetail !== current.totalNominal
+      ) {
+        return {
+          error: 'Rekonsiliasi ditolak: rincian pembayaran tidak konsisten dengan total setoran',
+        };
+      }
+
       if (current.totalDisetor === null) {
         return {
           error:
