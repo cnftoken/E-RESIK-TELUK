@@ -1,20 +1,20 @@
--- Setoran reconciliation: recorded amount vs physical cash received.
--- Apply only after reviewing the target database and taking a backup.
+-- Setoran reconciliation upgrade. Safe to run after baseline migration.
 ALTER TYPE setoran_status ADD VALUE IF NOT EXISTS 'selisih';
-
 ALTER TABLE setoran
   ADD COLUMN IF NOT EXISTS total_disetor BIGINT,
   ADD COLUMN IF NOT EXISTS alasan_selisih TEXT;
 
-ALTER TABLE setoran
-  ADD CONSTRAINT setoran_total_disetor_nonnegative
-    CHECK (total_disetor IS NULL OR total_disetor >= 0),
-  ADD CONSTRAINT setoran_selisih_requires_reason
-    CHECK (
-      total_disetor IS NULL
-      OR total_disetor = total_nominal
-      OR length(trim(coalesce(alasan_selisih, ''))) > 0
-    );
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'setoran_total_disetor_nonnegative' AND conrelid = 'setoran'::regclass) THEN
+    ALTER TABLE setoran ADD CONSTRAINT setoran_total_disetor_nonnegative
+      CHECK (total_disetor IS NULL OR total_disetor >= 0);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'setoran_selisih_requires_reason' AND conrelid = 'setoran'::regclass) THEN
+    ALTER TABLE setoran ADD CONSTRAINT setoran_selisih_requires_reason
+      CHECK (total_disetor IS NULL OR total_disetor = total_nominal OR length(trim(coalesce(alasan_selisih, ''))) > 0);
+  END IF;
+END $$;
 
 COMMENT ON COLUMN setoran.total_disetor IS
   'Jumlah uang tunai fisik yang diserahkan petugas; NULL untuk setoran lama yang belum direkonsiliasi.';
