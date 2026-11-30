@@ -23,16 +23,16 @@ export function SetoranCustomerFilter({
 }) {
   return (
     <Select
-      value={selectedId ?? ''}
+      value={selectedId ?? '__all__'}
       onValueChange={(value) => {
-        window.location.assign(`/setoran/tambah${value ? `?pelanggan=${encodeURIComponent(value)}` : ''}`);
+        window.location.assign(`/setoran/tambah${value !== '__all__' ? `?pelanggan=${encodeURIComponent(value)}` : ''}`);
       }}
     >
       <SelectTrigger>
         <SelectValue placeholder="Pilih pelanggan (opsional)" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="">Semua Pelanggan</SelectItem>
+        <SelectItem value="__all__">Semua Pelanggan</SelectItem>
         {customers.map((customer) => (
           <SelectItem key={customer.id} value={customer.id}>
             {customer.nomorPelanggan} - {customer.nama}
