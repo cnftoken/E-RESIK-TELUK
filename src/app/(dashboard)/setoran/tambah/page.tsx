@@ -44,70 +44,66 @@ export default async function SetoranTambahPage(
   interface OpenPayment {
     id: string;
     nomorPembayaran: string;
+    nomorPelanggan: string;
+    pelangganNama: string;
     nominal: bigint;
     metode: string;
     dicatatPada: Date;
   }
 
-  let openPayments: OpenPayment[] = [];
   const selectedPeriode = getCurrentPeriod();
   const todayWIB = formatWIB(new Date(), 'yyyy-MM-dd');
   const dayStart = fromZonedTime(`${todayWIB}T00:00:00`, 'Asia/Jakarta');
   const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
 
-  if (pelangganIdParam) {
-    const pelangganResult = await db
-      .select({ id: pelanggan.id })
-      .from(pelanggan)
-      .where(eq(pelanggan.id, pelangganIdParam))
-      .limit(1);
+  const paymentConditions = [
+    eq(pembayaran.dicatatOleh, session.user.id),
+    eq(pembayaran.metode, PembayaranMetode.TUNAI),
+    isNull(pembayaran.dibatalkanPada),
+    gte(pembayaran.dicatatPada, dayStart),
+    lt(pembayaran.dicatatPada, nextDayStart),
+    ...(pelangganIdParam ? [eq(pembayaran.pelangganId, pelangganIdParam)] : []),
+  ];
 
-    if (pelangganResult.length > 0) {
-      const paymentResult = await db
-        .select({
-          id: pembayaran.id,
-          nomorPembayaran: pembayaran.nomorPembayaran,
-          nominal: pembayaran.nominal,
-          metode: pembayaran.metode,
-          dicatatPada: pembayaran.dicatatPada,
-        })
-        .from(pembayaran)
-        .where(
-          and(
-            eq(pembayaran.pelangganId, pelangganIdParam),
-            eq(pembayaran.dicatatOleh, session.user.id),
-            eq(pembayaran.metode, PembayaranMetode.TUNAI),
-            isNull(pembayaran.dibatalkanPada),
-            gte(pembayaran.dicatatPada, dayStart),
-            lt(pembayaran.dicatatPada, nextDayStart)
-          )
-        )
-        .orderBy(pembayaran.dicatatPada);
+  const paymentResult = await db
+    .select({
+      id: pembayaran.id,
+      nomorPembayaran: pembayaran.nomorPembayaran,
+      nomorPelanggan: pelanggan.nomorPelanggan,
+      pelangganNama: pelanggan.nama,
+      nominal: pembayaran.nominal,
+      metode: pembayaran.metode,
+      dicatatPada: pembayaran.dicatatPada,
+    })
+    .from(pembayaran)
+    .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+    .where(and(...paymentConditions))
+    .orderBy(pembayaran.dicatatPada);
 
-      const paymentWithSetoran = await db
-        .select({
-          pembayaranId: pembayaran.id,
-          setoranDetailId: setoranDetail.id,
-        })
-        .from(pembayaran)
-        .leftJoin(setoranDetail, eq(pembayaran.id, setoranDetail.pembayaranId))
-        .where(eq(pembayaran.pelangganId, pelangganIdParam));
+  const paymentWithSetoran = await db
+    .select({
+      pembayaranId: pembayaran.id,
+      setoranDetailId: setoranDetail.id,
+    })
+    .from(pembayaran)
+    .leftJoin(setoranDetail, eq(pembayaran.id, setoranDetail.pembayaranId))
+    .where(and(...paymentConditions));
 
-      const setoranDetailIds = new Set(
-        paymentWithSetoran.filter((p) => p.setoranDetailId).map((p) => p.pembayaranId)
-      );
+  const setoranDetailIds = new Set(
+    paymentWithSetoran.filter((payment) => payment.setoranDetailId).map((payment) => payment.pembayaranId)
+  );
 
-      openPayments = paymentResult
-        .filter((p) => !setoranDetailIds.has(p.id))
-        .map((p) => ({
-          id: p.id,
-          nomorPembayaran: p.nomorPembayaran,
-          nominal: p.nominal,
-          metode: p.metode,
-          dicatatPada: p.dicatatPada,
-        }));
-    }
-  }
+  const openPayments: OpenPayment[] = paymentResult
+    .filter((payment) => !setoranDetailIds.has(payment.id))
+    .map((payment) => ({
+      id: payment.id,
+      nomorPembayaran: payment.nomorPembayaran,
+      nomorPelanggan: payment.nomorPelanggan,
+      pelangganNama: payment.pelangganNama,
+      nominal: payment.nominal,
+      metode: payment.metode,
+      dicatatPada: payment.dicatatPada,
+    }));
 
   const nextNomorUrutResult = await db
     .select({ lastNumber: nomorUrut.lastNumber })
@@ -235,8 +231,8 @@ export default async function SetoranTambahPage(
             {openPayments.length === 0 ? (
               <div className="py-8 text-center text-muted-foreground">
                 {pelangganIdParam
-                  ? 'Tidak ada pembayaran tunai aktif yang belum disetor untuk pelanggan ini.'
-                  : 'Pilih pelanggan terlebih dahulu untuk melihat pembayaran yang tersedia.'}
+                  ? 'Tidak ada pembayaran tunai aktif hari ini yang belum disetor untuk pelanggan ini.'
+                  : 'Tidak ada pembayaran tunai aktif hari ini yang belum disetor.'}
               </div>
             ) : (
               <div className="max-h-96 space-y-2 overflow-y-auto">
@@ -254,6 +250,9 @@ export default async function SetoranTambahPage(
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{payment.nomorPembayaran}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {payment.nomorPelanggan} - {payment.pelangganNama}
+                      </p>
                       <p className="text-sm text-muted-foreground">
                         {formatWIB(payment.dicatatPada)} • {formatRupiah(payment.nominal)} •{' '}
                         {payment.metode}
