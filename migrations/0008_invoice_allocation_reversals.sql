@@ -1,7 +1,7 @@
 -- Preserve pre-ledger paid balances and enforce invoice balance against immutable allocation history.
 CREATE TABLE public.tagihan_saldo_historis (
   tagihan_id uuid PRIMARY KEY REFERENCES public.tagihan(id) ON DELETE RESTRICT,
-  saldo_dibayar bigint NOT NULL CHECK (saldo_dibayar >= 0),
+  saldo_dibayar bigint NOT NULL CONSTRAINT tagihan_saldo_historis_nonnegative CHECK (saldo_dibayar >= 0),
   captured_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -15,10 +15,11 @@ CREATE TABLE public.pembayaran_alokasi_reversal (
     REFERENCES public.pembayaran_alokasi(id) ON DELETE RESTRICT,
   pembayaran_id uuid NOT NULL REFERENCES public.pembayaran(id) ON DELETE RESTRICT,
   tagihan_id uuid NOT NULL REFERENCES public.tagihan(id) ON DELETE RESTRICT,
-  nominal bigint NOT NULL CHECK (nominal > 0),
+  nominal bigint NOT NULL CONSTRAINT pembayaran_alokasi_reversal_nominal_positive CHECK (nominal > 0),
   alasan text NOT NULL,
-  dibatalkan_oleh uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
+  dibatalkan_oleh uuid NOT NULL REFERENCES public.users(id) ON DELETE RESTRICT,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT pembayaran_alokasi_reversal_reason_check CHECK (length(trim(alasan)) >= 5)
 );
 
 CREATE INDEX pembayaran_alokasi_reversal_tagihan_idx
@@ -55,12 +56,12 @@ CREATE TRIGGER pembayaran_alokasi_reversal_validate
   FOR EACH ROW
   EXECUTE FUNCTION public.validate_payment_allocation_reversal();
 
-CREATE OR REPLACE FUNCTION public.reject_allocation_reversal_mutation()
+CREATE OR REPLACE FUNCTION public.reject_financial_history_mutation()
 RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  RAISE EXCEPTION 'pembayaran_alokasi_reversal is append-only'
+  RAISE EXCEPTION 'financial history is append-only'
     USING ERRCODE = 'P0001';
 END;
 $$;
@@ -68,12 +69,84 @@ $$;
 CREATE TRIGGER pembayaran_alokasi_reversal_append_only
   BEFORE UPDATE OR DELETE ON public.pembayaran_alokasi_reversal
   FOR EACH ROW
-  EXECUTE FUNCTION public.reject_allocation_reversal_mutation();
+  EXECUTE FUNCTION public.reject_financial_history_mutation();
 
 CREATE TRIGGER tagihan_saldo_historis_append_only
   BEFORE UPDATE OR DELETE ON public.tagihan_saldo_historis
   FOR EACH ROW
-  EXECUTE FUNCTION public.reject_allocation_reversal_mutation();
+  EXECUTE FUNCTION public.reject_financial_history_mutation();
+
+CREATE TRIGGER tagihan_saldo_historis_no_insert
+  BEFORE INSERT ON public.tagihan_saldo_historis
+  FOR EACH ROW
+  EXECUTE FUNCTION public.reject_financial_history_mutation();
+
+CREATE OR REPLACE FUNCTION public.assert_payment_reversal_state()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  target_payment_id uuid;
+  target_status status_pembayaran;
+  allocation_count bigint;
+  reversal_count bigint;
+BEGIN
+  IF TG_TABLE_NAME = 'pembayaran' THEN
+    target_payment_id := NEW.id;
+  ELSE
+    target_payment_id := NEW.pembayaran_id;
+  END IF;
+
+  SELECT status INTO target_status
+    FROM public.pembayaran
+   WHERE id = target_payment_id;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+
+  SELECT count(*) INTO allocation_count
+    FROM public.pembayaran_alokasi
+   WHERE pembayaran_id = target_payment_id;
+  SELECT count(*) INTO reversal_count
+    FROM public.pembayaran_alokasi_reversal
+   WHERE pembayaran_id = target_payment_id;
+
+  IF target_status = 'aktif' AND reversal_count > 0 THEN
+    RAISE EXCEPTION 'active payment cannot have allocation reversals'
+      USING ERRCODE = '23514';
+  END IF;
+
+  IF target_status = 'dibatalkan' THEN
+    IF EXISTS (
+      SELECT 1 FROM public.pembayaran_rekonsiliasi
+       WHERE pembayaran_id = target_payment_id AND status = 'perlu_rekonsiliasi'
+    ) OR EXISTS (
+      SELECT 1 FROM public.setoran_pembayaran
+       WHERE pembayaran_id = target_payment_id
+    ) THEN
+      RAISE EXCEPTION 'legacy or deposited payment cannot be cancelled directly'
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF allocation_count <> reversal_count THEN
+      RAISE EXCEPTION 'cancelled payment must reverse every allocation'
+        USING ERRCODE = '23514';
+    END IF;
+  END IF;
+
+  RETURN NULL;
+END;
+$$;
+
+CREATE CONSTRAINT TRIGGER pembayaran_reversal_state_check
+  AFTER UPDATE ON public.pembayaran
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW
+  EXECUTE FUNCTION public.assert_payment_reversal_state();
+
+CREATE CONSTRAINT TRIGGER pembayaran_alokasi_reversal_state_check
+  AFTER INSERT ON public.pembayaran_alokasi_reversal
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW
+  EXECUTE FUNCTION public.assert_payment_reversal_state();
 
 CREATE OR REPLACE FUNCTION public.assert_invoice_payment_balance()
 RETURNS trigger
@@ -99,7 +172,7 @@ BEGIN
     RETURN NULL;
   END IF;
 
-  SELECT COALESCE(saldo_dibayar, 0)
+  SELECT saldo_dibayar
     INTO historical_paid
     FROM public.tagihan_saldo_historis
    WHERE tagihan_id = target_invoice_id;
