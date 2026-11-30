@@ -30,6 +30,7 @@ or use `db:push` to force a schema change on production data.
 - `0006` prevents mutation of financial payment fields and allocations, and defers a database constraint that requires allocations plus net credit to equal the received payment amount.
 - `0007` enforces at most one unsubmitted daily cash deposit per officer using the WIB calendar date. It refuses to proceed if duplicate active deposits already exist; reconcile those records instead of deleting them.
 - `0008` snapshots pre-ledger invoice balances and enforces `dibayar = historical balance + allocations - reversals`. Payment allocation reversals are immutable, must exactly match their original allocation, and every cancelled payment must reverse all allocations. Legacy payments remain blocked until reconciled.
+- `0009` converts the legacy `belum_bayar` status to PRD `terbit` and adds the `draft` lifecycle state. The unused legacy enum value is removed by replacing the enum type, not merely appended.
 
 ## Run
 
