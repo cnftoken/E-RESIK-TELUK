@@ -95,6 +95,18 @@ export async function generateTagihan(formData: FormData) {
         };
       }
 
+      const [sequence] = await tx
+        .insert(nomorUrut)
+        .values({ prefix: 'TGN', periode, lastNumber: toCreate.length })
+        .onConflictDoUpdate({
+          target: [nomorUrut.prefix, nomorUrut.periode],
+          set: { lastNumber: sql`${nomorUrut.lastNumber} + ${toCreate.length}` },
+        })
+        .returning({ lastNumber: nomorUrut.lastNumber });
+      if (!sequence) throw new Error('Nomor tagihan tidak dapat dibuat.');
+      const firstNumber = sequence.lastNumber - toCreate.length + 1;
+      let lastNumber = firstNumber - 1;
+
       const tagihanValues = toCreate.map((p) => {
         lastNumber += 1;
         const nomorTagihan = `TGN-${periode.replace('-', '')}-${String(lastNumber).padStart(6, '0')}`;
@@ -211,18 +223,6 @@ export async function generateTagihan(formData: FormData) {
           }
         }
       }
-
-      const [sequence] = await tx
-        .insert(nomorUrut)
-        .values({ prefix: 'TGN', periode, lastNumber: toCreate.length })
-        .onConflictDoUpdate({
-          target: [nomorUrut.prefix, nomorUrut.periode],
-          set: { lastNumber: sql`${nomorUrut.lastNumber} + ${toCreate.length}` },
-        })
-        .returning({ lastNumber: nomorUrut.lastNumber });
-      if (!sequence) throw new Error('Nomor tagihan tidak dapat dibuat.');
-      const firstNumber = sequence.lastNumber - toCreate.length + 1;
-      let lastNumber = firstNumber - 1;
 
       await tx.insert(auditLog).values({
         userId: session.user.id,
