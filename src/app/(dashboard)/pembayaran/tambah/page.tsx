@@ -8,6 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { db } from '@/db';
 import { pelanggan, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
@@ -143,7 +150,7 @@ export default async function PembayaranTambahPage(
                     <SelectItem value="tunai">Tunai</SelectItem>
                     <SelectItem value="transfer">Transfer</SelectItem>
                     <SelectItem value="qris">QRIS</SelectItem>
-                  <SelectItem value="ewallet">E-wallet</SelectItem>
+                    <SelectItem value="ewallet">E-wallet</SelectItem>
                     <SelectItem value="lainnya">Lainnya</SelectItem>
                   </SelectContent>
                 </Select>
@@ -174,7 +181,6 @@ export default async function PembayaranTambahPage(
                 <Button
                   type="submit"
                   className="btn-primary w-full"
-                  
                 >
                   <Calculator className="mr-2 size-4" />
                   Simpan Pembayaran (FIFO + Kredit)
