@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { db } from '@/db';
-import { pelanggan, pembayaran, nomorUrut, setoranDetail } from '@/db/schema';
+import { pelanggan, pembayaran, nomorUrut, setoranPembayaran } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import {
   PembayaranMetode,
@@ -86,20 +86,20 @@ export default async function SetoranTambahPage(
   const paymentWithSetoran = await db
     .select({
       pembayaranId: pembayaran.id,
-      setoranDetailId: setoranDetail.id,
+      setoranPembayaranId: setoranPembayaran.id,
     })
     .from(pembayaran)
-    .leftJoin(setoranDetail, eq(pembayaran.id, setoranDetail.pembayaranId))
+    .leftJoin(setoranPembayaran, eq(pembayaran.id, setoranPembayaran.pembayaranId))
     .where(and(...paymentConditions));
 
-  const setoranDetailIds = new Set(
+  const setoranPembayaranIds = new Set(
     paymentWithSetoran
-      .filter((payment) => payment.setoranDetailId)
+      .filter((payment) => payment.setoranPembayaranId)
       .map((payment) => payment.pembayaranId)
   );
 
   const openPayments: OpenPayment[] = paymentResult
-    .filter((payment) => !setoranDetailIds.has(payment.id))
+    .filter((payment) => !setoranPembayaranIds.has(payment.id))
     .map((payment) => ({
       id: payment.id,
       nomorPembayaran: payment.nomorPembayaran,
