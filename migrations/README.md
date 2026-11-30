@@ -6,8 +6,7 @@ Migration files in this directory are applied in lexical order by `pnpm db:migra
 
 `0000_initial_schema.sql` creates the complete application schema from
 `src/db/schema/index.ts` and enum values from `src/lib/domain/index.ts`.
-It includes Better Auth tables (`users`, `sessions`, `accounts`, `verifications`)
-and setoran reconciliation fields.
+It creates the original application tables and Better Auth tables (`users`, `sessions`, `accounts`, `verifications`). Later migrations add reconciliation, constraints, normalized payment allocations, customer credit ledger, payment status/methods, and database-enforced financial invariants.
 
 ## Safety behavior
 
@@ -22,6 +21,13 @@ The migration runner:
 That refusal is intentional. The legacy bootstrap schema differed from the current Drizzle schema (enum values, table columns, and Better Auth accounts/verifications), so the obsolete bootstrap script has been removed. No seed command is exposed until a reviewed, non-destructive seed satisfies PRD invariants I-1 through I-7. Existing Neon databases must be inspected and assigned
 a reviewed baseline/upgrade plan before running migrations. Do not drop tables
 or use `db:push` to force a schema change on production data.
+
+## Payment ledger migration notes
+
+- `0004` creates `pembayaran_alokasi`, append-only `kredit_ledger`, `setoran_pembayaran`, and a reconciliation queue for legacy payments.
+- Historical allocations are deliberately not inferred from the old `pembayaran.tagihan_id`: the previous application updated multiple invoice balances without persisting the split. Legacy payments are flagged for manual reconciliation, and their cancellation is blocked.
+- `0005` adds PRD payment methods and explicit active/cancelled status.
+- `0006` prevents mutation of financial payment fields and allocations, and defers a database constraint that requires allocations plus net credit to equal the received payment amount.
 
 ## Run
 
