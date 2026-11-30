@@ -1,13 +1,13 @@
 'use server';
 
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and, sql, inArray, isNotNull, or } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { pelanggan, tarif, tagihan, nomorUrut, auditLog } from '@/db/schema';
+import { pelanggan, tarif, tagihan, nomorUrut, auditLog, kreditLedger, pembayaran, pembayaranAlokasi } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TagihanStatus, PelangganStatus } from '@/lib/domain';
+import { TagihanStatus, PelangganStatus, StatusPembayaran, TarifStatus } from '@/lib/domain';
 
 const generateTagihanSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
@@ -57,7 +57,7 @@ export async function generateTagihan(formData: FormData) {
         .innerJoin(
           tarif,
           and(
-            eq(tarif.status, 'DISETUJUI'),
+            eq(tarif.status, TarifStatus.DISETUJUI),
             eq(tarif.kategoriId, pelanggan.kategoriId),
             sql`${tarif.berlakuMulai} <= ${new Date(periode + '-01')}`,
             sql`(${tarif.berlakuSampai} IS NULL OR ${tarif.berlakuSampai} >= ${new Date(periode + '-01')})`
@@ -67,6 +67,16 @@ export async function generateTagihan(formData: FormData) {
 
       if (pelangganWithTarif.length === 0) {
         return { created: 0, skipped: 0, message: 'Tidak ada pelanggan yang memenuhi kriteria' };
+      }
+
+      const customerIds = [...new Set(pelangganWithTarif.map((item) => item.pelangganId))].sort();
+      if (customerIds.length > 0) {
+        await tx
+          .select({ id: pelanggan.id })
+          .from(pelanggan)
+          .where(inArray(pelanggan.id, customerIds))
+          .orderBy(pelanggan.id)
+          .for('update');
       }
 
       const existingTagihan = await tx
@@ -84,14 +94,6 @@ export async function generateTagihan(formData: FormData) {
           message: 'Semua tagihan sudah ada untuk periode ini',
         };
       }
-
-      const nomorUrutResult = await tx
-        .select({ lastNumber: nomorUrut.lastNumber })
-        .from(nomorUrut)
-        .where(and(eq(nomorUrut.prefix, 'TGN'), eq(nomorUrut.periode, periode)))
-        .limit(1);
-
-      let lastNumber = nomorUrutResult[0]?.lastNumber ?? 0;
 
       const tagihanValues = toCreate.map((p) => {
         lastNumber += 1;
@@ -111,17 +113,116 @@ export async function generateTagihan(formData: FormData) {
 
       await tx.insert(tagihan).values(tagihanValues);
 
-      await tx
+      for (const customerId of customerIds) {
+        const creditEntries = await tx
+          .select({
+            pembayaranId: kreditLedger.pembayaranId,
+            mutasi: kreditLedger.mutasi,
+          })
+          .from(kreditLedger)
+          .innerJoin(pembayaran, eq(kreditLedger.pembayaranId, pembayaran.id))
+          .where(
+            and(
+              eq(kreditLedger.pelangganId, customerId),
+              eq(pembayaran.status, StatusPembayaran.AKTIF),
+              isNotNull(kreditLedger.pembayaranId)
+            )
+          )
+          .orderBy(kreditLedger.createdAt, kreditLedger.id)
+          .for('update');
+
+        const creditByPayment = new Map<string, bigint>();
+        for (const entry of creditEntries) {
+          if (!entry.pembayaranId) continue;
+          creditByPayment.set(
+            entry.pembayaranId,
+            (creditByPayment.get(entry.pembayaranId) ?? 0n) + entry.mutasi
+          );
+        }
+
+        if (![...creditByPayment.values()].some((balance) => balance > 0n)) continue;
+
+        const openInvoices = await tx
+          .select({
+            id: tagihan.id,
+            nominal: tagihan.nominal,
+            dibayar: tagihan.dibayar,
+          })
+          .from(tagihan)
+          .where(
+            and(
+              eq(tagihan.pelangganId, customerId),
+              or(
+                eq(tagihan.status, TagihanStatus.BELUM_BAYAR),
+                eq(tagihan.status, TagihanStatus.SEBAGIAN)
+              )
+            )
+          )
+          .orderBy(tagihan.jatuhTempo, tagihan.periode)
+          .for('update');
+
+        for (const invoice of openInvoices) {
+          let outstanding = invoice.nominal - invoice.dibayar;
+          if (outstanding <= 0n) continue;
+          let paid = invoice.dibayar;
+          const allocationRows: Array<{ pembayaranId: string; tagihanId: string; nominal: bigint }> = [];
+          const ledgerRows: Array<{
+            pelangganId: string;
+            pembayaranId: string;
+            tipe: 'pemakaian';
+            mutasi: bigint;
+            idempotencyKey: string;
+            catatan: string;
+          }> = [];
+
+          for (const [sourcePaymentId, availableCredit] of creditByPayment) {
+            if (outstanding === 0n) break;
+            if (availableCredit <= 0n) continue;
+            const used = availableCredit < outstanding ? availableCredit : outstanding;
+            allocationRows.push({
+              pembayaranId: sourcePaymentId,
+              tagihanId: invoice.id,
+              nominal: used,
+            });
+            ledgerRows.push({
+              pelangganId: customerId,
+              pembayaranId: sourcePaymentId,
+              tipe: 'pemakaian',
+              mutasi: -used,
+              idempotencyKey: `kredit-pakai:${sourcePaymentId}:${invoice.id}`,
+              catatan: `Kredit otomatis FIFO untuk tagihan ${invoice.id}.`,
+            });
+            creditByPayment.set(sourcePaymentId, availableCredit - used);
+            outstanding -= used;
+            paid += used;
+          }
+
+          if (allocationRows.length > 0) {
+            await tx.insert(pembayaranAlokasi).values(allocationRows);
+            await tx.insert(kreditLedger).values(ledgerRows);
+            await tx
+              .update(tagihan)
+              .set({
+                dibayar: paid,
+                status: paid >= invoice.nominal ? TagihanStatus.LUNAS : TagihanStatus.SEBAGIAN,
+                updatedAt: new Date(),
+              })
+              .where(eq(tagihan.id, invoice.id));
+          }
+        }
+      }
+
+      const [sequence] = await tx
         .insert(nomorUrut)
-        .values({
-          prefix: 'TGN',
-          periode,
-          lastNumber,
-        })
+        .values({ prefix: 'TGN', periode, lastNumber: toCreate.length })
         .onConflictDoUpdate({
           target: [nomorUrut.prefix, nomorUrut.periode],
-          set: { lastNumber },
-        });
+          set: { lastNumber: sql`${nomorUrut.lastNumber} + ${toCreate.length}` },
+        })
+        .returning({ lastNumber: nomorUrut.lastNumber });
+      if (!sequence) throw new Error('Nomor tagihan tidak dapat dibuat.');
+      const firstNumber = sequence.lastNumber - toCreate.length + 1;
+      let lastNumber = firstNumber - 1;
 
       await tx.insert(auditLog).values({
         userId: session.user.id,
