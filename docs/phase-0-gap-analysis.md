@@ -123,16 +123,6 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 
 
 
-### F0-06: quality gates dan dokumentasi (parsial)
-
-- [x] Tambahkan runbook setup Neon, deployment Vercel, pemulihan data, dan rotasi kunci. Runbook rotasi kunci menetapkan larangan mengganti kunci sampai dukungan keyring multi-versi dan backfill tersedia.
-- [x] Sinkronkan README, `.env.example`, dan dokumentasi migrasi dengan jalur implementasi aktif.
-- [x] Hapus layanan pgAdmin lokal yang tidak diperlukan dan memiliki kredensial default lemah.
-- [x] Perketat pemindai konsistensi: hilangkan pengecualian halaman aplikasi yang menyembunyikan pemeriksaan placeholder dan hapus daftar pengecualian cron/seed yang sudah dihapus.
-- [x] Tambahkan konfigurasi Dependabot untuk pembaruan dependency dan GitHub Actions mingguan.
-- [ ] Jalankan quality gates dan verifikasi seluruh runbook pada lingkungan dengan pnpm dan Docker.
-- [ ] Lengkapi backup logis offsite mingguan dan uji restore untuk memenuhi NFR-07.
-
 ### F0-05: kontrak Vercel (parsial)
 
 - [x] Tambahkan region `sin1` pada `vercel.json`.
@@ -142,4 +132,14 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 - [ ] Tambahkan schedule cron hanya setelah setiap job memiliki implementasi idempoten dan test integrasi.
 - [ ] Selaraskan build command ke migrasi lalu build setelah baseline database aman dan jalur migrasi teruji. Build command belum diubah agar preview deployment tidak menjalankan migrasi database eksternal sebelum pemeriksaan schema selesai.
 - [ ] Jalankan `pnpm check:vercel`; saat ini pemeriksaan diperkirakan gagal pada konfigurasi yang belum lengkap dan belum dieksekusi.
+
+### F0-06: quality gates dan dokumentasi (parsial)
+
+- [x] Tambahkan runbook setup Neon, deployment Vercel, pemulihan data, dan rotasi kunci. Runbook rotasi kunci menetapkan larangan mengganti kunci sampai dukungan keyring multi-versi dan backfill tersedia.
+- [x] Sinkronkan README, `.env.example`, dan dokumentasi migrasi dengan jalur implementasi aktif.
+- [x] Hapus layanan pgAdmin lokal yang tidak diperlukan dan memiliki kredensial default lemah.
+- [x] Perketat pemindai konsistensi: hilangkan pengecualian halaman aplikasi yang menyembunyikan pemeriksaan placeholder dan hapus daftar pengecualian cron/seed yang sudah dihapus.
+- [x] Tambahkan konfigurasi Dependabot untuk pembaruan dependency dan GitHub Actions mingguan.
+- [ ] Jalankan quality gates dan verifikasi seluruh runbook pada lingkungan dengan pnpm dan Docker.
+- [ ] Lengkapi backup logis offsite mingguan dan uji restore untuk memenuhi NFR-07.
 
