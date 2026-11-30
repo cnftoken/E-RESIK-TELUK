@@ -68,6 +68,7 @@ const expectedConstraints = [
   'kredit_ledger_tipe_check',
   'kredit_ledger_mutasi_nonzero',
   'pembayaran_rekonsiliasi_completion_check',
+  'setoran_pembayaran_pembayaran_id_key',
 ];
 
 const expectedIndexes = [
@@ -412,7 +413,11 @@ async function verifyMigration(connectionString: string): Promise<void> {
        WHERE conrelid IN (
          'public.tagihan'::regclass,
          'public.pembayaran'::regclass,
-         'public.setoran'::regclass
+         'public.setoran'::regclass,
+         'public.pembayaran_alokasi'::regclass,
+         'public.kredit_ledger'::regclass,
+         'public.setoran_pembayaran'::regclass,
+         'public.pembayaran_rekonsiliasi'::regclass
        )`
     );
     const actualConstraints = new Set(constraintResult.rows.map((row) => row.conname));
