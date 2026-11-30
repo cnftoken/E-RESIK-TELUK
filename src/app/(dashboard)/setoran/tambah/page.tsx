@@ -93,7 +93,9 @@ export default async function SetoranTambahPage(
     .where(and(...paymentConditions));
 
   const setoranDetailIds = new Set(
-    paymentWithSetoran.filter((payment) => payment.setoranDetailId).map((payment) => payment.pembayaranId)
+    paymentWithSetoran
+      .filter((payment) => payment.setoranDetailId)
+      .map((payment) => payment.pembayaranId)
   );
 
   const openPayments: OpenPayment[] = paymentResult
