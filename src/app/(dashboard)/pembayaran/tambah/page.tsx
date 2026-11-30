@@ -133,7 +133,8 @@ export default async function PembayaranTambahPage(
                   type="number"
                   required
                   min="1"
-                  step="1000"
+                  step="1"
+                  max={Number.MAX_SAFE_INTEGER}
                   placeholder="Contoh: 50000"
                   inputMode="numeric"
                   className="font-mono text-lg"
