@@ -306,7 +306,7 @@ export const pembayaran = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     nomorPembayaran: varchar('nomor_pembayaran', { length: 30 }).notNull().unique(),
-    tagihanId: uuid('tagihan_id').notNull(),
+    tagihanId: uuid('tagihan_id'),
     pelangganId: uuid('pelanggan_id').notNull(),
     nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
     metode: pembayaranMetodeEnum('metode').notNull().default(PembayaranMetode.TUNAI),
