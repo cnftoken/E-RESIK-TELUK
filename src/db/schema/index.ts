@@ -20,6 +20,7 @@ import {
   TarifStatus,
   TagihanStatus,
   PembayaranMetode,
+  StatusPembayaran,
   TunggakanStatus,
   SetoranStatus,
   BukuKasStatus,
@@ -45,6 +46,10 @@ export const tagihanStatusEnum = pgEnum(
 export const pembayaranMetodeEnum = pgEnum(
   'pembayaran_metode',
   Object.values(PembayaranMetode) as [string, ...string[]]
+);
+export const statusPembayaranEnum = pgEnum(
+  'status_pembayaran',
+  Object.values(StatusPembayaran) as [string, ...string[]]
 );
 export const tunggakanStatusEnum = pgEnum(
   'tunggakan_status',
@@ -310,6 +315,7 @@ export const pembayaran = pgTable(
     pelangganId: uuid('pelanggan_id').notNull(),
     nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
     metode: pembayaranMetodeEnum('metode').notNull().default(PembayaranMetode.TUNAI),
+    status: statusPembayaranEnum('status').notNull().default(StatusPembayaran.AKTIF),
     referensi: varchar('referensi', { length: 100 }),
     idempotencyKey: varchar('idempotency_key', { length: 100 }).notNull().unique(),
     dicatatOleh: uuid('dicatat_oleh').notNull(),
