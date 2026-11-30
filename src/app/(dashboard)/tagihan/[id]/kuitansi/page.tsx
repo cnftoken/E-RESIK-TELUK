@@ -1,15 +1,15 @@
 import { eq, and, desc, isNull, or, sql } from 'drizzle-orm';
-import { ArrowLeft, Printer, Download } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 
-import { Button } from '@/components/ui/button';
 import { db } from '@/db';
 import { tagihan, pelanggan, tarif, wilayah, users, settings, pembayaran, pembayaranAlokasi } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { decryptNIK } from '@/lib/crypto';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { PrintButton } from '@/components/print/print-button';
 
 interface TagihanKuitansiPageProps {
   params: Promise<{ id: string }>;
@@ -122,28 +122,15 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
   `;
 
   return (
-    <html lang="id">
-      <head>
-        <title>Kuitansi {t.nomorTagihan}</title>
-        <style>{printStyles}</style>
-      </head>
-      <body>
+    <div lang="id">
+      <style>{printStyles}</style>
         <div className="mx-auto max-w-2xl space-y-6 p-6 md:p-8">
           <div className="no-print mb-6 flex items-center justify-between">
             <Link href={`/tagihan/${t.id}`} className="btn btn-ghost">
               <ArrowLeft className="mr-1 size-4" />
               Kembali
             </Link>
-            <div className="flex gap-2">
-              <Button onClick={() => window.print()} variant="outline" className="no-print">
-                <Printer className="mr-2 size-4" />
-                Cetak
-              </Button>
-              <Link href={`/tagihan/${t.id}/kuitansi/pdf`} className="btn btn-primary no-print">
-                <Download className="mr-2 size-4" />
-                PDF
-              </Link>
-            </div>
+            <PrintButton />
           </div>
 
           <div className="border-b-2 border-gray-800 pb-6 text-center">
@@ -292,7 +279,6 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
             <p>Dicetak pada: {formatWIB(new Date(), 'dd MMMM yyyy HH:mm')} WIB</p>
           </div>
         </div>
-      </body>
-    </html>
+    </div>
   );
 }
