@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import {
+  areSetoranPaymentsConsistent,
   hasValidDiscrepancyReason,
   reconcileSetoran,
 } from '@/server/services/setoran-reconciliation';
@@ -40,6 +41,36 @@ describe('setoran reconciliation', () => {
 
     expect(result.selisih).toBe(10000n);
     expect(result.verifiedStatus).toBe(SetoranStatus.SELISIH);
+  });
+
+  it('accepts only matching, active cash payments owned by the depositing officer', () => {
+    const validPayment = {
+      detailNominal: 50000n,
+      paymentNominal: 50000n,
+      metode: 'tunai',
+      dibatalkanPada: null,
+      dicatatOleh: 'officer-1',
+    };
+
+    expect(areSetoranPaymentsConsistent(50000n, 'officer-1', [validPayment])).toBe(true);
+    expect(areSetoranPaymentsConsistent(50000n, 'officer-2', [validPayment])).toBe(false);
+    expect(
+      areSetoranPaymentsConsistent(50000n, 'officer-1', [
+        { ...validPayment, metode: 'transfer' },
+      ])
+    ).toBe(false);
+    expect(
+      areSetoranPaymentsConsistent(50000n, 'officer-1', [
+        { ...validPayment, dibatalkanPada: new Date() },
+      ])
+    ).toBe(false);
+    expect(
+      areSetoranPaymentsConsistent(50000n, 'officer-1', [
+        { ...validPayment, paymentNominal: 40000n },
+      ])
+    ).toBe(false);
+    expect(areSetoranPaymentsConsistent(50000n, 'officer-1', [])).toBe(false);
+    expect(areSetoranPaymentsConsistent(60000n, 'officer-1', [validPayment])).toBe(false);
   });
 
   it('rejects negative amounts', () => {
