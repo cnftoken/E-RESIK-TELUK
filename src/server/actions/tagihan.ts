@@ -18,7 +18,7 @@ const generateTagihanSchema = z.object({
 
 export async function generateTagihan(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
