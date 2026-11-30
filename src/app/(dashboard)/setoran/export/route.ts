@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   if (status && Object.values(SetoranStatus).includes(status as SetoranStatus)) {
     conditions.push(eq(setoran.status, status as SetoranStatus));
   }
-  if (/^\\d{4}-\\d{2}$/.test(periode)) {
+  if (/^\d{4}-\d{2}$/.test(periode)) {
     conditions.push(eq(setoran.periode, periode));
   }
   if (session.user.role === 'PETUGAS') {
