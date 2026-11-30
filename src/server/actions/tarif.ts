@@ -8,7 +8,8 @@ import { z } from 'zod';
 import { db } from '@/db';
 import { tarif, kategori, nomorUrut } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TarifStatus } from '@/lib/domain';
+import { Permission, TarifStatus } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
 const createTarifSchema = z.object({
@@ -36,7 +37,7 @@ const rejectTarifSchema = z.object({
 
 export async function createTarif(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TARIFF_USUL)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -124,7 +125,7 @@ export async function createTarif(formData: FormData) {
 
 export async function updateTarif(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TARIFF_USUL)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -215,7 +216,7 @@ export async function updateTarif(id: string, formData: FormData) {
 
 export async function approveTarif(id: string) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TARIFF_SETUJUI)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -262,7 +263,7 @@ export async function approveTarif(id: string) {
 
 export async function rejectTarif(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TARIFF_SETUJUI)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -319,7 +320,7 @@ export async function rejectTarif(id: string, formData: FormData) {
 
 export async function submitForApproval(id: string) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TARIFF_USUL)) {
     return { error: 'Tidak berhak mengakses' };
   }
 

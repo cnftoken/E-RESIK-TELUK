@@ -8,7 +8,8 @@ import { z } from 'zod';
 import { db } from '@/db';
 import { bukuKas, kasTransaksi, setoran, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { BukuKasStatus } from '@/lib/domain';
+import { BukuKasStatus, Permission } from '@/lib/domain';
+import { userHasAnyPermission, userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
 const createBukuKasSchema = z.object({
@@ -19,7 +20,7 @@ const createBukuKasSchema = z.object({
 
 export async function createBukuKas(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.KAS_TULIS)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -91,7 +92,7 @@ export async function createBukuKas(formData: FormData) {
 
 export async function closeBukuKas(id: string, _formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.PERIODE_TUTUP)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -179,7 +180,7 @@ export async function closeBukuKas(id: string, _formData: FormData) {
 
 export async function reopenBukuKas(id: string, _formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.PERIODE_BUKA)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -224,7 +225,7 @@ export async function reopenBukuKas(id: string, _formData: FormData) {
 
 export async function addKasTransaksi(bukuKasId: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.KAS_TULIS)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -293,7 +294,14 @@ export async function getBukuKasList(searchParams: {
   status?: string;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (
+    !session?.user ||
+    !userHasAnyPermission(session.user, [
+      Permission.KAS_TULIS,
+      Permission.PERIODE_TUTUP,
+      Permission.PERIODE_BUKA,
+    ])
+  ) {
     return { data: [], total: 0 };
   }
 
@@ -343,7 +351,14 @@ export async function getBukuKasList(searchParams: {
 
 export async function getBukuKasDetail(id: string) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (
+    !session?.user ||
+    !userHasAnyPermission(session.user, [
+      Permission.KAS_TULIS,
+      Permission.PERIODE_TUTUP,
+      Permission.PERIODE_BUKA,
+    ])
+  ) {
     return null;
   }
 

@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { db } from '@/db';
 import { tarif, kategori } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 interface TarifEditPageProps {
   params: Promise<{ id: string }>;
@@ -26,7 +27,7 @@ interface TarifEditPageProps {
 
 export default async function TarifEditPage({ params }: TarifEditPageProps) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 

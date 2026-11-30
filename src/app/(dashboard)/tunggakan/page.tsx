@@ -19,6 +19,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { TunggakanStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -26,7 +27,7 @@ export default async function TunggakanPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 
@@ -47,7 +48,7 @@ export default async function TunggakanPage(
   if (status) {
     conditions.push(eq(tunggakan.status, status as TunggakanStatus));
   }
-  if (session.user.role === 'petugas') {
+  if (isFieldOfficer(session.user)) {
     conditions.push(eq(tunggakan.ditagihOleh, session.user.id));
   }
 

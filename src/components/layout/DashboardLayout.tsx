@@ -32,6 +32,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { cn } from '@/lib/utils';
 
 const navigation = [
@@ -39,60 +40,81 @@ const navigation = [
     name: 'Dashboard',
     href: '/dashboard',
     icon: LayoutDashboard,
-    roles: ['super_admin', 'admin', 'petugas', 'warga'],
+    permission: Permission.DASHBOARD_BACA,
   },
   {
     name: 'Pengguna',
     href: '/pengguna',
     icon: Users,
-    roles: ['super_admin', 'admin'],
+    permission: Permission.PENGGUNA_KELOLA,
   },
   {
     name: 'Pelanggan',
     href: '/pelanggan',
     icon: Users,
-    roles: ['super_admin', 'admin', 'petugas'],
+    permission: Permission.PELANGGAN_BACA,
   },
-  { name: 'Tarif', href: '/tarif', icon: FileText, roles: ['super_admin', 'admin'] },
-  { name: 'Wilayah', href: '/wilayah', icon: MapPin, roles: ['super_admin', 'admin'] },
-  { name: 'Kategori', href: '/kategori', icon: Tag, roles: ['super_admin', 'admin'] },
+  { name: 'Tarif', href: '/tarif', icon: FileText, permission: Permission.TARIFF_USUL },
+  { name: 'Wilayah', href: '/wilayah', icon: MapPin, permission: Permission.WILAYAH_KELOLA },
+  { name: 'Kategori', href: '/kategori', icon: Tag, permission: Permission.WILAYAH_KELOLA },
   {
     name: 'Tagihan',
     href: '/tagihan',
     icon: CreditCard,
-    roles: ['super_admin', 'admin', 'petugas'],
+    permission: Permission.TAGIHAN_GENERATE,
   },
   {
     name: 'Pembayaran',
     href: '/pembayaran',
     icon: CreditCard,
-    roles: ['super_admin', 'admin', 'petugas'],
+    permission: Permission.PEMBAYARAN_CATAT,
   },
   {
     name: 'Tunggakan',
     href: '/tunggakan',
     icon: AlertTriangle,
-    roles: ['super_admin', 'admin', 'petugas'],
+    permission: Permission.TAGIHAN_GENERATE,
   },
   {
     name: 'Setoran',
     href: '/setoran',
     icon: Warehouse,
-    roles: ['super_admin', 'admin', 'petugas'],
+    permission: Permission.SETORAN_AJUHKAN,
   },
-  { name: 'Kas', href: '/kas', icon: BookOpen, roles: ['super_admin', 'admin'] },
-  { name: 'Laporan', href: '/laporan', icon: FileText, roles: ['super_admin', 'admin'] },
+  { name: 'Kas', href: '/kas', icon: BookOpen, permission: Permission.KAS_TULIS },
+  { name: 'Laporan', href: '/laporan', icon: FileText, permission: Permission.LAPORAN_BACA },
   {
     name: 'Keluhan',
     href: '/keluhan',
     icon: Megaphone,
-    roles: ['super_admin', 'admin', 'petugas', 'warga'],
+    permission: Permission.KELUAHAN_PROSES,
+    allowWarga: true,
   },
-  { name: 'Pengangkutan', href: '/pengangkutan', icon: Truck, roles: ['super_admin', 'admin'] },
-  { name: 'Penyuluhan', href: '/penyuluhan', icon: Megaphone, roles: ['super_admin', 'admin'] },
-  { name: 'Pengumuman', href: '/pengumuman', icon: Bell, roles: ['super_admin', 'admin'] },
-  { name: 'Audit', href: '/audit', icon: FileText, roles: ['super_admin', 'admin'] },
-  { name: 'Pengaturan', href: '/settings', icon: Settings, roles: ['super_admin', 'admin'] },
+  {
+    name: 'Pengangkutan',
+    href: '/pengangkutan',
+    icon: Truck,
+    permission: Permission.OPERASIONAL_TULIS,
+  },
+  {
+    name: 'Penyuluhan',
+    href: '/penyuluhan',
+    icon: Megaphone,
+    permission: Permission.PENYULUHAN_TULIS,
+  },
+  {
+    name: 'Pengumuman',
+    href: '/pengumuman',
+    icon: Bell,
+    permission: Permission.PENGUMUMAN_TULIS,
+  },
+  { name: 'Audit', href: '/audit', icon: FileText, permission: Permission.AUDIT_BACA },
+  {
+    name: 'Pengaturan',
+    href: '/settings',
+    icon: Settings,
+    permission: Permission.PENGATURAN_UBAH,
+  },
 ];
 
 interface DashboardLayoutProps {
@@ -108,7 +130,11 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const filteredNav = navigation.filter((item) => item.roles.includes(user.role));
+  const filteredNav = navigation.filter(
+    (item) =>
+      hasPermission(user.role as UserRole, item.permission) ||
+      ('allowWarga' in item && item.allowWarga === true && user.role === UserRole.WARGA)
+  );
 
   return (
     <div className="min-h-screen bg-background">

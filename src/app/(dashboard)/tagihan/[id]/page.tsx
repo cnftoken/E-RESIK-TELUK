@@ -19,6 +19,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus, StatusPembayaran } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
 
 interface TagihanDetailPageProps {
   params: Promise<{ id: string }>;
@@ -73,7 +74,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
 
   const t = tagihanResult[0];
 
-  if (session.user.role === 'petugas') {
+  if (isFieldOfficer(session.user)) {
     const petugasWilayah = await db
       .select({ wilayahId: users.wilayahId })
       .from(users)
@@ -82,7 +83,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
     if (petugasWilayah.length > 0 && petugasWilayah[0].wilayahId !== t.pelangganWilayahId) {
       redirect('/dashboard');
     }
-  } else if (!['super_admin', 'admin'].includes(session.user.role)) {
+  } else if (!canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 

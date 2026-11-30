@@ -21,6 +21,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -28,7 +29,7 @@ export default async function TagihanPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 
@@ -53,7 +54,7 @@ export default async function TagihanPage(
     conditions.push(eq(tagihan.periode, periode));
   }
 
-  if (session.user.role === 'petugas') {
+  if (isFieldOfficer(session.user)) {
     const petugasWilayah = await db
       .select({ wilayahId: pelanggan.wilayahId })
       .from(pelanggan)

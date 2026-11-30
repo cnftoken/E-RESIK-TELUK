@@ -19,6 +19,7 @@ import {
 import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
 
 const dicatatOlehUser = users;
 const dibatalkanOlehUser = users;
@@ -95,14 +96,14 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
     .limit(1);
   const requiresReconciliation = legacyReconciliation.length > 0;
 
-  if (session.user.role === 'petugas') {
+  if (isFieldOfficer(session.user)) {
     const isRecorder = await db
       .select({ id: pembayaran.id })
       .from(pembayaran)
       .where(and(eq(pembayaran.id, id), eq(pembayaran.dicatatOleh, session.user.id)))
       .limit(1);
     if (isRecorder.length === 0) redirect('/dashboard');
-  } else if (!['super_admin', 'admin'].includes(session.user.role)) {
+  } else if (!canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 

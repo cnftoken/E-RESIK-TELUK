@@ -12,6 +12,7 @@ import { db } from '@/db';
 import { wilayah } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -19,7 +20,7 @@ export default async function WilayahPage(
   searchParams: Promise<{ page?: string; search?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 

@@ -19,6 +19,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { decryptNIK } from '@/lib/crypto';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 interface TagihanKuitansiPageProps {
   params: Promise<{ id: string }>;
@@ -70,7 +71,7 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
 
   const t = tagihanResult[0];
 
-  if (!['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  if (!canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 

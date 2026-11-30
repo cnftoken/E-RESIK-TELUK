@@ -8,10 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getServerSession } from '@/lib/auth-server';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 export default async function KasTambahPage(searchParams: Promise<{ periode?: string }>) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 

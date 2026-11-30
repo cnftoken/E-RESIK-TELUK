@@ -22,6 +22,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 import { PaymentPreviewEnhancer } from './payment-preview-enhancer';
 import { PelangganSelector } from './pelanggan-selector';
@@ -30,7 +31,7 @@ export default async function PembayaranTambahPage(
   searchParams: Promise<{ tagihan?: string; pelanggan?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 

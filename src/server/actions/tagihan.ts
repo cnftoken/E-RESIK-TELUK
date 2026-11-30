@@ -16,7 +16,14 @@ import {
   pembayaranAlokasi,
 } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TagihanStatus, PelangganStatus, StatusPembayaran, TarifStatus } from '@/lib/domain';
+import {
+  Permission,
+  TagihanStatus,
+  PelangganStatus,
+  StatusPembayaran,
+  TarifStatus,
+} from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
 import { allocateCustomerCreditFifo } from '@/server/services/credit-allocation';
 
 const generateTagihanSchema = z.object({
@@ -28,7 +35,7 @@ const generateTagihanSchema = z.object({
 
 export async function generateTagihan(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_GENERATE)) {
     return { error: 'Tidak berhak mengakses' };
   }
 

@@ -9,7 +9,8 @@ import { z } from 'zod';
 import { db } from '@/db';
 import { tunggakan, tagihan, pelanggan, nomorUrut, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TunggakanStatus, TagihanStatus } from '@/lib/domain';
+import { Permission, TunggakanStatus, TagihanStatus, UserRole } from '@/lib/domain';
+import { userHasAnyPermission, userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
 const createTunggakanSchema = z.object({
@@ -20,7 +21,7 @@ const createTunggakanSchema = z.object({
 
 export async function createTunggakan(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_GENERATE)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -148,7 +149,7 @@ export async function createTunggakan(formData: FormData) {
 
 export async function startPenagihan(id: string, _formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_GENERATE)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -193,7 +194,7 @@ export async function startPenagihan(id: string, _formData: FormData) {
 
 export async function cancelTunggakan(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_BATALKAN)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -249,7 +250,16 @@ export async function getTunggakanList(searchParams: {
   status?: string;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  if (
+    !session?.user ||
+    !userHasAnyPermission(session.user, [
+      Permission.TAGIHAN_GENERATE,
+      Permission.TAGIHAN_TERBITKAN,
+      Permission.PEMBAYARAN_CATAT,
+      Permission.PEMBAYARAN_BATALKAN,
+      Permission.LAPORAN_BACA,
+    ])
+  ) {
     return { data: [], total: 0 };
   }
 
@@ -270,7 +280,7 @@ export async function getTunggakanList(searchParams: {
   if (status) {
     conditions.push(eq(tunggakan.status, status as TunggakanStatus));
   }
-  if (session.user.role === 'petugas') {
+  if (session.user.role === UserRole.SEKSI_IURAN) {
     conditions.push(eq(tunggakan.ditagihOleh, session.user.id));
   }
 
@@ -348,7 +358,7 @@ export async function getTunggakanDetail(id: string) {
 
   const t = tunggakanResult[0];
 
-  if (session.user.role === 'petugas' && t.ditagihOleh !== session.user.id) {
+  if (session.user.role === UserRole.SEKSI_IURAN && t.ditagihOleh !== session.user.id) {
     return null;
   }
 
@@ -375,7 +385,7 @@ export async function getTunggakanDetail(id: string) {
 
 export async function checkAndUpdateTunggakanStatus(pelangganId: string) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_GENERATE)) {
     return { error: 'Tidak berhak mengakses' };
   }
 

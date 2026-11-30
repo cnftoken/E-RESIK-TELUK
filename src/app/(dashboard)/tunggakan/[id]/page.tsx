@@ -12,6 +12,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { TunggakanStatus, TagihanStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
 
 interface TunggakanDetailPageProps {
   params: Promise<{ id: string }>;
@@ -57,9 +58,9 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
 
   const t = tunggakanResult[0];
 
-  if (session.user.role === 'petugas' && t.ditagihOleh !== session.user.id) {
+  if (isFieldOfficer(session.user) && t.ditagihOleh !== session.user.id) {
     redirect('/dashboard');
-  } else if (!['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  } else if (!canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 
@@ -82,10 +83,9 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
       : [];
 
   const canStartPenagihan =
-    ['super_admin', 'admin', 'petugas'].includes(session.user.role) &&
-    t.status === TunggakanStatus.TERBUKA;
+    canAccessDashboard(session.user) && t.status === TunggakanStatus.TERBUKA;
   const canCancel =
-    ['super_admin', 'admin'].includes(session.user.role) &&
+    canAccessDashboard(session.user) &&
     t.status !== TunggakanStatus.LUNAS &&
     t.status !== TunggakanStatus.DIBATALKAN;
 

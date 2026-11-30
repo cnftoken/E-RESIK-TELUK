@@ -21,10 +21,13 @@ import { getServerSession } from '@/lib/auth-server';
 import {
   PembayaranMetode,
   PelangganStatus,
+  Permission,
   SetoranStatus,
   StatusPembayaran,
   TagihanStatus,
+  UserRole,
 } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 import { allocatePaymentFifo } from '@/server/services/payment-allocation';
 
@@ -83,7 +86,7 @@ function getErrorMessage(error: unknown): string {
 
 export async function createPembayaran(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_CATAT)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -106,7 +109,7 @@ export async function createPembayaran(formData: FormData) {
   }
   if (
     metode === PembayaranMetode.TUNAI &&
-    session.user.role === 'petugas' &&
+    session.user.role === UserRole.SEKSI_IURAN &&
     tanggalWib(new Date(`${dicatatPada}:00+07:00`)) !== tanggalWib(new Date())
   ) {
     return {
@@ -238,7 +241,7 @@ export async function createPembayaran(formData: FormData) {
         });
       }
 
-      if (metode === PembayaranMetode.TUNAI && session.user.role === 'petugas') {
+      if (metode === PembayaranMetode.TUNAI && session.user.role === UserRole.SEKSI_IURAN) {
         const dateKey = tanggalWib(paymentDate);
         const dayStart = new Date(`${dateKey}T00:00:00+07:00`);
         const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
@@ -347,7 +350,7 @@ export async function createPembayaran(formData: FormData) {
 
 export async function cancelPembayaran(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_BATALKAN)) {
     return { error: 'Tidak berhak mengakses' };
   }
 

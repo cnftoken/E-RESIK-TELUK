@@ -13,6 +13,7 @@ import { users, wilayah } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
+import { canManageUsers } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -20,7 +21,7 @@ export default async function PenggunaPage(
   searchParams: Promise<{ page?: string; search?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !canManageUsers(session.user)) {
     redirect('/dashboard');
   }
 

@@ -22,6 +22,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -29,7 +30,7 @@ export default async function PembayaranPage(
   searchParams: Promise<{ page?: string; search?: string; metode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
+  if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 
@@ -51,7 +52,7 @@ export default async function PembayaranPage(
     conditions.push(eq(pembayaran.metode, metode as PembayaranMetode));
   }
 
-  if (session.user.role === 'petugas') {
+  if (isFieldOfficer(session.user)) {
     conditions.push(eq(pembayaran.dicatatOleh, session.user.id));
   }
 

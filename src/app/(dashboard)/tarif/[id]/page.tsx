@@ -12,6 +12,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { TarifStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 interface TarifDetailPageProps {
   params: Promise<{ id: string }>;
@@ -55,7 +56,7 @@ export default async function TarifDetailPage({ params }: TarifDetailPageProps) 
 
   const t = tarifResult[0];
 
-  if (!['super_admin', 'admin'].includes(session.user.role)) {
+  if (!canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 

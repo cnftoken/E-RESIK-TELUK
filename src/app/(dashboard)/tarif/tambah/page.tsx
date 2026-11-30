@@ -19,10 +19,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { db } from '@/db';
 import { kategori, nomorUrut } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 export default async function TarifTambahPage() {
   const session = await getServerSession();
-  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
+  if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 
