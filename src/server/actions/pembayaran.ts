@@ -260,7 +260,7 @@ export async function createPembayaran(formData: FormData) {
             })
             .returning({ lastNumber: nomorUrut.lastNumber });
           if (!depositSequence) throw new Error('Nomor setoran tidak dapat dibuat.');
-          const nomorSetoran = `STR-${periode.replace('-', '')}-${String(depositSequence.lastNumber).padStart(6, '0')}`;
+          const nomorSetoran = `STR-${periodWib.replace('-', '')}-${String(depositSequence.lastNumber).padStart(6, '0')}`;
           const [createdDeposit] = await tx
             .insert(setoran)
             .values({
