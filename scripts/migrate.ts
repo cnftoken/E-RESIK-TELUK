@@ -24,7 +24,7 @@ async function migrate() {
   const client = await pool.connect();
   let lockAcquired = false;
   try {
-    await client.query('SELECT pg_advisory_lock($1)', [7419032026]);
+    await client.query('SELECT pg_advisory_lock($1::bigint)', [7419032026]);
     lockAcquired = true;
 
     const tracking = await client.query("SELECT to_regclass('public._e_resik_migrations') AS table_name");
@@ -33,11 +33,27 @@ async function migrate() {
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename = ANY($1::text[])",
         [applicationTables]
       );
+      const existingTypes = await client.query(
+        "SELECT t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace " +
+        "WHERE n.nspname = 'public' AND t.typname = ANY($1::text[])",
+        [[
+          'user_role', 'pelanggan_status', 'tarif_status', 'tagihan_status',
+          'pembayaran_metode', 'tunggakan_status', 'setoran_status', 'buku_kas_status',
+          'keluhan_status', 'pengumuman_jenis', 'pengangkutan_status', 'penyuluhan_status',
+        ]]
+      );
       if (existing.rowCount > 0) {
         throw new Error(
           'Database sudah memiliki tabel aplikasi (' + existing.rows.map((r) => r.tablename).join(', ') +
           ') tetapi belum memiliki catatan migrasi. Migrasi dihentikan agar struktur/data lama tidak tertimpa. ' +
           'Diperlukan audit dan baseline khusus.'
+        );
+      }
+      if (existingTypes.rowCount > 0) {
+        throw new Error(
+          'Database memiliki tipe enum aplikasi tanpa catatan migrasi (' +
+          existingTypes.rows.map((r) => r.typname).join(', ') +
+          '). Migrasi otomatis dihentikan; lakukan audit/baseline terlebih dahulu.'
         );
       }
     }
@@ -80,7 +96,7 @@ async function migrate() {
     }
     console.log('Migrasi database selesai.');
   } finally {
-    if (lockAcquired) await client.query('SELECT pg_advisory_unlock($1)', [7419032026]).catch(() => undefined);
+    if (lockAcquired) await client.query('SELECT pg_advisory_unlock($1::bigint)', [7419032026]).catch(() => undefined);
     client.release();
     await pool.end();
   }
