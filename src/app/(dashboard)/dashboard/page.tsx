@@ -83,7 +83,7 @@ export default async function DashboardPage() {
         count: count(),
       })
       .from(tagihan)
-      .where(and(eq(tagihan.status, 'belum_bayar'), lt(tagihan.jatuhTempo, new Date()))),
+      .where(and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()))),
 
     // Revenue for last 12 months
     db
@@ -122,7 +122,7 @@ export default async function DashboardPage() {
       .from(tagihan)
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
       .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .where(and(eq(tagihan.status, 'belum_bayar'), lt(tagihan.jatuhTempo, new Date())))
+      .where(and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date())))
       .groupBy(wilayah.id, wilayah.nama, wilayah.kode)
       .orderBy(sql`total_arrears DESC`)
       .limit(10),
