@@ -1,9 +1,8 @@
 {
-  "buildCommand": "pnpm db:migrate && pnpm build",
+  "buildCommand": "pnpm build",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install",
   "framework": "nextjs",
-  "region": "sin1",
   "functions": {
     "src/app/api/cron/generate-tagihan/route.ts": {
       "maxDuration": 60
