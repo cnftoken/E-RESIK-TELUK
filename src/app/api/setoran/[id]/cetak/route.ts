@@ -5,7 +5,7 @@ import autoTable from 'jspdf-autotable';
 import { NextResponse } from 'next/server';
 
 import { db } from '@/db';
-import { setoran, setoranDetail, pembayaran, pelanggan, users } from '@/db/schema';
+import { setoran, setoranPembayaran, pembayaran, pelanggan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 
@@ -60,13 +60,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .select({
       nomorPembayaran: pembayaran.nomorPembayaran,
       pelanggan: pelanggan.nama,
-      nominal: setoranDetail.nominal,
+      nominal: setoranPembayaran.nominal,
       tanggal: pembayaran.dicatatPada,
     })
-    .from(setoranDetail)
-    .innerJoin(pembayaran, eq(setoranDetail.pembayaranId, pembayaran.id))
+    .from(setoranPembayaran)
+    .innerJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
     .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-    .where(eq(setoranDetail.setoranId, id))
+    .where(eq(setoranPembayaran.setoranId, id))
     .orderBy(pembayaran.dicatatPada);
 
   const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
