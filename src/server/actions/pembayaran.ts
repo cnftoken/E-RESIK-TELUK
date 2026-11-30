@@ -1,25 +1,62 @@
 'use server';
 
-import { format } from 'date-fns';
-import { eq, and, or, sql } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { pembayaran, tagihan, nomorUrut, pelanggan } from '@/db/schema';
+import {
+  kreditLedger,
+  nomorUrut,
+  pembayaran,
+  pembayaranAlokasi,
+  pembayaranRekonsiliasi,
+  pelanggan,
+  tagihan,
+} from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TagihanStatus, PelangganStatus, PembayaranMetode } from '@/lib/domain';
+import { PembayaranMetode, PelangganStatus, TagihanStatus } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
 const createPembayaranSchema = z.object({
   pelangganId: z.string().uuid(),
-  nominal: z.coerce.number().int().positive(),
+  nominal: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER),
   metode: z.nativeEnum(PembayaranMetode),
-  referensi: z.string().max(100).optional().nullable(),
-  idempotencyKey: z.string().min(1).max(100),
-  dicatatPada: z.string().datetime(),
+  referensi: z.string().trim().max(100).optional().nullable(),
+  idempotencyKey: z.string().trim().min(16).max(100),
+  dicatatPada: z.string().datetime({ offset: true }),
 });
+
+function periodeWib(value: Date): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(value);
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  if (!year || !month) throw new Error('Tanggal pembayaran tidak valid.');
+  return `${year}-${month}`;
+}
+
+function nomorPembayaranWib(tanggal: Date, sequence: number): string {
+  const period = periodeWib(tanggal).replace('-', '');
+  return `KW-${period.slice(0, 4)}-${String(sequence).padStart(6, '0')}`;
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message === 'PAYMENT_LEGACY_RECONCILIATION_REQUIRED') {
+    return 'Pembayaran historis belum direkonsiliasi. Pembatalan ditolak untuk melindungi saldo tagihan.';
+  }
+  if (error instanceof Error && error.message === 'PAYMENT_CREDIT_ALREADY_USED') {
+    return 'Kredit dari pembayaran ini sudah digunakan. Pembatalan memerlukan proses koreksi kredit.';
+  }
+  if (error instanceof Error && error.message === 'PAYMENT_ALLOCATION_MISSING') {
+    return 'Alokasi pembayaran tidak ditemukan. Pembayaran harus direkonsiliasi sebelum dibatalkan.';
+  }
+  return 'Transaksi pembayaran gagal diproses.';
+}
 
 export async function createPembayaran(formData: FormData) {
   const session = await getServerSession();
@@ -41,36 +78,29 @@ export async function createPembayaran(formData: FormData) {
   }
 
   const { pelangganId, nominal, metode, referensi, idempotencyKey, dicatatPada } = parsed.data;
-
-  // Check idempotency
-  const existing = await db
-    .select({ id: pembayaran.id })
-    .from(pembayaran)
-    .where(eq(pembayaran.idempotencyKey, idempotencyKey))
-    .limit(1);
-
-  if (existing.length > 0) {
-    return { error: 'Pembayaran dengan kunci idempotensi ini sudah dicatat', duplicate: true };
+  if (['transfer', 'ewallet'].includes(metode) && !referensi) {
+    return { error: 'Referensi wajib diisi untuk pembayaran transfer dan e-wallet.' };
   }
 
-  // Verify pelanggan exists and is active
-  const pelangganResult = await db
-    .select({ id: pelanggan.id, nama: pelanggan.nama, nomorPelanggan: pelanggan.nomorPelanggan })
-    .from(pelanggan)
-    .where(and(eq(pelanggan.id, pelangganId), eq(pelanggan.status, PelangganStatus.AKTIF)))
-    .limit(1);
-
-  if (pelangganResult.length === 0) {
-    return { error: 'Pelanggan tidak ditemukan atau tidak aktif' };
-  }
-
-  const pelangganData = pelangganResult[0];
-
+  let pembayaranId: string;
   try {
     const result = await db.transaction(async (tx) => {
-      // Get open tagihan for this pelanggan, ordered by jatuhTempo (FIFO)
-      // Use SELECT FOR UPDATE to prevent race conditions
-      const openTagihan = await tx
+      const existing = await tx
+        .select({ id: pembayaran.id })
+        .from(pembayaran)
+        .where(eq(pembayaran.idempotencyKey, idempotencyKey))
+        .limit(1);
+      if (existing[0]) return { id: existing[0].id };
+
+      const customer = await tx
+        .select({ id: pelanggan.id, nama: pelanggan.nama })
+        .from(pelanggan)
+        .where(and(eq(pelanggan.id, pelangganId), eq(pelanggan.status, PelangganStatus.AKTIF)))
+        .for('update')
+        .limit(1);
+      if (!customer[0]) throw new Error('Pelanggan tidak ditemukan atau tidak aktif.');
+
+      const openInvoices = await tx
         .select({
           id: tagihan.id,
           nomorTagihan: tagihan.nomorTagihan,
@@ -89,141 +119,119 @@ export async function createPembayaran(formData: FormData) {
             )
           )
         )
-        .orderBy(tagihan.jatuhTempo)
+        .orderBy(tagihan.jatuhTempo, tagihan.periode)
         .for('update');
 
-      if (openTagihan.length === 0) {
-        return { error: 'Pelanggan tidak memiliki tagihan terbuka' };
+      let remaining = BigInt(nominal);
+      const allocations: Array<{ tagihanId: string; nominal: bigint; dibayar: bigint; status: TagihanStatus }> = [];
+      for (const invoice of openInvoices) {
+        if (remaining === 0n) break;
+        const outstanding = invoice.nominal - invoice.dibayar;
+        if (outstanding <= 0n) continue;
+        const allocated = outstanding < remaining ? outstanding : remaining;
+        const paid = invoice.dibayar + allocated;
+        const status =
+          paid === 0n
+            ? TagihanStatus.BELUM_BAYAR
+            : paid >= invoice.nominal
+              ? TagihanStatus.LUNAS
+              : TagihanStatus.SEBAGIAN;
+        allocations.push({ tagihanId: invoice.id, nominal: allocated, dibayar: paid, status });
+        remaining -= allocated;
       }
 
-      let remainingAmount = BigInt(nominal);
-      const allocation: Array<{
-        tagihanId: string;
-        amount: bigint;
-        newDibayar: bigint;
-        newStatus: string;
-      }> = [];
+      const paymentDate = new Date(dicatatPada);
+      const period = periodeWib(paymentDate);
+      const sequenceRows = await tx
+        .insert(nomorUrut)
+        .values({ prefix: 'KW', periode: period, lastNumber: 1 })
+        .onConflictDoUpdate({
+          target: [nomorUrut.prefix, nomorUrut.periode],
+          set: { lastNumber: tx.select({ next: nomorUrut.lastNumber }).from(nomorUrut).where(and(eq(nomorUrut.prefix, 'KW'), eq(nomorUrut.periode, period))) as never },
+        })
+        .returning({ lastNumber: nomorUrut.lastNumber });
+      const sequence = sequenceRows[0]?.lastNumber ?? 1;
+      const nomorKuitansi = nomorPembayaranWib(paymentDate, sequence);
 
-      for (const t of openTagihan) {
-        if (remainingAmount <= 0n) break;
-
-        const sisa = t.nominal - t.dibayar;
-        const payAmount = sisa < remainingAmount ? sisa : remainingAmount;
-        const newDibayar = t.dibayar + payAmount;
-        let newStatus = t.status;
-
-        if (newDibayar >= t.nominal) {
-          newStatus = TagihanStatus.LUNAS;
-        } else if (newDibayar > 0n) {
-          newStatus = TagihanStatus.SEBAGIAN;
-        }
-
-        allocation.push({
-          tagihanId: t.id,
-          amount: payAmount,
-          newDibayar,
-          newStatus,
-        });
-
-        remainingAmount -= payAmount;
-      }
-
-      if (allocation.length === 0) {
-        return { error: 'Tidak ada tagihan yang dapat dialokasikan' };
-      }
-
-      // Get next nomor pembayaran
-      const currentPeriode = format(new Date(dicatatPada), 'yyyy-MM');
-      const nomorUrutResult = await tx
-        .select({ lastNumber: nomorUrut.lastNumber })
-        .from(nomorUrut)
-        .where(and(eq(nomorUrut.prefix, 'PMB'), eq(nomorUrut.periode, currentPeriode)))
-        .limit(1);
-
-      let lastNumber = nomorUrutResult[0]?.lastNumber ?? 0;
-      lastNumber += 1;
-      const nomorPembayaran = `PMB-${format(new Date(dicatatPada), 'yyyyMM')}-${String(lastNumber).padStart(6, '0')}`;
-
-      // Create pembayaran record
-      const pembayaranResult = await tx
+      const paymentRows = await tx
         .insert(pembayaran)
         .values({
-          nomorPembayaran,
-          tagihanId: allocation[0].tagihanId, // Primary tagihan (first allocated)
+          nomorPembayaran: nomorKuitansi,
+          tagihanId: allocations[0]?.tagihanId ?? null,
           pelangganId,
           nominal: BigInt(nominal),
           metode,
-          referensi,
+          referensi: referensi || null,
           idempotencyKey,
           dicatatOleh: session.user.id,
-          dicatatPada: new Date(dicatatPada),
+          dicatatPada: paymentDate,
         })
         .returning({ id: pembayaran.id });
+      const newPaymentId = paymentRows[0].id;
 
-      const newPembayaranId = pembayaranResult[0].id;
-
-      // Update each tagihan
-      for (const alloc of allocation) {
-        await tx
-          .update(tagihan)
-          .set({
-            dibayar: alloc.newDibayar,
-            status: alloc.newStatus as TagihanStatus,
-          })
-          .where(eq(tagihan.id, alloc.tagihanId));
+      if (allocations.length > 0) {
+        await tx.insert(pembayaranAlokasi).values(
+          allocations.map((allocation) => ({
+            pembayaranId: newPaymentId,
+            tagihanId: allocation.tagihanId,
+            nominal: allocation.nominal,
+          }))
+        );
+        for (const allocation of allocations) {
+          await tx
+            .update(tagihan)
+            .set({
+              dibayar: allocation.dibayar,
+              status: allocation.status,
+              updatedAt: new Date(),
+            })
+            .where(eq(tagihan.id, allocation.tagihanId));
+        }
       }
 
-      // Update nomor_urut
-      await tx
-        .insert(nomorUrut)
-        .values({
-          prefix: 'PMB',
-          periode: currentPeriode,
-          lastNumber,
-        })
-        .onConflictDoUpdate({
-          target: [nomorUrut.prefix, nomorUrut.periode],
-          set: { lastNumber },
+      if (remaining > 0n) {
+        await tx.insert(kreditLedger).values({
+          pelangganId,
+          pembayaranId: newPaymentId,
+          tipe: 'penerimaan',
+          mutasi: remaining,
+          idempotencyKey: `pembayaran:${newPaymentId}:kredit`,
+          catatan: 'Kelebihan pembayaran; saldo kredit pelanggan.',
         });
+      }
 
-      // Audit log
       await withAudit(tx, {
         userId: session.user.id,
         aksi: 'PEMBAYARAN_CREATE',
         entitas: 'pembayaran',
-        entitasId: newPembayaranId,
+        entitasId: newPaymentId,
         dataBaru: {
-          nomorPembayaran,
+          nomorKuitansi,
           pelangganId,
-          pelangganNama: pelangganData.nama,
+          pelangganNama: customer[0].nama,
           nominal,
           metode,
           referensi,
-          dicatatPada,
-          allocation: allocation.map((a) => ({
-            tagihanId: a.tagihanId,
-            amount: a.amount.toString(),
-            newDibayar: a.newDibayar.toString(),
-            newStatus: a.newStatus,
+          dicatatPada: paymentDate.toISOString(),
+          alokasi: allocations.map((allocation) => ({
+            tagihanId: allocation.tagihanId,
+            nominal: allocation.nominal.toString(),
           })),
+          kredit: remaining.toString(),
         },
       });
 
-      return { success: true, pembayaranId: newPembayaranId, nomorPembayaran };
+      return { id: newPaymentId };
     });
-
-    if ('error' in result) {
-      return { error: result.error };
-    }
-
-    revalidatePath('/pembayaran');
-    revalidatePath('/tagihan');
-    revalidatePath('/dashboard');
-
-    redirect(`/pembayaran/${result.pembayaranId}`);
-  } catch {
-    return { error: 'Gagal mencatat pembayaran' };
+    pembayaranId = result.id;
+  } catch (error) {
+    return { error: error instanceof Error && error.message.includes('Pelanggan') ? error.message : 'Gagal mencatat pembayaran.' };
   }
+
+  revalidatePath('/pembayaran');
+  revalidatePath('/tagihan');
+  revalidatePath('/dashboard');
+  redirect(`/pembayaran/${pembayaranId}`);
 }
 
 export async function cancelPembayaran(id: string, formData: FormData) {
@@ -233,33 +241,87 @@ export async function cancelPembayaran(id: string, formData: FormData) {
   }
 
   const alasan = formData.get('alasan');
-  if (!alasan || typeof alasan !== 'string' || alasan.trim().length === 0) {
-    return { error: 'Alasan pembatalan wajib diisi' };
-  }
-
-  const current = await db.select().from(pembayaran).where(eq(pembayaran.id, id)).limit(1);
-
-  if (current.length === 0) {
-    return { error: 'Pembayaran tidak ditemukan' };
-  }
-
-  const currentPembayaran = current[0];
-
-  if (currentPembayaran.dibatalkanPada) {
-    return { error: 'Pembayaran sudah dibatalkan' };
+  if (typeof alasan !== 'string' || alasan.trim().length < 5 || alasan.trim().length > 1000) {
+    return { error: 'Alasan pembatalan wajib diisi (5–1.000 karakter).' };
   }
 
   try {
     await db.transaction(async (tx) => {
-      // Get all tagihan affected by this payment (need to reverse allocation)
-      // Since we only stored primary tagihanId, we need to find all tagihan for this pelanggan
-      // that were paid around this time. For simplicity, we'll reverse from the primary tagihan
-      // and any others that might have been allocated.
+      const rows = await tx
+        .select()
+        .from(pembayaran)
+        .where(eq(pembayaran.id, id))
+        .for('update')
+        .limit(1);
+      const payment = rows[0];
+      if (!payment) throw new Error('Pembayaran tidak ditemukan.');
+      if (payment.dibatalkanPada) throw new Error('Pembayaran sudah dibatalkan.');
 
-      // First, get the tagihan that were affected
-      // We need to find tagihan where dibayar > 0 for this pelanggan and period
-      // For proper reversal, we should store allocation details in pembayaran
-      // For now, we'll do a simple reversal on the primary tagihan
+      const legacy = await tx
+        .select({ id: pembayaranRekonsiliasi.id })
+        .from(pembayaranRekonsiliasi)
+        .where(and(eq(pembayaranRekonsiliasi.pembayaranId, id), eq(pembayaranRekonsiliasi.status, 'perlu_rekonsiliasi')))
+        .limit(1);
+      if (legacy[0]) throw new Error('PAYMENT_LEGACY_RECONCILIATION_REQUIRED');
+
+      const allocations = await tx
+        .select({
+          tagihanId: pembayaranAlokasi.tagihanId,
+          nominal: pembayaranAlokasi.nominal,
+        })
+        .from(pembayaranAlokasi)
+        .where(eq(pembayaranAlokasi.pembayaranId, id));
+      const creditRows = await tx
+        .select({ tipe: kreditLedger.tipe, mutasi: kreditLedger.mutasi })
+        .from(kreditLedger)
+        .where(eq(kreditLedger.pembayaranId, id));
+
+      if (allocations.length === 0 && creditRows.length === 0) {
+        throw new Error('PAYMENT_ALLOCATION_MISSING');
+      }
+      if (creditRows.some((entry) => entry.tipe === 'pemakaian' || entry.mutasi < 0n)) {
+        throw new Error('PAYMENT_CREDIT_ALREADY_USED');
+      }
+
+      for (const allocation of allocations) {
+        const invoiceRows = await tx
+          .select({
+            id: tagihan.id,
+            nominal: tagihan.nominal,
+            dibayar: tagihan.dibayar,
+          })
+          .from(tagihan)
+          .where(eq(tagihan.id, allocation.tagihanId))
+          .for('update')
+          .limit(1);
+        const invoice = invoiceRows[0];
+        if (!invoice || invoice.dibayar < allocation.nominal) {
+          throw new Error('PAYMENT_ALLOCATION_MISSING');
+        }
+        const paid = invoice.dibayar - allocation.nominal;
+        const status =
+          paid === 0n
+            ? TagihanStatus.BELUM_BAYAR
+            : paid >= invoice.nominal
+              ? TagihanStatus.LUNAS
+              : TagihanStatus.SEBAGIAN;
+        await tx
+          .update(tagihan)
+          .set({ dibayar: paid, status, updatedAt: new Date() })
+          .where(eq(tagihan.id, invoice.id));
+      }
+
+      const creditBalance = creditRows.reduce((sum, entry) => sum + entry.mutasi, 0n);
+      if (creditBalance > 0n) {
+        await tx.insert(kreditLedger).values({
+          pelangganId: payment.pelangganId,
+          pembayaranId: id,
+          tipe: 'pembatalan_penerimaan',
+          mutasi: -creditBalance,
+          idempotencyKey: `pembayaran:${id}:pembatalan-kredit`,
+          catatan: `Pembalikan kredit karena pembatalan pembayaran: ${alasan.trim()}`,
+        });
+      }
 
       await tx
         .update(pembayaran)
@@ -267,25 +329,9 @@ export async function cancelPembayaran(id: string, formData: FormData) {
           dibatalkanPada: new Date(),
           dibatalkanOleh: session.user.id,
           alasanPembatalan: alasan.trim(),
+          updatedAt: new Date(),
         })
         .where(eq(pembayaran.id, id));
-
-      // Reverse the allocation on tagihan
-      // We need to know how much was allocated to each tagihan
-      // Since we don't store that, we'll reverse from the primary tagihan
-      // This is a limitation - in production, store allocation in a separate table
-
-      await tx
-        .update(tagihan)
-        .set({
-          dibayar: sql`${tagihan.dibayar} - ${currentPembayaran.nominal}`,
-          status: sql`CASE 
-            WHEN ${tagihan.dibayar} - ${currentPembayaran.nominal} >= ${tagihan.nominal} THEN 'LUNAS'
-            WHEN ${tagihan.dibayar} - ${currentPembayaran.nominal} > 0 THEN 'SEBAGIAN'
-            ELSE 'BELUM_BAYAR'
-          END`,
-        })
-        .where(eq(tagihan.id, currentPembayaran.tagihanId));
 
       await withAudit(tx, {
         userId: session.user.id,
@@ -293,22 +339,29 @@ export async function cancelPembayaran(id: string, formData: FormData) {
         entitas: 'pembayaran',
         entitasId: id,
         dataLama: {
-          nominal: currentPembayaran.nominal.toString(),
-          tagihanId: currentPembayaran.tagihanId,
-          metode: currentPembayaran.metode,
+          nominal: payment.nominal.toString(),
+          tagihanId: payment.tagihanId,
+          metode: payment.metode,
         },
         dataBaru: {
           alasan: alasan.trim(),
+          alokasiDibalik: allocations.map((allocation) => ({
+            tagihanId: allocation.tagihanId,
+            nominal: allocation.nominal.toString(),
+          })),
+          kreditDibalik: creditBalance.toString(),
         },
       });
-
-      revalidatePath('/pembayaran');
-      revalidatePath('/tagihan');
-      revalidatePath('/dashboard');
     });
-  } catch {
-    return { error: 'Gagal membatalkan pembayaran' };
+  } catch (error) {
+    if (error instanceof Error && ['PAYMENT_LEGACY_RECONCILIATION_REQUIRED', 'PAYMENT_CREDIT_ALREADY_USED', 'PAYMENT_ALLOCATION_MISSING'].includes(error.message)) {
+      return { error: getErrorMessage(error) };
+    }
+    return { error: error instanceof Error && /tidak ditemukan|sudah dibatalkan/i.test(error.message) ? error.message : getErrorMessage(error) };
   }
 
+  revalidatePath('/pembayaran');
+  revalidatePath('/tagihan');
+  revalidatePath('/dashboard');
   redirect(`/pembayaran/${id}`);
 }
