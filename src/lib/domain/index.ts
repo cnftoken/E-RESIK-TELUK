@@ -42,6 +42,7 @@ export enum TunggakanStatus {
 export enum SetoranStatus {
   MENUNGGU = 'menunggu',
   DITERIMA = 'diterima',
+  SELISIH = 'selisih',
   DITOLAK = 'ditolak',
 }
 
