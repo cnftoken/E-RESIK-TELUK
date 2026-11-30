@@ -8,24 +8,19 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { db } from '@/db';
-import { pelanggan, pembayaran, nomorUrut, setoranPembayaran } from '@/db/schema';
+import { pelanggan, pembayaran, nomorUrut, setoran, setoranPembayaran } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import {
   PembayaranMetode,
   Permission,
   PelangganStatus,
   UserRole,
+  SetoranStatus,
   hasPermission,
 } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
+import { SetoranCustomerFilter } from './customer-filter';
 import { formatWIB, getCurrentPeriod } from '@/lib/wib';
 
 export default async function SetoranTambahPage(
@@ -58,6 +53,24 @@ export default async function SetoranTambahPage(
   const todayWIB = formatWIB(new Date(), 'yyyy-MM-dd');
   const dayStart = fromZonedTime(`${todayWIB}T00:00:00`, 'Asia/Jakarta');
   const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+
+  const [activeDeposit] = await db
+    .select({
+      id: setoran.id,
+      nomorSetoran: setoran.nomorSetoran,
+      totalNominal: setoran.totalNominal,
+    })
+    .from(setoran)
+    .where(
+      and(
+        eq(setoran.petugasId, session.user.id),
+        eq(setoran.status, SetoranStatus.MENUNGGU),
+        isNull(setoran.totalDisetor),
+        gte(setoran.disetorPada, dayStart),
+        lt(setoran.disetorPada, nextDayStart)
+      )
+    )
+    .limit(1);
 
   const paymentConditions = [
     eq(pembayaran.dicatatOleh, session.user.id),
@@ -98,17 +111,37 @@ export default async function SetoranTambahPage(
       .map((payment) => payment.pembayaranId)
   );
 
-  const openPayments: OpenPayment[] = paymentResult
-    .filter((payment) => !setoranPembayaranIds.has(payment.id))
-    .map((payment) => ({
-      id: payment.id,
-      nomorPembayaran: payment.nomorPembayaran,
-      nomorPelanggan: payment.nomorPelanggan,
-      pelangganNama: payment.pelangganNama,
-      nominal: payment.nominal,
-      metode: payment.metode,
-      dicatatPada: payment.dicatatPada,
-    }));
+  const activeDepositPayments = activeDeposit
+    ? await db
+        .select({
+          id: pembayaran.id,
+          nomorPembayaran: pembayaran.nomorPembayaran,
+          nomorPelanggan: pelanggan.nomorPelanggan,
+          pelangganNama: pelanggan.nama,
+          nominal: setoranPembayaran.nominal,
+          metode: pembayaran.metode,
+          dicatatPada: pembayaran.dicatatPada,
+        })
+        .from(setoranPembayaran)
+        .innerJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
+        .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+        .where(eq(setoranPembayaran.setoranId, activeDeposit.id))
+        .orderBy(pembayaran.dicatatPada)
+    : [];
+
+  const openPayments: OpenPayment[] = activeDeposit
+    ? activeDepositPayments
+    : paymentResult
+        .filter((payment) => !setoranPembayaranIds.has(payment.id))
+        .map((payment) => ({
+          id: payment.id,
+          nomorPembayaran: payment.nomorPembayaran,
+          nomorPelanggan: payment.nomorPelanggan,
+          pelangganNama: payment.pelangganNama,
+          nominal: payment.nominal,
+          metode: payment.metode,
+          dicatatPada: payment.dicatatPada,
+        }));
 
   const nextNomorUrutResult = await db
     .select({ lastNumber: nomorUrut.lastNumber })
@@ -119,7 +152,7 @@ export default async function SetoranTambahPage(
     .limit(1);
 
   const nextNomorUrut = nextNomorUrutResult[0]?.lastNumber ?? 0;
-  const nextNomor = `STR-${selectedPeriode.replace('-', '')}-${String(nextNomorUrut + 1).padStart(6, '0')}`;
+  const nextNomor = activeDeposit?.nomorSetoran ?? `STR-${selectedPeriode.replace('-', '')}-${String(nextNomorUrut + 1).padStart(6, '0')}`;
 
   const totalNominal = openPayments.reduce((sum, p) => sum + p.nominal, 0n);
 
@@ -136,7 +169,7 @@ export default async function SetoranTambahPage(
             Tambah Setoran
           </h1>
           <p className="text-muted-foreground">
-            Buat setoran dari pembayaran tunai yang Anda catat
+            Serahkan setoran harian dari pembayaran tunai yang telah dicatat petugas
           </p>
         </div>
       </div>
@@ -226,7 +259,7 @@ export default async function SetoranTambahPage(
               <div>
                 <CardTitle>Pembayaran yang Akan Disetor</CardTitle>
                 <CardDescription>
-                  Pembayaran tunai aktif hari ini yang belum disetor. Total tercatat:{' '}
+                  Pembayaran tunai aktif hari ini yang masuk ke setoran harian. Total tercatat:{' '}
                   {formatRupiah(totalNominal)}
                 </CardDescription>
               </div>
@@ -276,25 +309,7 @@ export default async function SetoranTambahPage(
             <CardDescription>Filter pembayaran berdasarkan pelanggan (opsional)</CardDescription>
           </CardHeader>
           <CardContent>
-            <Select
-              name="pelangganFilter"
-              value={pelangganIdParam || ''}
-              onValueChange={(value) => {
-                window.location.href = `/setoran/tambah${value ? `?pelanggan=${value}` : ''}`;
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Pilih pelanggan (opsional)" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Semua Pelanggan</SelectItem>
-                {allPelanggan.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.nomorPelanggan} - {p.nama}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <SetoranCustomerFilter customers={allPelanggan} selectedId={pelangganIdParam} />
           </CardContent>
         </Card>
 
@@ -304,7 +319,7 @@ export default async function SetoranTambahPage(
           </Link>
           <Button type="submit" className="btn btn-primary">
             <Check className="mr-2 size-4" />
-            Buat Setoran
+            Serahkan Setoran
           </Button>
         </div>
       </form>
