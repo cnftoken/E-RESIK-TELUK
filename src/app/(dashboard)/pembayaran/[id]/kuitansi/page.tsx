@@ -63,7 +63,7 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
   const creditEntries = await db.select({ mutasi: kreditLedger.mutasi }).from(kreditLedger).where(eq(kreditLedger.pembayaranId, id));
   const creditBalance = creditEntries.reduce((sum, entry) => sum + entry.mutasi, 0n);
 
-  if (!['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
