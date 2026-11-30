@@ -80,7 +80,7 @@ export const users = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     email: varchar('email', { length: 255 }).notNull().unique(),
     name: varchar('name', { length: 255 }).notNull(),
-    passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+    image: text('image'),
     role: userRoleEnum('role').notNull().default(UserRole.WARGA),
     nikEncrypted: text('nik_encrypted'),
     nikIv: varchar('nik_iv', { length: 88 }),
