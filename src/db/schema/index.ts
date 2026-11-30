@@ -783,6 +783,7 @@ export const pembayaranRelations = relations(pembayaran, ({ one, many: _many }) 
     relationName: 'reversal',
   }),
   setoranDetail: _many(setoranDetail),
+  pembayaran: _many(setoranPembayaran),
 }));
 
 export const tunggakanRelations = relations(tunggakan, ({ one, many: _many }) => ({
@@ -808,6 +809,14 @@ export const setoranDetailRelations = relations(setoranDetail, ({ one }) => ({
   setoran: one(setoran, { fields: [setoranDetail.setoranId], references: [setoran.id] }),
   pembayaran: one(pembayaran, {
     fields: [setoranDetail.pembayaranId],
+    references: [pembayaran.id],
+  }),
+}));
+
+export const setoranPembayaranRelations = relations(setoranPembayaran, ({ one }) => ({
+  setoran: one(setoran, { fields: [setoranPembayaran.setoranId], references: [setoran.id] }),
+  pembayaran: one(pembayaran, {
+    fields: [setoranPembayaran.pembayaranId],
     references: [pembayaran.id],
   }),
 }));
