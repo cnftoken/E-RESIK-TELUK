@@ -61,7 +61,7 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
 
   const t = tagihanResult[0];
 
-  if (!['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
