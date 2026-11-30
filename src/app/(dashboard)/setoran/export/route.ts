@@ -6,8 +6,8 @@ import { setoran, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { SetoranStatus } from '@/lib/domain';
 
-function csvCell(value: string | number | bigint | Date | null): string {
-  let text = value instanceof Date ? value.toISOString() : String(value ?? '');
+function csvCell(value: string | number | bigint | null): string {
+  let text = String(value ?? '');
   if (/^[=+@\\-\\t\\r]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
@@ -25,7 +25,9 @@ export async function GET(request: NextRequest) {
 
   const conditions = [];
   if (search) {
-    conditions.push(or(ilike(setoran.nomorSetoran, `%${search}%`), ilike(users.name, `%${search}%`))!);
+    conditions.push(
+      or(ilike(setoran.nomorSetoran, `%${search}%`), ilike(users.name, `%${search}%`))!
+    );
   }
   if (status && Object.values(SetoranStatus).includes(status as SetoranStatus)) {
     conditions.push(eq(setoran.status, status as SetoranStatus));
@@ -39,56 +41,77 @@ export async function GET(request: NextRequest) {
 
   const rows = await db
     .select({
-      nomorSetoran: setoran.nomorSetoran,
       periode: setoran.periode,
+      petugasId: setoran.petugasId,
       petugas: users.name,
       totalTercatat: setoran.totalNominal,
       totalDisetor: setoran.totalDisetor,
-      alasanSelisih: setoran.alasanSelisih,
       status: setoran.status,
-      disetorPada: setoran.disetorPada,
-      diverifikasiPada: setoran.diverifikasiPada,
     })
     .from(setoran)
     .leftJoin(users, eq(setoran.petugasId, users.id))
     .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(desc(setoran.disetorPada));
+    .orderBy(desc(setoran.periode), users.name);
+
+  const grouped = new Map<
+    string,
+    {
+      periode: string;
+      petugas: string;
+      jumlahSetoran: number;
+      totalTercatat: bigint;
+      totalDisetor: bigint;
+      belumDirekonsiliasi: number;
+      jumlahSelisih: number;
+    }
+  >();
+
+  for (const row of rows) {
+    const key = `${row.periode}:${row.petugasId}`;
+    const current = grouped.get(key) ?? {
+      periode: row.periode,
+      petugas: row.petugas ?? '-',
+      jumlahSetoran: 0,
+      totalTercatat: 0n,
+      totalDisetor: 0n,
+      belumDirekonsiliasi: 0,
+      jumlahSelisih: 0,
+    };
+    current.jumlahSetoran += 1;
+    current.totalTercatat += row.totalTercatat;
+    if (row.totalDisetor === null) current.belumDirekonsiliasi += 1;
+    else current.totalDisetor += row.totalDisetor;
+    if (row.status === SetoranStatus.SELISIH) current.jumlahSelisih += 1;
+    grouped.set(key, current);
+  }
 
   const header = [
-    'Nomor Setoran',
     'Periode',
     'Petugas',
+    'Jumlah Setoran',
     'Total Tercatat (Rp)',
-    'Total Disetor (Rp)',
-    'Selisih (Rp)',
-    'Alasan Selisih',
-    'Status',
-    'Tanggal Setor',
-    'Tanggal Verifikasi',
+    'Total Disetor Terisi (Rp)',
+    'Selisih Agregat (Rp)',
+    'Setoran Belum Direkonsiliasi',
+    'Jumlah Setoran Selisih',
   ];
-  const records = rows.map((row) => {
-    const difference =
-      row.totalDisetor === null ? '' : (row.totalDisetor - row.totalTercatat).toString();
-    return [
-      row.nomorSetoran,
-      row.periode,
-      row.petugas,
-      row.totalTercatat,
-      row.totalDisetor,
-      difference,
-      row.alasanSelisih,
-      row.status,
-      row.disetorPada,
-      row.diverifikasiPada,
-    ];
-  });
+  const records = [...grouped.values()].map((item) => [
+    item.periode,
+    item.petugas,
+    item.jumlahSetoran,
+    item.totalTercatat,
+    item.totalDisetor,
+    item.totalDisetor - item.totalTercatat,
+    item.belumDirekonsiliasi,
+    item.jumlahSelisih,
+  ]);
   const csv = [header, ...records].map((record) => record.map(csvCell).join(',')).join('\\r\\n');
 
   return new NextResponse('\\uFEFF' + csv, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="rekap-setoran.csv"',
-      'Cache-Control': 'no-store',
+      'Content-Disposition': 'attachment; filename="rekap-setoran-per-petugas.csv"',
+      'Cache-Control': 'private, no-store',
     },
   });
 }
