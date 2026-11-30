@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { setoran, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { SetoranStatus } from '@/lib/domain';
+import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 
 function csvCell(value: string | number | bigint | null): string {
   let text = String(value ?? '');
@@ -14,7 +14,10 @@ function csvCell(value: string | number | bigint | null): string {
 
 export async function GET(request: NextRequest) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (
+    !session?.user ||
+    !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)
+  ) {
     return NextResponse.json({ error: 'Tidak berhak mengakses' }, { status: 403 });
   }
 
@@ -35,7 +38,7 @@ export async function GET(request: NextRequest) {
   if (/^\d{4}-\d{2}$/.test(periode)) {
     conditions.push(eq(setoran.periode, periode));
   }
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === UserRole.PETUGAS) {
     conditions.push(eq(setoran.petugasId, session.user.id));
   }
 
