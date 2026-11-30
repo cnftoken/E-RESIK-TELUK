@@ -17,7 +17,7 @@ import {
 import { db } from '@/db';
 import { pelanggan, pembayaran, nomorUrut, setoranDetail } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { PembayaranMetode, PelangganStatus } from '@/lib/domain';
+import { PembayaranMetode, Permission, PelangganStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB, getCurrentPeriod } from '@/lib/wib';
 import { fromZonedTime } from 'date-fns-tz';
@@ -26,7 +26,10 @@ export default async function SetoranTambahPage(
   searchParams: Promise<{ pelanggan?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (
+    !session?.user ||
+    !hasPermission(session.user.role as UserRole, Permission.SETORAN_CREATE)
+  ) {
     redirect('/dashboard');
   }
 
