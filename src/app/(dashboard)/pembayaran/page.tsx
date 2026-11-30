@@ -1,5 +1,5 @@
 import { eq, ilike, or, desc, count, sql } from 'drizzle-orm';
-import { FileText, Plus, Search, Eye, Download, RotateCcw } from 'lucide-react';
+import { FileText, Plus, Search, Eye, Download } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -21,6 +21,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { CancelPaymentForm } from '@/components/payments/cancel-payment-form';
 
 const PAGE_SIZE = 25;
 
@@ -92,9 +93,11 @@ export default async function PembayaranPage(
 
   const metodeOptions = [
     { value: '', label: 'Semua Metode' },
-    { value: 'TUNAI', label: 'Tunai' },
-    { value: 'TRANSFER', label: 'Transfer' },
-    { value: 'QRIS', label: 'QRIS' },
+    { value: 'tunai', label: 'Tunai' },
+    { value: 'transfer', label: 'Transfer' },
+    { value: 'qris', label: 'QRIS' },
+    { value: 'ewallet', label: 'E-wallet' },
+    { value: 'lainnya', label: 'Lainnya' },
   ];
 
   const columns = [
@@ -191,29 +194,7 @@ export default async function PembayaranPage(
             <Download className="size-4" />
           </Link>
           {!row.dibatalkanPada && (
-            <form
-              action={`/api/pembayaran/${row.id}/batalkan`}
-              method="POST"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const alasan = prompt('Alasan pembatalan (wajib):');
-                if (!alasan) return;
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'alasan';
-                input.value = alasan;
-                e.currentTarget.appendChild(input);
-                e.currentTarget.submit();
-              }}
-            >
-              <button
-                type="submit"
-                className="btn btn-sm btn-ghost hover:text-red-600"
-                title="Batalkan (reversal)"
-              >
-                <RotateCcw className="size-4 text-red-600" />
-              </button>
-            </form>
+            <CancelPaymentForm paymentId={row.id} />
           )}
         </div>
       ),
