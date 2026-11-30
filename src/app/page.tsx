@@ -14,13 +14,21 @@ export default async function HomePage() {
     <main className="min-h-screen overflow-hidden bg-white text-slate-950">
       <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-2xl">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="group flex items-center gap-3" aria-label="E-RESIK-TELUK beranda">
+          <Link
+            href="/"
+            className="group flex items-center gap-3"
+            aria-label="E-RESIK-TELUK beranda"
+          >
             <span className="flex size-10 items-center justify-center rounded-[14px] bg-emerald-700 text-white shadow-sm shadow-emerald-900/15 transition-transform group-hover:scale-[1.03]">
               <LeafIcon />
             </span>
             <span>
-              <span className="block text-[15px] font-semibold tracking-[-0.03em]">E-RESIK-TELUK</span>
-              <span className="block text-[10px] font-medium uppercase tracking-[0.19em] text-slate-500">Kelurahan Teluk</span>
+              <span className="block text-[15px] font-semibold tracking-[-0.03em]">
+                E-RESIK-TELUK
+              </span>
+              <span className="block text-[10px] font-medium uppercase tracking-[0.19em] text-slate-500">
+                Kelurahan Teluk
+              </span>
             </span>
           </Link>
 
@@ -43,7 +51,7 @@ export default async function HomePage() {
 
       <section className="relative isolate">
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.11),transparent_68%)]" />
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-20 sm:px-8 sm:pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-32 lg:pt-32">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-20 sm:px-8 sm:pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-32">
           <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-2 text-xs font-semibold tracking-wide text-emerald-800">
               <span className="size-1.5 rounded-full bg-emerald-600" />
@@ -55,8 +63,8 @@ export default async function HomePage() {
               <span className="block text-emerald-700">layanan lebih tertata.</span>
             </h1>
             <p className="mx-auto mt-7 max-w-xl text-base leading-8 text-slate-600 sm:text-lg lg:mx-0">
-              Kelola administrasi retribusi sampah dengan lebih mudah dan transparan.
-              Satu layanan digital untuk mendukung petugas dan warga Kelurahan Teluk.
+              Kelola administrasi retribusi sampah dengan lebih mudah dan transparan. Satu layanan
+              digital untuk mendukung petugas dan warga Kelurahan Teluk.
             </p>
 
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
@@ -76,8 +84,12 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-medium text-slate-500 lg:justify-start">
-              <span className="inline-flex items-center gap-2"><CheckIcon /> Administrasi terpusat</span>
-              <span className="inline-flex items-center gap-2"><CheckIcon /> Akses sesuai akun</span>
+              <span className="inline-flex items-center gap-2">
+                <CheckIcon /> Administrasi terpusat
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <CheckIcon /> Akses sesuai akun
+              </span>
             </div>
           </div>
 
@@ -87,7 +99,9 @@ export default async function HomePage() {
               <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
                 <div>
                   <p className="text-xs font-medium text-slate-500">RINGKASAN LAYANAN</p>
-                  <p className="mt-1 text-base font-semibold tracking-tight text-slate-900">E-RESIK-TELUK</p>
+                  <p className="mt-1 text-base font-semibold tracking-tight text-slate-900">
+                    E-RESIK-TELUK
+                  </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
                   <span className="size-1.5 rounded-full bg-emerald-500" />
@@ -100,9 +114,13 @@ export default async function HomePage() {
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-medium text-emerald-100">Sistem terpadu</p>
-                      <p className="mt-2 max-w-xs text-2xl font-semibold leading-tight tracking-tight">Pengelolaan retribusi dalam satu tempat.</p>
+                      <p className="mt-2 max-w-xs text-2xl font-semibold leading-tight tracking-tight">
+                        Pengelolaan retribusi dalam satu tempat.
+                      </p>
                     </div>
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/15"><LeafIcon /></span>
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+                      <LeafIcon />
+                    </span>
                   </div>
                   <div className="mt-8 flex items-center gap-2 text-xs font-medium text-emerald-50">
                     <ShieldIcon />
@@ -111,17 +129,39 @@ export default async function HomePage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <PreviewTile icon={<ReceiptIcon />} label="Tagihan" detail="Penerbitan & pemantauan" />
-                  <PreviewTile icon={<WalletIcon />} label="Pembayaran" detail="Riwayat transaksi" />
-                  <PreviewTile icon={<UsersIcon />} label="Data warga" detail="Informasi pelanggan" />
-                  <PreviewTile icon={<ChartIcon />} label="Laporan" detail="Ringkasan operasional" />
+                  <PreviewTile
+                    icon={<ReceiptIcon />}
+                    label="Tagihan"
+                    detail="Penerbitan & pemantauan"
+                  />
+                  <PreviewTile
+                    icon={<WalletIcon />}
+                    label="Pembayaran"
+                    detail="Riwayat transaksi"
+                  />
+                  <PreviewTile
+                    icon={<UsersIcon />}
+                    label="Data warga"
+                    detail="Informasi pelanggan"
+                  />
+                  <PreviewTile
+                    icon={<ChartIcon />}
+                    label="Laporan"
+                    detail="Ringkasan operasional"
+                  />
                 </div>
 
                 <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><BellIcon /></span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                    <BellIcon />
+                  </span>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">Informasi lebih terorganisir</p>
-                    <p className="mt-0.5 text-xs leading-5 text-slate-500">Mendukung koordinasi layanan antara petugas dan warga.</p>
+                    <p className="text-sm font-semibold text-slate-900">
+                      Informasi lebih terorganisir
+                    </p>
+                    <p className="mt-0.5 text-xs leading-5 text-slate-500">
+                      Mendukung koordinasi layanan antara petugas dan warga.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -137,12 +177,15 @@ export default async function HomePage() {
       <section className="border-y border-slate-200/70 bg-slate-50/70">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Fitur layanan</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">
+              Fitur layanan
+            </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-4xl">
               Semua lebih tertata.
             </h2>
             <p className="mt-4 text-base leading-7 text-slate-600">
-              Fitur yang dirancang untuk membantu pengelolaan retribusi dan pelayanan warga secara terintegrasi.
+              Fitur yang dirancang untuk membantu pengelolaan retribusi dan pelayanan warga secara
+              terintegrasi.
             </p>
           </div>
 
@@ -174,18 +217,27 @@ export default async function HomePage() {
           <div className="pointer-events-none absolute -right-24 -top-36 size-96 rounded-full bg-emerald-500/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-40 -left-24 size-96 rounded-full bg-teal-500/15 blur-3xl" />
           <div className="relative mx-auto max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">Mulai dari sini</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
+              Mulai dari sini
+            </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">
               Layanan yang lebih mudah diakses.
             </h2>
             <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-base">
-              Masuk ke akun Anda untuk menggunakan layanan E-RESIK-TELUK atau lakukan pendaftaran warga.
+              Masuk ke akun Anda untuk menggunakan layanan E-RESIK-TELUK atau lakukan pendaftaran
+              warga.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-50">
+              <Link
+                href="/login"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-50"
+              >
                 Masuk sekarang <ArrowRightIcon />
               </Link>
-              <Link href="/register" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+              <Link
+                href="/register"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
                 Buat akun warga
               </Link>
             </div>
@@ -196,10 +248,16 @@ export default async function HomePage() {
       <footer className="border-t border-slate-200/80">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-center sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:text-left">
           <div className="flex items-center justify-center gap-2.5 sm:justify-start">
-            <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-700 text-white"><LeafIcon /></span>
-            <span className="text-sm font-semibold tracking-tight text-slate-800">E-RESIK-TELUK</span>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-700 text-white">
+              <LeafIcon />
+            </span>
+            <span className="text-sm font-semibold tracking-tight text-slate-800">
+              E-RESIK-TELUK
+            </span>
           </div>
-          <p className="text-xs text-slate-500">© {new Date().getFullYear()} Kelurahan Teluk. Sistem Manajemen Retribusi Sampah.</p>
+          <p className="text-xs text-slate-500">
+            © {new Date().getFullYear()} Kelurahan Teluk. Sistem Manajemen Retribusi Sampah.
+          </p>
           <p className="text-xs font-medium text-slate-400">Melayani dengan lebih tertata.</p>
         </div>
       </footer>
@@ -232,10 +290,20 @@ function FeatureCard({
   );
 }
 
-function PreviewTile({ icon, label, detail }: { icon: React.ReactNode; label: string; detail: string }) {
+function PreviewTile({
+  icon,
+  label,
+  detail,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  detail: string;
+}) {
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">{icon}</span>
+      <span className="flex size-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+        {icon}
+      </span>
       <p className="mt-4 text-sm font-semibold text-slate-900">{label}</p>
       <p className="mt-1 text-[11px] leading-5 text-slate-500">{detail}</p>
     </div>
@@ -244,7 +312,16 @@ function PreviewTile({ icon, label, detail }: { icon: React.ReactNode; label: st
 
 function LeafIcon() {
   return (
-    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M20.5 3.5C12 3.5 5 6.5 5 13.5a6 6 0 006 6c7 0 9.5-8 9.5-16Z" />
       <path d="M3.5 21c3-5 7-8.5 13-12" />
     </svg>
@@ -253,7 +330,16 @@ function LeafIcon() {
 
 function ArrowRightIcon() {
   return (
-    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );
@@ -261,7 +347,16 @@ function ArrowRightIcon() {
 
 function CheckIcon() {
   return (
-    <svg className="size-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-4 text-emerald-600"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="m5 12 4 4L19 6" />
     </svg>
   );
@@ -269,7 +364,16 @@ function CheckIcon() {
 
 function ShieldIcon() {
   return (
-    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
       <path d="m9 12 2 2 4-4" />
     </svg>
@@ -278,7 +382,16 @@ function ShieldIcon() {
 
 function ReceiptIcon() {
   return (
-    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M4 3v18l4-2 4 2 4-2 4 2V3l-4 2-4-2-4 2-4-2Z" />
       <path d="M8 9h8M8 13h6" />
     </svg>
@@ -287,7 +400,16 @@ function ReceiptIcon() {
 
 function WalletIcon() {
   return (
-    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M3 6.5A2.5 2.5 0 015.5 4H20v16H5.5A2.5 2.5 0 013 17.5v-11Z" />
       <path d="M3 7h17M16 13h4" />
       <path d="M16 13h.01" />
@@ -297,7 +419,16 @@ function WalletIcon() {
 
 function UsersIcon() {
   return (
-    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8ZM20 8v6M23 11h-6" />
     </svg>
   );
@@ -305,7 +436,16 @@ function UsersIcon() {
 
 function ChartIcon() {
   return (
-    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-6" />
       <path d="M16 7h4v4" />
     </svg>
@@ -314,7 +454,16 @@ function ChartIcon() {
 
 function BellIcon() {
   return (
-    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
     </svg>
   );
