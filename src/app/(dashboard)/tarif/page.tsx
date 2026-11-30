@@ -21,7 +21,7 @@ export default async function TarifPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
