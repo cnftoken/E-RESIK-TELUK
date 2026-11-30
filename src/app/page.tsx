@@ -153,7 +153,8 @@ export default async function HomePage() {
                       Informasi layanan untuk Anda
                     </p>
                     <p className="mt-0.5 text-xs leading-5 text-slate-500">
-                      Dapatkan informasi tagihan, pembayaran, dan tindak lanjut keluhan melalui portal warga.
+                      Dapatkan informasi tagihan, pembayaran, dan tindak lanjut keluhan
+                      melalui portal warga.
                     </p>
                   </div>
                 </div>
@@ -217,7 +218,8 @@ export default async function HomePage() {
               Urus layanan warga dengan lebih mudah.
             </h2>
             <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-base">
-              Buat akun atau masuk ke portal warga untuk melihat tagihan, memeriksa pembayaran, mengakses kuitansi, dan menyampaikan pengaduan.
+              Buat akun atau masuk ke portal warga untuk melihat tagihan, memeriksa
+              pembayaran, mengakses kuitansi, dan menyampaikan pengaduan.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
