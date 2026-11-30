@@ -57,9 +57,9 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
 
   const t = tunggakanResult[0];
 
-  if (session.user.role === 'PETUGAS' && t.ditagihOleh !== session.user.id) {
+  if (session.user.role === 'petugas' && t.ditagihOleh !== session.user.id) {
     redirect('/dashboard');
-  } else if (!['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  } else if (!['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
@@ -82,10 +82,10 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
       : [];
 
   const canStartPenagihan =
-    ['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role) &&
+    ['super_admin', 'admin', 'petugas'].includes(session.user.role) &&
     t.status === TunggakanStatus.TERBUKA;
   const canCancel =
-    ['SUPER_ADMIN', 'ADMIN'].includes(session.user.role) &&
+    ['super_admin', 'admin'].includes(session.user.role) &&
     t.status !== TunggakanStatus.LUNAS &&
     t.status !== TunggakanStatus.DIBATALKAN;
 
