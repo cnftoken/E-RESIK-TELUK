@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, isNull } from 'drizzle-orm';
 import { ArrowLeft, Calculator, Check } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -18,7 +18,7 @@ import {
 import { db } from '@/db';
 import { pelanggan, pembayaran, nomorUrut, setoranDetail } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { PembayaranStatus, PelangganStatus } from '@/lib/domain';
+import { PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 
@@ -55,7 +55,7 @@ export default async function SetoranTambahPage(
         .where(
           and(
             eq(pembayaran.pelangganId, pelangganIdParam),
-            eq(pembayaran.status, PembayaranStatus.LUNAS)
+            isNull(pembayaran.dibatalkanPada)
           )
         )
         .orderBy(pembayaran.dicatatPada);
