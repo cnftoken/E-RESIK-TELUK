@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
 import { setoran, setoranDetail, pembayaran, pelanggan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { SetoranStatus } from '@/lib/domain';
+import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 
@@ -58,9 +58,12 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
 
   const s = setoranResult[0];
 
-  if (session.user.role === 'PETUGAS' && s.petugasId !== session.user.id) {
+  if (
+    session.user.role === UserRole.PETUGAS &&
+    s.petugasId !== session.user.id
+  ) {
     redirect('/dashboard');
-  } else if (!['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  } else if (!hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)) {
     redirect('/dashboard');
   }
 
@@ -83,7 +86,8 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
     .orderBy(pembayaran.dicatatPada);
 
   const canVerify =
-    ['SUPER_ADMIN', 'ADMIN'].includes(session.user.role) && s.status === SetoranStatus.MENUNGGU;
+    hasPermission(session.user.role as UserRole, Permission.SETORAN_VERIFY) &&
+    s.status === SetoranStatus.MENUNGGU;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
