@@ -157,6 +157,7 @@ export async function createSetoran(formData: FormData) {
           .update(setoran)
           .set({
             totalDisetor,
+            disetorPada: recordedAt,
             alasanSelisih: alasanFinal,
             catatan: catatan ?? existingDeposit.catatan,
             updatedAt: recordedAt,
