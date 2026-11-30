@@ -19,10 +19,7 @@ function rupiah(value: bigint | null): string {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
-  if (
-    !session?.user ||
-    !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)
-  ) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)) {
     return NextResponse.json({ error: 'Tidak berhak mengakses' }, { status: 403 });
   }
 
