@@ -81,6 +81,8 @@ export const users = pgTable(
     email: varchar('email', { length: 255 }).notNull().unique(),
     name: varchar('name', { length: 255 }).notNull(),
     image: text('image'),
+    // Legacy application field; nullable because Better Auth stores credentials in accounts.
+    passwordHash: varchar('password_hash', { length: 255 }),
     role: userRoleEnum('role').notNull().default(UserRole.WARGA),
     nikEncrypted: text('nik_encrypted'),
     nikIv: varchar('nik_iv', { length: 88 }),
