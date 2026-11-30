@@ -38,6 +38,7 @@ const expectedMigrations = [
   '0004_normalized_payment_ledger.sql',
   '0005_payment_status_and_methods.sql',
   '0006_payment_integrity_guards.sql',
+  '0007_daily_setoran_uniqueness.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -80,6 +81,7 @@ const expectedIndexes = [
   'setoran_pembayaran_setoran_idx',
   'pembayaran_rekonsiliasi_status_idx',
   'pembayaran_status_tanggal_idx',
+  'setoran_one_active_per_officer_day_idx',
 ];
 
 function requireDisposableLocalDatabase(): string {
