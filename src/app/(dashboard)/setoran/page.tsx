@@ -18,7 +18,7 @@ import {
 import { db } from '@/db';
 import { setoran, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { SetoranStatus } from '@/lib/domain';
+import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 
@@ -28,7 +28,10 @@ export default async function SetoranPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (
+    !session?.user ||
+    !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)
+  ) {
     redirect('/dashboard');
   }
 
