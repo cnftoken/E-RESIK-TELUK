@@ -1,6 +1,6 @@
 'use server';
 
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq, or, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -41,8 +41,8 @@ function periodeWib(value: Date): string {
 }
 
 function nomorPembayaranWib(tanggal: Date, sequence: number): string {
-  const period = periodeWib(tanggal).replace('-', '');
-  return `KW-${period.slice(0, 4)}-${String(sequence).padStart(6, '0')}`;
+  const year = periodeWib(tanggal).slice(0, 4);
+  return `KW-${year}-${String(sequence).padStart(6, '0')}`;
 }
 
 function getErrorMessage(error: unknown): string {
@@ -141,13 +141,13 @@ export async function createPembayaran(formData: FormData) {
       }
 
       const paymentDate = new Date(dicatatPada);
-      const period = periodeWib(paymentDate);
+      const period = periodeWib(paymentDate).slice(0, 4);
       const sequenceRows = await tx
         .insert(nomorUrut)
         .values({ prefix: 'KW', periode: period, lastNumber: 1 })
         .onConflictDoUpdate({
           target: [nomorUrut.prefix, nomorUrut.periode],
-          set: { lastNumber: tx.select({ next: nomorUrut.lastNumber }).from(nomorUrut).where(and(eq(nomorUrut.prefix, 'KW'), eq(nomorUrut.periode, period))) as never },
+          set: { lastNumber: sql`${nomorUrut.lastNumber} + 1` },
         })
         .returning({ lastNumber: nomorUrut.lastNumber });
       const sequence = sequenceRows[0]?.lastNumber ?? 1;
