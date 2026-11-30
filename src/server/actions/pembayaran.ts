@@ -141,7 +141,7 @@ export async function createPembayaran(formData: FormData) {
           and(
             eq(tagihan.pelangganId, pelangganId),
             or(
-              eq(tagihan.status, TagihanStatus.BELUM_BAYAR),
+              eq(tagihan.status, TagihanStatus.TERBIT),
               eq(tagihan.status, TagihanStatus.SEBAGIAN)
             )
           )
@@ -418,7 +418,7 @@ export async function cancelPembayaran(id: string, formData: FormData) {
         const paid = invoice.dibayar - allocation.nominal;
         const status =
           paid === 0n
-            ? TagihanStatus.BELUM_BAYAR
+            ? TagihanStatus.TERBIT
             : paid >= invoice.nominal
               ? TagihanStatus.LUNAS
               : TagihanStatus.SEBAGIAN;
