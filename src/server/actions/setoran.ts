@@ -18,7 +18,8 @@ const createSetoranSchema = z.object({
     .min(1)
     .refine((ids) => new Set(ids).size === ids.length, 'Pembayaran tidak boleh duplikat'),
   catatan: z.string().max(500).optional().nullable(),
-  dicatatPada: z.string().datetime(),
+  totalDisetor: z.string().regex(/^\\d{1,15}$/, 'Jumlah uang disetor harus berupa angka bulat non-negatif'),
+  alasanSelisih: z.string().max(500).optional().nullable(),
 });
 
 function canAccessSetoran(role: string): boolean {
@@ -39,14 +40,16 @@ export async function createSetoran(formData: FormData) {
     periode: formData.get('periode'),
     pembayaranIds: formData.getAll('pembayaranIds'),
     catatan: formData.get('catatan')?.toString() || null,
-    dicatatPada: formData.get('dicatatPada'),
+    totalDisetor: formData.get('totalDisetor'),
+    alasanSelisih: formData.get('alasanSelisih')?.toString() || null,
   });
   if (!parsed.success) {
     return { error: 'Data setoran tidak valid', details: parsed.error.flatten().fieldErrors };
   }
 
-  const { periode, pembayaranIds, catatan, dicatatPada } = parsed.data;
-  const recordedAt = new Date(dicatatPada);
+  const { periode, pembayaranIds, catatan, totalDisetor: totalDisetorInput, alasanSelisih } = parsed.data;
+  const recordedAt = new Date();
+  const totalDisetor = BigInt(totalDisetorInput);
   const nomorPeriode = formatWIB(recordedAt, 'yyyy-MM');
   const nomorBulan = formatWIB(recordedAt, 'yyyyMM');
 
@@ -82,6 +85,9 @@ export async function createSetoran(formData: FormData) {
       }
 
       const totalNominal = paymentRows.reduce((sum, payment) => sum + payment.nominal, 0n);
+      if (totalDisetor !== totalNominal && !alasanSelisih?.trim()) {
+        return { error: 'Alasan selisih wajib diisi ketika uang disetor berbeda dari total tercatat' };
+      }
 
       const [sequence] = await tx
         .insert(nomorUrut)
@@ -104,6 +110,8 @@ export async function createSetoran(formData: FormData) {
           petugasId: session.user.id,
           periode,
           totalNominal,
+          totalDisetor,
+          alasanSelisih: totalDisetor === totalNominal ? null : alasanSelisih?.trim(),
           status: SetoranStatus.MENUNGGU,
           disetorPada: recordedAt,
           catatan,
@@ -130,6 +138,8 @@ export async function createSetoran(formData: FormData) {
         dataBaru: {
           nomorSetoran,
           totalNominal: totalNominal.toString(),
+          totalDisetor: totalDisetor.toString(),
+          alasanSelisih: totalDisetor === totalNominal ? null : alasanSelisih?.trim(),
           pembayaranIds,
           status: SetoranStatus.MENUNGGU,
         },
@@ -166,13 +176,25 @@ export async function verifySetoran(id: string, _formData: FormData) {
         return { error: 'Setoran sudah diverifikasi atau ditolak' };
       }
 
+      if (current.totalDisetor === null) {
+        return { error: 'Jumlah uang fisik belum dicatat. Setoran lama perlu direkonsiliasi terlebih dahulu.' };
+      }
+
+      const hasDifference = current.totalDisetor !== current.totalNominal;
+      if (hasDifference && !current.alasanSelisih?.trim()) {
+        return { error: 'Alasan selisih wajib diisi sebelum verifikasi' };
+      }
+
+      const verifiedStatus = hasDifference ? SetoranStatus.SELISIH : SetoranStatus.DITERIMA;
+      const verifiedAt = new Date();
+
       await tx
         .update(setoran)
         .set({
-          status: SetoranStatus.DITERIMA,
+          status: verifiedStatus,
           diverifikasiOleh: session.user.id,
-          diverifikasiPada: new Date(),
-          updatedAt: new Date(),
+          diverifikasiPada: verifiedAt,
+          updatedAt: verifiedAt,
         })
         .where(eq(setoran.id, id));
 
@@ -181,8 +203,18 @@ export async function verifySetoran(id: string, _formData: FormData) {
         aksi: 'SETORAN_VERIFY',
         entitas: 'setoran',
         entitasId: id,
-        dataLama: { status: current.status },
-        dataBaru: { status: SetoranStatus.DITERIMA },
+        dataLama: {
+          status: current.status,
+          totalNominal: current.totalNominal.toString(),
+          totalDisetor: current.totalDisetor.toString(),
+        },
+        dataBaru: {
+          status: verifiedStatus,
+          totalNominal: current.totalNominal.toString(),
+          totalDisetor: current.totalDisetor.toString(),
+          selisih: (current.totalDisetor - current.totalNominal).toString(),
+          alasanSelisih: current.alasanSelisih,
+        },
       });
 
       return { success: true };
