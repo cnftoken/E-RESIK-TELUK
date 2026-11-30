@@ -18,7 +18,7 @@ const createSetoranSchema = z.object({
     .min(1)
     .refine((ids) => new Set(ids).size === ids.length, 'Pembayaran tidak boleh duplikat'),
   catatan: z.string().max(500).optional().nullable(),
-  totalDisetor: z.string().regex(/^\\d{1,15}$/, 'Jumlah uang disetor harus berupa angka bulat non-negatif'),
+  totalDisetor: z.string().regex(/^\d{1,15}$/, 'Jumlah uang disetor harus berupa angka bulat non-negatif'),
   alasanSelisih: z.string().max(500).optional().nullable(),
 });
 
