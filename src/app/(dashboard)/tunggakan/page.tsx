@@ -26,7 +26,7 @@ export default async function TunggakanPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
@@ -47,7 +47,7 @@ export default async function TunggakanPage(
   if (status) {
     conditions.push(eq(tunggakan.status, status as TunggakanStatus));
   }
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === 'petugas') {
     conditions.push(eq(tunggakan.ditagihOleh, session.user.id));
   }
 
