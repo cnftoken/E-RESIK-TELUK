@@ -40,6 +40,7 @@ const expectedMigrations = [
   '0006_payment_integrity_guards.sql',
   '0007_daily_setoran_uniqueness.sql',
   '0008_invoice_allocation_reversals.sql',
+  '0009_prd_invoice_status_lifecycle.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
