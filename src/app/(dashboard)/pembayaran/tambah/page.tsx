@@ -69,7 +69,7 @@ export default async function PembayaranTambahPage(
         and(
           eq(tagihan.pelangganId, selectedPelanggan.id),
           or(
-            eq(tagihan.status, TagihanStatus.BELUM_BAYAR),
+            eq(tagihan.status, TagihanStatus.TERBIT),
             eq(tagihan.status, TagihanStatus.SEBAGIAN)
           )
         )
