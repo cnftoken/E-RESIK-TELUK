@@ -66,9 +66,6 @@ function getErrorMessage(error: unknown): string {
   if (error instanceof Error && error.message === 'PAYMENT_LEGACY_RECONCILIATION_REQUIRED') {
     return 'Pembayaran historis belum direkonsiliasi. Pembatalan ditolak untuk melindungi saldo tagihan.';
   }
-  if (error instanceof Error && error.message === 'PAYMENT_CREDIT_ALREADY_USED') {
-    return 'Kredit dari pembayaran ini sudah digunakan. Pembatalan memerlukan proses koreksi kredit.';
-  }
   if (error instanceof Error && error.message === 'PAYMENT_SETORAN_RECONCILIATION_REQUIRED') {
     return 'Pembayaran sudah masuk setoran. Pembatalan harus melalui rekonsiliasi setoran terlebih dahulu.';
   }
@@ -387,9 +384,6 @@ export async function cancelPembayaran(id: string, formData: FormData) {
       if (allocations.length === 0 && creditRows.length === 0) {
         throw new Error('PAYMENT_ALLOCATION_MISSING');
       }
-      if (creditRows.some((entry) => entry.tipe === 'pemakaian' || entry.mutasi < 0n)) {
-        throw new Error('PAYMENT_CREDIT_ALREADY_USED');
-      }
 
       for (const allocation of allocations) {
         const invoiceRows = await tx
@@ -420,6 +414,7 @@ export async function cancelPembayaran(id: string, formData: FormData) {
       }
 
       const creditBalance = creditRows.reduce((sum, entry) => sum + entry.mutasi, 0n);
+      if (creditBalance < 0n) throw new Error('Saldo kredit pembayaran tidak konsisten.');
       if (creditBalance > 0n) {
         await tx.insert(kreditLedger).values({
           pelangganId: payment.pelangganId,
@@ -463,7 +458,7 @@ export async function cancelPembayaran(id: string, formData: FormData) {
       });
     });
   } catch (error) {
-    if (error instanceof Error && ['PAYMENT_LEGACY_RECONCILIATION_REQUIRED', 'PAYMENT_CREDIT_ALREADY_USED', 'PAYMENT_ALLOCATION_MISSING', 'PAYMENT_SETORAN_RECONCILIATION_REQUIRED'].includes(error.message)) {
+    if (error instanceof Error && ['PAYMENT_LEGACY_RECONCILIATION_REQUIRED', 'PAYMENT_ALLOCATION_MISSING', 'PAYMENT_SETORAN_RECONCILIATION_REQUIRED'].includes(error.message)) {
       return { error: getErrorMessage(error) };
     }
     return { error: error instanceof Error && /tidak ditemukan|sudah dibatalkan/i.test(error.message) ? error.message : getErrorMessage(error) };
