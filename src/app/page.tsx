@@ -55,7 +55,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-2 text-xs font-semibold tracking-wide text-emerald-800">
               <span className="size-1.5 rounded-full bg-emerald-600" />
-              LAYANAN DIGITAL KELURAHAN TELUK
+              PORTAL LAYANAN WARGA KELURAHAN TELUK
             </div>
 
             <h1 className="text-[2.75rem] font-semibold leading-[1.08] tracking-[-0.065em] text-slate-950 sm:text-6xl lg:text-[4.25rem]">
@@ -63,8 +63,7 @@ export default async function HomePage() {
               <span className="block text-emerald-700">layanan lebih tertata.</span>
             </h1>
             <p className="mx-auto mt-7 max-w-xl text-base leading-8 text-slate-600 sm:text-lg lg:mx-0">
-              Kelola administrasi retribusi sampah dengan lebih mudah dan transparan. Satu layanan
-              digital untuk mendukung petugas dan warga Kelurahan Teluk.
+              Urus kebutuhan layanan persampahan dari satu tempat. Periksa tagihan retribusi, pantau pembayaran, simpan kuitansi, dan sampaikan keluhan tanpa harus mencari informasi ke banyak tempat.
             </p>
 
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
@@ -85,10 +84,10 @@ export default async function HomePage() {
 
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-medium text-slate-500 lg:justify-start">
               <span className="inline-flex items-center gap-2">
-                <CheckIcon /> Administrasi terpusat
+                <CheckIcon /> Informasi tagihan lebih jelas
               </span>
               <span className="inline-flex items-center gap-2">
-                <CheckIcon /> Akses sesuai akun
+                <CheckIcon /> Layanan warga dalam satu portal
               </span>
             </div>
           </div>
@@ -98,7 +97,7 @@ export default async function HomePage() {
             <div className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-[0_32px_100px_-45px_rgba(15,23,42,0.35)]">
               <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
                 <div>
-                  <p className="text-xs font-medium text-slate-500">RINGKASAN LAYANAN</p>
+                  <p className="text-xs font-medium text-slate-500">PORTAL WARGA</p>
                   <p className="mt-1 text-base font-semibold tracking-tight text-slate-900">
                     E-RESIK-TELUK
                   </p>
@@ -115,7 +114,7 @@ export default async function HomePage() {
                     <div>
                       <p className="text-xs font-medium text-emerald-100">Sistem terpadu</p>
                       <p className="mt-2 max-w-xs text-2xl font-semibold leading-tight tracking-tight">
-                        Pengelolaan retribusi dalam satu tempat.
+                        Urus layanan persampahan dengan praktis.
                       </p>
                     </div>
                     <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
@@ -124,7 +123,7 @@ export default async function HomePage() {
                   </div>
                   <div className="mt-8 flex items-center gap-2 text-xs font-medium text-emerald-50">
                     <ShieldIcon />
-                    Data dan aktivitas tercatat secara terstruktur
+                    Informasi layanan mudah diakses warga
                   </div>
                 </div>
 
@@ -132,22 +131,22 @@ export default async function HomePage() {
                   <PreviewTile
                     icon={<ReceiptIcon />}
                     label="Tagihan"
-                    detail="Penerbitan & pemantauan"
+                    detail="Cek tagihan retribusi"
                   />
                   <PreviewTile
                     icon={<WalletIcon />}
                     label="Pembayaran"
-                    detail="Riwayat transaksi"
+                    detail="Pantau status pembayaran"
                   />
                   <PreviewTile
                     icon={<UsersIcon />}
-                    label="Data warga"
-                    detail="Informasi pelanggan"
+                    label="Kuitansi"
+                    detail="Bukti pembayaran"
                   />
                   <PreviewTile
                     icon={<ChartIcon />}
-                    label="Laporan"
-                    detail="Ringkasan operasional"
+                    label="Pengaduan"
+                    detail="Sampaikan keluhan"
                   />
                 </div>
 
@@ -157,10 +156,10 @@ export default async function HomePage() {
                   </span>
                   <div>
                     <p className="text-sm font-semibold text-slate-900">
-                      Informasi lebih terorganisir
+                      Informasi layanan untuk Anda
                     </p>
                     <p className="mt-0.5 text-xs leading-5 text-slate-500">
-                      Mendukung koordinasi layanan antara petugas dan warga.
+                      Dapatkan informasi tagihan, pembayaran, dan tindak lanjut keluhan melalui portal warga.
                     </p>
                   </div>
                 </div>
@@ -184,8 +183,7 @@ export default async function HomePage() {
               Semua lebih tertata.
             </h2>
             <p className="mt-4 text-base leading-7 text-slate-600">
-              Fitur yang dirancang untuk membantu pengelolaan retribusi dan pelayanan warga secara
-              terintegrasi.
+              Semua yang Anda perlukan untuk memantau kewajiban retribusi dan mengakses layanan persampahan Kelurahan Teluk.
             </p>
           </div>
 
@@ -193,20 +191,20 @@ export default async function HomePage() {
             <FeatureCard
               icon={<ReceiptIcon />}
               number="01"
-              title="Manajemen tagihan"
-              description="Mendukung penerbitan tagihan berdasarkan tarif yang ditetapkan serta pencatatan alokasi pembayaran."
+              title="Cek tagihan Anda"
+              description="Lihat informasi tagihan retribusi sampah, periode pembayaran, dan jumlah yang perlu dibayarkan melalui akun warga."
             />
             <FeatureCard
               icon={<UsersIcon />}
               number="02"
-              title="Portal warga"
-              description="Warga dapat mengakses informasi tagihan, melihat riwayat pembayaran, mengunduh kuitansi, dan menyampaikan keluhan."
+              title="Riwayat pembayaran & kuitansi"
+              description="Periksa status pembayaran, telusuri riwayat transaksi, dan akses kuitansi sebagai bukti pembayaran Anda."
             />
             <FeatureCard
               icon={<ChartIcon />}
               number="03"
-              title="Pelaporan terintegrasi"
-              description="Membantu penyusunan laporan keuangan, operasional, dan kinerja sebagai bahan pemantauan dan pertanggungjawaban."
+              title="Informasi & pengaduan"
+              description="Temukan pengumuman layanan, sampaikan keluhan atau kendala pengangkutan, dan pantau informasi tindak lanjutnya."
             />
           </div>
         </div>
@@ -221,11 +219,10 @@ export default async function HomePage() {
               Mulai dari sini
             </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">
-              Layanan yang lebih mudah diakses.
+              Urus layanan warga dengan lebih mudah.
             </h2>
             <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-base">
-              Masuk ke akun Anda untuk menggunakan layanan E-RESIK-TELUK atau lakukan pendaftaran
-              warga.
+              Buat akun atau masuk ke portal warga untuk melihat tagihan, memeriksa pembayaran, mengakses kuitansi, dan menyampaikan pengaduan.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
@@ -258,7 +255,7 @@ export default async function HomePage() {
           <p className="text-xs text-slate-500">
             © {new Date().getFullYear()} Kelurahan Teluk. Sistem Manajemen Retribusi Sampah.
           </p>
-          <p className="text-xs font-medium text-slate-400">Melayani dengan lebih tertata.</p>
+          <p className="text-xs font-medium text-slate-400">Portal layanan persampahan untuk warga Kelurahan Teluk.</p>
         </div>
       </footer>
     </main>
