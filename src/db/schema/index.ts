@@ -359,6 +359,36 @@ export const pembayaranAlokasi = pgTable(
   })
 );
 
+
+export const tagihanSaldoHistoris = pgTable(
+  'tagihan_saldo_historis',
+  {
+    tagihanId: uuid('tagihan_id').primaryKey().references(() => tagihan.id, { onDelete: 'restrict' }),
+    saldoDibayar: bigint('saldo_dibayar', { mode: 'bigint' }).notNull(),
+    capturedAt: timestamp('captured_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    saldoNonnegativeCheck: check('tagihan_saldo_historis_nonnegative', sql`${table.saldoDibayar} >= 0`),
+  })
+);
+
+export const pembayaranAlokasiReversal = pgTable(
+  'pembayaran_alokasi_reversal',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    pembayaranAlokasiId: uuid('pembayaran_alokasi_id').notNull().unique().references(() => pembayaranAlokasi.id, { onDelete: 'restrict' }),
+    pembayaranId: uuid('pembayaran_id').notNull().references(() => pembayaran.id, { onDelete: 'restrict' }),
+    tagihanId: uuid('tagihan_id').notNull().references(() => tagihan.id, { onDelete: 'restrict' }),
+    nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
+    alasan: text('alasan').notNull(),
+    dibatalkanOleh: uuid('dibatalkan_oleh').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    invoiceIdx: index('pembayaran_alokasi_reversal_tagihan_idx').on(table.tagihanId),
+    nominalPositiveCheck: check('pembayaran_alokasi_reversal_nominal_positive', sql`${table.nominal} > 0`),
+  })
+);
 export const kreditLedger = pgTable(
   'kredit_ledger',
   {
