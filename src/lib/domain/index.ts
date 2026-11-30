@@ -30,6 +30,13 @@ export enum PembayaranMetode {
   TUNAI = 'tunai',
   TRANSFER = 'transfer',
   QRIS = 'qris',
+  EWALLET = 'ewallet',
+  LAINNYA = 'lainnya',
+}
+
+export enum StatusPembayaran {
+  AKTIF = 'aktif',
+  DIBATALKAN = 'dibatalkan',
 }
 
 export enum TunggakanStatus {
