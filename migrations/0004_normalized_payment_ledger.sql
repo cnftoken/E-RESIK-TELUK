@@ -1,4 +1,7 @@
 -- Normalized payment allocations, customer credit ledger, and cash-deposit links.
+-- The legacy single-invoice pointer becomes optional; new payments may be credit-only.
+ALTER TABLE public.pembayaran ALTER COLUMN tagihan_id DROP NOT NULL;
+
 -- Existing payment rows are not backfilled into allocations: the legacy application
 -- did not persist the split across invoices, so reconstructing it would invent data.
 CREATE TABLE public.pembayaran_alokasi (
