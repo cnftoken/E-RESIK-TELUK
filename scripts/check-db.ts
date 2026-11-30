@@ -73,6 +73,7 @@ const expectedConstraints = [
   'tagihan_saldo_historis_nonnegative',
   'pembayaran_alokasi_reversal_nominal_positive',
   'pembayaran_alokasi_reversal_pembayaran_alokasi_id_key',
+  'pembayaran_alokasi_reversal_reason_check',
 ];
 
 const expectedIndexes = [
@@ -474,10 +475,10 @@ async function verifyMigration(connectionString: string): Promise<void> {
       `SELECT trigger_name FROM information_schema.triggers
        WHERE event_object_schema = 'public'
          AND trigger_name = ANY($1::text[])`,
-      [['audit_log_append_only', 'kredit_ledger_append_only', 'pembayaran_financial_immutable', 'pembayaran_alokasi_append_only', 'pembayaran_distribution_check', 'pembayaran_alokasi_distribution_check', 'kredit_ledger_distribution_check', 'pembayaran_alokasi_reversal_validate', 'pembayaran_alokasi_reversal_append_only', 'tagihan_saldo_historis_append_only', 'tagihan_payment_balance_check', 'pembayaran_alokasi_invoice_balance_check', 'pembayaran_alokasi_reversal_invoice_balance_check']]
+      [['audit_log_append_only', 'kredit_ledger_append_only', 'pembayaran_financial_immutable', 'pembayaran_alokasi_append_only', 'pembayaran_distribution_check', 'pembayaran_alokasi_distribution_check', 'kredit_ledger_distribution_check', 'pembayaran_alokasi_reversal_validate', 'pembayaran_alokasi_reversal_append_only', 'tagihan_saldo_historis_append_only', 'tagihan_payment_balance_check', 'pembayaran_alokasi_invoice_balance_check', 'pembayaran_alokasi_reversal_invoice_balance_check', 'tagihan_saldo_historis_no_insert', 'pembayaran_reversal_state_check', 'pembayaran_alokasi_reversal_state_check']]
     );
     const actualTriggers = new Set(triggerResult.rows.map((row) => row.trigger_name));
-    const requiredTriggers = ['audit_log_append_only', 'kredit_ledger_append_only', 'pembayaran_financial_immutable', 'pembayaran_alokasi_append_only', 'pembayaran_distribution_check', 'pembayaran_alokasi_distribution_check', 'kredit_ledger_distribution_check', 'pembayaran_alokasi_reversal_validate', 'pembayaran_alokasi_reversal_append_only', 'tagihan_saldo_historis_append_only', 'tagihan_payment_balance_check', 'pembayaran_alokasi_invoice_balance_check', 'pembayaran_alokasi_reversal_invoice_balance_check'];
+    const requiredTriggers = ['audit_log_append_only', 'kredit_ledger_append_only', 'pembayaran_financial_immutable', 'pembayaran_alokasi_append_only', 'pembayaran_distribution_check', 'pembayaran_alokasi_distribution_check', 'kredit_ledger_distribution_check', 'pembayaran_alokasi_reversal_validate', 'pembayaran_alokasi_reversal_append_only', 'tagihan_saldo_historis_append_only', 'tagihan_payment_balance_check', 'pembayaran_alokasi_invoice_balance_check', 'pembayaran_alokasi_reversal_invoice_balance_check', 'tagihan_saldo_historis_no_insert', 'pembayaran_reversal_state_check', 'pembayaran_alokasi_reversal_state_check'];
     const missingTriggers = requiredTriggers.filter((name) => !actualTriggers.has(name));
     if (missingTriggers.length > 0) {
       throw new Error(`Trigger database tidak lengkap: ${missingTriggers.join(', ')}`);
