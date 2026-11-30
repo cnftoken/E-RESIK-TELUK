@@ -1,16 +1,16 @@
 import { eq, and } from 'drizzle-orm';
-import { FileText, ArrowLeft, Download, RotateCcw, AlertCircle } from 'lucide-react';
+import { FileText, ArrowLeft, Download, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
 import { pembayaran, pelanggan, tagihan, users, pembayaranAlokasi, kreditLedger, pembayaranRekonsiliasi } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { CancelPaymentForm } from '@/components/payments/cancel-payment-form';
 
 const dicatatOlehUser = users;
 const dibatalkanOlehUser = users;
@@ -246,32 +246,7 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form
-              action={`/api/pembayaran/${p.id}/batalkan`}
-              method="POST"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const alasan = prompt('Alasan pembatalan (wajib):');
-                if (!alasan) return;
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'alasan';
-                input.value = alasan;
-                e.currentTarget.appendChild(input);
-                if (
-                  confirm(
-                    'Yakin ingin membatalkan pembayaran ini? Saldo tagihan akan dikembalikan.'
-                  )
-                ) {
-                  e.currentTarget.submit();
-                }
-              }}
-            >
-              <Button type="submit" variant="destructive" className="w-full">
-                <RotateCcw className="mr-2 size-4" />
-                Batalkan Pembayaran (Reversal)
-              </Button>
-            </form>
+            <CancelPaymentForm paymentId={p.id} fullWidth />
           </CardContent>
         </Card>
       )}
