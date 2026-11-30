@@ -63,6 +63,8 @@ const expectedConstraints = [
   'setoran_total_disetor_nonnegative',
   'setoran_selisih_requires_reason',
   'pembayaran_alokasi_payment_invoice_unique',
+  'pembayaran_alokasi_nominal_positive',
+  'setoran_pembayaran_nominal_positive',
   'kredit_ledger_tipe_check',
   'kredit_ledger_mutasi_nonzero',
   'pembayaran_rekonsiliasi_completion_check',
