@@ -108,10 +108,10 @@ export default async function TagihanPage(
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
-    { value: 'BELUM_BAYAR', label: 'Belum Bayar' },
-    { value: 'SEBAGIAN', label: 'Sebagian' },
-    { value: 'LUNAS', label: 'Lunas' },
-    { value: 'DIBATALKAN', label: 'Dibatalkan' },
+    { value: 'belum_bayar', label: 'Belum Bayar' },
+    { value: 'sebagian', label: 'Sebagian' },
+    { value: 'lunas', label: 'Lunas' },
+    { value: 'dibatalkan', label: 'Dibatalkan' },
   ];
 
   const columns = [
@@ -190,7 +190,7 @@ export default async function TagihanPage(
           >
             <Eye className="size-4" />
           </Link>
-          {row.status === 'BELUM_BAYAR' || row.status === 'SEBAGIAN' ? (
+          {row.status === 'belum_bayar' || row.status === 'sebagian' ? (
             <Link
               href={`/pembayaran/tambah?tagihan=${row.id}`}
               className="btn btn-sm btn-ghost hover:text-green-600"
