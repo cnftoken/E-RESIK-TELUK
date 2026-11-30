@@ -1,5 +1,4 @@
-import { format } from 'date-fns';
-import { eq, and, isNull } from 'drizzle-orm';
+import { eq, and, gte, isNull, lt } from 'drizzle-orm';
 import { ArrowLeft, Calculator, Check } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -20,7 +19,8 @@ import { pelanggan, pembayaran, nomorUrut, setoranDetail } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
-import { formatWIB } from '@/lib/wib';
+import { formatWIB, getCurrentPeriod } from '@/lib/wib';
+import { fromZonedTime } from 'date-fns-tz';
 
 export default async function SetoranTambahPage(
   searchParams: Promise<{ pelanggan?: string; periode?: string }>
@@ -47,7 +47,10 @@ export default async function SetoranTambahPage(
   }
 
   let openPayments: OpenPayment[] = [];
-  const selectedPeriode = periodeParam || format(new Date(), 'yyyy-MM');
+  const selectedPeriode = periodeParam || getCurrentPeriod();
+  const todayWIB = formatWIB(new Date(), 'yyyy-MM-dd');
+  const dayStart = fromZonedTime(`${todayWIB}T00:00:00`, 'Asia/Jakarta');
+  const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
 
   if (pelangganIdParam) {
     const pelangganResult = await db
@@ -71,7 +74,9 @@ export default async function SetoranTambahPage(
             eq(pembayaran.pelangganId, pelangganIdParam),
             eq(pembayaran.dicatatOleh, session.user.id),
             eq(pembayaran.metode, PembayaranMetode.TUNAI),
-            isNull(pembayaran.dibatalkanPada)
+            isNull(pembayaran.dibatalkanPada),
+            gte(pembayaran.dicatatPada, dayStart),
+            lt(pembayaran.dicatatPada, nextDayStart)
           )
         )
         .orderBy(pembayaran.dicatatPada);
@@ -219,7 +224,7 @@ export default async function SetoranTambahPage(
               <div>
                 <CardTitle>Pembayaran yang Akan Disetor</CardTitle>
                 <CardDescription>
-                  Pilih pembayaran tunai aktif yang belum disetor. Total: {formatRupiah(totalNominal)}
+                  Pembayaran tunai aktif hari ini yang belum disetor. Total tercatat: {formatRupiah(totalNominal)}
                 </CardDescription>
               </div>
             </div>
