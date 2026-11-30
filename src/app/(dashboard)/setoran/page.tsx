@@ -28,10 +28,7 @@ export default async function SetoranPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (
-    !session?.user ||
-    !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)
-  ) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)) {
     redirect('/dashboard');
   }
 
