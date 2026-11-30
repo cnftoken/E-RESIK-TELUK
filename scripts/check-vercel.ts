@@ -18,10 +18,12 @@ function checkVercelJson() {
 
   console.log('✓ vercel.json is valid JSON');
 
-  if (config.region !== 'sin1') {
-    throw new Error(`Region must be 'sin1', got '${config.region}'`);
+  if ('region' in config) {
+    throw new Error(
+      "The 'region' property is not supported in vercel.json. Configure function regions in Vercel project settings."
+    );
   }
-  console.log('✓ Region is sin1');
+  console.log('✓ vercel.json does not contain unsupported properties');
 
   const buildCommand = config.buildCommand as string | undefined;
   if (buildCommand && !buildCommand.includes('db:migrate')) {
