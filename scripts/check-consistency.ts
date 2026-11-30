@@ -38,9 +38,7 @@ function checkNoTodo() {
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
-          if (
-            /\b(TODO|FIXME|XXX|HACK|WIP|later)\b/i.test(line)
-          ) {
+          if (/\b(TODO|FIXME|XXX|HACK|WIP|later)\b/i.test(line)) {
             console.error(`  ${fullPath}:${i + 1}: ${line.trim()}`);
             violations++;
           }
