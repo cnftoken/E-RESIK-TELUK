@@ -80,7 +80,7 @@ export default async function TarifPage(
     { value: '', label: 'Semua Status' },
     { value: 'DRAFT', label: 'Draft' },
     { value: 'MENUNGGU_PERSETUJUAN', label: 'Menunggu Persetujuan' },
-    { value: 'DISETUJUI', label: 'Disetujui' },
+    { value: 'disetujui', label: 'Disetujui' },
     { value: 'DITOLAK', label: 'Ditolak' },
     { value: 'TIDAK_AKTIF', label: 'Tidak Aktif' },
   ];
