@@ -115,8 +115,10 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 - [x] Perluas `check-db` untuk membandingkan seluruh enum database dengan enum domain, memeriksa constraint/index/extension/trigger, dan mencoba operasi yang harus ditolak.
 - [x] Tambahkan tabel `pembayaran_alokasi`, `kredit_ledger`, `setoran_pembayaran`, dan antrean rekonsiliasi data historis. Alokasi historis tidak ditebak karena versi sebelumnya tidak menyimpan split pembayaran.
 - [x] Tambahkan status pembayaran aktif/dibatalkan dan metode e-wallet/lainnya sesuai PRD.
-- [x] Tegakkan immutability pembayaran/alokasi, append-only kredit, dan constraint deferred bahwa total alokasi ditambah kredit harus sama dengan nominal pembayaran.
-- [ ] Migrasikan seluruh pembacaan/penulisan setoran dari `setoran_detail` ke `setoran_pembayaran` dan otomatis tautkan pembayaran tunai petugas ke setoran harian.
+- [x] Tegakkan immutability pembayaran/alokasi, append-only kredit dan reversal, constraint deferred distribusi pembayaran, serta rekonsiliasi saldo tagihan terhadap snapshot saldo historis + alokasi - reversal.
+- [x] Terapkan pemakaian kredit otomatis FIFO saat tagihan dibuat; alokasi kredit ditautkan ke pembayaran sumber agar pembatalan dapat membalik alokasi dengan aman.
+- [x] Pembayaran tunai petugas otomatis masuk setoran harian WIB; setoran hanya dapat diserahkan setelah seluruh pembayaran harian disertakan.
+- [x] Migrasikan pembacaan/penulisan setoran aktif ke `setoran_pembayaran`; relasi lama tetap dipertahankan untuk histori.
 - [ ] Bangun workflow rekonsiliasi legacy yang disetujui Bendahara dan audit semua perubahan sebelum mengizinkan pembatalan pembayaran lama.
 - [ ] Rekonsiliasi status tagihan: PRD 9.1 memakai `terbit`, sedangkan PRD 7.3 mencontohkan status `draft` dan domain saat ini memakai `belum_bayar`. Jangan mengganti enum sebelum kontradiksi PRD diselesaikan.
 - [ ] Selaraskan role aplikasi dengan delapan role PRD dan matriks permission. Perubahan role tidak boleh ditebak karena memengaruhi akses data dan otorisasi.
