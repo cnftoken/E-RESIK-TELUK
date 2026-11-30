@@ -29,7 +29,7 @@ Fase 0 dinyatakan selesai hanya jika fondasi lokal, kontrak adapter, konfigurasi
 | Seed | data konsisten I-1 sampai I-7 | seed destruktif dihapus beserta command-nya; seed aman belum tersedia sampai model dan invariant PRD diselaraskan | GAP |
 | Storage adapter | local filesystem dan Vercel Blob | kontrak env sudah membedakan local/blob, tetapi adapter penyimpanan dan alur upload privat belum tersedia | GAP |
 | Notification adapter | outbox, provider email, WhatsApp fase 2 | kontrak env sudah membedakan dry-run/provider, tetapi worker outbox dan provider email belum tersedia | GAP |
-| Domain/schema | tabel, kolom, enum, dan relasi sesuai PRD 7.2–7.4 | model pembayaran belum memiliki `pembayaran_alokasi` dan `kredit_ledger`; status dan nama kolom juga berbeda | GAP |
+| Domain/schema | tabel, kolom, enum, dan relasi sesuai PRD 7.2–7.4 | migrasi 0004–0006 menambahkan alokasi pembayaran, ledger kredit append-only, relasi setoran pembayaran, status/metode PRD, rekonsiliasi pembayaran lama, dan guard distribusi/immutability; tabel domain lain serta perbedaan nama/status masih belum selaras | PARSIAL |
 | Role model | delapan peran PRD Bagian 4.1–4.2 dan Lampiran B | domain aplikasi masih memakai empat role generik (`SUPER_ADMIN`, `ADMIN`, `PETUGAS`, `WARGA`); tidak ada pemetaan permission yang disetujui | GAP |
 | Vercel config | region sin1, headers, cron route, schedule, build order diverifikasi | `vercel.json` kini memuat region `sin1`, frozen pnpm install, dan security headers; checker fail-closed sudah memeriksa cron/build contract, tetapi konfigurasi cron dan build order masih belum lengkap | PARSIAL |
 | Cron | empat job PRD harus punya implementasi idempoten | tiga handler 501 yang tidak melakukan pekerjaan telah dihapus agar tidak ada stub; route PRD dan implementasi job belum tersedia | GAP |
@@ -113,11 +113,16 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 - [x] Tambahkan indeks pelanggan wilayah/status, tagihan periode/status, pembayaran berdasarkan waktu catat, dan GIN trigram untuk pencarian nama.
 - [x] Tegakkan append-only audit log melalui trigger yang menolak UPDATE dan DELETE.
 - [x] Perluas `check-db` untuk membandingkan seluruh enum database dengan enum domain, memeriksa constraint/index/extension/trigger, dan mencoba operasi yang harus ditolak.
-- [ ] Selaraskan model pembayaran dengan PRD 7.3 dan invariant I-1 sampai I-7. PRD menyebut `pembayaran_alokasi`, `kredit_ledger`, `setoran_pembayaran`, dan `nomor_kuitansi`; model saat ini masih memakai relasi pembayaran langsung ke tagihan, `setoran_detail`, dan `nomor_pembayaran`.
+- [x] Tambahkan tabel `pembayaran_alokasi`, `kredit_ledger`, `setoran_pembayaran`, dan antrean rekonsiliasi data historis. Alokasi historis tidak ditebak karena versi sebelumnya tidak menyimpan split pembayaran.
+- [x] Tambahkan status pembayaran aktif/dibatalkan dan metode e-wallet/lainnya sesuai PRD.
+- [x] Tegakkan immutability pembayaran/alokasi, append-only kredit, dan constraint deferred bahwa total alokasi ditambah kredit harus sama dengan nominal pembayaran.
+- [ ] Migrasikan seluruh pembacaan/penulisan setoran dari `setoran_detail` ke `setoran_pembayaran` dan otomatis tautkan pembayaran tunai petugas ke setoran harian.
+- [ ] Bangun workflow rekonsiliasi legacy yang disetujui Bendahara dan audit semua perubahan sebelum mengizinkan pembatalan pembayaran lama.
 - [ ] Rekonsiliasi status tagihan: PRD 9.1 memakai `terbit`, sedangkan PRD 7.3 mencontohkan status `draft` dan domain saat ini memakai `belum_bayar`. Jangan mengganti enum sebelum kontradiksi PRD diselesaikan.
 - [ ] Selaraskan role aplikasi dengan delapan role PRD dan matriks permission. Perubahan role tidak boleh ditebak karena memengaruhi akses data dan otorisasi.
 - [x] Hapus seed legacy yang destruktif dan command `db:seed` agar tidak ada jalur yang dapat merusak database.
 - [ ] Buat seed lokal non-destruktif setelah model domain dan invariant diselaraskan.
+- [ ] Implementasikan pemakaian kredit otomatis FIFO pada generate tagihan dan pembatalan aman setelah kredit digunakan.
 - [ ] Jalankan migrasi dua kali dan seluruh uji constraint pada PostgreSQL disposable; belum ada hasil eksekusi terverifikasi.
 
 
