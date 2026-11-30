@@ -12,7 +12,7 @@ import { allocateCustomerCreditFifo } from '@/server/services/credit-allocation'
 
 const generateTagihanSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
-  jatuhTempo: z.string().datetime(),
+  jatuhTempo: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
   wilayahId: z.string().uuid().optional().nullable(),
   kategoriId: z.string().uuid().optional().nullable(),
 });
@@ -119,7 +119,7 @@ export async function generateTagihan(formData: FormData) {
           nominal: p.nominal,
           dibayar: 0n,
           status: TagihanStatus.BELUM_BAYAR,
-          jatuhTempo: new Date(jatuhTempo),
+          jatuhTempo: new Date(`${jatuhTempo}T23:59:59+07:00`),
           diterbitkanPada: new Date(),
         };
       });
