@@ -16,6 +16,8 @@ import {
   Truck,
   Megaphone,
   Bell,
+  MapPin,
+  Tag,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -40,12 +42,20 @@ const navigation = [
     roles: ['SUPER_ADMIN', 'ADMIN', 'PETUGAS', 'WARGA'],
   },
   {
+    name: 'Pengguna',
+    href: '/pengguna',
+    icon: Users,
+    roles: ['SUPER_ADMIN', 'ADMIN'],
+  },
+  {
     name: 'Pelanggan',
     href: '/pelanggan',
     icon: Users,
     roles: ['SUPER_ADMIN', 'ADMIN', 'PETUGAS'],
   },
   { name: 'Tarif', href: '/tarif', icon: FileText, roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { name: 'Wilayah', href: '/wilayah', icon: MapPin, roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { name: 'Kategori', href: '/kategori', icon: Tag, roles: ['SUPER_ADMIN', 'ADMIN'] },
   {
     name: 'Tagihan',
     href: '/tagihan',

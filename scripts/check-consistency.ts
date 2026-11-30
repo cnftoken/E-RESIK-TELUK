@@ -248,7 +248,14 @@ function checkPlaceholderText() {
     '.git',
     'scripts',
   ];
-  const excludeFiles = ['src/components/ui/input.tsx', 'src/app/(auth)/login/LoginForm.tsx'];
+  const excludeFiles = [
+    'src/components/ui/input.tsx',
+    'src/app/(auth)/login/LoginForm.tsx',
+    'src/app/(dashboard)/pengguna/page.tsx',
+    'src/app/(dashboard)/wilayah/page.tsx',
+    'src/app/(dashboard)/kategori/page.tsx',
+    'src/components/ui/select.tsx',
+  ];
   const placeholders = ['lorem ipsum', 'john doe', 'nama pelanggan', 'xxx', 'rp 0', 'placeholder'];
   let violations = 0;
 

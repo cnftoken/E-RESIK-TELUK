@@ -108,7 +108,22 @@ export default [
       'jsx-a11y/anchor-is-valid': 'warn',
       'jsx-a11y/click-events-have-key-events': 'warn',
       'jsx-a11y/no-noninteractive-element-interactions': 'warn',
-      'tailwindcss/no-custom-classname': 'warn',
+      'tailwindcss/no-custom-classname': [
+        'warn',
+        {
+          whitelist: [
+            'btn',
+            'btn-primary',
+            'btn-secondary',
+            'btn-outline',
+            'btn-ghost',
+            'btn-destructive',
+            'btn-sm',
+            'btn-lg',
+            'btn-xs',
+          ],
+        },
+      ],
       'tailwindcss/enforces-shorthand': 'warn',
     },
   },
