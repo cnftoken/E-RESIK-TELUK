@@ -20,7 +20,7 @@ const createTunggakanSchema = z.object({
 
 export async function createTunggakan(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -148,7 +148,7 @@ export async function createTunggakan(formData: FormData) {
 
 export async function startPenagihan(id: string, _formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -193,7 +193,7 @@ export async function startPenagihan(id: string, _formData: FormData) {
 
 export async function cancelTunggakan(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -249,7 +249,7 @@ export async function getTunggakanList(searchParams: {
   status?: string;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     return { data: [], total: 0 };
   }
 
@@ -270,7 +270,7 @@ export async function getTunggakanList(searchParams: {
   if (status) {
     conditions.push(eq(tunggakan.status, status as TunggakanStatus));
   }
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === 'petugas') {
     conditions.push(eq(tunggakan.ditagihOleh, session.user.id));
   }
 
@@ -348,7 +348,7 @@ export async function getTunggakanDetail(id: string) {
 
   const t = tunggakanResult[0];
 
-  if (session.user.role === 'PETUGAS' && t.ditagihOleh !== session.user.id) {
+  if (session.user.role === 'petugas' && t.ditagihOleh !== session.user.id) {
     return null;
   }
 
@@ -375,7 +375,7 @@ export async function getTunggakanDetail(id: string) {
 
 export async function checkAndUpdateTunggakanStatus(pelangganId: string) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
