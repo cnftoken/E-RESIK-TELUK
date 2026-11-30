@@ -106,3 +106,11 @@ export function formatPeriod(period: string): string {
   const date = new Date(year, month - 1, 1);
   return formatInTimeZone(date, WIB_TIMEZONE, 'MMMM yyyy', { locale: id });
 }
+
+export function periodeWib(date: Date | string): string {
+  return formatWIB(date, 'yyyy-MM');
+}
+
+export function tanggalWib(date: Date | string): string {
+  return formatWIB(date, 'yyyy-MM-dd');
+}

@@ -1,0 +1,168 @@
+import { randomUUID } from 'node:crypto';
+
+import { eq } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import * as schema from '@/db/schema';
+import { PembayaranMetode, TagihanStatus } from '@/lib/domain';
+import { recordPayment } from '@/server/services/pembayaran';
+
+const connectionString = process.env.CHECK_DATABASE_URL;
+if (!connectionString) {
+  throw new Error('CHECK_DATABASE_URL wajib diisi untuk test integrasi pembayaran (TC-01/TC-02).');
+}
+
+const pool = new Pool({ connectionString, max: 4 });
+const db = drizzle(pool, { schema });
+
+const ids = {
+  wilayah: randomUUID(),
+  kategori: randomUUID(),
+  user: randomUUID(),
+  pelanggan: randomUUID(),
+  tarif: randomUUID(),
+  tagihan: randomUUID(),
+};
+
+const TRUNCATE_TABLES = [
+  'pembayaran_alokasi_reversal',
+  'setoran_pembayaran',
+  'setoran_detail',
+  'setoran',
+  'pembayaran_alokasi',
+  'kredit_ledger',
+  'pembayaran',
+  'tagihan',
+  'tarif',
+  'pelanggan',
+  'users',
+  'kategori',
+  'wilayah',
+  'audit_log',
+  'nomor_urut',
+];
+
+async function reset(): Promise<void> {
+  const safe = TRUNCATE_TABLES.map((t) => `public."${t}"`).join(', ');
+  await pool.query(`TRUNCATE ${safe} RESTART IDENTITY CASCADE`);
+}
+
+async function seed(): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.insert(schema.wilayah).values({ id: ids.wilayah, kode: 'IT-W', nama: 'Wilayah IT' });
+    await tx
+      .insert(schema.kategori)
+      .values({ id: ids.kategori, kode: 'IT-K', nama: 'Kategori IT' });
+    await tx.insert(schema.users).values({
+      id: ids.user,
+      email: `it-${ids.user}@example.test`,
+      name: 'Petugas IT',
+      role: 'bendahara',
+    });
+    await tx.insert(schema.pelanggan).values({
+      id: ids.pelanggan,
+      nomorPelanggan: `IT-${ids.pelanggan.slice(0, 8)}`,
+      nama: 'Pelanggan IT',
+      nikEncrypted: 'x',
+      nikIv: 'x',
+      nikAuthTag: 'x',
+      alamat: 'Alamat IT',
+      rt: '01',
+      rw: '01',
+      wilayahId: ids.wilayah,
+      kategoriId: ids.kategori,
+    });
+    await tx.insert(schema.tarif).values({
+      id: ids.tarif,
+      kode: `IT-TRF-${ids.tarif.slice(0, 6)}`,
+      nama: 'Tarif IT',
+      kategoriId: ids.kategori,
+      nominal: 1000n,
+      status: 'disetujui',
+      berlakuMulai: new Date(),
+    });
+    await tx.insert(schema.tagihan).values({
+      id: ids.tagihan,
+      nomorTagihan: `IT-TAG-${ids.tagihan.slice(0, 8)}`,
+      pelangganId: ids.pelanggan,
+      tarifId: ids.tarif,
+      periode: '2099-12',
+      nominal: 100000n,
+      dibayar: 0n,
+      jatuhTempo: new Date(),
+      status: TagihanStatus.TERBIT,
+    });
+  });
+}
+
+async function cleanup(): Promise<void> {
+  await reset();
+}
+
+beforeAll(async () => {
+  await reset();
+  await seed();
+});
+afterAll(async () => {
+  await cleanup();
+  await pool.end();
+});
+
+describe('recordPayment concurrency (TC-01/TC-02)', () => {
+  it('serializes two parallel payments so the invoice is never over-allocated', async () => {
+    const baseInput = {
+      pelangganId: ids.pelanggan,
+      metode: PembayaranMetode.TUNAI,
+      referensi: null,
+      dicatatPada: new Date('2026-12-15T02:00:00Z'),
+      dicatatOleh: ids.user,
+      isFieldOfficer: false,
+    };
+
+    const [r1, r2] = await Promise.all([
+      db.transaction((tx) =>
+        recordPayment(tx, { ...baseInput, nominal: 60000n, idempotencyKey: `it-${ids.tagihan}-a` })
+      ),
+      db.transaction((tx) =>
+        recordPayment(tx, { ...baseInput, nominal: 60000n, idempotencyKey: `it-${ids.tagihan}-b` })
+      ),
+    ]);
+
+    expect(r1.nomorKuitansi).not.toBe(r2.nomorKuitansi);
+
+    const invoice = await db
+      .select({ nominal: schema.tagihan.nominal, dibayar: schema.tagihan.dibayar })
+      .from(schema.tagihan)
+      .where(eq(schema.tagihan.id, ids.tagihan))
+      .limit(1);
+
+    expect(invoice[0].dibayar).toBe(100000n);
+    expect(invoice[0].dibayar).toBeLessThanOrEqual(invoice[0].nominal);
+
+    const kredit = await db
+      .select({ mutasi: schema.kreditLedger.mutasi })
+      .from(schema.kreditLedger)
+      .where(eq(schema.kreditLedger.pelangganId, ids.pelanggan));
+    const totalKredit = kredit.reduce((sum, k) => sum + k.mutasi, 0n);
+    expect(totalKredit).toBe(20000n);
+  });
+
+  it('is idempotent for a repeated idempotency key', async () => {
+    const input = {
+      pelangganId: ids.pelanggan,
+      nominal: 10000n,
+      metode: PembayaranMetode.TUNAI,
+      referensi: null,
+      idempotencyKey: `it-${ids.tagihan}-idem`,
+      dicatatPada: new Date('2026-12-15T02:00:00Z'),
+      dicatatOleh: ids.user,
+      isFieldOfficer: false,
+    };
+    const first = await db.transaction((tx) => recordPayment(tx, input));
+    const second = await db.transaction((tx) => recordPayment(tx, input));
+    expect(second.id).toBe(first.id);
+    expect(second.nomorKuitansi).toBe(first.nomorKuitansi);
+  });
+});
