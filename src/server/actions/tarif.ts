@@ -36,7 +36,7 @@ const rejectTarifSchema = z.object({
 
 export async function createTarif(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -124,7 +124,7 @@ export async function createTarif(formData: FormData) {
 
 export async function updateTarif(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -215,7 +215,7 @@ export async function updateTarif(id: string, formData: FormData) {
 
 export async function approveTarif(id: string) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -262,7 +262,7 @@ export async function approveTarif(id: string) {
 
 export async function rejectTarif(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -319,7 +319,7 @@ export async function rejectTarif(id: string, formData: FormData) {
 
 export async function submitForApproval(id: string) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
