@@ -133,7 +133,6 @@ export default async function SetoranTambahPage(
       </div>
 
       <form action="/api/setoran" method="POST" className="space-y-6" id="setoranForm">
-        <input type="hidden" name="dicatatPada" id="dicatatPada" value={new Date().toISOString()} />
 
         <Card>
           <CardHeader>
@@ -164,6 +163,22 @@ export default async function SetoranTambahPage(
                 <Input id="petugas" value={session.user.name} readOnly className="bg-muted" />
               </div>
               <div>
+                <Label htmlFor="totalDisetor">Jumlah uang fisik disetor (Rp) *</Label>
+                <Input
+                  id="totalDisetor"
+                  name="totalDisetor"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputMode="numeric"
+                  placeholder="Masukkan jumlah uang yang diserahkan"
+                  required
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Isi jumlah uang tunai yang benar-benar diterima bendahara. Total tercatat dihitung dari pembayaran terpilih.
+                </p>
+              </div>
+              <div>
                 <Label htmlFor="dicatatPada">Tanggal Dicatat</Label>
                 <Input
                   id="dicatatPadaDisplay"
@@ -174,6 +189,17 @@ export default async function SetoranTambahPage(
               </div>
             </div>
 
+            <div>
+              <Label htmlFor="alasanSelisih">Alasan selisih (wajib jika jumlah berbeda)</Label>
+              <textarea
+                id="alasanSelisih"
+                name="alasanSelisih"
+                rows={2}
+                maxLength={500}
+                className="flex min-h-[64px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                placeholder="Contoh: uang kurang karena ..."
+              />
+            </div>
             <div>
               <Label htmlFor="catatan">Catatan (Opsional)</Label>
               <textarea
@@ -202,7 +228,7 @@ export default async function SetoranTambahPage(
             {openPayments.length === 0 ? (
               <div className="py-8 text-center text-muted-foreground">
                 {pelangganIdParam
-                  ? 'Tidak ada pembayaran lunas yang belum disetor untuk pelanggan ini.'
+                  ? 'Tidak ada pembayaran tunai aktif yang belum disetor untuk pelanggan ini.'
                   : 'Pilih pelanggan terlebih dahulu untuk melihat pembayaran yang tersedia.'}
               </div>
             ) : (
