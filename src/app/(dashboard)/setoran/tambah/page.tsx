@@ -16,9 +16,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { db } from '@/db';
-import { pelanggan, pembayaran, nomorUrut, setoranDetail, tagihan } from '@/db/schema';
+import { pelanggan, pembayaran, nomorUrut, setoranDetail } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TagihanStatus, PelangganStatus } from '@/lib/domain';
+import { PembayaranMetode, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 
@@ -64,15 +64,14 @@ export default async function SetoranTambahPage(
           nominal: pembayaran.nominal,
           metode: pembayaran.metode,
           dicatatPada: pembayaran.dicatatPada,
-          tagihanStatus: tagihan.status,
         })
         .from(pembayaran)
-        .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
         .where(
           and(
             eq(pembayaran.pelangganId, pelangganIdParam),
-            isNull(pembayaran.dibatalkanPada),
-            eq(tagihan.status, TagihanStatus.LUNAS)
+            eq(pembayaran.dicatatOleh, session.user.id),
+            eq(pembayaran.metode, PembayaranMetode.TUNAI),
+            isNull(pembayaran.dibatalkanPada)
           )
         )
         .orderBy(pembayaran.dicatatPada);
@@ -86,15 +85,12 @@ export default async function SetoranTambahPage(
         .leftJoin(setoranDetail, eq(pembayaran.id, setoranDetail.pembayaranId))
         .where(eq(pembayaran.pelangganId, pelangganIdParam));
 
-      const lunasPaymentIds = paymentResult
-        .filter((p) => p.tagihanStatus === TagihanStatus.LUNAS)
-        .map((p) => p.id);
       const setoranDetailIds = new Set(
         paymentWithSetoran.filter((p) => p.setoranDetailId).map((p) => p.pembayaranId)
       );
 
       openPayments = paymentResult
-        .filter((p) => lunasPaymentIds.includes(p.id) && !setoranDetailIds.has(p.id))
+        .filter((p) => !setoranDetailIds.has(p.id))
         .map((p) => ({
           id: p.id,
           nomorPembayaran: p.nomorPembayaran,
@@ -131,7 +127,7 @@ export default async function SetoranTambahPage(
             Tambah Setoran
           </h1>
           <p className="text-muted-foreground">
-            Buat setoran baru dari pembayaran yang sudah lunas
+            Buat setoran dari pembayaran tunai yang Anda catat
           </p>
         </div>
       </div>
@@ -197,7 +193,7 @@ export default async function SetoranTambahPage(
               <div>
                 <CardTitle>Pembayaran yang Akan Disetor</CardTitle>
                 <CardDescription>
-                  Pilih pembayaran lunas yang belum disetor. Total: {formatRupiah(totalNominal)}
+                  Pilih pembayaran tunai aktif yang belum disetor. Total: {formatRupiah(totalNominal)}
                 </CardDescription>
               </div>
             </div>
