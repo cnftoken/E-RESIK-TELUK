@@ -298,6 +298,7 @@ async function verifyPaymentImmutability(pool: Pool): Promise<void> {
     );
 
     for (const operation of ['payment', 'allocation'] as const) {
+      await client.query('SAVEPOINT mutation_test');
       let actualCode: string | undefined;
       try {
         if (operation === 'payment') {
@@ -308,6 +309,8 @@ async function verifyPaymentImmutability(pool: Pool): Promise<void> {
       } catch (error) {
         actualCode = getPostgresErrorCode(error);
       }
+      await client.query('ROLLBACK TO SAVEPOINT mutation_test');
+      await client.query('RELEASE SAVEPOINT mutation_test');
       if (actualCode !== 'P0001') {
         throw new Error(`Payment ${operation} must reject mutation; received ${actualCode ?? 'no error'}`);
       }
