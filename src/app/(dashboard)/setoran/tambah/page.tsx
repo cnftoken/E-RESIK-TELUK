@@ -138,7 +138,6 @@ export default async function SetoranTambahPage(
       </div>
 
       <form action="/api/setoran" method="POST" className="space-y-6" id="setoranForm">
-
         <Card>
           <CardHeader>
             <CardTitle>Informasi Setoran</CardTitle>
@@ -178,7 +177,8 @@ export default async function SetoranTambahPage(
                   required
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Isi jumlah uang tunai yang benar-benar diterima bendahara. Total tercatat dihitung dari pembayaran terpilih.
+                  Isi jumlah uang tunai yang benar-benar diterima bendahara. Total tercatat
+                  dihitung dari pembayaran terpilih.
                 </p>
               </div>
               <div>
@@ -222,7 +222,8 @@ export default async function SetoranTambahPage(
               <div>
                 <CardTitle>Pembayaran yang Akan Disetor</CardTitle>
                 <CardDescription>
-                  Pembayaran tunai aktif hari ini yang belum disetor. Total tercatat: {formatRupiah(totalNominal)}
+                  Pembayaran tunai aktif hari ini yang belum disetor. Total tercatat:{' '}
+                  {formatRupiah(totalNominal)}
                 </CardDescription>
               </div>
             </div>
