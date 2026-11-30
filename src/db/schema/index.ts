@@ -279,7 +279,7 @@ export const tagihan = pgTable(
     dibayar: bigint('dibayar', { mode: 'bigint' })
       .notNull()
       .default(sql`0`),
-    status: tagihanStatusEnum('status').notNull().default(TagihanStatus.BELUM_BAYAR),
+    status: tagihanStatusEnum('status').notNull().default(TagihanStatus.TERBIT),
     jatuhTempo: timestamp('jatuh_tempo', { withTimezone: true }).notNull(),
     diterbitkanPada: timestamp('diterbitkan_pada', { withTimezone: true }).notNull().defaultNow(),
     dibatalkanPada: timestamp('dibatalkan_pada', { withTimezone: true }),
