@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
       jumlahSetoran: number;
       totalTercatat: bigint;
       totalDisetor: bigint;
+      totalTercatatTereconciled: bigint;
       belumDirekonsiliasi: number;
       jumlahSelisih: number;
     }
@@ -74,13 +75,17 @@ export async function GET(request: NextRequest) {
       jumlahSetoran: 0,
       totalTercatat: 0n,
       totalDisetor: 0n,
+      totalTercatatTereconciled: 0n,
       belumDirekonsiliasi: 0,
       jumlahSelisih: 0,
     };
     current.jumlahSetoran += 1;
     current.totalTercatat += row.totalTercatat;
     if (row.totalDisetor === null) current.belumDirekonsiliasi += 1;
-    else current.totalDisetor += row.totalDisetor;
+    else {
+      current.totalDisetor += row.totalDisetor;
+      current.totalTercatatTereconciled += row.totalTercatat;
+    }
     if (row.status === SetoranStatus.SELISIH) current.jumlahSelisih += 1;
     grouped.set(key, current);
   }
@@ -101,7 +106,7 @@ export async function GET(request: NextRequest) {
     item.jumlahSetoran,
     item.totalTercatat,
     item.totalDisetor,
-    item.totalDisetor - item.totalTercatat,
+    item.totalDisetor - item.totalTercatatTereconciled,
     item.belumDirekonsiliasi,
     item.jumlahSelisih,
   ]);
