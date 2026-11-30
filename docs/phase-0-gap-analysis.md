@@ -30,12 +30,12 @@ Fase 0 dinyatakan selesai hanya jika fondasi lokal, kontrak adapter, konfigurasi
 | Storage adapter | local filesystem dan Vercel Blob | kontrak env sudah membedakan local/blob, tetapi adapter penyimpanan dan alur upload privat belum tersedia | GAP |
 | Notification adapter | outbox, provider email, WhatsApp fase 2 | kontrak env sudah membedakan dry-run/provider, tetapi worker outbox dan provider email belum tersedia | GAP |
 | Domain/schema | tabel, kolom, enum, dan relasi sesuai PRD 7.2–7.4 | model pembayaran belum memiliki `pembayaran_alokasi` dan `kredit_ledger`; status dan nama kolom juga berbeda | GAP |
-| Role model | tujuh peran PRD Bagian 4.2 dan Lampiran B | domain aplikasi masih memakai empat role generik (`SUPER_ADMIN`, `ADMIN`, `PETUGAS`, `WARGA`); tidak ada pemetaan permission yang disetujui | GAP |
+| Role model | delapan peran PRD Bagian 4.1–4.2 dan Lampiran B | domain aplikasi masih memakai empat role generik (`SUPER_ADMIN`, `ADMIN`, `PETUGAS`, `WARGA`); tidak ada pemetaan permission yang disetujui | GAP |
 | Vercel config | region sin1, headers, cron route, schedule, build order diverifikasi | `vercel.json` kini memuat region `sin1`, frozen pnpm install, dan security headers; checker fail-closed sudah memeriksa cron/build contract, tetapi konfigurasi cron dan build order masih belum lengkap | PARSIAL |
 | Cron | empat job PRD harus punya implementasi idempoten | tiga handler 501 yang tidak melakukan pekerjaan telah dihapus agar tidak ada stub; route PRD dan implementasi job belum tersedia | GAP |
 | CI lokal | gate lint, typecheck, format, test, DB | `ci:local` mencakup lint, typecheck, format, unit test, check-env, check-vercel, consistency, check-db, Playwright smoke, audit dependensi, build, dan bundle scan; belum dijalankan | PARSIAL |
 | CI remote | pipeline otomatis | `.github/workflows/ci.yml` ditambahkan dengan PostgreSQL 16 disposable, Node 22, pnpm 9.12, quality gates, build, dan bundle scan; run CI belum muncul/terkonfirmasi | PARSIAL |
-| Runbook | setup Neon, deploy, restore, rotasi kunci | setup-neon.md dan deploy-vercel.md tidak ditemukan; runbook lain perlu inventarisasi | GAP |
+| Runbook | setup Neon, deploy, restore, rotasi kunci | empat runbook telah dibuat; rotasi kunci tetap diblokir sampai dukungan keyring multi-versi dan backfill tersedia | GAP |
 | Keputusan fase 0 | pemilik akun, paket, anonimisasi preview | keputusan 11–13 di PRD Bagian 16 belum tercatat sebagai disetujui | OPEN |
 
 ## Urutan irisan implementasi
@@ -60,6 +60,8 @@ Fase 0 dinyatakan selesai hanya jika fondasi lokal, kontrak adapter, konfigurasi
 ## Progress implementasi — 1 Desember 2026
 
 ### F0-01: pipeline kualitas (parsial)
+
+- [x] Sinkronkan perubahan PR #1 ke `main` melalui commit `f45b3d2`; tree merge sebelumnya tidak membawa perubahan file dari head PR. Periksa ulang branch `main` setelah sinkronisasi.
 
 - [x] Tambahkan workflow GitHub Actions pada `.github/workflows/ci.yml`.
 - [x] Sediakan PostgreSQL 16 sebagai service CI dengan database khusus `e_resik_teluk_test`.
@@ -113,13 +115,15 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 - [x] Perluas `check-db` untuk membandingkan seluruh enum database dengan enum domain, memeriksa constraint/index/extension/trigger, dan mencoba operasi yang harus ditolak.
 - [ ] Selaraskan model pembayaran dengan PRD 7.3 dan invariant I-1 sampai I-7. PRD menyebut `pembayaran_alokasi`, `kredit_ledger`, `setoran_pembayaran`, dan `nomor_kuitansi`; model saat ini masih memakai relasi pembayaran langsung ke tagihan, `setoran_detail`, dan `nomor_pembayaran`.
 - [ ] Rekonsiliasi status tagihan: PRD 9.1 memakai `terbit`, sedangkan PRD 7.3 mencontohkan status `draft` dan domain saat ini memakai `belum_bayar`. Jangan mengganti enum sebelum kontradiksi PRD diselesaikan.
-- [ ] Selaraskan role aplikasi dengan tujuh role PRD dan matriks permission. Perubahan role tidak boleh ditebak karena memengaruhi akses data dan otorisasi.
+- [ ] Selaraskan role aplikasi dengan delapan role PRD dan matriks permission. Perubahan role tidak boleh ditebak karena memengaruhi akses data dan otorisasi.
 - [x] Hapus seed legacy yang destruktif dan command `db:seed` agar tidak ada jalur yang dapat merusak database.
 - [ ] Buat seed lokal non-destruktif setelah model domain dan invariant diselaraskan.
 - [ ] Jalankan migrasi dua kali dan seluruh uji constraint pada PostgreSQL disposable; belum ada hasil eksekusi terverifikasi.
 
 
 ### F0-05: kontrak Vercel (parsial)
+
+- [x] Tambahkan runbook setup Neon, deployment Vercel, pemulihan data, dan rotasi kunci. Runbook rotasi kunci menetapkan larangan mengganti kunci sampai dukungan multi-versi tersedia.
 
 - [x] Tambahkan region `sin1` pada `vercel.json`.
 - [x] Gunakan `pnpm install --frozen-lockfile`.
