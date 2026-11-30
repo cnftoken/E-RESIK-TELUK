@@ -219,6 +219,18 @@ export default async function SetoranPage(
                 className: 'text-right',
               },
               {
+                key: 'selisih',
+                header: 'Selisih',
+                render: (row) => (
+                  <div className="text-right font-mono">
+                    {row.totalDisetor === null
+                      ? '-'
+                      : formatRupiah(row.totalDisetor - row.totalNominal)}
+                  </div>
+                ),
+                className: 'text-right',
+              },
+              {
                 key: 'status',
                 header: 'Status',
                 render: (row) => {
