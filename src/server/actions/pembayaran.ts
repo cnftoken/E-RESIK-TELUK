@@ -1,6 +1,6 @@
 'use server';
 
-import { and, eq, or, sql } from 'drizzle-orm';
+import { and, eq, or, sql, gte, lt, isNull } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -14,9 +14,11 @@ import {
   pembayaranRekonsiliasi,
   pelanggan,
   tagihan,
+  setoran,
+  setoranPembayaran,
 } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { PembayaranMetode, PelangganStatus, StatusPembayaran, TagihanStatus } from '@/lib/domain';
+import { PembayaranMetode, PelangganStatus, SetoranStatus, StatusPembayaran, TagihanStatus } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 import { allocatePaymentFifo } from '@/server/services/payment-allocation';
 
@@ -39,6 +41,20 @@ function periodeWib(value: Date): string {
   const month = parts.find((part) => part.type === 'month')?.value;
   if (!year || !month) throw new Error('Tanggal pembayaran tidak valid.');
   return `${year}-${month}`;
+}
+
+function tanggalWib(value: Date): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(value);
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  const day = parts.find((part) => part.type === 'day')?.value;
+  if (!year || !month || !day) throw new Error('Tanggal pembayaran tidak valid.');
+  return `${year}-${month}-${day}`;
 }
 
 function nomorPembayaranWib(tanggal: Date, sequence: number): string {
@@ -209,6 +225,69 @@ export async function createPembayaran(formData: FormData) {
         });
       }
 
+      if (metode === PembayaranMetode.TUNAI && session.user.role === 'PETUGAS') {
+        const dateKey = tanggalWib(paymentDate);
+        const dayStart = new Date(`${dateKey}T00:00:00+07:00`);
+        const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+        await tx.execute(
+          sql`SELECT pg_advisory_xact_lock(hashtextextended(${`setoran:${session.user.id}:${dateKey}`}, 0))`
+        );
+
+        const activeDepositRows = await tx
+          .select({ id: setoran.id })
+          .from(setoran)
+          .where(
+            and(
+              eq(setoran.petugasId, session.user.id),
+              eq(setoran.status, SetoranStatus.MENUNGGU),
+              isNull(setoran.totalDisetor),
+              gte(setoran.disetorPada, dayStart),
+              lt(setoran.disetorPada, nextDayStart)
+            )
+          )
+          .for('update')
+          .limit(1);
+
+        let depositId = activeDepositRows[0]?.id;
+        if (!depositId) {
+          const [depositSequence] = await tx
+            .insert(nomorUrut)
+            .values({ prefix: 'STR', periode, lastNumber: 1 })
+            .onConflictDoUpdate({
+              target: [nomorUrut.prefix, nomorUrut.periode],
+              set: { lastNumber: sql`${nomorUrut.lastNumber} + 1` },
+            })
+            .returning({ lastNumber: nomorUrut.lastNumber });
+          if (!depositSequence) throw new Error('Nomor setoran tidak dapat dibuat.');
+          const nomorSetoran = `STR-${periode.replace('-', '')}-${String(depositSequence.lastNumber).padStart(6, '0')}`;
+          const [createdDeposit] = await tx
+            .insert(setoran)
+            .values({
+              nomorSetoran,
+              petugasId: session.user.id,
+              periode,
+              totalNominal: 0n,
+              totalDisetor: null,
+              status: SetoranStatus.MENUNGGU,
+              disetorPada: paymentDate,
+              catatan: 'Setoran tunai harian dibuat otomatis dari pembayaran petugas.',
+            })
+            .returning({ id: setoran.id });
+          if (!createdDeposit) throw new Error('Setoran harian tidak dapat dibuat.');
+          depositId = createdDeposit.id;
+        }
+
+        await tx.insert(setoranPembayaran).values({
+          setoranId: depositId,
+          pembayaranId: newPaymentId,
+          nominal: BigInt(nominal),
+        });
+        await tx
+          .update(setoran)
+          .set({ totalNominal: sql`${setoran.totalNominal} + ${BigInt(nominal)}`, updatedAt: new Date() })
+          .where(eq(setoran.id, depositId));
+      }
+
       await withAudit(tx, {
         userId: session.user.id,
         aksi: 'PEMBAYARAN_CREATE',
@@ -241,6 +320,7 @@ export async function createPembayaran(formData: FormData) {
   revalidatePath('/pembayaran');
   revalidatePath('/tagihan');
   revalidatePath('/dashboard');
+  revalidatePath('/setoran');
   return { success: true, pembayaranId, nomorPembayaran: nomorKuitansi };
 }
 
