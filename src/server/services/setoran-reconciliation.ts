@@ -3,7 +3,7 @@ import { PembayaranMetode, SetoranStatus } from '@/lib/domain';
 export interface SetoranReconciliation {
   selisih: bigint;
   hasDifference: boolean;
-  verifiedStatus: SetoranStatus.DITERIMA | SetoranStatus.SELISIH;
+  verifiedStatus: SetoranStatus.DIVERIFIKASI | SetoranStatus.SELISIH;
   requiresReason: boolean;
 }
 
@@ -21,7 +21,7 @@ export function reconcileSetoran(
   return {
     selisih,
     hasDifference,
-    verifiedStatus: hasDifference ? SetoranStatus.SELISIH : SetoranStatus.DITERIMA,
+    verifiedStatus: hasDifference ? SetoranStatus.SELISIH : SetoranStatus.DIVERIFIKASI,
     requiresReason: hasDifference,
   };
 }

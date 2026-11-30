@@ -62,7 +62,10 @@ function checkBuildAndRegion(config: VercelConfig): void {
     throw new Error('Vercel regions must include sin1 (Singapore)');
   }
 
-  if (typeof config.installCommand !== 'string' || !config.installCommand.includes('--frozen-lockfile')) {
+  if (
+    typeof config.installCommand !== 'string' ||
+    !config.installCommand.includes('--frozen-lockfile')
+  ) {
     throw new Error('Vercel installCommand must use pnpm install --frozen-lockfile');
   }
 
@@ -99,9 +102,7 @@ function checkCronJobs(config: VercelConfig): void {
   const actualJobs = new Map(config.crons.map((job) => [job.path, job.schedule]));
   for (const job of requiredCronJobs) {
     if (actualJobs.get(job.path) !== job.schedule) {
-      throw new Error(
-        `Cron ${job.path} must use schedule "${job.schedule}"`
-      );
+      throw new Error(`Cron ${job.path} must use schedule "${job.schedule}"`);
     }
 
     const routeFile = getCronRouteFile(job.path);
@@ -114,13 +115,16 @@ function checkCronJobs(config: VercelConfig): void {
       throw new Error(`Cron route ${job.path} does not validate CRON_SECRET`);
     }
 
-    const functionConfig = config.functions?.[`src/app/api/cron/${job.path.slice('/api/cron/'.length)}/route.ts`];
+    const functionConfig =
+      config.functions?.[`src/app/api/cron/${job.path.slice('/api/cron/'.length)}/route.ts`];
     if (
       !functionConfig ||
       !Number.isInteger(functionConfig.maxDuration) ||
       (functionConfig.maxDuration ?? 0) < 1
     ) {
-      throw new Error(`Cron ${job.path} must declare a positive maxDuration in vercel.json functions`);
+      throw new Error(
+        `Cron ${job.path} must declare a positive maxDuration in vercel.json functions`
+      );
     }
 
     console.log(`✓ Cron route, schedule, authorization, and maxDuration: ${job.path}`);

@@ -189,20 +189,20 @@ src/
 
 ## 🔧 Scripts Tersedia
 
-| Script              | Deskripsi                       |
-| ------------------- | ------------------------------- |
-| `pnpm dev`          | Jalankan development server     |
-| `pnpm build`        | Build untuk production          |
-| `pnpm start`        | Jalankan production server      |
-| `pnpm lint`         | Jalankan ESLint                 |
-| `pnpm typecheck`    | Jalankan TypeScript check       |
-| `pnpm format:check` | Cek format dengan Prettier      |
-| `pnpm format:write` | Perbaiki format dengan Prettier |
-| `pnpm test`         | Jalankan Vitest                 |
-| `pnpm test:e2e`     | Jalankan Playwright E2E         |
-| `pnpm db:up`        | Start PostgreSQL lokal          |
-| `pnpm db:down`      | Stop PostgreSQL lokal           |
-| `pnpm db:studio`    | Buka Drizzle Studio             |
+| Script              | Deskripsi                                                   |
+| ------------------- | ----------------------------------------------------------- |
+| `pnpm dev`          | Jalankan development server                                 |
+| `pnpm build`        | Build untuk production                                      |
+| `pnpm start`        | Jalankan production server                                  |
+| `pnpm lint`         | Jalankan ESLint                                             |
+| `pnpm typecheck`    | Jalankan TypeScript check                                   |
+| `pnpm format:check` | Cek format dengan Prettier                                  |
+| `pnpm format:write` | Perbaiki format dengan Prettier                             |
+| `pnpm test`         | Jalankan Vitest                                             |
+| `pnpm test:e2e`     | Jalankan Playwright E2E                                     |
+| `pnpm db:up`        | Start PostgreSQL lokal                                      |
+| `pnpm db:down`      | Stop PostgreSQL lokal                                       |
+| `pnpm db:studio`    | Buka Drizzle Studio                                         |
 | `pnpm db:migrate`   | Jalankan SQL migration dengan checksum dan koneksi unpooled |
 
 ## 🌍 Environment Variables

@@ -11,6 +11,7 @@ It creates the original application tables and Better Auth tables (`users`, `ses
 ## Safety behavior
 
 The migration runner:
+
 - requires `DATABASE_URL_UNPOOLED`; pooled runtime URLs are never accepted for migrations;
 - takes a PostgreSQL advisory lock;
 - stores applied migration names and SHA-256 checksums in `_e_resik_migrations`;
@@ -31,6 +32,7 @@ or use `db:push` to force a schema change on production data.
 - `0007` enforces at most one unsubmitted daily cash deposit per officer using the WIB calendar date. It refuses to proceed if duplicate active deposits already exist; reconcile those records instead of deleting them.
 - `0008` snapshots pre-ledger invoice balances and enforces `dibayar = historical balance + allocations - reversals`. Payment allocation reversals are immutable, must exactly match their original allocation, and every cancelled payment must reverse all allocations. Legacy payments remain blocked until reconciled.
 - `0009` converts the legacy `belum_bayar` status to PRD `terbit` and adds the `draft` lifecycle state. The unused legacy enum value is removed by replacing the enum type, not merely appended.
+- `0010` aligns the data foundation with PRD Bagian 7: replaces the four legacy roles with the eight PRD roles (Bagian 4.1), replaces the legacy setoran status set with the PRD set (Bagian 7.3), renames the misspelled `dibatalakan` enum value to `dibatalkan` with `RENAME VALUE`, converts `pelanggan_status` to the PRD set, adds `tarif.diusulkan_oleh` and `tarif.dasar_hukum`, creates `periode_kunci`, `job_run`, and `permintaan_persetujuan`, and adds the missing foreign keys on core relations (Bagian 7.4).
 
 ## Run
 
@@ -41,7 +43,6 @@ pnpm db:migrate
 ```
 
 Belum ada perintah seed. Seed baru boleh ditambahkan setelah model domain dan invariant I-1 sampai I-7 selaras dengan PRD serta seluruh data seed dapat dibuat secara non-destruktif pada database lokal disposable.
-
 
 ## Satu jalur migrasi
 

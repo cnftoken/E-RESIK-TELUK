@@ -932,6 +932,7 @@ Perintah resmi:
 - `pnpm db:studio`: inspeksi schema melalui Drizzle Studio. Drizzle Kit tidak dipakai untuk menerapkan, menghasilkan, atau mendorong migrasi secara terpisah.
 
 Perintah `db:generate`, `db:migrate:drizzle`, dan `db:push` tidak disediakan karena akan membentuk jalur migrasi kedua atau melewati pemeriksaan runner. Keputusan teknis ini dicatat pada ADR-09.
+
 ### 11.7 Strategi branch Neon dan lingkungan
 
 | Lingkungan  | Git                         | Vercel      | Branch Neon                                | Isi data                                  | Catatan                                                     |
@@ -1216,11 +1217,11 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 
 ### D. Changelog
 
-| Versi | Tanggal          | Perubahan                                           | Pemohon        |
-| ----- | ---------------- | --------------------------------------------------- | -------------- |
-| 1.0   | 30 November 2026 | Draf awal PRD sebagai sumber kebenaran pengembangan | Tim pengembang |
-| 1.0   | 30 November 2026 | Mencatat ADR-08: PostgreSQL lokal untuk pengembangan dan test; Neon tetap menjadi database deploy. Tidak mengubah kebutuhan pengguna atau aturan bisnis. | Tim pengembang |
-| 1.0   | 1 Desember 2026 | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis. | Tim pengembang |
+| Versi | Tanggal          | Perubahan                                                                                                                                                                           | Pemohon        |
+| ----- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| 1.0   | 30 November 2026 | Draf awal PRD sebagai sumber kebenaran pengembangan                                                                                                                                 | Tim pengembang |
+| 1.0   | 30 November 2026 | Mencatat ADR-08: PostgreSQL lokal untuk pengembangan dan test; Neon tetap menjadi database deploy. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                            | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis. | Tim pengembang |
 
 ### E. Sumber teknis yang diverifikasi
 

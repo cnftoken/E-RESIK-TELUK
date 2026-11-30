@@ -5,12 +5,14 @@ import { Pool } from 'pg';
 
 import {
   BukuKasStatus,
+  JobRunStatus,
   KeluhanStatus,
   PembayaranMetode,
   PelangganStatus,
   PengangkutanStatus,
   PengumumanJenis,
   PenyuluhanStatus,
+  PermintaanPersetujuanStatus,
   SetoranStatus,
   StatusPembayaran,
   TagihanStatus,
@@ -23,11 +25,38 @@ dotenv.config({ path: '.env.local' });
 dotenv.config();
 
 const expectedTables = [
-  'users', 'sessions', 'accounts', 'verifications', 'wilayah', 'kategori', 'pelanggan',
-  'tarif', 'tagihan', 'pembayaran', 'tunggakan', 'setoran', 'setoran_detail', 'buku_kas',
-  'kas_transaksi', 'keluhan', 'pengangkutan', 'penyuluhan', 'pengumuman', 'audit_log',
-  'nomor_urut', 'outbox_notifikasi', 'settings', 'pembayaran_alokasi', 'kredit_ledger',
-  'setoran_pembayaran', 'pembayaran_rekonsiliasi', 'tagihan_saldo_historis', 'pembayaran_alokasi_reversal',
+  'users',
+  'sessions',
+  'accounts',
+  'verifications',
+  'wilayah',
+  'kategori',
+  'pelanggan',
+  'tarif',
+  'tagihan',
+  'pembayaran',
+  'tunggakan',
+  'setoran',
+  'setoran_detail',
+  'buku_kas',
+  'kas_transaksi',
+  'keluhan',
+  'pengangkutan',
+  'penyuluhan',
+  'pengumuman',
+  'audit_log',
+  'nomor_urut',
+  'outbox_notifikasi',
+  'settings',
+  'pembayaran_alokasi',
+  'kredit_ledger',
+  'setoran_pembayaran',
+  'pembayaran_rekonsiliasi',
+  'tagihan_saldo_historis',
+  'pembayaran_alokasi_reversal',
+  'periode_kunci',
+  'job_run',
+  'permintaan_persetujuan',
 ];
 
 const expectedMigrations = [
@@ -41,6 +70,7 @@ const expectedMigrations = [
   '0007_daily_setoran_uniqueness.sql',
   '0008_invoice_allocation_reversals.sql',
   '0009_prd_invoice_status_lifecycle.sql',
+  '0010_prd_role_and_foundation_alignment.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -57,6 +87,8 @@ const expectedEnums: Record<string, string[]> = {
   pengumuman_jenis: Object.values(PengumumanJenis),
   pengangkutan_status: Object.values(PengangkutanStatus),
   penyuluhan_status: Object.values(PenyuluhanStatus),
+  permintaan_persetujuan_status: Object.values(PermintaanPersetujuanStatus),
+  job_run_status: Object.values(JobRunStatus),
 };
 
 const expectedConstraints = [
@@ -222,12 +254,52 @@ async function verifyAuditLogAppendOnly(pool: Pool): Promise<void> {
   }
 }
 
+async function seedFixture(pool: Pool): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      `INSERT INTO public.wilayah (id, kode, nama) VALUES
+        ('11111111-1111-1111-1111-111111111111', 'FIX-W', 'Wilayah Uji')`
+    );
+    await client.query(
+      `INSERT INTO public.kategori (id, kode, nama) VALUES
+        ('22222222-2222-2222-2222-222222222222', 'FIX-K', 'Kategori Uji')`
+    );
+    await client.query(
+      `INSERT INTO public.users (id, email, name, role) VALUES
+        ('33333333-3333-3333-3333-333333333333', 'fixture@example.test', 'Pengguna Uji', 'bendahara')`
+    );
+    await client.query(
+      `INSERT INTO public.pelanggan (id, nomor_pelanggan, nama, nik_encrypted, nik_iv, nik_auth_tag, alamat, rt, rw, wilayah_id, kategori_id)
+       VALUES ('44444444-4444-4444-4444-444444444444', 'FIX-PLG', 'Pelanggan Uji', 'x', 'x', 'x', 'Alamat Uji', '01', '01',
+        '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222')`
+    );
+    await client.query(
+      `INSERT INTO public.tarif (id, kode, nama, kategori_id, nominal, status, berlaku_mulai)
+       VALUES ('55555555-5555-5555-5555-555555555555', 'FIX-TRF', 'Tarif Uji',
+        '22222222-2222-2222-2222-222222222222', 1000, 'disetujui', now())`
+    );
+    await client.query(
+      `INSERT INTO public.buku_kas (id, periode) VALUES
+        ('66666666-6666-6666-6666-666666666666', '2099-01')`
+    );
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function verifyConstraintBehavior(pool: Pool): Promise<void> {
   await expectConstraintViolation(
     pool,
     `INSERT INTO public.tagihan
       (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo)
-     VALUES ('CHECK-TAGIHAN-BOUNDS', gen_random_uuid(), gen_random_uuid(), '2099-01', 100, 101, now())`,
+     VALUES ('CHECK-TAGIHAN-BOUNDS', '44444444-4444-4444-4444-444444444444',
+      '55555555-5555-5555-5555-555555555555', '2099-01', 100, 101, now())`,
     [],
     '23514',
     'Tagihan dibayar bounds'
@@ -237,8 +309,9 @@ async function verifyConstraintBehavior(pool: Pool): Promise<void> {
     pool,
     `INSERT INTO public.pembayaran
       (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh)
-     VALUES ('CHECK-PEMBAYARAN-NOMINAL', gen_random_uuid(), gen_random_uuid(), 0,
-             'CHECK-IDEMPOTENCY-NOMINAL', gen_random_uuid())`,
+     VALUES ('CHECK-PEMBAYARAN-NOMINAL', gen_random_uuid(),
+      '44444444-4444-4444-4444-444444444444', 0,
+      'CHECK-IDEMPOTENCY-NOMINAL', gen_random_uuid())`,
     [],
     '23514',
     'Pembayaran nominal positive'
@@ -256,7 +329,7 @@ async function verifyConstraintBehavior(pool: Pool): Promise<void> {
   await expectConstraintViolation(
     pool,
     `INSERT INTO public.kredit_ledger (pelanggan_id, tipe, mutasi, idempotency_key)
-     VALUES (gen_random_uuid(), 'penerimaan', 0, 'CHECK-KREDIT-ZERO')`,
+     VALUES ('44444444-4444-4444-4444-444444444444', 'penerimaan', 0, 'CHECK-KREDIT-ZERO')`,
     [],
     '23514',
     'Kredit ledger rejects zero mutation'
@@ -270,16 +343,14 @@ async function verifyCreditLedgerAppendOnly(pool: Pool): Promise<void> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const customer = await client.query<{ id: string }>(
-      "INSERT INTO public.pelanggan (nomor_pelanggan, nama, nik_encrypted, nik_iv, nik_auth_tag, alamat, rt, rw, wilayah_id, kategori_id) VALUES ('CHECK-CREDIT-CUSTOMER', 'Check', 'x', 'x', 'x', 'x', '01', '01', gen_random_uuid(), gen_random_uuid()) RETURNING id"
-    );
     const ledger = await client.query<{ id: string }>(
-      "INSERT INTO public.kredit_ledger (pelanggan_id, tipe, mutasi, idempotency_key) VALUES ($1, 'penerimaan', 100, 'CHECK-CREDIT-APPEND-ONLY') RETURNING id",
-      [customer.rows[0].id]
+      "INSERT INTO public.kredit_ledger (pelanggan_id, tipe, mutasi, idempotency_key) VALUES ('44444444-4444-4444-4444-444444444444', 'penerimaan', 100, 'CHECK-CREDIT-APPEND-ONLY') RETURNING id"
     );
     let updateCode: string | undefined;
     try {
-      await client.query("UPDATE public.kredit_ledger SET mutasi = 200 WHERE id = $1", [ledger.rows[0].id]);
+      await client.query('UPDATE public.kredit_ledger SET mutasi = 200 WHERE id = $1', [
+        ledger.rows[0].id,
+      ]);
     } catch (error) {
       updateCode = getPostgresErrorCode(error);
     }
@@ -298,14 +369,14 @@ async function verifyPaymentImmutability(pool: Pool): Promise<void> {
   try {
     await client.query('BEGIN');
     const invoice = await client.query<{ id: string }>(
-      "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-PAYMENT-INVOICE', gen_random_uuid(), gen_random_uuid(), '2099-02', 100, 100, now()) RETURNING id"
+      "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-PAYMENT-INVOICE', '44444444-4444-4444-4444-444444444444', '55555555-5555-5555-5555-555555555555', '2099-02', 100, 100, now()) RETURNING id"
     );
     const payment = await client.query<{ id: string }>(
-      "INSERT INTO public.pembayaran (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh) VALUES ('CHECK-PAYMENT-IMMUTABLE', $1, gen_random_uuid(), 100, 'CHECK-PAYMENT-IMMUTABLE-KEY', gen_random_uuid()) RETURNING id",
+      "INSERT INTO public.pembayaran (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh) VALUES ('CHECK-PAYMENT-IMMUTABLE', $1, '44444444-4444-4444-4444-444444444444', 100, 'CHECK-PAYMENT-IMMUTABLE-KEY', gen_random_uuid()) RETURNING id",
       [invoice.rows[0].id]
     );
     await client.query(
-      "INSERT INTO public.pembayaran_alokasi (pembayaran_id, tagihan_id, nominal) VALUES ($1, $2, 100)",
+      'INSERT INTO public.pembayaran_alokasi (pembayaran_id, tagihan_id, nominal) VALUES ($1, $2, 100)',
       [payment.rows[0].id, invoice.rows[0].id]
     );
 
@@ -314,9 +385,14 @@ async function verifyPaymentImmutability(pool: Pool): Promise<void> {
       let actualCode: string | undefined;
       try {
         if (operation === 'payment') {
-          await client.query('UPDATE public.pembayaran SET nominal = 90 WHERE id = $1', [payment.rows[0].id]);
+          await client.query('UPDATE public.pembayaran SET nominal = 90 WHERE id = $1', [
+            payment.rows[0].id,
+          ]);
         } else {
-          await client.query('UPDATE public.pembayaran_alokasi SET nominal = 90 WHERE pembayaran_id = $1', [payment.rows[0].id]);
+          await client.query(
+            'UPDATE public.pembayaran_alokasi SET nominal = 90 WHERE pembayaran_id = $1',
+            [payment.rows[0].id]
+          );
         }
       } catch (error) {
         actualCode = getPostgresErrorCode(error);
@@ -324,7 +400,9 @@ async function verifyPaymentImmutability(pool: Pool): Promise<void> {
       await client.query('ROLLBACK TO SAVEPOINT mutation_test');
       await client.query('RELEASE SAVEPOINT mutation_test');
       if (actualCode !== 'P0001') {
-        throw new Error(`Payment ${operation} must reject mutation; received ${actualCode ?? 'no error'}`);
+        throw new Error(
+          `Payment ${operation} must reject mutation; received ${actualCode ?? 'no error'}`
+        );
       }
     }
     await client.query('ROLLBACK');
@@ -341,21 +419,23 @@ async function verifyPaymentDistribution(pool: Pool): Promise<void> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const customer = await client.query<{ id: string }>('SELECT gen_random_uuid() AS id');
+    const customer = await client.query<{ id: string }>(
+      "SELECT '44444444-4444-4444-4444-444444444444'::uuid AS id"
+    );
     const validInvoice = await client.query<{ id: string }>(
-      "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-VALID-DISTRIBUTION-INVOICE', $1, gen_random_uuid(), '2099-04', 100, 70, now()) RETURNING id",
+      "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-VALID-DIST-INVOICE', $1, '55555555-5555-5555-5555-555555555555', '2099-04', 100, 70, now()) RETURNING id",
       [customer.rows[0].id]
     );
     const validPayment = await client.query<{ id: string }>(
-      "INSERT INTO public.pembayaran (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh) VALUES ('CHECK-VALID-DISTRIBUTION-PAYMENT', $1, $2, 100, 'CHECK-VALID-DISTRIBUTION-KEY', gen_random_uuid()) RETURNING id",
+      "INSERT INTO public.pembayaran (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh) VALUES ('CHECK-VALID-DIST-PAYMENT', $1, $2, 100, 'CHECK-VALID-DIST-KEY', gen_random_uuid()) RETURNING id",
       [validInvoice.rows[0].id, customer.rows[0].id]
     );
     await client.query(
-      "INSERT INTO public.pembayaran_alokasi (pembayaran_id, tagihan_id, nominal) VALUES ($1, $2, 70)",
+      'INSERT INTO public.pembayaran_alokasi (pembayaran_id, tagihan_id, nominal) VALUES ($1, $2, 70)',
       [validPayment.rows[0].id, validInvoice.rows[0].id]
     );
     await client.query(
-      "INSERT INTO public.kredit_ledger (pelanggan_id, pembayaran_id, tipe, mutasi, idempotency_key) VALUES ($1, $2, 'penerimaan', 30, 'CHECK-VALID-DISTRIBUTION-CREDIT')",
+      "INSERT INTO public.kredit_ledger (pelanggan_id, pembayaran_id, tipe, mutasi, idempotency_key) VALUES ($1, $2, 'penerimaan', 30, 'CHECK-VALID-DIST-CREDIT')",
       [customer.rows[0].id, validPayment.rows[0].id]
     );
     await client.query('COMMIT');
@@ -363,14 +443,14 @@ async function verifyPaymentDistribution(pool: Pool): Promise<void> {
 
     await client.query('BEGIN');
     const invoice = await client.query<{ id: string }>(
-      "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-DISTRIBUTION-INVOICE', gen_random_uuid(), gen_random_uuid(), '2099-03', 100, 80, now()) RETURNING id"
+      "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-DISTRIBUTION-INVOICE', '44444444-4444-4444-4444-444444444444', '55555555-5555-5555-5555-555555555555', '2099-03', 100, 80, now()) RETURNING id"
     );
     const payment = await client.query<{ id: string }>(
-      "INSERT INTO public.pembayaran (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh) VALUES ('CHECK-DISTRIBUTION-PAYMENT', $1, gen_random_uuid(), 100, 'CHECK-DISTRIBUTION-KEY', gen_random_uuid()) RETURNING id",
+      "INSERT INTO public.pembayaran (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh) VALUES ('CHECK-DISTRIBUTION-PAYMENT', $1, '44444444-4444-4444-4444-444444444444', 100, 'CHECK-DISTRIBUTION-KEY', gen_random_uuid()) RETURNING id",
       [invoice.rows[0].id]
     );
     await client.query(
-      "INSERT INTO public.pembayaran_alokasi (pembayaran_id, tagihan_id, nominal) VALUES ($1, $2, 80)",
+      'INSERT INTO public.pembayaran_alokasi (pembayaran_id, tagihan_id, nominal) VALUES ($1, $2, 80)',
       [payment.rows[0].id, invoice.rows[0].id]
     );
     let actualCode: string | undefined;
@@ -381,7 +461,9 @@ async function verifyPaymentDistribution(pool: Pool): Promise<void> {
     }
     await client.query('ROLLBACK');
     if (actualCode !== '23514') {
-      throw new Error(`Unbalanced payment distribution must fail with 23514; received ${actualCode ?? 'no error'}`);
+      throw new Error(
+        `Unbalanced payment distribution must fail with 23514; received ${actualCode ?? 'no error'}`
+      );
     }
     console.log('✓ Payment allocation and credit must equal the received amount');
   } finally {
@@ -476,15 +558,52 @@ async function verifyMigration(connectionString: string): Promise<void> {
       `SELECT trigger_name FROM information_schema.triggers
        WHERE event_object_schema = 'public'
          AND trigger_name = ANY($1::text[])`,
-      [['audit_log_append_only', 'kredit_ledger_append_only', 'pembayaran_financial_immutable', 'pembayaran_alokasi_append_only', 'pembayaran_distribution_check', 'pembayaran_alokasi_distribution_check', 'kredit_ledger_distribution_check', 'pembayaran_alokasi_reversal_validate', 'pembayaran_alokasi_reversal_append_only', 'tagihan_saldo_historis_append_only', 'tagihan_payment_balance_check', 'pembayaran_alokasi_invoice_balance_check', 'pembayaran_alokasi_reversal_invoice_balance_check', 'tagihan_saldo_historis_no_insert', 'pembayaran_reversal_state_check', 'pembayaran_alokasi_reversal_state_check']]
+      [
+        [
+          'audit_log_append_only',
+          'kredit_ledger_append_only',
+          'pembayaran_financial_immutable',
+          'pembayaran_alokasi_append_only',
+          'pembayaran_distribution_check',
+          'pembayaran_alokasi_distribution_check',
+          'kredit_ledger_distribution_check',
+          'pembayaran_alokasi_reversal_validate',
+          'pembayaran_alokasi_reversal_append_only',
+          'tagihan_saldo_historis_append_only',
+          'tagihan_payment_balance_check',
+          'pembayaran_alokasi_invoice_balance_check',
+          'pembayaran_alokasi_reversal_invoice_balance_check',
+          'tagihan_saldo_historis_no_insert',
+          'pembayaran_reversal_state_check',
+          'pembayaran_alokasi_reversal_state_check',
+        ],
+      ]
     );
     const actualTriggers = new Set(triggerResult.rows.map((row) => row.trigger_name));
-    const requiredTriggers = ['audit_log_append_only', 'kredit_ledger_append_only', 'pembayaran_financial_immutable', 'pembayaran_alokasi_append_only', 'pembayaran_distribution_check', 'pembayaran_alokasi_distribution_check', 'kredit_ledger_distribution_check', 'pembayaran_alokasi_reversal_validate', 'pembayaran_alokasi_reversal_append_only', 'tagihan_saldo_historis_append_only', 'tagihan_payment_balance_check', 'pembayaran_alokasi_invoice_balance_check', 'pembayaran_alokasi_reversal_invoice_balance_check', 'tagihan_saldo_historis_no_insert', 'pembayaran_reversal_state_check', 'pembayaran_alokasi_reversal_state_check'];
+    const requiredTriggers = [
+      'audit_log_append_only',
+      'kredit_ledger_append_only',
+      'pembayaran_financial_immutable',
+      'pembayaran_alokasi_append_only',
+      'pembayaran_distribution_check',
+      'pembayaran_alokasi_distribution_check',
+      'kredit_ledger_distribution_check',
+      'pembayaran_alokasi_reversal_validate',
+      'pembayaran_alokasi_reversal_append_only',
+      'tagihan_saldo_historis_append_only',
+      'tagihan_payment_balance_check',
+      'pembayaran_alokasi_invoice_balance_check',
+      'pembayaran_alokasi_reversal_invoice_balance_check',
+      'tagihan_saldo_historis_no_insert',
+      'pembayaran_reversal_state_check',
+      'pembayaran_alokasi_reversal_state_check',
+    ];
     const missingTriggers = requiredTriggers.filter((name) => !actualTriggers.has(name));
     if (missingTriggers.length > 0) {
       throw new Error(`Trigger database tidak lengkap: ${missingTriggers.join(', ')}`);
     }
 
+    await seedFixture(pool);
     await verifyConstraintBehavior(pool);
     await verifyPaymentImmutability(pool);
     await verifyPaymentDistribution(pool);

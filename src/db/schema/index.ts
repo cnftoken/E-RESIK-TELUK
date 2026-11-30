@@ -28,6 +28,8 @@ import {
   PengumumanJenis,
   PengangkutanStatus,
   PenyuluhanStatus,
+  PermintaanPersetujuanStatus,
+  JobRunStatus,
 } from '@/lib/domain';
 
 export const userRoleEnum = pgEnum('user_role', Object.values(UserRole) as [string, ...string[]]);
@@ -78,6 +80,14 @@ export const pengangkutanStatusEnum = pgEnum(
 export const penyuluhanStatusEnum = pgEnum(
   'penyuluhan_status',
   Object.values(PenyuluhanStatus) as [string, ...string[]]
+);
+export const permintaanPersetujuanStatusEnum = pgEnum(
+  'permintaan_persetujuan_status',
+  Object.values(PermintaanPersetujuanStatus) as [string, ...string[]]
+);
+export const jobRunStatusEnum = pgEnum(
+  'job_run_status',
+  Object.values(JobRunStatus) as [string, ...string[]]
 );
 
 export const users = pgTable(
@@ -223,7 +233,7 @@ export const pelanggan = pgTable(
     rw: varchar('rw', { length: 10 }).notNull(),
     wilayahId: uuid('wilayah_id').notNull(),
     kategoriId: uuid('kategori_id').notNull(),
-    status: pelangganStatusEnum('status').notNull().default(PelangganStatus.MENUNGGU_VERIFIKASI),
+    status: pelangganStatusEnum('status').notNull().default(PelangganStatus.AKTIF),
     noTelp: varchar('no_telp', { length: 20 }),
     email: varchar('email', { length: 255 }),
     tanggalDaftar: timestamp('tanggal_daftar', { withTimezone: true }).notNull().defaultNow(),
@@ -248,13 +258,17 @@ export const tarif = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     kode: varchar('kode', { length: 20 }).notNull().unique(),
     nama: varchar('nama', { length: 100 }).notNull(),
-    kategoriId: uuid('kategori_id').notNull(),
+    kategoriId: uuid('kategori_id')
+      .notNull()
+      .references(() => kategori.id, { onDelete: 'restrict' }),
     nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
     status: tarifStatusEnum('status').notNull().default(TarifStatus.DRAFT),
     berlakuMulai: timestamp('berlaku_mulai', { withTimezone: true }).notNull(),
     berlakuSampai: timestamp('berlaku_sampai', { withTimezone: true }),
-    approvedBy: uuid('approved_by'),
+    diusulkanOleh: uuid('diusulkan_oleh').references(() => users.id, { onDelete: 'restrict' }),
+    approvedBy: uuid('approved_by').references(() => users.id, { onDelete: 'restrict' }),
     approvedAt: timestamp('approved_at', { withTimezone: true }),
+    dasarHukum: text('dasar_hukum'),
     catatan: text('catatan'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -339,13 +353,16 @@ export const pembayaran = pgTable(
   })
 );
 
-
 export const pembayaranAlokasi = pgTable(
   'pembayaran_alokasi',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    pembayaranId: uuid('pembayaran_id').notNull().references(() => pembayaran.id, { onDelete: 'restrict' }),
-    tagihanId: uuid('tagihan_id').notNull().references(() => tagihan.id, { onDelete: 'restrict' }),
+    pembayaranId: uuid('pembayaran_id')
+      .notNull()
+      .references(() => pembayaran.id, { onDelete: 'restrict' }),
+    tagihanId: uuid('tagihan_id')
+      .notNull()
+      .references(() => tagihan.id, { onDelete: 'restrict' }),
     nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -359,16 +376,20 @@ export const pembayaranAlokasi = pgTable(
   })
 );
 
-
 export const tagihanSaldoHistoris = pgTable(
   'tagihan_saldo_historis',
   {
-    tagihanId: uuid('tagihan_id').primaryKey().references(() => tagihan.id, { onDelete: 'restrict' }),
+    tagihanId: uuid('tagihan_id')
+      .primaryKey()
+      .references(() => tagihan.id, { onDelete: 'restrict' }),
     saldoDibayar: bigint('saldo_dibayar', { mode: 'bigint' }).notNull(),
     capturedAt: timestamp('captured_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
-    saldoNonnegativeCheck: check('tagihan_saldo_historis_nonnegative', sql`${table.saldoDibayar} >= 0`),
+    saldoNonnegativeCheck: check(
+      'tagihan_saldo_historis_nonnegative',
+      sql`${table.saldoDibayar} >= 0`
+    ),
   })
 );
 
@@ -376,18 +397,33 @@ export const pembayaranAlokasiReversal = pgTable(
   'pembayaran_alokasi_reversal',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    pembayaranAlokasiId: uuid('pembayaran_alokasi_id').notNull().unique().references(() => pembayaranAlokasi.id, { onDelete: 'restrict' }),
-    pembayaranId: uuid('pembayaran_id').notNull().references(() => pembayaran.id, { onDelete: 'restrict' }),
-    tagihanId: uuid('tagihan_id').notNull().references(() => tagihan.id, { onDelete: 'restrict' }),
+    pembayaranAlokasiId: uuid('pembayaran_alokasi_id')
+      .notNull()
+      .unique()
+      .references(() => pembayaranAlokasi.id, { onDelete: 'restrict' }),
+    pembayaranId: uuid('pembayaran_id')
+      .notNull()
+      .references(() => pembayaran.id, { onDelete: 'restrict' }),
+    tagihanId: uuid('tagihan_id')
+      .notNull()
+      .references(() => tagihan.id, { onDelete: 'restrict' }),
     nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
     alasan: text('alasan').notNull(),
-    dibatalkanOleh: uuid('dibatalkan_oleh').notNull().references(() => users.id, { onDelete: 'restrict' }),
+    dibatalkanOleh: uuid('dibatalkan_oleh')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     invoiceIdx: index('pembayaran_alokasi_reversal_tagihan_idx').on(table.tagihanId),
-    nominalPositiveCheck: check('pembayaran_alokasi_reversal_nominal_positive', sql`${table.nominal} > 0`),
-    reasonCheck: check('pembayaran_alokasi_reversal_reason_check', sql`length(trim(${table.alasan})) >= 5`),
+    nominalPositiveCheck: check(
+      'pembayaran_alokasi_reversal_nominal_positive',
+      sql`${table.nominal} > 0`
+    ),
+    reasonCheck: check(
+      'pembayaran_alokasi_reversal_reason_check',
+      sql`length(trim(${table.alasan})) >= 5`
+    ),
   })
 );
 export const kreditLedger = pgTable(
@@ -421,8 +457,13 @@ export const setoranPembayaran = pgTable(
   'setoran_pembayaran',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    setoranId: uuid('setoran_id').notNull().references(() => setoran.id, { onDelete: 'restrict' }),
-    pembayaranId: uuid('pembayaran_id').notNull().unique().references(() => pembayaran.id, { onDelete: 'restrict' }),
+    setoranId: uuid('setoran_id')
+      .notNull()
+      .references(() => setoran.id, { onDelete: 'restrict' }),
+    pembayaranId: uuid('pembayaran_id')
+      .notNull()
+      .unique()
+      .references(() => pembayaran.id, { onDelete: 'restrict' }),
     nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -436,7 +477,10 @@ export const pembayaranRekonsiliasi = pgTable(
   'pembayaran_rekonsiliasi',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    pembayaranId: uuid('pembayaran_id').notNull().unique().references(() => pembayaran.id, { onDelete: 'restrict' }),
+    pembayaranId: uuid('pembayaran_id')
+      .notNull()
+      .unique()
+      .references(() => pembayaran.id, { onDelete: 'restrict' }),
     status: varchar('status', { length: 20 }).notNull().default('perlu_rekonsiliasi'),
     alasan: text('alasan').notNull(),
     direkonsiliasiOleh: uuid('direkonsiliasi_oleh'),
@@ -489,7 +533,7 @@ export const setoran = pgTable(
     totalNominal: bigint('total_nominal', { mode: 'bigint' }).notNull(),
     totalDisetor: bigint('total_disetor', { mode: 'bigint' }),
     alasanSelisih: text('alasan_selisih'),
-    status: setoranStatusEnum('status').notNull().default(SetoranStatus.MENUNGGU),
+    status: setoranStatusEnum('status').notNull().default(SetoranStatus.DIAJUKAN),
     disetorPada: timestamp('disetor_pada', { withTimezone: true }).notNull().defaultNow(),
     diverifikasiOleh: uuid('diverifikasi_oleh'),
     diverifikasiPada: timestamp('diverifikasi_pada', { withTimezone: true }),
@@ -724,6 +768,67 @@ export const settings = pgTable('settings', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const periodeKunci = pgTable(
+  'periode_kunci',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    periode: varchar('periode', { length: 7 }).notNull().unique(),
+    ditutupOleh: uuid('ditutup_oleh').references(() => users.id, { onDelete: 'restrict' }),
+    ditutupPada: timestamp('ditutup_pada', { withTimezone: true }),
+    dibukaOleh: uuid('dibuka_oleh').references(() => users.id, { onDelete: 'restrict' }),
+    dibukaPada: timestamp('dibuka_pada', { withTimezone: true }),
+    alasanPembukaan: text('alasan_pembukaan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    periodeIdx: uniqueIndex('periode_kunci_periode_idx').on(table.periode),
+  })
+);
+
+export const jobRun = pgTable(
+  'job_run',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nama: varchar('nama', { length: 100 }).notNull(),
+    periode: varchar('periode', { length: 7 }),
+    mulai: timestamp('mulai', { withTimezone: true }).notNull().defaultNow(),
+    selesai: timestamp('selesai', { withTimezone: true }),
+    status: jobRunStatusEnum('status').notNull().default(JobRunStatus.BERJALAN),
+    jumlahDiproses: integer('jumlah_diproses').notNull().default(0),
+    catatan: text('catatan'),
+  },
+  (table) => ({
+    namaIdx: index('job_run_nama_idx').on(table.nama, table.mulai),
+    statusIdx: index('job_run_status_idx').on(table.status),
+  })
+);
+
+export const permintaanPersetujuan = pgTable(
+  'permintaan_persetujuan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    jenis: varchar('jenis', { length: 50 }).notNull(),
+    payload: text('payload').notNull(),
+    diajukanOleh: uuid('diajukan_oleh')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    status: permintaanPersetujuanStatusEnum('status')
+      .notNull()
+      .default(PermintaanPersetujuanStatus.MENUNGGU),
+    diputuskanOleh: uuid('diputuskan_oleh').references(() => users.id, { onDelete: 'restrict' }),
+    diputuskanPada: timestamp('diputuskan_pada', { withTimezone: true }),
+    alasan: text('alasan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    statusIdx: index('permintaan_persetujuan_status_idx').on(table.status),
+    jenisIdx: index('permintaan_persetujuan_jenis_idx').on(table.jenis),
+    diajukanIdx: index('permintaan_persetujuan_diajukan_idx').on(table.diajukanOleh),
+  })
+);
+
 export const usersRelations = relations(users, ({ one, many: _many }) => ({
   wilayah: one(wilayah, { fields: [users.wilayahId], references: [wilayah.id] }),
   verifiedPelanggan: _many(pelanggan, { relationName: 'verifiedBy' }),
@@ -824,20 +929,17 @@ export const pembayaranRelations = relations(pembayaran, ({ one, many: _many }) 
   allocationReversals: _many(pembayaranAlokasiReversal),
 }));
 
-export const pembayaranAlokasiRelations = relations(
-  pembayaranAlokasi,
-  ({ one, many: _many }) => ({
-    pembayaran: one(pembayaran, {
-      fields: [pembayaranAlokasi.pembayaranId],
-      references: [pembayaran.id],
-    }),
-    tagihan: one(tagihan, {
-      fields: [pembayaranAlokasi.tagihanId],
-      references: [tagihan.id],
-    }),
-    reversals: _many(pembayaranAlokasiReversal),
-  })
-);
+export const pembayaranAlokasiRelations = relations(pembayaranAlokasi, ({ one, many: _many }) => ({
+  pembayaran: one(pembayaran, {
+    fields: [pembayaranAlokasi.pembayaranId],
+    references: [pembayaran.id],
+  }),
+  tagihan: one(tagihan, {
+    fields: [pembayaranAlokasi.tagihanId],
+    references: [tagihan.id],
+  }),
+  reversals: _many(pembayaranAlokasiReversal),
+}));
 
 export const pembayaranAlokasiReversalRelations = relations(
   pembayaranAlokasiReversal,

@@ -53,8 +53,8 @@ jobs:
       CRON_SECRET: ci-only-cron-secret-not-used-outside-tests
       LOG_LEVEL: error
       CHECK_DATABASE_URL: postgresql://e_resik:e_resik_password@127.0.0.1:5432/e_resik_teluk_test
-      CHECK_DB_ALLOW_RESET: "true"
-      NEXT_TELEMETRY_DISABLED: "1"
+      CHECK_DB_ALLOW_RESET: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
 
     steps:
       - name: Checkout
@@ -80,4 +80,3 @@ jobs:
 
       - name: Run local-equivalent quality gates
         run: pnpm ci:local
-

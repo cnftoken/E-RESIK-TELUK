@@ -3,6 +3,7 @@ import { FileText, Plus, Search, Eye, Download } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { CancelPaymentForm } from '@/components/payments/cancel-payment-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table';
@@ -21,7 +22,6 @@ import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { CancelPaymentForm } from '@/components/payments/cancel-payment-form';
 
 const PAGE_SIZE = 25;
 
@@ -193,9 +193,7 @@ export default async function PembayaranPage(
           >
             <Download className="size-4" />
           </Link>
-          {!row.dibatalkanPada && (
-            <CancelPaymentForm paymentId={row.id} />
-          )}
+          {!row.dibatalkanPada && <CancelPaymentForm paymentId={row.id} />}
         </div>
       ),
     },

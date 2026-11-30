@@ -1,134 +1,212 @@
-export const STATUS_LABELS: Record<string, string> = {
-  // User roles
-  super_admin: 'Super Admin',
-  admin: 'Admin',
-  petugas: 'Petugas',
-  warga: 'Warga',
+import {
+  BukuKasStatus,
+  JobRunStatus,
+  KeluhanStatus,
+  PembayaranMetode,
+  PelangganStatus,
+  PengangkutanStatus,
+  PengumumanJenis,
+  PenyuluhanStatus,
+  PermintaanPersetujuanStatus,
+  SetoranStatus,
+  StatusPembayaran,
+  TagihanStatus,
+  TarifStatus,
+  TunggakanStatus,
+  UserRole,
+} from '@/lib/domain';
 
-  // Pelanggan status
-  aktif: 'Aktif',
-  nonaktif: 'Nonaktif',
-  menunggu_verifikasi: 'Menunggu Verifikasi',
-
-  // Tarif status
-  draft: 'Draft',
-  menunggu_persetujuan: 'Menunggu Persetujuan',
-  disetujui: 'Disetujui',
-  ditolak: 'Ditolak',
-  tidak_aktif: 'Tidak Aktif',
-
-  // Tagihan status
-  draft: 'Draf',
-  terbit: 'Terbit',
-  sebagian: 'Sebagian',
-  lunas: 'Lunas',
-  dibatalkan: 'Dibatalkan',
-
-  // Pembayaran metode
-  tunai: 'Tunai',
-  transfer: 'Transfer',
-  qris: 'QRIS',
-
-  // Tunggakan status
-  terbuka: 'Terbuka',
-  dalam_penagihan: 'Dalam Penagihan',
-  tunggakan_lunas: 'Lunas',
-  dibatalakan: 'Dibatalkan',
-
-  // Setoran status
-  menunggu: 'Menunggu',
-  diterima: 'Diterima',
-  setoran_ditolak: 'Ditolak',
-
-  // Buku kas status
-  kas_draft: 'Draft',
-  ditutup: 'Ditutup',
-  dibuka_kembali: 'Dibuka Kembali',
-
-  // Keluhan status
-  baru: 'Baru',
-  diproses: 'Diproses',
-  selesai: 'Selesai',
-  keluhan_ditolak: 'Ditolak',
-
-  // Pengumuman jenis
-  umum: 'Umum',
-  pengangkutan: 'Pengangkutan',
-  penyuluhan: 'Penyuluhan',
-  pengumuman_tagihan: 'Tagihan',
-
-  // Pengangkutan status
-  dipublikasikan: 'Dipublikasikan',
-
-  // Penyuluhan status
-  terjadwal: 'Terjadwal',
+export const ROLE_LABELS: Record<UserRole, string> = {
+  [UserRole.PELINDUNG]: 'Pelindung',
+  [UserRole.KETUA]: 'Ketua',
+  [UserRole.SEKRETARIS]: 'Sekretaris',
+  [UserRole.BENDAHARA]: 'Bendahara',
+  [UserRole.SEKSI_IURAN]: 'Seksi Iuran',
+  [UserRole.SEKSI_OPERASIONAL]: 'Seksi Operasional',
+  [UserRole.SEKSI_PENYULUHAN]: 'Seksi Penyuluhan dan Kesehatan',
+  [UserRole.WARGA]: 'Warga',
 };
 
-export const STATUS_COLORS: Record<
-  string,
-  'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'destructive' | 'info'
-> = {
-  // User roles
-  super_admin: 'destructive',
-  admin: 'primary',
-  petugas: 'info',
-  warga: 'secondary',
-
-  // Pelanggan status
-  aktif: 'success',
-  nonaktif: 'default',
-  menunggu_verifikasi: 'warning',
-
-  // Tarif status
-  draft: 'default',
-  menunggu_persetujuan: 'warning',
-  disetujui: 'success',
-  ditolak: 'destructive',
-  tidak_aktif: 'default',
-
-  // Tagihan status
-  belum_bayar: 'destructive',
-  sebagian: 'warning',
-  lunas: 'success',
-  dibatalkan: 'default',
-
-  // Tunggakan status
-  terbuka: 'destructive',
-  dalam_penagihan: 'warning',
-  tunggakan_lunas: 'success',
-  dibatalakan: 'default',
-
-  // Setoran status
-  menunggu: 'warning',
-  diterima: 'success',
-  setoran_ditolak: 'destructive',
-
-  // Buku kas status
-  kas_draft: 'default',
-  ditutup: 'success',
-  dibuka_kembali: 'warning',
-
-  // Keluhan status
-  baru: 'info',
-  diproses: 'warning',
-  selesai: 'success',
-  keluhan_ditolak: 'destructive',
-
-  // Pengumuman jenis
-  umum: 'info',
-  pengangkutan: 'primary',
-  penyuluhan: 'secondary',
-  pengumuman_tagihan: 'warning',
+const PELANGGAN_LABELS: Record<string, string> = {
+  [PelangganStatus.AKTIF]: 'Aktif',
+  [PelangganStatus.NONAKTIF]: 'Nonaktif',
+  [PelangganStatus.PINDAH]: 'Pindah',
 };
+
+const TARIF_LABELS: Record<string, string> = {
+  [TarifStatus.DRAFT]: 'Draf',
+  [TarifStatus.MENUNGGU_PERSETUJUAN]: 'Menunggu Persetujuan',
+  [TarifStatus.DISETUJUI]: 'Disetujui',
+  [TarifStatus.DITOLAK]: 'Ditolak',
+  [TarifStatus.TIDAK_AKTIF]: 'Tidak Aktif',
+};
+
+const TAGIHAN_LABELS: Record<string, string> = {
+  [TagihanStatus.DRAFT]: 'Draf',
+  [TagihanStatus.TERBIT]: 'Terbit',
+  [TagihanStatus.SEBAGIAN]: 'Sebagian',
+  [TagihanStatus.LUNAS]: 'Lunas',
+  [TagihanStatus.DIBATALKAN]: 'Dibatalkan',
+};
+
+const PEMBAYARAN_LABELS: Record<string, string> = {
+  [PembayaranMetode.TUNAI]: 'Tunai',
+  [PembayaranMetode.TRANSFER]: 'Transfer',
+  [PembayaranMetode.QRIS]: 'QRIS',
+  [PembayaranMetode.EWALLET]: 'E-wallet',
+  [PembayaranMetode.LAINNYA]: 'Lainnya',
+  [StatusPembayaran.AKTIF]: 'Aktif',
+  [StatusPembayaran.DIBATALKAN]: 'Dibatalkan',
+};
+
+const TUNGGAKAN_LABELS: Record<string, string> = {
+  [TunggakanStatus.TERBUKA]: 'Terbuka',
+  [TunggakanStatus.DALAM_PENAGIHAN]: 'Dalam Penagihan',
+  [TunggakanStatus.LUNAS]: 'Lunas',
+  [TunggakanStatus.DIBATALKAN]: 'Dibatalkan',
+};
+
+const SETORAN_LABELS: Record<string, string> = {
+  [SetoranStatus.DIAJUKAN]: 'Diajukan',
+  [SetoranStatus.DIVERIFIKASI]: 'Diverifikasi',
+  [SetoranStatus.SELISIH]: 'Selisih',
+};
+
+const BUKU_KAS_LABELS: Record<string, string> = {
+  [BukuKasStatus.DRAFT]: 'Draf',
+  [BukuKasStatus.DITUTUP]: 'Ditutup',
+  [BukuKasStatus.DIBUKA_KEMBALI]: 'Dibuka Kembali',
+};
+
+const KELUHAN_LABELS: Record<string, string> = {
+  [KeluhanStatus.BARU]: 'Baru',
+  [KeluhanStatus.DIPROSES]: 'Diproses',
+  [KeluhanStatus.SELESAI]: 'Selesai',
+  [KeluhanStatus.DITOLAK]: 'Ditolak',
+};
+
+const PENGUMUMAN_LABELS: Record<string, string> = {
+  [PengumumanJenis.UMUM]: 'Umum',
+  [PengumumanJenis.PENGANGKUTAN]: 'Pengangkutan',
+  [PengumumanJenis.PENYULUHAN]: 'Penyuluhan',
+  [PengumumanJenis.TAGIHAN]: 'Tagihan',
+};
+
+const PENGANGKUTAN_LABELS: Record<string, string> = {
+  [PengangkutanStatus.DRAFT]: 'Draf',
+  [PengangkutanStatus.DIPUBLIKASIKAN]: 'Dipublikasikan',
+  [PengangkutanStatus.SELESAI]: 'Selesai',
+  [PengangkutanStatus.DIBATALKAN]: 'Dibatalkan',
+};
+
+const PENYULUHAN_LABELS: Record<string, string> = {
+  [PenyuluhanStatus.DRAFT]: 'Draf',
+  [PenyuluhanStatus.TERJADWAL]: 'Terjadwal',
+  [PenyuluhanStatus.SELESAI]: 'Selesai',
+  [PenyuluhanStatus.DIBATALKAN]: 'Dibatalkan',
+};
+
+const PERMINTAAN_LABELS: Record<string, string> = {
+  [PermintaanPersetujuanStatus.MENUNGGU]: 'Menunggu',
+  [PermintaanPersetujuanStatus.DISETUJUI]: 'Disetujui',
+  [PermintaanPersetujuanStatus.DITOLAK]: 'Ditolak',
+};
+
+const JOB_RUN_LABELS: Record<string, string> = {
+  [JobRunStatus.BERJALAN]: 'Berjalan',
+  [JobRunStatus.SELESAI]: 'Selesai',
+  [JobRunStatus.GAGAL]: 'Gagal',
+};
+
+export const STATUS_LABELS: Record<string, string> = Object.assign(
+  {},
+  PELANGGAN_LABELS,
+  TARIF_LABELS,
+  TAGIHAN_LABELS,
+  PEMBAYARAN_LABELS,
+  TUNGGAKAN_LABELS,
+  SETORAN_LABELS,
+  BUKU_KAS_LABELS,
+  KELUHAN_LABELS,
+  PENGUMUMAN_LABELS,
+  PENGANGKUTAN_LABELS,
+  PENYULUHAN_LABELS,
+  PERMINTAAN_LABELS,
+  JOB_RUN_LABELS
+);
+
+export type StatusColor =
+  'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'destructive' | 'info';
+
+export const STATUS_COLORS: Record<string, StatusColor> = Object.assign(
+  {},
+  {
+    [PelangganStatus.AKTIF]: 'success',
+    [PelangganStatus.NONAKTIF]: 'default',
+    [PelangganStatus.PINDAH]: 'warning',
+  },
+  {
+    [TarifStatus.DRAFT]: 'default',
+    [TarifStatus.MENUNGGU_PERSETUJUAN]: 'warning',
+    [TarifStatus.DISETUJUI]: 'success',
+    [TarifStatus.DITOLAK]: 'destructive',
+    [TarifStatus.TIDAK_AKTIF]: 'default',
+  },
+  {
+    [TagihanStatus.DRAFT]: 'default',
+    [TagihanStatus.TERBIT]: 'info',
+    [TagihanStatus.SEBAGIAN]: 'warning',
+    [TagihanStatus.LUNAS]: 'success',
+    [TagihanStatus.DIBATALKAN]: 'default',
+  },
+  {
+    [StatusPembayaran.AKTIF]: 'success',
+    [StatusPembayaran.DIBATALKAN]: 'destructive',
+  },
+  {
+    [TunggakanStatus.TERBUKA]: 'destructive',
+    [TunggakanStatus.DALAM_PENAGIHAN]: 'warning',
+    [TunggakanStatus.LUNAS]: 'success',
+    [TunggakanStatus.DIBATALKAN]: 'default',
+  },
+  {
+    [SetoranStatus.DIAJUKAN]: 'warning',
+    [SetoranStatus.DIVERIFIKASI]: 'success',
+    [SetoranStatus.SELISIH]: 'destructive',
+  },
+  {
+    [BukuKasStatus.DRAFT]: 'default',
+    [BukuKasStatus.DITUTUP]: 'success',
+    [BukuKasStatus.DIBUKA_KEMBALI]: 'warning',
+  },
+  {
+    [KeluhanStatus.BARU]: 'info',
+    [KeluhanStatus.DIPROSES]: 'warning',
+    [KeluhanStatus.SELESAI]: 'success',
+    [KeluhanStatus.DITOLAK]: 'destructive',
+  },
+  {
+    [PermintaanPersetujuanStatus.MENUNGGU]: 'warning',
+    [PermintaanPersetujuanStatus.DISETUJUI]: 'success',
+    [PermintaanPersetujuanStatus.DITOLAK]: 'destructive',
+  },
+  {
+    [JobRunStatus.BERJALAN]: 'info',
+    [JobRunStatus.SELESAI]: 'success',
+    [JobRunStatus.GAGAL]: 'destructive',
+  }
+);
 
 export function getStatusLabel(status: string): string {
   return STATUS_LABELS[status] ?? status;
 }
 
-export function getStatusColor(
-  status: string
-): 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'destructive' | 'info' {
+export function getStatusColor(status: string): StatusColor {
   return STATUS_COLORS[status] ?? 'default';
+}
+
+export function getRoleLabel(role: string): string {
+  return ROLE_LABELS[role as UserRole] ?? role;
 }
 
 export const ENTITY_LABELS: Record<string, string> = {

@@ -9,10 +9,10 @@ import {
 
 describe('setoran reconciliation', () => {
   it('allows officers to create and read setoran but reserves verification for finance admins', () => {
-    expect(hasPermission(UserRole.PETUGAS, Permission.SETORAN_CREATE)).toBe(true);
-    expect(hasPermission(UserRole.PETUGAS, Permission.SETORAN_READ)).toBe(true);
-    expect(hasPermission(UserRole.PETUGAS, Permission.SETORAN_VERIFY)).toBe(false);
-    expect(hasPermission(UserRole.ADMIN, Permission.SETORAN_VERIFY)).toBe(true);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.SETORAN_AJUHKAN)).toBe(true);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.SETORAN_VERIFIKASI)).toBe(false);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.SETORAN_VERIFIKASI)).toBe(true);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.SETORAN_AJUHKAN)).toBe(false);
   });
 
   it('accepts an exact cash match', () => {
@@ -20,7 +20,7 @@ describe('setoran reconciliation', () => {
 
     expect(result.selisih).toBe(0n);
     expect(result.hasDifference).toBe(false);
-    expect(result.verifiedStatus).toBe(SetoranStatus.DITERIMA);
+    expect(result.verifiedStatus).toBe(SetoranStatus.DIVERIFIKASI);
     expect(result.requiresReason).toBe(false);
     expect(hasValidDiscrepancyReason(125000n, 125000n, null)).toBe(true);
   });

@@ -20,14 +20,15 @@ import {
   hasPermission,
 } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
-import { SetoranCustomerFilter } from './customer-filter';
 import { formatWIB, getCurrentPeriod } from '@/lib/wib';
+
+import { SetoranCustomerFilter } from './customer-filter';
 
 export default async function SetoranTambahPage(
   searchParams: Promise<{ pelanggan?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_CREATE)) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
     redirect('/dashboard');
   }
 
@@ -64,7 +65,7 @@ export default async function SetoranTambahPage(
     .where(
       and(
         eq(setoran.petugasId, session.user.id),
-        eq(setoran.status, SetoranStatus.MENUNGGU),
+        eq(setoran.status, SetoranStatus.DIAJUKAN),
         isNull(setoran.totalDisetor),
         gte(setoran.disetorPada, dayStart),
         lt(setoran.disetorPada, nextDayStart)
@@ -146,13 +147,13 @@ export default async function SetoranTambahPage(
   const nextNomorUrutResult = await db
     .select({ lastNumber: nomorUrut.lastNumber })
     .from(nomorUrut)
-    .where(
-      and(eq(nomorUrut.prefix, 'STR'), eq(nomorUrut.periode, selectedPeriode))
-    )
+    .where(and(eq(nomorUrut.prefix, 'STR'), eq(nomorUrut.periode, selectedPeriode)))
     .limit(1);
 
   const nextNomorUrut = nextNomorUrutResult[0]?.lastNumber ?? 0;
-  const nextNomor = activeDeposit?.nomorSetoran ?? `STR-${selectedPeriode.replace('-', '')}-${String(nextNomorUrut + 1).padStart(6, '0')}`;
+  const nextNomor =
+    activeDeposit?.nomorSetoran ??
+    `STR-${selectedPeriode.replace('-', '')}-${String(nextNomorUrut + 1).padStart(6, '0')}`;
 
   const totalNominal = openPayments.reduce((sum, p) => sum + p.nominal, 0n);
 

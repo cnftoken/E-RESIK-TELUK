@@ -24,9 +24,7 @@ function readExampleKeys(): Set<string> {
 
   const duplicates = keys.filter((key, index) => keys.indexOf(key) !== index);
   if (duplicates.length > 0) {
-    throw new Error(
-      `.env.example contains duplicate keys: ${[...new Set(duplicates)].join(', ')}`
-    );
+    throw new Error(`.env.example contains duplicate keys: ${[...new Set(duplicates)].join(', ')}`);
   }
 
   return new Set(keys);
@@ -105,10 +103,7 @@ function checkSecretsNotInClient(): void {
           );
         }
         for (const secret of secretPatterns) {
-          if (
-            content.includes(`process.env.${secret}`) ||
-            content.includes(`env.${secret}`)
-          ) {
+          if (content.includes(`process.env.${secret}`) || content.includes(`env.${secret}`)) {
             violations.push(`${path.relative(process.cwd(), fullPath)}: ${secret}`);
           }
         }

@@ -11,32 +11,32 @@ Fase 0 dinyatakan selesai hanya jika fondasi lokal, kontrak adapter, konfigurasi
 
 ## Temuan dan status
 
-| Area | Kriteria PRD | Kondisi repository saat audit | Status |
-|---|---|---|---|
-| Framework | Next.js 16.3 atau patch yang disetujui | package.json masih Next.js ^15.3.0 dan React 18 | GAP |
-| TypeScript | strict | strict aktif; cakupan gate belum dibuktikan | PARSIAL |
-| Lint dan format | ESLint dan Prettier | konfigurasi ada; gate belum dijalankan | PARSIAL |
-| Unit test | Vitest | konfigurasi dan dependency ada; cakupan dan gate belum dibuktikan | PARSIAL |
-| E2E | Playwright | dua smoke test untuk halaman login dan konektivitas database ditambahkan, serta retry dinonaktifkan; belum dieksekusi | PARSIAL |
-| Environment | sinkron dua arah dengan PRD 11.4 | `src/env.ts` dan `.env.example` kini memuat seluruh nama variabel yang sama, termasuk `NEXT_PUBLIC_APP_URL` dan `SENTRY_DSN`; pemeriksaan runtime belum dijalankan | PARSIAL |
-| Validasi secret | base64 harus decode menjadi 32 byte | `ENCRYPTION_KEY` kini memvalidasi Base64 kanonis dan hasil decode tepat 32 byte; unit test ditambahkan tetapi belum dijalankan | PARSIAL |
-| Database adapter | pg lokal dan Neon deploy di balik adapter | adapter pg dan Neon kini berada di modul terpisah dan dimuat sesuai `DB_DRIVER`; runtime test kedua adapter belum dijalankan | PARSIAL |
-| Pool runtime | max 5 dan statement_timeout 15 detik | pool kini dibatasi max 5 dan memakai `options=-c statement_timeout=15000`; belum tervalidasi melalui runtime test | PARSIAL |
-| Migrasi | runtime tidak memakai pooled URL; migrasi wajib unpooled | `scripts/migrate.ts` dan `drizzle.config.ts` kini menolak fallback pooled; belum diuji terhadap PostgreSQL | PARSIAL |
-| Migration toolchain | satu jalur migrasi yang konsisten | ADR-09 dan PRD 11.6 menetapkan `migrations/*.sql` plus custom checksum runner sebagai satu-satunya jalur; perintah alternatif Drizzle Kit dihapus, runtime test masih pending | PARSIAL |
-| Migrasi baseline | migrasi dari kosong dan idempoten | baseline, custom runner checksum, dan uji idempotensi dua kali tersedia; belum ada bukti PostgreSQL lokal dan runner belum memverifikasi seluruh schema PRD | GAP |
-| Constraint | seluruh constraint PRD 7.5 diuji | migrasi `0003` menambah check, indeks gabungan, GIN trigram, dan audit append-only; `check-db` menguji pelanggaran constraint, tetapi belum dieksekusi dan beberapa nama/entitas schema masih berbeda dari PRD 7.3/7.5 | PARSIAL |
-| Seed | data konsisten I-1 sampai I-7 | seed destruktif dihapus beserta command-nya; seed aman belum tersedia sampai model dan invariant PRD diselaraskan | GAP |
-| Storage adapter | local filesystem dan Vercel Blob | kontrak env sudah membedakan local/blob, tetapi adapter penyimpanan dan alur upload privat belum tersedia | GAP |
-| Notification adapter | outbox, provider email, WhatsApp fase 2 | kontrak env sudah membedakan dry-run/provider, tetapi worker outbox dan provider email belum tersedia | GAP |
-| Domain/schema | tabel, kolom, enum, dan relasi sesuai PRD 7.2–7.4 | migrasi 0004–0006 menambahkan alokasi pembayaran, ledger kredit append-only, relasi setoran pembayaran, status/metode PRD, rekonsiliasi pembayaran lama, dan guard distribusi/immutability; tabel domain lain serta perbedaan nama/status masih belum selaras | PARSIAL |
-| Role model | delapan peran PRD Bagian 4.1–4.2 dan Lampiran B | domain aplikasi masih memakai empat role generik (`SUPER_ADMIN`, `ADMIN`, `PETUGAS`, `WARGA`); tidak ada pemetaan permission yang disetujui | GAP |
-| Vercel config | region sin1, headers, cron route, schedule, build order diverifikasi | `vercel.json` kini memuat region `sin1`, frozen pnpm install, dan security headers; checker fail-closed sudah memeriksa cron/build contract, tetapi konfigurasi cron dan build order masih belum lengkap | PARSIAL |
-| Cron | empat job PRD harus punya implementasi idempoten | tiga handler 501 yang tidak melakukan pekerjaan telah dihapus agar tidak ada stub; route PRD dan implementasi job belum tersedia | GAP |
-| CI lokal | gate lint, typecheck, format, test, DB | `ci:local` mencakup lint, typecheck, format, unit test, check-env, check-vercel, consistency, check-db, Playwright smoke, audit dependensi, build, dan bundle scan; belum dijalankan | PARSIAL |
-| CI remote | pipeline otomatis | `.github/workflows/ci.yml` ditambahkan dengan PostgreSQL 16 disposable, Node 22, pnpm 9.12, quality gates, build, dan bundle scan; run CI belum muncul/terkonfirmasi | PARSIAL |
-| Runbook | setup Neon, deploy, restore, rotasi kunci | empat runbook telah dibuat; rotasi kunci tetap diblokir sampai dukungan keyring multi-versi dan backfill tersedia | GAP |
-| Keputusan fase 0 | pemilik akun, paket, anonimisasi preview | keputusan 11–13 di PRD Bagian 16 belum tercatat sebagai disetujui | OPEN |
+| Area                 | Kriteria PRD                                                         | Kondisi repository saat audit                                                                                                                                                                                                                                 | Status  |
+| -------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Framework            | Next.js 16.3 atau patch yang disetujui                               | package.json masih Next.js ^15.3.0 dan React 18                                                                                                                                                                                                               | GAP     |
+| TypeScript           | strict                                                               | strict aktif; cakupan gate belum dibuktikan                                                                                                                                                                                                                   | PARSIAL |
+| Lint dan format      | ESLint dan Prettier                                                  | konfigurasi ada; gate belum dijalankan                                                                                                                                                                                                                        | PARSIAL |
+| Unit test            | Vitest                                                               | konfigurasi dan dependency ada; cakupan dan gate belum dibuktikan                                                                                                                                                                                             | PARSIAL |
+| E2E                  | Playwright                                                           | dua smoke test untuk halaman login dan konektivitas database ditambahkan, serta retry dinonaktifkan; belum dieksekusi                                                                                                                                         | PARSIAL |
+| Environment          | sinkron dua arah dengan PRD 11.4                                     | `src/env.ts` dan `.env.example` kini memuat seluruh nama variabel yang sama, termasuk `NEXT_PUBLIC_APP_URL` dan `SENTRY_DSN`; pemeriksaan runtime belum dijalankan                                                                                            | PARSIAL |
+| Validasi secret      | base64 harus decode menjadi 32 byte                                  | `ENCRYPTION_KEY` kini memvalidasi Base64 kanonis dan hasil decode tepat 32 byte; unit test ditambahkan tetapi belum dijalankan                                                                                                                                | PARSIAL |
+| Database adapter     | pg lokal dan Neon deploy di balik adapter                            | adapter pg dan Neon kini berada di modul terpisah dan dimuat sesuai `DB_DRIVER`; runtime test kedua adapter belum dijalankan                                                                                                                                  | PARSIAL |
+| Pool runtime         | max 5 dan statement_timeout 15 detik                                 | pool kini dibatasi max 5 dan memakai `options=-c statement_timeout=15000`; belum tervalidasi melalui runtime test                                                                                                                                             | PARSIAL |
+| Migrasi              | runtime tidak memakai pooled URL; migrasi wajib unpooled             | `scripts/migrate.ts` dan `drizzle.config.ts` kini menolak fallback pooled; belum diuji terhadap PostgreSQL                                                                                                                                                    | PARSIAL |
+| Migration toolchain  | satu jalur migrasi yang konsisten                                    | ADR-09 dan PRD 11.6 menetapkan `migrations/*.sql` plus custom checksum runner sebagai satu-satunya jalur; perintah alternatif Drizzle Kit dihapus, runtime test masih pending                                                                                 | PARSIAL |
+| Migrasi baseline     | migrasi dari kosong dan idempoten                                    | baseline, custom runner checksum, dan uji idempotensi dua kali tersedia; belum ada bukti PostgreSQL lokal dan runner belum memverifikasi seluruh schema PRD                                                                                                   | GAP     |
+| Constraint           | seluruh constraint PRD 7.5 diuji                                     | migrasi `0003` menambah check, indeks gabungan, GIN trigram, dan audit append-only; `check-db` menguji pelanggaran constraint, tetapi belum dieksekusi dan beberapa nama/entitas schema masih berbeda dari PRD 7.3/7.5                                        | PARSIAL |
+| Seed                 | data konsisten I-1 sampai I-7                                        | seed destruktif dihapus beserta command-nya; seed aman belum tersedia sampai model dan invariant PRD diselaraskan                                                                                                                                             | GAP     |
+| Storage adapter      | local filesystem dan Vercel Blob                                     | kontrak env sudah membedakan local/blob, tetapi adapter penyimpanan dan alur upload privat belum tersedia                                                                                                                                                     | GAP     |
+| Notification adapter | outbox, provider email, WhatsApp fase 2                              | kontrak env sudah membedakan dry-run/provider, tetapi worker outbox dan provider email belum tersedia                                                                                                                                                         | GAP     |
+| Domain/schema        | tabel, kolom, enum, dan relasi sesuai PRD 7.2–7.4                    | migrasi 0004–0006 menambahkan alokasi pembayaran, ledger kredit append-only, relasi setoran pembayaran, status/metode PRD, rekonsiliasi pembayaran lama, dan guard distribusi/immutability; tabel domain lain serta perbedaan nama/status masih belum selaras | PARSIAL |
+| Role model           | delapan peran PRD Bagian 4.1–4.2 dan Lampiran B                      | domain aplikasi masih memakai empat role generik (`SUPER_ADMIN`, `ADMIN`, `PETUGAS`, `WARGA`); tidak ada pemetaan permission yang disetujui                                                                                                                   | GAP     |
+| Vercel config        | region sin1, headers, cron route, schedule, build order diverifikasi | `vercel.json` kini memuat region `sin1`, frozen pnpm install, dan security headers; checker fail-closed sudah memeriksa cron/build contract, tetapi konfigurasi cron dan build order masih belum lengkap                                                      | PARSIAL |
+| Cron                 | empat job PRD harus punya implementasi idempoten                     | tiga handler 501 yang tidak melakukan pekerjaan telah dihapus agar tidak ada stub; route PRD dan implementasi job belum tersedia                                                                                                                              | GAP     |
+| CI lokal             | gate lint, typecheck, format, test, DB                               | `ci:local` mencakup lint, typecheck, format, unit test, check-env, check-vercel, consistency, check-db, Playwright smoke, audit dependensi, build, dan bundle scan; belum dijalankan                                                                          | PARSIAL |
+| CI remote            | pipeline otomatis                                                    | `.github/workflows/ci.yml` ditambahkan dengan PostgreSQL 16 disposable, Node 22, pnpm 9.12, quality gates, build, dan bundle scan; run CI belum muncul/terkonfirmasi                                                                                          | PARSIAL |
+| Runbook              | setup Neon, deploy, restore, rotasi kunci                            | empat runbook telah dibuat; rotasi kunci tetap diblokir sampai dukungan keyring multi-versi dan backfill tersedia                                                                                                                                             | GAP     |
+| Keputusan fase 0     | pemilik akun, paket, anonimisasi preview                             | keputusan 11–13 di PRD Bagian 16 belum tercatat sebagai disetujui                                                                                                                                                                                             | OPEN    |
 
 ## Urutan irisan implementasi
 
@@ -55,7 +55,6 @@ Fase 0 dinyatakan selesai hanya jika fondasi lokal, kontrak adapter, konfigurasi
 - Tidak mengaktifkan cron sebelum job benar-benar diimplementasikan dan diuji.
 - Tidak menaikkan versi framework tanpa memperbarui lockfile dan menjalankan seluruh gate.
 - Tidak menyatakan Fase 0 selesai sebelum seluruh kriteria dan quality gate terbukti.
-
 
 ## Progress implementasi — 1 Desember 2026
 
@@ -77,7 +76,6 @@ Fase 0 dinyatakan selesai hanya jika fondasi lokal, kontrak adapter, konfigurasi
 Validasi lokal belum dapat dijalankan pada lingkungan eksekusi saat ini: Node.js 22 tersedia, tetapi pnpm tidak terpasang, unduhan Corepack dari registry.npmjs.org gagal karena DNS/network, dan Docker tidak tersedia. Karena itu tidak ada klaim lint, typecheck, test, migration, atau build lulus.
 
 Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pemeriksaan database mereset schema hanya pada database tersebut dengan nama berakhiran `_test`; tidak memakai database Neon atau Production.
-
 
 ### F0-02: kontrak environment (parsial)
 
@@ -105,7 +103,6 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 - [ ] Uji koneksi, transaksi, timeout, dan lifecycle pool pada PostgreSQL lokal serta adapter Neon.
 - [ ] Jalankan migrasi dari database disposable kosong dan buktikan idempotensi setelah perubahan ini.
 
-
 ### F0-04: constraint dan pemeriksaan database (parsial)
 
 - [x] Tambahkan check `0 <= tagihan.dibayar <= tagihan.nominal`.
@@ -127,9 +124,6 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 - [ ] Implementasikan pemakaian kredit otomatis FIFO pada generate tagihan dan pembatalan aman setelah kredit digunakan.
 - [ ] Jalankan migrasi dua kali dan seluruh uji constraint pada PostgreSQL disposable; belum ada hasil eksekusi terverifikasi.
 
-
-
-
 ### F0-05: kontrak Vercel (parsial)
 
 - [x] Tambahkan region `sin1` pada `vercel.json`.
@@ -149,4 +143,3 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 - [x] Tambahkan konfigurasi Dependabot untuk pembaruan dependency dan GitHub Actions mingguan.
 - [ ] Jalankan quality gates dan verifikasi seluruh runbook pada lingkungan dengan pnpm dan Docker.
 - [ ] Lengkapi backup logis offsite mingguan dan uji restore untuk memenuhi NFR-07.
-

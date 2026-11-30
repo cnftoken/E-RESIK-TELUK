@@ -18,9 +18,9 @@ import {
 import { db } from '@/db';
 import { tarif, wilayah, kategori } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
+import { TarifStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { TarifStatus } from '@/lib/domain';
 
 export default async function TagihanGeneratePage() {
   const session = await getServerSession();

@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+
 import { z } from 'zod';
 
 const optionalStringSchema = z.preprocess(
@@ -18,12 +19,10 @@ const optionalSecretSchema = z.preprocess(
   z.string().min(32).optional()
 );
 
-const encryptionKeySchema = z
-  .string()
-  .refine((value) => {
-    const decoded = Buffer.from(value, 'base64');
-    return decoded.length === 32 && decoded.toString('base64') === value;
-  }, 'ENCRYPTION_KEY must be canonical base64 encoding of exactly 32 bytes');
+const encryptionKeySchema = z.string().refine((value) => {
+  const decoded = Buffer.from(value, 'base64');
+  return decoded.length === 32 && decoded.toString('base64') === value;
+}, 'ENCRYPTION_KEY must be canonical base64 encoding of exactly 32 bytes');
 
 export const envShape = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -55,94 +54,96 @@ export const envShape = z.object({
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
 });
 
-export const envSchema = envShape.superRefine((value, context) => {
-  if (value.NODE_ENV === 'production') {
-    for (const key of ['DATABASE_URL', 'DATABASE_URL_UNPOOLED'] as const) {
-      if (!value[key]) {
+export const envSchema = envShape
+  .superRefine((value, context) => {
+    if (value.NODE_ENV === 'production') {
+      for (const key of ['DATABASE_URL', 'DATABASE_URL_UNPOOLED'] as const) {
+        if (!value[key]) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: `${key} is required in production and preview environments`,
+          });
+        }
+      }
+    }
+
+    const isVercelDeploy = value.VERCEL_ENV === 'production' || value.VERCEL_ENV === 'preview';
+
+    if (isVercelDeploy && value.DB_DRIVER !== 'neon') {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['DB_DRIVER'],
+        message: 'DB_DRIVER must be neon in Vercel production and preview environments',
+      });
+    }
+
+    if (isVercelDeploy && value.STORAGE_DRIVER !== 'blob') {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['STORAGE_DRIVER'],
+        message: 'STORAGE_DRIVER must be blob in Vercel production and preview environments',
+      });
+    }
+
+    if (value.STORAGE_DRIVER === 'blob' && !value.BLOB_READ_WRITE_TOKEN) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['BLOB_READ_WRITE_TOKEN'],
+        message: 'BLOB_READ_WRITE_TOKEN is required when STORAGE_DRIVER=blob',
+      });
+    }
+
+    if (isVercelDeploy && !value.CRON_SECRET) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['CRON_SECRET'],
+        message: 'CRON_SECRET is required in Vercel production and preview environments',
+      });
+    }
+
+    if (value.VERCEL_ENV === 'production') {
+      if (value.NOTIF_DRIVER !== 'provider') {
         context.addIssue({
           code: z.ZodIssueCode.custom,
-          path: [key],
-          message: `${key} is required in production and preview environments`,
+          path: ['NOTIF_DRIVER'],
+          message: 'NOTIF_DRIVER must be provider in Vercel production',
+        });
+      }
+      if (!value.EMAIL_API_KEY) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['EMAIL_API_KEY'],
+          message: 'EMAIL_API_KEY is required in Vercel production',
         });
       }
     }
-  }
 
-  const isVercelDeploy =
-    value.VERCEL_ENV === 'production' || value.VERCEL_ENV === 'preview';
-
-  if (isVercelDeploy && value.DB_DRIVER !== 'neon') {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['DB_DRIVER'],
-      message: 'DB_DRIVER must be neon in Vercel production and preview environments',
-    });
-  }
-
-  if (isVercelDeploy && value.STORAGE_DRIVER !== 'blob') {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['STORAGE_DRIVER'],
-      message: 'STORAGE_DRIVER must be blob in Vercel production and preview environments',
-    });
-  }
-
-  if (value.STORAGE_DRIVER === 'blob' && !value.BLOB_READ_WRITE_TOKEN) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['BLOB_READ_WRITE_TOKEN'],
-      message: 'BLOB_READ_WRITE_TOKEN is required when STORAGE_DRIVER=blob',
-    });
-  }
-
-  if (isVercelDeploy && !value.CRON_SECRET) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['CRON_SECRET'],
-      message: 'CRON_SECRET is required in Vercel production and preview environments',
-    });
-  }
-
-  if (value.VERCEL_ENV === 'production') {
-    if (value.NOTIF_DRIVER !== 'provider') {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['NOTIF_DRIVER'],
-        message: 'NOTIF_DRIVER must be provider in Vercel production',
-      });
+    if (value.VERCEL_ENV === 'preview') {
+      if (value.NOTIF_DRIVER !== 'dry-run') {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['NOTIF_DRIVER'],
+          message: 'NOTIF_DRIVER must be dry-run in Vercel Preview',
+        });
+      }
+      if (value.EMAIL_API_KEY || value.WA_API_KEY) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['EMAIL_API_KEY', 'WA_API_KEY'],
+          message: 'Preview must not contain production notification provider credentials',
+        });
+      }
     }
-    if (!value.EMAIL_API_KEY) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['EMAIL_API_KEY'],
-        message: 'EMAIL_API_KEY is required in Vercel production',
-      });
-    }
-  }
-
-  if (value.VERCEL_ENV === 'preview') {
-    if (value.NOTIF_DRIVER !== 'dry-run') {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['NOTIF_DRIVER'],
-        message: 'NOTIF_DRIVER must be dry-run in Vercel Preview',
-      });
-    }
-    if (value.EMAIL_API_KEY || value.WA_API_KEY) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['EMAIL_API_KEY', 'WA_API_KEY'],
-        message: 'Preview must not contain production notification provider credentials',
-      });
-    }
-  }
-}).transform((value) => ({
-  ...value,
-  DATABASE_URL:
-    value.DATABASE_URL ?? 'postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk',
-  DATABASE_URL_UNPOOLED:
-    value.DATABASE_URL_UNPOOLED ?? 'postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk',
-}));
+  })
+  .transform((value) => ({
+    ...value,
+    DATABASE_URL:
+      value.DATABASE_URL ?? 'postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk',
+    DATABASE_URL_UNPOOLED:
+      value.DATABASE_URL_UNPOOLED ??
+      'postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk',
+  }));
 
 export type Env = z.infer<typeof envSchema>;
 

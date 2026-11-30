@@ -2,7 +2,6 @@
 
 import { and, eq, or, sql, gte, lt, isNull } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { db } from '@/db';
@@ -19,7 +18,13 @@ import {
   setoranPembayaran,
 } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { PembayaranMetode, PelangganStatus, SetoranStatus, StatusPembayaran, TagihanStatus } from '@/lib/domain';
+import {
+  PembayaranMetode,
+  PelangganStatus,
+  SetoranStatus,
+  StatusPembayaran,
+  TagihanStatus,
+} from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 import { allocatePaymentFifo } from '@/server/services/payment-allocation';
 
@@ -104,7 +109,10 @@ export async function createPembayaran(formData: FormData) {
     session.user.role === 'petugas' &&
     tanggalWib(new Date(`${dicatatPada}:00+07:00`)) !== tanggalWib(new Date())
   ) {
-    return { error: 'Pembayaran tunai petugas harus dicatat pada tanggal WIB hari ini agar masuk ke setoran harian.' };
+    return {
+      error:
+        'Pembayaran tunai petugas harus dicatat pada tanggal WIB hari ini agar masuk ke setoran harian.',
+    };
   }
 
   let pembayaranId: string;
@@ -140,10 +148,7 @@ export async function createPembayaran(formData: FormData) {
         .where(
           and(
             eq(tagihan.pelangganId, pelangganId),
-            or(
-              eq(tagihan.status, TagihanStatus.TERBIT),
-              eq(tagihan.status, TagihanStatus.SEBAGIAN)
-            )
+            or(eq(tagihan.status, TagihanStatus.TERBIT), eq(tagihan.status, TagihanStatus.SEBAGIAN))
           )
         )
         .orderBy(tagihan.jatuhTempo, tagihan.periode)
@@ -166,8 +171,7 @@ export async function createPembayaran(formData: FormData) {
           tagihanId: allocation.tagihanId,
           nominal: allocation.nominal,
           dibayar,
-          status:
-            dibayar >= invoice.nominal ? TagihanStatus.LUNAS : TagihanStatus.SEBAGIAN,
+          status: dibayar >= invoice.nominal ? TagihanStatus.LUNAS : TagihanStatus.SEBAGIAN,
         };
       });
       const remaining = allocationResult.kredit;
@@ -248,7 +252,7 @@ export async function createPembayaran(formData: FormData) {
           .where(
             and(
               eq(setoran.petugasId, session.user.id),
-              eq(setoran.status, SetoranStatus.MENUNGGU),
+              eq(setoran.status, SetoranStatus.DIAJUKAN),
               isNull(setoran.totalDisetor),
               gte(setoran.disetorPada, dayStart),
               lt(setoran.disetorPada, nextDayStart)
@@ -277,7 +281,7 @@ export async function createPembayaran(formData: FormData) {
               periode: periodWib,
               totalNominal: 0n,
               totalDisetor: null,
-              status: SetoranStatus.MENUNGGU,
+              status: SetoranStatus.DIAJUKAN,
               disetorPada: paymentDate,
               catatan: 'Setoran tunai harian dibuat otomatis dari pembayaran petugas.',
             })
@@ -293,7 +297,10 @@ export async function createPembayaran(formData: FormData) {
         });
         await tx
           .update(setoran)
-          .set({ totalNominal: sql`${setoran.totalNominal} + ${BigInt(nominal)}`, updatedAt: new Date() })
+          .set({
+            totalNominal: sql`${setoran.totalNominal} + ${BigInt(nominal)}`,
+            updatedAt: new Date(),
+          })
           .where(eq(setoran.id, depositId));
       }
 
@@ -323,7 +330,12 @@ export async function createPembayaran(formData: FormData) {
     pembayaranId = result.id;
     nomorKuitansi = result.nomorKuitansi;
   } catch (error) {
-    return { error: error instanceof Error && error.message.includes('Pelanggan') ? error.message : 'Gagal mencatat pembayaran.' };
+    return {
+      error:
+        error instanceof Error && error.message.includes('Pelanggan')
+          ? error.message
+          : 'Gagal mencatat pembayaran.',
+    };
   }
 
   revalidatePath('/pembayaran');
@@ -366,7 +378,12 @@ export async function cancelPembayaran(id: string, formData: FormData) {
       const legacy = await tx
         .select({ id: pembayaranRekonsiliasi.id })
         .from(pembayaranRekonsiliasi)
-        .where(and(eq(pembayaranRekonsiliasi.pembayaranId, id), eq(pembayaranRekonsiliasi.status, 'perlu_rekonsiliasi')))
+        .where(
+          and(
+            eq(pembayaranRekonsiliasi.pembayaranId, id),
+            eq(pembayaranRekonsiliasi.status, 'perlu_rekonsiliasi')
+          )
+        )
         .limit(1);
       if (legacy[0]) throw new Error('PAYMENT_LEGACY_RECONCILIATION_REQUIRED');
 
@@ -473,10 +490,22 @@ export async function cancelPembayaran(id: string, formData: FormData) {
       });
     });
   } catch (error) {
-    if (error instanceof Error && ['PAYMENT_LEGACY_RECONCILIATION_REQUIRED', 'PAYMENT_ALLOCATION_MISSING', 'PAYMENT_SETORAN_RECONCILIATION_REQUIRED'].includes(error.message)) {
+    if (
+      error instanceof Error &&
+      [
+        'PAYMENT_LEGACY_RECONCILIATION_REQUIRED',
+        'PAYMENT_ALLOCATION_MISSING',
+        'PAYMENT_SETORAN_RECONCILIATION_REQUIRED',
+      ].includes(error.message)
+    ) {
       return { error: getErrorMessage(error) };
     }
-    return { error: error instanceof Error && /tidak ditemukan|sudah dibatalkan/i.test(error.message) ? error.message : getErrorMessage(error) };
+    return {
+      error:
+        error instanceof Error && /tidak ditemukan|sudah dibatalkan/i.test(error.message)
+          ? error.message
+          : getErrorMessage(error),
+    };
   }
 
   revalidatePath('/pembayaran');

@@ -19,7 +19,7 @@ function rupiah(value: bigint | null): string {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
     return NextResponse.json({ error: 'Tidak berhak mengakses' }, { status: 403 });
   }
 
@@ -52,7 +52,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!record) {
     return NextResponse.json({ error: 'Setoran tidak ditemukan' }, { status: 404 });
   }
-  if (session.user.role === UserRole.PETUGAS && record.petugasId !== session.user.id) {
+  if (session.user.role === UserRole.SEKSI_IURAN && record.petugasId !== session.user.id) {
     return NextResponse.json({ error: 'Tidak berhak mengakses setoran ini' }, { status: 403 });
   }
 

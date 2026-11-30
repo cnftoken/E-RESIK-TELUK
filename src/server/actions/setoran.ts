@@ -31,11 +31,11 @@ const createSetoranSchema = z.object({
 });
 
 function canAccessSetoran(role: string): boolean {
-  return hasPermission(role as UserRole, Permission.SETORAN_READ);
+  return hasPermission(role as UserRole, Permission.SETORAN_AJUHKAN);
 }
 
 function canVerifySetoran(role: string): boolean {
-  return hasPermission(role as UserRole, Permission.SETORAN_VERIFY);
+  return hasPermission(role as UserRole, Permission.SETORAN_VERIFIKASI);
 }
 
 export async function createSetoran(formData: FormData) {
@@ -113,7 +113,9 @@ export async function createSetoran(formData: FormData) {
 
       if (assignedPayments.length > 0) {
         if (assignedPayments.length !== pembayaranIds.length) {
-          return { error: 'Pembayaran campuran: sebagian sudah masuk setoran harian dan sebagian belum.' };
+          return {
+            error: 'Pembayaran campuran: sebagian sudah masuk setoran harian dan sebagian belum.',
+          };
         }
         const depositIds = new Set(assignedPayments.map((item) => item.setoranId));
         if (depositIds.size !== 1) {
@@ -127,14 +129,16 @@ export async function createSetoran(formData: FormData) {
             and(
               eq(setoran.id, depositId),
               eq(setoran.petugasId, session.user.id),
-              eq(setoran.status, SetoranStatus.MENUNGGU),
+              eq(setoran.status, SetoranStatus.DIAJUKAN),
               isNull(setoran.totalDisetor)
             )
           )
           .for('update')
           .limit(1);
         if (!existingDeposit) {
-          return { error: 'Setoran harian sudah diserahkan, diverifikasi, atau bukan milik akun Anda.' };
+          return {
+            error: 'Setoran harian sudah diserahkan, diverifikasi, atau bukan milik akun Anda.',
+          };
         }
 
         const allDepositPayments = await tx
@@ -152,7 +156,7 @@ export async function createSetoran(formData: FormData) {
           return { error: 'Total pembayaran tidak cocok dengan total setoran harian.' };
         }
 
-        const alasanFinal = totalDisetor === totalNominal ? null : alasanSelisih?.trim() ?? null;
+        const alasanFinal = totalDisetor === totalNominal ? null : (alasanSelisih?.trim() ?? null);
         await tx
           .update(setoran)
           .set({
@@ -212,7 +216,7 @@ export async function createSetoran(formData: FormData) {
           totalNominal,
           totalDisetor,
           alasanSelisih: totalDisetor === totalNominal ? null : alasanSelisih?.trim(),
-          status: SetoranStatus.MENUNGGU,
+          status: SetoranStatus.DIAJUKAN,
           disetorPada: recordedAt,
           catatan,
         })
@@ -241,12 +245,11 @@ export async function createSetoran(formData: FormData) {
           totalDisetor: totalDisetor.toString(),
           alasanSelisih: totalDisetor === totalNominal ? null : alasanSelisih?.trim(),
           pembayaranIds,
-          status: SetoranStatus.MENUNGGU,
+          status: SetoranStatus.DIAJUKAN,
         },
       });
 
       return { success: true, setoranId: newSetoran.id, nomorSetoran };
-
     });
 
     if ('error' in result) {
@@ -273,7 +276,7 @@ export async function verifySetoran(id: string, _formData: FormData) {
       if (!current) {
         return { error: 'Setoran tidak ditemukan' };
       }
-      if (current.status !== SetoranStatus.MENUNGGU) {
+      if (current.status !== SetoranStatus.DIAJUKAN) {
         return { error: 'Setoran sudah diverifikasi atau ditolak' };
       }
 
@@ -378,14 +381,14 @@ export async function rejectSetoran(id: string, formData: FormData) {
       if (!current) {
         return { error: 'Setoran tidak ditemukan' };
       }
-      if (current.status !== SetoranStatus.MENUNGGU) {
+      if (current.status !== SetoranStatus.DIAJUKAN) {
         return { error: 'Setoran sudah diverifikasi atau ditolak' };
       }
 
       await tx
         .update(setoran)
         .set({
-          status: SetoranStatus.DITOLAK,
+          status: SetoranStatus.DIAJUKAN,
           diverifikasiOleh: session.user.id,
           diverifikasiPada: new Date(),
           catatan: alasan.trim(),
@@ -399,7 +402,7 @@ export async function rejectSetoran(id: string, formData: FormData) {
         entitas: 'setoran',
         entitasId: id,
         dataLama: { status: current.status },
-        dataBaru: { status: SetoranStatus.DITOLAK, catatan: alasan.trim() },
+        dataBaru: { status: SetoranStatus.DIAJUKAN, catatan: alasan.trim() },
       });
 
       return { success: true };
@@ -444,7 +447,7 @@ export async function getSetoranList(searchParams: {
   if (periode) {
     conditions.push(eq(setoran.periode, periode));
   }
-  if (session.user.role === UserRole.PETUGAS) {
+  if (session.user.role === UserRole.SEKSI_IURAN) {
     conditions.push(eq(setoran.petugasId, session.user.id));
   }
 
@@ -510,7 +513,7 @@ export async function getSetoranDetail(id: string) {
   }
 
   const setoranData = setoranResult[0];
-  if (session.user.role === UserRole.PETUGAS && setoranData.petugasId !== session.user.id) {
+  if (session.user.role === UserRole.SEKSI_IURAN && setoranData.petugasId !== session.user.id) {
     return null;
   }
 

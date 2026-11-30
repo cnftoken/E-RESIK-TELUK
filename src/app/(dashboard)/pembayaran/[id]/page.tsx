@@ -3,14 +3,22 @@ import { FileText, ArrowLeft, Download, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 
+import { CancelPaymentForm } from '@/components/payments/cancel-payment-form';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
-import { pembayaran, pelanggan, tagihan, users, pembayaranAlokasi, kreditLedger, pembayaranRekonsiliasi } from '@/db/schema';
+import {
+  pembayaran,
+  pelanggan,
+  tagihan,
+  users,
+  pembayaranAlokasi,
+  kreditLedger,
+  pembayaranRekonsiliasi,
+} from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { CancelPaymentForm } from '@/components/payments/cancel-payment-form';
 
 const dicatatOlehUser = users;
 const dibatalkanOlehUser = users;
@@ -65,10 +73,26 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
 
   const p = pembayaranResult[0];
 
-  const allocations = await db.select({ tagihanId: pembayaranAlokasi.tagihanId, nomorTagihan: tagihan.nomorTagihan, periode: tagihan.periode, nominal: pembayaranAlokasi.nominal }).from(pembayaranAlokasi).innerJoin(tagihan, eq(pembayaranAlokasi.tagihanId, tagihan.id)).where(eq(pembayaranAlokasi.pembayaranId, id));
-  const creditEntries = await db.select({ mutasi: kreditLedger.mutasi }).from(kreditLedger).where(eq(kreditLedger.pembayaranId, id));
+  const allocations = await db
+    .select({
+      tagihanId: pembayaranAlokasi.tagihanId,
+      nomorTagihan: tagihan.nomorTagihan,
+      periode: tagihan.periode,
+      nominal: pembayaranAlokasi.nominal,
+    })
+    .from(pembayaranAlokasi)
+    .innerJoin(tagihan, eq(pembayaranAlokasi.tagihanId, tagihan.id))
+    .where(eq(pembayaranAlokasi.pembayaranId, id));
+  const creditEntries = await db
+    .select({ mutasi: kreditLedger.mutasi })
+    .from(kreditLedger)
+    .where(eq(kreditLedger.pembayaranId, id));
   const creditBalance = creditEntries.reduce((sum, entry) => sum + entry.mutasi, 0n);
-  const legacyReconciliation = await db.select({ id: pembayaranRekonsiliasi.id }).from(pembayaranRekonsiliasi).where(eq(pembayaranRekonsiliasi.pembayaranId, id)).limit(1);
+  const legacyReconciliation = await db
+    .select({ id: pembayaranRekonsiliasi.id })
+    .from(pembayaranRekonsiliasi)
+    .where(eq(pembayaranRekonsiliasi.pembayaranId, id))
+    .limit(1);
   const requiresReconciliation = legacyReconciliation.length > 0;
 
   if (session.user.role === 'petugas') {
@@ -210,19 +234,25 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
                   <ul className="space-y-2">
                     {allocations.map((allocation) => (
                       <li key={allocation.tagihanId} className="flex justify-between gap-3 text-sm">
-                        <span className="font-mono">{allocation.nomorTagihan} ({allocation.periode})</span>
+                        <span className="font-mono">
+                          {allocation.nomorTagihan} ({allocation.periode})
+                        </span>
                         <span className="font-mono">{formatRupiah(allocation.nominal)}</span>
                       </li>
                     ))}
                   </ul>
                 ) : p.tagihanNomor ? (
-                  <p className="font-mono">{p.tagihanNomor} ({p.tagihanPeriode}) — data historis</p>
+                  <p className="font-mono">
+                    {p.tagihanNomor} ({p.tagihanPeriode}) — data historis
+                  </p>
                 ) : (
                   <p className="text-sm text-muted-foreground">Tidak dialokasikan ke tagihan.</p>
                 )}
               </div>
               <div>
-                <dt className="text-sm text-muted-foreground">Kredit Pelanggan dari Pembayaran Ini</dt>
+                <dt className="text-sm text-muted-foreground">
+                  Kredit Pelanggan dari Pembayaran Ini
+                </dt>
                 <dd className="font-mono">{formatRupiah(creditBalance)}</dd>
               </div>
             </dl>
@@ -231,7 +261,12 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
       </div>
 
       {requiresReconciliation && p.status === 'aktif' && (
-        <Card className="border-amber-200 bg-amber-50"><CardContent className="pt-6 text-sm text-amber-900">Pembayaran historis belum memiliki rincian alokasi yang dapat diverifikasi. Rekonsiliasi manual diperlukan sebelum pembatalan.</CardContent></Card>
+        <Card className="border-amber-200 bg-amber-50">
+          <CardContent className="pt-6 text-sm text-amber-900">
+            Pembayaran historis belum memiliki rincian alokasi yang dapat diverifikasi. Rekonsiliasi
+            manual diperlukan sebelum pembatalan.
+          </CardContent>
+        </Card>
       )}
 
       {p.status === 'aktif' && !requiresReconciliation && (

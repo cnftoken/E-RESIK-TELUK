@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+
 import { eq, and, or } from 'drizzle-orm';
 import { ArrowLeft, RotateCcw, Calculator } from 'lucide-react';
 import Link from 'next/link';
@@ -21,8 +22,9 @@ import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { PelangganSelector } from './pelanggan-selector';
+
 import { PaymentPreviewEnhancer } from './payment-preview-enhancer';
+import { PelangganSelector } from './pelanggan-selector';
 
 export default async function PembayaranTambahPage(
   searchParams: Promise<{ tagihan?: string; pelanggan?: string }>
@@ -45,7 +47,7 @@ export default async function PembayaranTambahPage(
     .where(eq(pelanggan.status, PelangganStatus.AKTIF))
     .orderBy(pelanggan.nama);
 
-  let selectedPelanggan = allPelanggan[0] || null;
+  let selectedPelanggan: (typeof allPelanggan)[number] | null = allPelanggan[0] ?? null;
   if (pelangganIdParam) {
     selectedPelanggan = allPelanggan.find((item) => item.id === pelangganIdParam) ?? null;
   } else if (tagihanIdParam) {
@@ -68,10 +70,7 @@ export default async function PembayaranTambahPage(
       .where(
         and(
           eq(tagihan.pelangganId, selectedPelanggan.id),
-          or(
-            eq(tagihan.status, TagihanStatus.TERBIT),
-            eq(tagihan.status, TagihanStatus.SEBAGIAN)
-          )
+          or(eq(tagihan.status, TagihanStatus.TERBIT), eq(tagihan.status, TagihanStatus.SEBAGIAN))
         )
       )
       .orderBy(tagihan.jatuhTempo);
@@ -179,10 +178,7 @@ export default async function PembayaranTambahPage(
               </div>
 
               <div className="border-t pt-4">
-                <Button
-                  type="submit"
-                  className="btn-primary w-full"
-                >
+                <Button type="submit" className="btn-primary w-full">
                   <Calculator className="mr-2 size-4" />
                   Simpan Pembayaran (FIFO + Kredit)
                 </Button>
@@ -206,7 +202,8 @@ export default async function PembayaranTambahPage(
             </CardTitle>
             <CardDescription>
               Pembayaran dialokasikan ke tagihan tertua (berdasarkan jatuh tempo) yang belum lunas.
-              Masukkan nominal pembayaran untuk melihat alokasi FIFO dan sisa kredit sebelum disimpan.
+              Masukkan nominal pembayaran untuk melihat alokasi FIFO dan sisa kredit sebelum
+              disimpan.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -269,7 +266,9 @@ export default async function PembayaranTambahPage(
                     </table>
                   </div>
                 )}
-                <p id="creditPreview" className="mt-3 text-sm font-medium text-muted-foreground">Masukkan nominal untuk menghitung kredit pelanggan.</p>
+                <p id="creditPreview" className="mt-3 text-sm font-medium text-muted-foreground">
+                  Masukkan nominal untuk menghitung kredit pelanggan.
+                </p>
               </>
             ) : (
               <div className="py-8 text-center text-muted-foreground">
@@ -283,4 +282,3 @@ export default async function PembayaranTambahPage(
     </div>
   );
 }
-

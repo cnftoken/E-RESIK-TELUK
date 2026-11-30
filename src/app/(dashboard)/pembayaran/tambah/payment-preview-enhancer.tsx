@@ -24,7 +24,11 @@ export function PaymentPreviewEnhancer() {
         const allocated = remaining > 0n ? (outstanding < remaining ? outstanding : remaining) : 0n;
         allocationCell.textContent =
           allocated > 0n
-            ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(allocated))
+            ? new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0,
+              }).format(Number(allocated))
             : '—';
         remaining -= allocated;
       });

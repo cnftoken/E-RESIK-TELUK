@@ -58,9 +58,9 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
 
   const s = setoranResult[0];
 
-  if (session.user.role === UserRole.PETUGAS && s.petugasId !== session.user.id) {
+  if (session.user.role === UserRole.SEKSI_IURAN && s.petugasId !== session.user.id) {
     redirect('/dashboard');
-  } else if (!hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)) {
+  } else if (!hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
     redirect('/dashboard');
   }
 
@@ -83,8 +83,8 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
     .orderBy(pembayaran.dicatatPada);
 
   const canVerify =
-    hasPermission(session.user.role as UserRole, Permission.SETORAN_VERIFY) &&
-    s.status === SetoranStatus.MENUNGGU;
+    hasPermission(session.user.role as UserRole, Permission.SETORAN_VERIFIKASI) &&
+    s.status === SetoranStatus.DIAJUKAN;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -105,9 +105,9 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
         <div className="flex items-center gap-2">
           <Badge
             variant={
-              s.status === SetoranStatus.MENUNGGU
+              s.status === SetoranStatus.DIAJUKAN
                 ? 'secondary'
-                : s.status === SetoranStatus.DITERIMA
+                : s.status === SetoranStatus.DIVERIFIKASI
                   ? 'default'
                   : s.status === SetoranStatus.SELISIH
                     ? 'outline'

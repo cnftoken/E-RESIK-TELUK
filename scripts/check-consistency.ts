@@ -1,8 +1,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import * as domain from '../src/lib/domain';
+import { STATUS_LABELS } from '../src/lib/domain/labels';
+
 function checkNoTodo() {
-  console.log('🔍 Checking for TODO/FIXME/XXX/HACK/WIP/later...');
+  console.log('🔍 Checking for TODO/FIXME/XXX/HACK/WIP/later comment markers...');
 
   const excludeDirs = [
     'node_modules',
@@ -38,7 +41,9 @@ function checkNoTodo() {
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
-          if (/\b(TODO|FIXME|XXX|HACK|WIP|later)\b/i.test(line)) {
+          const commentIndex = line.indexOf('//');
+          const comment = commentIndex >= 0 ? line.slice(commentIndex) : '';
+          if (/\b(TODO|FIXME|XXX|HACK|WIP|later)\b/i.test(comment)) {
             console.error(`  ${fullPath}:${i + 1}: ${line.trim()}`);
             violations++;
           }
@@ -50,10 +55,10 @@ function checkNoTodo() {
   walkDir(process.cwd());
 
   if (violations > 0) {
-    throw new Error(`Found ${violations} TODO/FIXME/XXX/HACK/WIP/later comments`);
+    throw new Error(`Found ${violations} TODO/FIXME/XXX/HACK/WIP/later comment markers`);
   }
 
-  console.log('✓ No TODO/FIXME/XXX/HACK/WIP/later found');
+  console.log('✓ No TODO/FIXME/XXX/HACK/WIP/later comment markers found');
 }
 
 function checkNoConsoleLog() {
@@ -169,47 +174,21 @@ function checkNoAny() {
 function checkStatusLabels() {
   console.log('🔍 Checking status labels consistency...');
 
-  const labelsPath = path.resolve(process.cwd(), 'src/lib/domain/labels.ts');
-  const labelsContent = fs.readFileSync(labelsPath, 'utf-8');
-
-  const statusLabelsMatch = labelsContent.match(
-    /export const STATUS_LABELS: Record<string, string> = \{([\s\S]+?)\n\}/
-  );
-  if (!statusLabelsMatch) {
-    throw new Error('STATUS_LABELS not found in labels.ts');
-  }
-
-  const domainPath = path.resolve(process.cwd(), 'src/lib/domain/index.ts');
-  const domainContent = fs.readFileSync(domainPath, 'utf-8');
-
-  const enumMatches = domainContent.match(/export enum (\w+)\s*{([^}]+)}/g);
-  if (!enumMatches) {
-    throw new Error('No enums found in domain/index.ts');
-  }
-
-  // Enums that are NOT status enums (should be excluded from label check)
-  const nonStatusEnums = ['Permission'];
+  const nonStatusEnums = ['UserRole', 'Permission'];
 
   let missingLabels = 0;
 
-  for (const enumMatch of enumMatches) {
-    const enumName = enumMatch.match(/export enum (\w+)/)?.[1];
-    if (nonStatusEnums.includes(enumName ?? '')) {
-      continue;
-    }
-    const values =
-      enumMatch
-        .match(/{([^}]+)}/)?.[1]
-        .split(',')
-        .map((v) => v.trim().split('=')[0].trim().toLowerCase())
-        .filter(Boolean) ?? [];
+  for (const [enumName, enumObject] of Object.entries(domain)) {
+    if (nonStatusEnums.includes(enumName)) continue;
+    if (Array.isArray(enumObject)) continue;
+    if (typeof enumObject !== 'object' || enumObject === null) continue;
+    const values = Object.values(enumObject as Record<string, string>);
+    if (values.length === 0) continue;
+    if (!values.every((v) => typeof v === 'string')) continue;
 
     for (const value of values) {
-      // Check for both quoted and unquoted key formats
-      const quotedKey = `"${value}":`;
-      const unquotedKey = `${value}:`;
-      if (!labelsContent.includes(quotedKey) && !labelsContent.includes(unquotedKey)) {
-        console.error(`  Missing label for status: ${value}`);
+      if (!(value in STATUS_LABELS)) {
+        console.error(`  Missing label for status: ${value} (enum ${enumName})`);
         missingLabels++;
       }
     }

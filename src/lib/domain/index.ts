@@ -1,14 +1,18 @@
 export enum UserRole {
-  SUPER_ADMIN = 'super_admin',
-  ADMIN = 'admin',
-  PETUGAS = 'petugas',
+  PELINDUNG = 'pelindung',
+  KETUA = 'ketua',
+  SEKRETARIS = 'sekretaris',
+  BENDAHARA = 'bendahara',
+  SEKSI_IURAN = 'seksi_iuran',
+  SEKSI_OPERASIONAL = 'seksi_operasional',
+  SEKSI_PENYULUHAN = 'seksi_penyuluhan',
   WARGA = 'warga',
 }
 
 export enum PelangganStatus {
   AKTIF = 'aktif',
   NONAKTIF = 'nonaktif',
-  MENUNGGU_VERIFIKASI = 'menunggu_verifikasi',
+  PINDAH = 'pindah',
 }
 
 export enum TarifStatus {
@@ -44,14 +48,13 @@ export enum TunggakanStatus {
   TERBUKA = 'terbuka',
   DALAM_PENAGIHAN = 'dalam_penagihan',
   LUNAS = 'lunas',
-  DIBATALKAN = 'dibatalakan',
+  DIBATALKAN = 'dibatalkan',
 }
 
 export enum SetoranStatus {
-  MENUNGGU = 'menunggu',
-  DITERIMA = 'diterima',
+  DIAJUKAN = 'diajukan',
+  DIVERIFIKASI = 'diverifikasi',
   SELISIH = 'selisih',
-  DITOLAK = 'ditolak',
 }
 
 export enum BukuKasStatus {
@@ -78,186 +81,129 @@ export enum PengangkutanStatus {
   DRAFT = 'draft',
   DIPUBLIKASIKAN = 'dipublikasikan',
   SELESAI = 'selesai',
-  DIBATALKAN = 'dibatalakan',
+  DIBATALKAN = 'dibatalkan',
 }
 
 export enum PenyuluhanStatus {
   DRAFT = 'draft',
   TERJADWAL = 'terjadwal',
   SELESAI = 'selesai',
-  DIBATALKAN = 'dibatalakan',
+  DIBATALKAN = 'dibatalkan',
+}
+
+export enum PermintaanPersetujuanStatus {
+  MENUNGGU = 'menunggu',
+  DISETUJUI = 'disetujui',
+  DITOLAK = 'ditolak',
+}
+
+export enum JobRunStatus {
+  BERJALAN = 'berjalan',
+  SELESAI = 'selesai',
+  GAGAL = 'gagal',
 }
 
 export enum Permission {
-  // User management
-  USER_CREATE = 'user:create',
-  USER_READ = 'user:read',
-  USER_UPDATE = 'user:update',
-  USER_DELETE = 'user:delete',
-
-  // Wilayah & Kategori
-  WILAYAH_CREATE = 'wilayah:create',
-  WILAYAH_READ = 'wilayah:read',
-  WILAYAH_UPDATE = 'wilayah:update',
-  WILAYAH_DELETE = 'wilayah:delete',
-
-  KATEGORI_CREATE = 'kategori:create',
-  KATEGORI_READ = 'kategori:read',
-  KATEGORI_UPDATE = 'kategori:update',
-  KATEGORI_DELETE = 'kategori:delete',
-
-  // Pelanggan
-  PELANGGAN_CREATE = 'pelanggan:create',
-  PELANGGAN_READ = 'pelanggan:read',
-  PELANGGAN_UPDATE = 'pelanggan:update',
-  PELANGGAN_DELETE = 'pelanggan:delete',
-  PELANGGAN_VERIFY = 'pelanggan:verify',
-
-  // Tarif
-  TARIF_CREATE = 'tarif:create',
-  TARIF_READ = 'tarif:read',
-  TARIF_UPDATE = 'tarif:update',
-  TARIF_DELETE = 'tarif:delete',
-  TARIF_APPROVE = 'tarif:approve',
-
-  // Tagihan
-  TAGIHAN_CREATE = 'tagihan:create',
-  TAGIHAN_READ = 'tagihan:read',
-  TAGIHAN_UPDATE = 'tagihan:update',
-  TAGIHAN_DELETE = 'tagihan:delete',
-  TAGIHAN_GENERATE = 'tagihan:generate',
-
-  // Pembayaran
-  PEMBAYARAN_CREATE = 'pembayaran:create',
-  PEMBAYARAN_READ = 'pembayaran:read',
-  PEMBAYARAN_CANCEL = 'pembayaran:cancel',
-  PEMBAYARAN_KUITANSI = 'pembayaran:kuitansi',
-
-  // Tunggakan
-  TUNGGAKAN_READ = 'tunggakan:read',
-  TUNGGAKAN_TAGIH = 'tunggakan:tagih',
-  TUNGGAKAN_UPDATE = 'tunggakan:update',
-
-  // Setoran & Kas
-  SETORAN_CREATE = 'setoran:create',
-  SETORAN_READ = 'setoran:read',
-  SETORAN_VERIFY = 'setoran:verify',
-  KAS_READ = 'kas:read',
-  KAS_TUTUP = 'kas:tutup',
-
-  // Laporan
-  LAPORAN_READ = 'laporan:read',
-  LAPORAN_EXPORT = 'laporan:export',
-
-  // Portal Warga
-  PORTAL_TAGIHAN_READ = 'portal:tagihan:read',
-  PORTAL_RIWAYAT_READ = 'portal:riwayat:read',
-  PORTAL_KUITANSI_DOWNLOAD = 'portal:kuitansi:download',
-  PORTAL_KELUHAN_CREATE = 'portal:keluhan:create',
-  PORTAL_JADWAL_READ = 'portal:jadwal:read',
-
-  // Operasional
-  PENGANGKUTAN_CREATE = 'pengangkutan:create',
-  PENGANGKUTAN_READ = 'pengangkutan:read',
-  PENGANGKUTAN_UPDATE = 'pengangkutan:update',
-  PENGANGKUTAN_DELETE = 'pengangkutan:delete',
-
-  PENYULUHAN_CREATE = 'penyuluhan:create',
-  PENYULUHAN_READ = 'penyuluhan:read',
-  PENYULUHAN_UPDATE = 'penyuluhan:update',
-  PENYULUHAN_DELETE = 'penyuluhan:delete',
-
-  // Pengumuman
-  PENGUMUMAN_CREATE = 'pengumuman:create',
-  PENGUMUMAN_READ = 'pengumuman:read',
-  PENGUMUMAN_UPDATE = 'pengumuman:update',
-  PENGUMUMAN_DELETE = 'pengumuman:delete',
-
-  // Audit
-  AUDIT_READ = 'audit:read',
-
-  // Settings
-  SETTINGS_READ = 'settings:read',
-  SETTINGS_UPDATE = 'settings:update',
+  PELANGGAN_BACA = 'pelanggan.baca',
+  PELANGGAN_UBAH = 'pelanggan.ubah',
+  PELANGGAN_HAPUS = 'pelanggan.hapus',
+  WILAYAH_KELOLA = 'wilayah.kelola',
+  TARIFF_USUL = 'tarif.usul',
+  TARIFF_SETUJUI = 'tarif.setujui',
+  TAGIHAN_GENERATE = 'tagihan.generate',
+  TAGIHAN_TERBITKAN = 'tagihan.terbitkan',
+  TAGIHAN_BATALKAN = 'tagihan.batalkan',
+  PEMBAYARAN_CATAT = 'pembayaran.catat',
+  PEMBAYARAN_BATALKAN = 'pembayaran.batalkan',
+  PEMBAYARAN_SETUJUI_BATAL = 'pembayaran.setujui_batal',
+  SETORAN_AJUHKAN = 'setoran.ajukan',
+  SETORAN_VERIFIKASI = 'setoran.verifikasi',
+  KAS_TULIS = 'kas.tulis',
+  PERIODE_TUTUP = 'periode.tutup',
+  PERIODE_BUKA = 'periode.buka',
+  OPERASIONAL_TULIS = 'operasional.tulis',
+  PENYULUHAN_TULIS = 'penyuluhan.tulis',
+  KELUAHAN_PROSES = 'keluhan.proses',
+  PENGUMUMAN_TULIS = 'pengumuman.tulis',
+  LAPORAN_BACA = 'laporan.baca',
+  PENGGUNA_KELOLA = 'pengguna.kelola',
+  PENGATURAN_UBAH = 'pengaturan.ubah',
+  AUDIT_BACA = 'audit.baca',
+  DASHBOARD_BACA = 'dashboard.baca',
 }
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
-  [UserRole.SUPER_ADMIN]: Object.values(Permission),
-  [UserRole.ADMIN]: [
-    Permission.USER_CREATE,
-    Permission.USER_READ,
-    Permission.USER_UPDATE,
-    Permission.WILAYAH_CREATE,
-    Permission.WILAYAH_READ,
-    Permission.WILAYAH_UPDATE,
-    Permission.KATEGORI_CREATE,
-    Permission.KATEGORI_READ,
-    Permission.KATEGORI_UPDATE,
-    Permission.PELANGGAN_CREATE,
-    Permission.PELANGGAN_READ,
-    Permission.PELANGGAN_UPDATE,
-    Permission.PELANGGAN_VERIFY,
-    Permission.TARIF_CREATE,
-    Permission.TARIF_READ,
-    Permission.TARIF_UPDATE,
-    Permission.TARIF_APPROVE,
-    Permission.TAGIHAN_CREATE,
-    Permission.TAGIHAN_READ,
-    Permission.TAGIHAN_UPDATE,
+  [UserRole.PELINDUNG]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.WILAYAH_KELOLA,
+    Permission.TARIFF_SETUJUI,
+    Permission.LAPORAN_BACA,
+    Permission.AUDIT_BACA,
+  ],
+  [UserRole.KETUA]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.WILAYAH_KELOLA,
+    Permission.TARIFF_SETUJUI,
+    Permission.PERIODE_BUKA,
+    Permission.PENGUMUMAN_TULIS,
+    Permission.PENGGUNA_KELOLA,
+    Permission.PENGATURAN_UBAH,
+    Permission.LAPORAN_BACA,
+    Permission.AUDIT_BACA,
+    Permission.PEMBAYARAN_SETUJUI_BATAL,
+  ],
+  [UserRole.SEKRETARIS]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.PELANGGAN_UBAH,
+    Permission.WILAYAH_KELOLA,
+    Permission.TAGIHAN_BATALKAN,
+    Permission.KELUAHAN_PROSES,
+    Permission.PENGUMUMAN_TULIS,
+    Permission.PENGGUNA_KELOLA,
+    Permission.PENGATURAN_UBAH,
+    Permission.LAPORAN_BACA,
+  ],
+  [UserRole.BENDAHARA]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.TARIFF_USUL,
+    Permission.TAGIHAN_TERBITKAN,
+    Permission.PEMBAYARAN_BATALKAN,
+    Permission.PEMBAYARAN_SETUJUI_BATAL,
+    Permission.SETORAN_VERIFIKASI,
+    Permission.KAS_TULIS,
+    Permission.PERIODE_TUTUP,
+    Permission.PENGATURAN_UBAH,
+    Permission.LAPORAN_BACA,
+    Permission.AUDIT_BACA,
+  ],
+  [UserRole.SEKSI_IURAN]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
     Permission.TAGIHAN_GENERATE,
-    Permission.PEMBAYARAN_CREATE,
-    Permission.PEMBAYARAN_READ,
-    Permission.PEMBAYARAN_CANCEL,
-    Permission.PEMBAYARAN_KUITANSI,
-    Permission.TUNGGAKAN_READ,
-    Permission.TUNGGAKAN_TAGIH,
-    Permission.SETORAN_CREATE,
-    Permission.SETORAN_READ,
-    Permission.SETORAN_VERIFY,
-    Permission.KAS_READ,
-    Permission.KAS_TUTUP,
-    Permission.LAPORAN_READ,
-    Permission.LAPORAN_EXPORT,
-    Permission.PENGANGKUTAN_CREATE,
-    Permission.PENGANGKUTAN_READ,
-    Permission.PENGANGKUTAN_UPDATE,
-    Permission.PENYULUHAN_CREATE,
-    Permission.PENYULUHAN_READ,
-    Permission.PENYULUHAN_UPDATE,
-    Permission.PENGUMUMAN_CREATE,
-    Permission.PENGUMUMAN_READ,
-    Permission.PENGUMUMAN_UPDATE,
-    Permission.AUDIT_READ,
-    Permission.SETTINGS_READ,
-    Permission.SETTINGS_UPDATE,
+    Permission.PEMBAYARAN_CATAT,
+    Permission.SETORAN_AJUHKAN,
+    Permission.KELUAHAN_PROSES,
+    Permission.LAPORAN_BACA,
   ],
-  [UserRole.PETUGAS]: [
-    Permission.WILAYAH_READ,
-    Permission.KATEGORI_READ,
-    Permission.PELANGGAN_READ,
-    Permission.TARIF_READ,
-    Permission.TAGIHAN_READ,
-    Permission.PEMBAYARAN_CREATE,
-    Permission.PEMBAYARAN_READ,
-    Permission.PEMBAYARAN_KUITANSI,
-    Permission.TUNGGAKAN_READ,
-    Permission.TUNGGAKAN_TAGIH,
-    Permission.SETORAN_CREATE,
-    Permission.SETORAN_READ,
-    Permission.PORTAL_JADWAL_READ,
-    Permission.PENGANGKUTAN_READ,
-    Permission.PENGANGKUTAN_UPDATE,
-    Permission.PENYULUHAN_READ,
-    Permission.PENGUMUMAN_READ,
+  [UserRole.SEKSI_OPERASIONAL]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.OPERASIONAL_TULIS,
+    Permission.KELUAHAN_PROSES,
+    Permission.LAPORAN_BACA,
   ],
-  [UserRole.WARGA]: [
-    Permission.PORTAL_TAGIHAN_READ,
-    Permission.PORTAL_RIWAYAT_READ,
-    Permission.PORTAL_KUITANSI_DOWNLOAD,
-    Permission.PORTAL_KELUHAN_CREATE,
-    Permission.PORTAL_JADWAL_READ,
-    Permission.PENGUMUMAN_READ,
+  [UserRole.SEKSI_PENYULUHAN]: [
+    Permission.DASHBOARD_BACA,
+    Permission.PELANGGAN_BACA,
+    Permission.PENYULUHAN_TULIS,
+    Permission.PENGUMUMAN_TULIS,
+    Permission.LAPORAN_BACA,
   ],
+  [UserRole.WARGA]: [Permission.PELANGGAN_BACA],
 };
 
 export function hasPermission(role: UserRole, permission: Permission): boolean {
@@ -269,3 +215,6 @@ export function getPermissions(role: UserRole): Permission[] {
   if (!Object.prototype.hasOwnProperty.call(ROLE_PERMISSIONS, role)) return [];
   return [...ROLE_PERMISSIONS[role]];
 }
+
+export const ALL_ROLES: UserRole[] = Object.values(UserRole);
+export const ALL_PERMISSIONS: Permission[] = Object.values(Permission);

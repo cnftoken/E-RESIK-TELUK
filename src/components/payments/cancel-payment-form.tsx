@@ -18,7 +18,9 @@ export function CancelPaymentForm({ paymentId, fullWidth = false }: CancelPaymen
         event.preventDefault();
         const reason = window.prompt('Alasan pembatalan (minimal 5 karakter):');
         if (!reason || reason.trim().length < 5) return;
-        if (!window.confirm('Yakin membatalkan pembayaran? Saldo tagihan dan kredit akan direversal.')) {
+        if (
+          !window.confirm('Yakin membatalkan pembayaran? Saldo tagihan dan kredit akan direversal.')
+        ) {
           return;
         }
 

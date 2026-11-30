@@ -28,7 +28,7 @@ export default async function SetoranPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
     redirect('/dashboard');
   }
 
@@ -48,7 +48,7 @@ export default async function SetoranPage(
   if (periode) {
     conditions.push(eq(setoran.periode, periode));
   }
-  if (session.user.role === UserRole.PETUGAS) {
+  if (session.user.role === UserRole.SEKSI_IURAN) {
     conditions.push(eq(setoran.petugasId, session.user.id));
   }
 
@@ -81,10 +81,10 @@ export default async function SetoranPage(
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
-    { value: SetoranStatus.MENUNGGU, label: 'Menunggu' },
-    { value: SetoranStatus.DITERIMA, label: 'Diterima' },
+    { value: SetoranStatus.DIAJUKAN, label: 'Menunggu' },
+    { value: SetoranStatus.DIVERIFIKASI, label: 'Diterima' },
     { value: SetoranStatus.SELISIH, label: 'Selisih' },
-    { value: SetoranStatus.DITOLAK, label: 'Ditolak' },
+    { value: SetoranStatus.SELISIH, label: 'Ditolak' },
   ];
 
   const periodeOptions = await db
@@ -236,10 +236,9 @@ export default async function SetoranPage(
                 render: (row) => {
                   const status = row.status as string;
                   const colors: Record<string, string> = {
-                    [SetoranStatus.MENUNGGU]: 'bg-yellow-100 text-yellow-800',
-                    [SetoranStatus.DITERIMA]: 'bg-green-100 text-green-800',
-                    [SetoranStatus.SELISIH]: 'bg-orange-100 text-orange-800',
-                    [SetoranStatus.DITOLAK]: 'bg-red-100 text-red-800',
+                    [SetoranStatus.DIAJUKAN]: 'bg-yellow-100 text-yellow-800',
+                    [SetoranStatus.DIVERIFIKASI]: 'bg-green-100 text-green-800',
+                    [SetoranStatus.SELISIH]: 'bg-red-100 text-red-800',
                   };
                   return (
                     <span

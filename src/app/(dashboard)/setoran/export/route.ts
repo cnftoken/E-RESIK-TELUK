@@ -14,7 +14,7 @@ function csvCell(value: string | number | bigint | null): string {
 
 export async function GET(request: NextRequest) {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
     return NextResponse.json({ error: 'Tidak berhak mengakses' }, { status: 403 });
   }
 
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
   if (/^\d{4}-\d{2}$/.test(periode)) {
     conditions.push(eq(setoran.periode, periode));
   }
-  if (session.user.role === UserRole.PETUGAS) {
+  if (session.user.role === UserRole.SEKSI_IURAN) {
     conditions.push(eq(setoran.petugasId, session.user.id));
   }
 

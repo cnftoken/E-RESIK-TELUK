@@ -25,7 +25,9 @@ export function SetoranCustomerFilter({
     <Select
       value={selectedId ?? '__all__'}
       onValueChange={(value) => {
-        window.location.assign(`/setoran/tambah${value !== '__all__' ? `?pelanggan=${encodeURIComponent(value)}` : ''}`);
+        window.location.assign(
+          `/setoran/tambah${value !== '__all__' ? `?pelanggan=${encodeURIComponent(value)}` : ''}`
+        );
       }}
     >
       <SelectTrigger>

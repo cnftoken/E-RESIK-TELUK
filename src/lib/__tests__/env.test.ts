@@ -88,8 +88,7 @@ describe('environment contract', () => {
       NODE_ENV: 'production',
       DB_DRIVER: 'pg',
       DATABASE_URL: 'postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk',
-      DATABASE_URL_UNPOOLED:
-        'postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk',
+      DATABASE_URL_UNPOOLED: 'postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk',
     });
 
     expect(result.success).toBe(true);

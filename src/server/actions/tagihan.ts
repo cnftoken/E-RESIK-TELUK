@@ -5,7 +5,16 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { pelanggan, tarif, tagihan, nomorUrut, auditLog, kreditLedger, pembayaran, pembayaranAlokasi } from '@/db/schema';
+import {
+  pelanggan,
+  tarif,
+  tagihan,
+  nomorUrut,
+  auditLog,
+  kreditLedger,
+  pembayaran,
+  pembayaranAlokasi,
+} from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus, PelangganStatus, StatusPembayaran, TarifStatus } from '@/lib/domain';
 import { allocateCustomerCreditFifo } from '@/server/services/credit-allocation';
@@ -208,9 +217,7 @@ export async function generateTagihan(formData: FormData) {
               .set({
                 dibayar: balance.dibayar,
                 status:
-                  balance.dibayar >= invoice.nominal
-                    ? TagihanStatus.LUNAS
-                    : TagihanStatus.SEBAGIAN,
+                  balance.dibayar >= invoice.nominal ? TagihanStatus.LUNAS : TagihanStatus.SEBAGIAN,
                 updatedAt: new Date(),
               })
               .where(eq(tagihan.id, balance.tagihanId));

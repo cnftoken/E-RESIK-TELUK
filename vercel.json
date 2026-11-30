@@ -36,7 +36,5 @@
       "destination": "/api/health"
     }
   ],
-  "regions": [
-    "sin1"
-  ]
+  "regions": ["sin1"]
 }

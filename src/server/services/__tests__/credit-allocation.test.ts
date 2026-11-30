@@ -53,10 +53,7 @@ describe('allocateCustomerCreditFifo', () => {
 
   it('rejects inconsistent balances and duplicate identifiers', () => {
     expect(() =>
-      allocateCustomerCreditFifo(
-        [{ tagihanId: 'bad', nominal: 10n, dibayar: 11n }],
-        []
-      )
+      allocateCustomerCreditFifo([{ tagihanId: 'bad', nominal: 10n, dibayar: 11n }], [])
     ).toThrow(RangeError);
     expect(() =>
       allocateCustomerCreditFifo(
