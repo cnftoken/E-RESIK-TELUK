@@ -55,9 +55,7 @@ describe('setoran reconciliation', () => {
     expect(areSetoranPaymentsConsistent(50000n, 'officer-1', [validPayment])).toBe(true);
     expect(areSetoranPaymentsConsistent(50000n, 'officer-2', [validPayment])).toBe(false);
     expect(
-      areSetoranPaymentsConsistent(50000n, 'officer-1', [
-        { ...validPayment, metode: 'transfer' },
-      ])
+      areSetoranPaymentsConsistent(50000n, 'officer-1', [{ ...validPayment, metode: 'transfer' }])
     ).toBe(false);
     expect(
       areSetoranPaymentsConsistent(50000n, 'officer-1', [
