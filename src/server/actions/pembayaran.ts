@@ -69,6 +69,9 @@ function getErrorMessage(error: unknown): string {
   if (error instanceof Error && error.message === 'PAYMENT_CREDIT_ALREADY_USED') {
     return 'Kredit dari pembayaran ini sudah digunakan. Pembatalan memerlukan proses koreksi kredit.';
   }
+  if (error instanceof Error && error.message === 'PAYMENT_SETORAN_RECONCILIATION_REQUIRED') {
+    return 'Pembayaran sudah masuk setoran. Pembatalan harus melalui rekonsiliasi setoran terlebih dahulu.';
+  }
   if (error instanceof Error && error.message === 'PAYMENT_ALLOCATION_MISSING') {
     return 'Alokasi pembayaran tidak ditemukan. Pembayaran harus direkonsiliasi sebelum dibatalkan.';
   }
@@ -348,6 +351,13 @@ export async function cancelPembayaran(id: string, formData: FormData) {
       if (!payment) throw new Error('Pembayaran tidak ditemukan.');
       if (payment.dibatalkanPada) throw new Error('Pembayaran sudah dibatalkan.');
 
+      const depositLink = await tx
+        .select({ setoranId: setoranPembayaran.setoranId })
+        .from(setoranPembayaran)
+        .where(eq(setoranPembayaran.pembayaranId, id))
+        .limit(1);
+      if (depositLink[0]) throw new Error('PAYMENT_SETORAN_RECONCILIATION_REQUIRED');
+
       const legacy = await tx
         .select({ id: pembayaranRekonsiliasi.id })
         .from(pembayaranRekonsiliasi)
@@ -446,7 +456,7 @@ export async function cancelPembayaran(id: string, formData: FormData) {
       });
     });
   } catch (error) {
-    if (error instanceof Error && ['PAYMENT_LEGACY_RECONCILIATION_REQUIRED', 'PAYMENT_CREDIT_ALREADY_USED', 'PAYMENT_ALLOCATION_MISSING'].includes(error.message)) {
+    if (error instanceof Error && ['PAYMENT_LEGACY_RECONCILIATION_REQUIRED', 'PAYMENT_CREDIT_ALREADY_USED', 'PAYMENT_ALLOCATION_MISSING', 'PAYMENT_SETORAN_RECONCILIATION_REQUIRED'].includes(error.message)) {
       return { error: getErrorMessage(error) };
     }
     return { error: error instanceof Error && /tidak ditemukan|sudah dibatalkan/i.test(error.message) ? error.message : getErrorMessage(error) };
