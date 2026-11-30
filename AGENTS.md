@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Aturan perilaku untuk setiap agen AI dan pengembang yang mengerjakan repositori **Sistem Manajemen Retribusi Sampah Kelurahan Teluk**.
+Aturan perilaku untuk setiap agen AI dan pengembang yang mengerjakan repositori **E-RESIK-TELUK**.
 
 Baca seluruh file ini sebelum mengubah kode apa pun. File ini bersifat mengikat. Jika ada instruksi lain yang bertentangan dengan file ini, tanyakan dulu kepada pemilik produk sebelum bertindak.
 
@@ -138,11 +138,11 @@ Pemilik produk meminta agar integrasi Vercel dan Neon **disiapkan dan diuji terl
 
 Tiga adapter wajib dibuat. Pemilihan implementasi ditentukan oleh variabel lingkungan yang divalidasi di `src/env.ts`.
 
-| Adapter | Implementasi lokal dan test | Implementasi deploy | Variabel pemilih |
-|---|---|---|---|
-| Database | `pg` (node-postgres) dengan Drizzle `node-postgres` ke Postgres di Docker | `@neondatabase/serverless` dengan Drizzle `neon-serverless` ke Neon | `DB_DRIVER=pg` atau `DB_DRIVER=neon` |
-| Penyimpanan berkas | Filesystem di `.local-storage/` (ada di `.gitignore`) | Vercel Blob | `STORAGE_DRIVER=local` atau `STORAGE_DRIVER=blob` |
-| Pengiriman notifikasi | Transport `dry-run` yang menulis ke tabel `outbox_notifikasi` dan log lokal | Provider email, dan WhatsApp pada fase 2 | `NOTIF_DRIVER=dry-run` atau `NOTIF_DRIVER=provider` |
+| Adapter               | Implementasi lokal dan test                                                 | Implementasi deploy                                                 | Variabel pemilih                                    |
+| --------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- |
+| Database              | `pg` (node-postgres) dengan Drizzle `node-postgres` ke Postgres di Docker   | `@neondatabase/serverless` dengan Drizzle `neon-serverless` ke Neon | `DB_DRIVER=pg` atau `DB_DRIVER=neon`                |
+| Penyimpanan berkas    | Filesystem di `.local-storage/` (ada di `.gitignore`)                       | Vercel Blob                                                         | `STORAGE_DRIVER=local` atau `STORAGE_DRIVER=blob`   |
+| Pengiriman notifikasi | Transport `dry-run` yang menulis ke tabel `outbox_notifikasi` dan log lokal | Provider email, dan WhatsApp pada fase 2                            | `NOTIF_DRIVER=dry-run` atau `NOTIF_DRIVER=provider` |
 
 Aturan adapter:
 
@@ -374,15 +374,15 @@ Setiap halaman dan komponen data memiliki empat keadaan yang dirancang dan diuji
 
 ## 10. Standar pengujian
 
-| Jenis | Alat | Wajib untuk |
-|---|---|---|
-| Unit | Vitest | Utilitas WIB, Rupiah, NIK, enkripsi, alokasi FIFO, rumus laporan |
-| Layanan | Vitest dengan Postgres lokal | Setiap layanan yang menulis data |
-| Integrasi database | Vitest dengan Postgres lokal | Constraint, invariant, migrasi, seed |
-| RBAC | Vitest | Matriks PRD Bagian 4.2, setiap sel diuji, termasuk penolakan |
-| Komponen | Testing Library | Form dengan validasi dan keadaan galat |
-| E2E | Playwright | Alur kritis TC-01 sampai TC-14 |
-| Konsistensi | Skrip khusus | Enum, label, env, Vercel, placeholder |
+| Jenis              | Alat                         | Wajib untuk                                                      |
+| ------------------ | ---------------------------- | ---------------------------------------------------------------- |
+| Unit               | Vitest                       | Utilitas WIB, Rupiah, NIK, enkripsi, alokasi FIFO, rumus laporan |
+| Layanan            | Vitest dengan Postgres lokal | Setiap layanan yang menulis data                                 |
+| Integrasi database | Vitest dengan Postgres lokal | Constraint, invariant, migrasi, seed                             |
+| RBAC               | Vitest                       | Matriks PRD Bagian 4.2, setiap sel diuji, termasuk penolakan     |
+| Komponen           | Testing Library              | Form dengan validasi dan keadaan galat                           |
+| E2E                | Playwright                   | Alur kritis TC-01 sampai TC-14                                   |
+| Konsistensi        | Skrip khusus                 | Enum, label, env, Vercel, placeholder                            |
 
 Aturan test:
 
@@ -399,22 +399,22 @@ Aturan test:
 
 Skrip wajib di `package.json`. Setiap skrip harus berjalan tanpa koneksi ke layanan.
 
-| Perintah | Isi | Harus hijau sebelum |
-|---|---|---|
-| `pnpm lint` | ESLint dengan aturan ketat | Commit |
-| `pnpm typecheck` | `tsc --noEmit` dengan strict | Commit |
-| `pnpm format:check` | Prettier | Commit |
-| `pnpm test` | Unit, layanan, RBAC, komponen | Merge |
-| `pnpm db:up` | Menjalankan Postgres lokal dengan Docker Compose | Test integrasi |
-| `pnpm check:db` | Migrasi dari nol, idempoten, enum, constraint, seed, invariant | Merge |
-| `pnpm check:env` | Konsistensi `src/env.ts` dan `.env.example` | Merge |
-| `pnpm check:vercel` | Validasi statis `vercel.json`, cron, dan build command | Merge |
-| `pnpm check:consistency` | Tanpa TODO, stub, placeholder, console.log, any tak dijustifikasi | Merge |
-| `pnpm test:e2e` | Playwright terhadap Postgres lokal | Rilis |
-| `pnpm build` | `next build` dengan env contoh untuk build | Rilis |
-| `pnpm check:bundle` | Memindai bundle klien dari secret | Rilis |
-| `pnpm audit` | Audit dependensi | Rilis |
-| `pnpm check:readiness` | Menjalankan seluruh gate di atas secara berurutan | Deploy |
+| Perintah                 | Isi                                                               | Harus hijau sebelum |
+| ------------------------ | ----------------------------------------------------------------- | ------------------- |
+| `pnpm lint`              | ESLint dengan aturan ketat                                        | Commit              |
+| `pnpm typecheck`         | `tsc --noEmit` dengan strict                                      | Commit              |
+| `pnpm format:check`      | Prettier                                                          | Commit              |
+| `pnpm test`              | Unit, layanan, RBAC, komponen                                     | Merge               |
+| `pnpm db:up`             | Menjalankan Postgres lokal dengan Docker Compose                  | Test integrasi      |
+| `pnpm check:db`          | Migrasi dari nol, idempoten, enum, constraint, seed, invariant    | Merge               |
+| `pnpm check:env`         | Konsistensi `src/env.ts` dan `.env.example`                       | Merge               |
+| `pnpm check:vercel`      | Validasi statis `vercel.json`, cron, dan build command            | Merge               |
+| `pnpm check:consistency` | Tanpa TODO, stub, placeholder, console.log, any tak dijustifikasi | Merge               |
+| `pnpm test:e2e`          | Playwright terhadap Postgres lokal                                | Rilis               |
+| `pnpm build`             | `next build` dengan env contoh untuk build                        | Rilis               |
+| `pnpm check:bundle`      | Memindai bundle klien dari secret                                 | Rilis               |
+| `pnpm audit`             | Audit dependensi                                                  | Rilis               |
+| `pnpm check:readiness`   | Menjalankan seluruh gate di atas secara berurutan                 | Deploy              |
 
 Aturan gate:
 

@@ -1,0 +1,732 @@
+import { relations } from 'drizzle-orm';
+import {
+  pgTable,
+  uuid,
+  varchar,
+  text,
+  timestamp,
+  boolean,
+  integer,
+  bigint,
+  pgEnum,
+  uniqueIndex,
+  index,
+} from 'drizzle-orm/pg-core';
+
+import {
+  UserRole,
+  PelangganStatus,
+  TarifStatus,
+  TagihanStatus,
+  PembayaranMetode,
+  TunggakanStatus,
+  SetoranStatus,
+  BukuKasStatus,
+  KeluhanStatus,
+  PengumumanJenis,
+  PengangkutanStatus,
+  PenyuluhanStatus,
+} from '@/lib/domain';
+
+export const userRoleEnum = pgEnum('user_role', Object.values(UserRole) as [string, ...string[]]);
+export const pelangganStatusEnum = pgEnum(
+  'pelanggan_status',
+  Object.values(PelangganStatus) as [string, ...string[]]
+);
+export const tarifStatusEnum = pgEnum(
+  'tarif_status',
+  Object.values(TarifStatus) as [string, ...string[]]
+);
+export const tagihanStatusEnum = pgEnum(
+  'tagihan_status',
+  Object.values(TagihanStatus) as [string, ...string[]]
+);
+export const pembayaranMetodeEnum = pgEnum(
+  'pembayaran_metode',
+  Object.values(PembayaranMetode) as [string, ...string[]]
+);
+export const tunggakanStatusEnum = pgEnum(
+  'tunggakan_status',
+  Object.values(TunggakanStatus) as [string, ...string[]]
+);
+export const setoranStatusEnum = pgEnum(
+  'setoran_status',
+  Object.values(SetoranStatus) as [string, ...string[]]
+);
+export const bukuKasStatusEnum = pgEnum(
+  'buku_kas_status',
+  Object.values(BukuKasStatus) as [string, ...string[]]
+);
+export const keluhanStatusEnum = pgEnum(
+  'keluhan_status',
+  Object.values(KeluhanStatus) as [string, ...string[]]
+);
+export const pengumumanJenisEnum = pgEnum(
+  'pengumuman_jenis',
+  Object.values(PengumumanJenis) as [string, ...string[]]
+);
+export const pengangkutanStatusEnum = pgEnum(
+  'pengangkutan_status',
+  Object.values(PengangkutanStatus) as [string, ...string[]]
+);
+export const penyuluhanStatusEnum = pgEnum(
+  'penyuluhan_status',
+  Object.values(PenyuluhanStatus) as [string, ...string[]]
+);
+
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    email: varchar('email', { length: 255 }).notNull().unique(),
+    name: varchar('name', { length: 255 }).notNull(),
+    passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+    role: userRoleEnum('role').notNull().default(UserRole.WARGA),
+    nikEncrypted: text('nik_encrypted'),
+    nikIv: varchar('nik_iv', { length: 88 }),
+    nikAuthTag: varchar('nik_auth_tag', { length: 88 }),
+    nikKeyVersion: integer('nik_key_version').default(1),
+    phone: varchar('phone', { length: 20 }),
+    address: text('address'),
+    rt: varchar('rt', { length: 10 }),
+    rw: varchar('rw', { length: 10 }),
+    wilayahId: uuid('wilayah_id'),
+    isActive: boolean('is_active').notNull().default(true),
+    emailVerified: boolean('email_verified').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    emailIdx: uniqueIndex('users_email_idx').on(table.email),
+    roleIdx: index('users_role_idx').on(table.role),
+    wilayahIdx: index('users_wilayah_idx').on(table.wilayahId),
+  })
+);
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    token: varchar('token', { length: 255 }).notNull().unique(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    ipAddress: varchar('ip_address', { length: 45 }),
+    userAgent: text('user_agent'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    userIdIdx: index('sessions_user_id_idx').on(table.userId),
+    tokenIdx: uniqueIndex('sessions_token_idx').on(table.token),
+  })
+);
+
+export const accounts = pgTable(
+  'accounts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    accountId: varchar('account_id', { length: 255 }).notNull(),
+    providerId: varchar('provider_id', { length: 255 }).notNull(),
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    accessTokenExpiresAt: timestamp('access_token_expires_at', { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp('refresh_token_expires_at', { withTimezone: true }),
+    scope: varchar('scope', { length: 255 }),
+    password: varchar('password', { length: 255 }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    userIdIdx: index('accounts_user_id_idx').on(table.userId),
+    providerAccountIdx: uniqueIndex('accounts_provider_account_idx').on(
+      table.providerId,
+      table.accountId
+    ),
+  })
+);
+
+export const verifications = pgTable(
+  'verifications',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    identifier: varchar('identifier', { length: 255 }).notNull(),
+    value: varchar('value', { length: 255 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    identifierIdx: index('verifications_identifier_idx').on(table.identifier),
+  })
+);
+
+export const wilayah = pgTable(
+  'wilayah',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kode: varchar('kode', { length: 50 }).notNull().unique(),
+    nama: varchar('nama', { length: 100 }).notNull(),
+    parentId: uuid('parent_id'),
+    level: integer('level').notNull().default(1),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    kodeIdx: uniqueIndex('wilayah_kode_idx').on(table.kode),
+    parentIdx: index('wilayah_parent_idx').on(table.parentId),
+  })
+);
+
+export const kategori = pgTable(
+  'kategori',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kode: varchar('kode', { length: 20 }).notNull().unique(),
+    nama: varchar('nama', { length: 100 }).notNull(),
+    deskripsi: text('deskripsi'),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    kodeIdx: uniqueIndex('kategori_kode_idx').on(table.kode),
+  })
+);
+
+export const pelanggan = pgTable(
+  'pelanggan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nomorPelanggan: varchar('nomor_pelanggan', { length: 20 }).notNull().unique(),
+    nama: varchar('nama', { length: 255 }).notNull(),
+    nikEncrypted: text('nik_encrypted').notNull(),
+    nikIv: varchar('nik_iv', { length: 88 }).notNull(),
+    nikAuthTag: varchar('nik_auth_tag', { length: 88 }).notNull(),
+    nikKeyVersion: integer('nik_key_version').notNull().default(1),
+    alamat: text('alamat').notNull(),
+    rt: varchar('rt', { length: 10 }).notNull(),
+    rw: varchar('rw', { length: 10 }).notNull(),
+    wilayahId: uuid('wilayah_id').notNull(),
+    kategoriId: uuid('kategori_id').notNull(),
+    status: pelangganStatusEnum('status').notNull().default(PelangganStatus.MENUNGGU_VERIFIKASI),
+    noTelp: varchar('no_telp', { length: 20 }),
+    email: varchar('email', { length: 255 }),
+    tanggalDaftar: timestamp('tanggal_daftar', { withTimezone: true }).notNull().defaultNow(),
+    verifiedAt: timestamp('verified_at', { withTimezone: true }),
+    verifiedBy: uuid('verified_by'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    nomorIdx: uniqueIndex('pelanggan_nomor_idx').on(table.nomorPelanggan),
+    wilayahIdx: index('pelanggan_wilayah_idx').on(table.wilayahId),
+    kategoriIdx: index('pelanggan_kategori_idx').on(table.kategoriId),
+    statusIdx: index('pelanggan_status_idx').on(table.status),
+  })
+);
+
+export const tarif = pgTable(
+  'tarif',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kode: varchar('kode', { length: 20 }).notNull().unique(),
+    nama: varchar('nama', { length: 100 }).notNull(),
+    kategoriId: uuid('kategori_id').notNull(),
+    nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
+    status: tarifStatusEnum('status').notNull().default(TarifStatus.DRAFT),
+    berlakuMulai: timestamp('berlaku_mulai', { withTimezone: true }).notNull(),
+    berlakuSampai: timestamp('berlaku_sampai', { withTimezone: true }),
+    approvedBy: uuid('approved_by'),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    catatan: text('catatan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    kodeIdx: uniqueIndex('tarif_kode_idx').on(table.kode),
+    kategoriIdx: index('tarif_kategori_idx').on(table.kategoriId),
+    statusIdx: index('tarif_status_idx').on(table.status),
+    berlakuIdx: index('tarif_berlaku_idx').on(table.berlakuMulai, table.berlakuSampai),
+  })
+);
+
+export const tagihan = pgTable(
+  'tagihan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nomorTagihan: varchar('nomor_tagihan', { length: 30 }).notNull().unique(),
+    pelangganId: uuid('pelanggan_id').notNull(),
+    tarifId: uuid('tarif_id').notNull(),
+    periode: varchar('periode', { length: 7 }).notNull(),
+    nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
+    dibayar: bigint('dibayar', { mode: 'bigint' }).notNull().default(0n),
+    status: tagihanStatusEnum('status').notNull().default(TagihanStatus.BELUM_BAYAR),
+    jatuhTempo: timestamp('jatuh_tempo', { withTimezone: true }).notNull(),
+    diterbitkanPada: timestamp('diterbitkan_pada', { withTimezone: true }).notNull().defaultNow(),
+    dibatalkanPada: timestamp('dibatalkan_pada', { withTimezone: true }),
+    dibatalkanOleh: uuid('dibatalkan_oleh'),
+    alasanPembatalan: text('alasan_pembatalan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    nomorIdx: uniqueIndex('tagihan_nomor_idx').on(table.nomorTagihan),
+    pelangganIdx: index('tagihan_pelanggan_idx').on(table.pelangganId),
+    tarifIdx: index('tagihan_tarif_idx').on(table.tarifId),
+    periodeIdx: index('tagihan_periode_idx').on(table.periode),
+    statusIdx: index('tagihan_status_idx').on(table.status),
+    pelangganPeriodeIdx: uniqueIndex('tagihan_pelanggan_periode_idx').on(
+      table.pelangganId,
+      table.periode
+    ),
+  })
+);
+
+export const pembayaran = pgTable(
+  'pembayaran',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nomorPembayaran: varchar('nomor_pembayaran', { length: 30 }).notNull().unique(),
+    tagihanId: uuid('tagihan_id').notNull(),
+    pelangganId: uuid('pelanggan_id').notNull(),
+    nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
+    metode: pembayaranMetodeEnum('metode').notNull().default(PembayaranMetode.TUNAI),
+    referensi: varchar('referensi', { length: 100 }),
+    idempotencyKey: varchar('idempotency_key', { length: 100 }).notNull().unique(),
+    dicatatOleh: uuid('dicatat_oleh').notNull(),
+    dicatatPada: timestamp('dicatat_pada', { withTimezone: true }).notNull().defaultNow(),
+    dibatalkanPada: timestamp('dibatalkan_pada', { withTimezone: true }),
+    dibatalkanOleh: uuid('dibatalkan_oleh'),
+    alasanPembatalan: text('alasan_pembatalan'),
+    pembayaranAsliId: uuid('pembayaran_asli_id'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    nomorIdx: uniqueIndex('pembayaran_nomor_idx').on(table.nomorPembayaran),
+    tagihanIdx: index('pembayaran_tagihan_idx').on(table.tagihanId),
+    pelangganIdx: index('pembayaran_pelanggan_idx').on(table.pelangganId),
+    idempotencyIdx: uniqueIndex('pembayaran_idempotency_idx').on(table.idempotencyKey),
+    dicatatOlehIdx: index('pembayaran_dicatat_oleh_idx').on(table.dicatatOleh),
+    pembayaranAsliIdx: index('pembayaran_asli_idx').on(table.pembayaranAsliId),
+  })
+);
+
+export const tunggakan = pgTable(
+  'tunggakan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nomorTunggakan: varchar('nomor_tunggakan', { length: 30 }).notNull().unique(),
+    pelangganId: uuid('pelanggan_id').notNull(),
+    tagihanIds: uuid('tagihan_ids').array().notNull(),
+    totalNominal: bigint('total_nominal', { mode: 'bigint' }).notNull(),
+    status: tunggakanStatusEnum('status').notNull().default(TunggakanStatus.TERBUKA),
+    ditagihOleh: uuid('ditagih_oleh'),
+    ditagihPada: timestamp('ditagih_pada', { withTimezone: true }),
+    lunasPada: timestamp('lunas_pada', { withTimezone: true }),
+    catatan: text('catatan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    nomorIdx: uniqueIndex('tunggakan_nomor_idx').on(table.nomorTunggakan),
+    pelangganIdx: index('tunggakan_pelanggan_idx').on(table.pelangganId),
+    statusIdx: index('tunggakan_status_idx').on(table.status),
+  })
+);
+
+export const setoran = pgTable(
+  'setoran',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nomorSetoran: varchar('nomor_setoran', { length: 30 }).notNull().unique(),
+    petugasId: uuid('petugas_id').notNull(),
+    periode: varchar('periode', { length: 7 }).notNull(),
+    totalNominal: bigint('total_nominal', { mode: 'bigint' }).notNull(),
+    status: setoranStatusEnum('status').notNull().default(SetoranStatus.MENUNGGU),
+    disetorPada: timestamp('disetor_pada', { withTimezone: true }).notNull().defaultNow(),
+    diverifikasiOleh: uuid('diverifikasi_oleh'),
+    diverifikasiPada: timestamp('diverifikasi_pada', { withTimezone: true }),
+    catatan: text('catatan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    nomorIdx: uniqueIndex('setoran_nomor_idx').on(table.nomorSetoran),
+    petugasIdx: index('setoran_petugas_idx').on(table.petugasId),
+    periodeIdx: index('setoran_periode_idx').on(table.periode),
+    statusIdx: index('setoran_status_idx').on(table.status),
+  })
+);
+
+export const setoranDetail = pgTable(
+  'setoran_detail',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    setoranId: uuid('setoran_id').notNull(),
+    pembayaranId: uuid('pembayaran_id').notNull(),
+    nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    setoranIdx: index('setoran_detail_setoran_idx').on(table.setoranId),
+    pembayaranIdx: uniqueIndex('setoran_detail_pembayaran_idx').on(table.pembayaranId),
+  })
+);
+
+export const bukuKas = pgTable(
+  'buku_kas',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    periode: varchar('periode', { length: 7 }).notNull().unique(),
+    saldoAwal: bigint('saldo_awal', { mode: 'bigint' }).notNull().default(0n),
+    totalPemasukan: bigint('total_pemasukan', { mode: 'bigint' }).notNull().default(0n),
+    totalPengeluaran: bigint('total_pengeluaran', { mode: 'bigint' }).notNull().default(0n),
+    saldoAkhir: bigint('saldo_akhir', { mode: 'bigint' }).notNull().default(0n),
+    status: bukuKasStatusEnum('status').notNull().default(BukuKasStatus.DRAFT),
+    ditutupOleh: uuid('ditutup_oleh'),
+    ditutupPada: timestamp('ditutup_pada', { withTimezone: true }),
+    dibukaOleh: uuid('dibuka_oleh'),
+    dibukaPada: timestamp('dibuka_pada', { withTimezone: true }),
+    catatan: text('catatan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    periodeIdx: uniqueIndex('buku_kas_periode_idx').on(table.periode),
+    statusIdx: index('buku_kas_status_idx').on(table.status),
+  })
+);
+
+export const kasTransaksi = pgTable(
+  'kas_transaksi',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    bukuKasId: uuid('buku_kas_id').notNull(),
+    jenis: varchar('jenis', { length: 20 }).notNull(),
+    nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
+    keterangan: text('keterangan').notNull(),
+    referensiId: uuid('referensi_id'),
+    referensiTipe: varchar('referensi_tipe', { length: 50 }),
+    dicatatOleh: uuid('dicatat_oleh').notNull(),
+    dicatatPada: timestamp('dicatat_pada', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    bukuKasIdx: index('kas_transaksi_buku_kas_idx').on(table.bukuKasId),
+    referensiIdx: index('kas_transaksi_referensi_idx').on(table.referensiId, table.referensiTipe),
+  })
+);
+
+export const keluhan = pgTable(
+  'keluhan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nomorTiket: varchar('nomor_tiket', { length: 30 }).notNull().unique(),
+    pelangganId: uuid('pelanggan_id').notNull(),
+    judul: varchar('judul', { length: 255 }).notNull(),
+    deskripsi: text('deskripsi').notNull(),
+    status: keluhanStatusEnum('status').notNull().default(KeluhanStatus.BARU),
+    ditanganiOleh: uuid('ditangani_oleh'),
+    ditanganiPada: timestamp('ditangani_pada', { withTimezone: true }),
+    selesaiPada: timestamp('selesai_pada', { withTimezone: true }),
+    catatanPenanganan: text('catatan_penanganan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    nomorIdx: uniqueIndex('keluhan_nomor_idx').on(table.nomorTiket),
+    pelangganIdx: index('keluhan_pelanggan_idx').on(table.pelangganId),
+    statusIdx: index('keluhan_status_idx').on(table.status),
+  })
+);
+
+export const pengangkutan = pgTable(
+  'pengangkutan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nomorJadwal: varchar('nomor_jadwal', { length: 30 }).notNull().unique(),
+    tanggal: timestamp('tanggal', { withTimezone: true }).notNull(),
+    rute: varchar('rute', { length: 255 }).notNull(),
+    petugasIds: uuid('petugas_ids').array().notNull(),
+    kendaraan: varchar('kendaraan', { length: 100 }),
+    status: pengangkutanStatusEnum('status').notNull().default(PengangkutanStatus.DRAFT),
+    catatan: text('catatan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    nomorIdx: uniqueIndex('pengangkutan_nomor_idx').on(table.nomorJadwal),
+    tanggalIdx: index('pengangkutan_tanggal_idx').on(table.tanggal),
+    statusIdx: index('pengangkutan_status_idx').on(table.status),
+  })
+);
+
+export const penyuluhan = pgTable(
+  'penyuluhan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nomorKegiatan: varchar('nomor_kegiatan', { length: 30 }).notNull().unique(),
+    judul: varchar('judul', { length: 255 }).notNull(),
+    deskripsi: text('deskripsi'),
+    tanggal: timestamp('tanggal', { withTimezone: true }).notNull(),
+    lokasi: varchar('lokasi', { length: 255 }),
+    narasumber: varchar('narasumber', { length: 255 }),
+    pesertaIds: uuid('peserta_ids').array(),
+    status: penyuluhanStatusEnum('status').notNull().default(PenyuluhanStatus.DRAFT),
+    catatan: text('catatan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    nomorIdx: uniqueIndex('penyuluhan_nomor_idx').on(table.nomorKegiatan),
+    tanggalIdx: index('penyuluhan_tanggal_idx').on(table.tanggal),
+    statusIdx: index('penyuluhan_status_idx').on(table.status),
+  })
+);
+
+export const pengumuman = pgTable(
+  'pengumuman',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    judul: varchar('judul', { length: 255 }).notNull(),
+    konten: text('konten').notNull(),
+    jenis: pengumumanJenisEnum('jenis').notNull().default(PengumumanJenis.UMUM),
+    prioritas: integer('prioritas').notNull().default(0),
+    dilihatOleh: uuid('dilihat_oleh').array(),
+    isPublished: boolean('is_published').notNull().default(false),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    expiredAt: timestamp('expired_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    jenisIdx: index('pengumuman_jenis_idx').on(table.jenis),
+    publishedIdx: index('pengumuman_published_idx').on(table.isPublished, table.publishedAt),
+  })
+);
+
+export const auditLog = pgTable(
+  'audit_log',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id'),
+    action: varchar('action', { length: 100 }).notNull(),
+    entity: varchar('entity', { length: 50 }).notNull(),
+    entityId: uuid('entity_id'),
+    oldData: text('old_data'),
+    newData: text('new_data'),
+    ipAddress: varchar('ip_address', { length: 45 }),
+    userAgent: text('user_agent'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    userIdx: index('audit_log_user_idx').on(table.userId),
+    entityIdx: index('audit_log_entity_idx').on(table.entity, table.entityId),
+    actionIdx: index('audit_log_action_idx').on(table.action),
+    createdAtIdx: index('audit_log_created_at_idx').on(table.createdAt),
+  })
+);
+
+export const nomorUrut = pgTable(
+  'nomor_urut',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    prefix: varchar('prefix', { length: 10 }).notNull(),
+    periode: varchar('periode', { length: 7 }).notNull(),
+    lastNumber: integer('last_number').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    prefixPeriodeIdx: uniqueIndex('nomor_urut_prefix_periode_idx').on(table.prefix, table.periode),
+  })
+);
+
+export const outboxNotifikasi = pgTable(
+  'outbox_notifikasi',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    channel: varchar('channel', { length: 20 }).notNull(),
+    recipient: varchar('recipient', { length: 255 }).notNull(),
+    subject: varchar('subject', { length: 255 }),
+    body: text('body').notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    lastError: text('last_error'),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    statusIdx: index('outbox_notifikasi_status_idx').on(table.status),
+    createdAtIdx: index('outbox_notifikasi_created_at_idx').on(table.createdAt),
+  })
+);
+
+export const settings = pgTable('settings', {
+  key: varchar('key', { length: 100 }).primaryKey(),
+  value: text('value').notNull(),
+  description: text('description'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const usersRelations = relations(users, ({ one, many: _many }) => ({
+  wilayah: one(wilayah, { fields: [users.wilayahId], references: [wilayah.id] }),
+  verifiedPelanggan: _many(pelanggan, { relationName: 'verifiedBy' }),
+  approvedTarif: _many(tarif, { relationName: 'approvedBy' }),
+  cancelledTagihan: _many(tagihan, { relationName: 'cancelledBy' }),
+  cancelledPembayaran: _many(pembayaran, { relationName: 'cancelledBy' }),
+  recordedPembayaran: _many(pembayaran, { relationName: 'recordedBy' }),
+  tunggakanAssigned: _many(tunggakan, { relationName: 'assignedTo' }),
+  setoranVerified: _many(setoran, { relationName: 'verifiedBy' }),
+  kasClosed: _many(bukuKas, { relationName: 'closedBy' }),
+  kasOpened: _many(bukuKas, { relationName: 'openedBy' }),
+  keluhanHandled: _many(keluhan, { relationName: 'handledBy' }),
+  auditLogs: _many(auditLog),
+}));
+
+export const wilayahRelations = relations(wilayah, ({ one, many: _many }) => ({
+  parent: one(wilayah, {
+    fields: [wilayah.parentId],
+    references: [wilayah.id],
+    relationName: 'children',
+  }),
+  children: _many(wilayah, { relationName: 'children' }),
+  users: _many(users),
+  pelanggan: _many(pelanggan),
+}));
+
+export const kategoriRelations = relations(kategori, ({ many: _many }) => ({
+  pelanggan: _many(pelanggan),
+  tarif: _many(tarif),
+}));
+
+export const pelangganRelations = relations(pelanggan, ({ one, many: _many }) => ({
+  wilayah: one(wilayah, { fields: [pelanggan.wilayahId], references: [wilayah.id] }),
+  kategori: one(kategori, { fields: [pelanggan.kategoriId], references: [kategori.id] }),
+  verifiedBy: one(users, {
+    fields: [pelanggan.verifiedBy],
+    references: [users.id],
+    relationName: 'verifiedBy',
+  }),
+  tagihan: _many(tagihan),
+  pembayaran: _many(pembayaran),
+  tunggakan: _many(tunggakan),
+  keluhan: _many(keluhan),
+}));
+
+export const tarifRelations = relations(tarif, ({ one, many: _many }) => ({
+  kategori: one(kategori, { fields: [tarif.kategoriId], references: [kategori.id] }),
+  approvedBy: one(users, {
+    fields: [tarif.approvedBy],
+    references: [users.id],
+    relationName: 'approvedBy',
+  }),
+  tagihan: _many(tagihan),
+}));
+
+export const tagihanRelations = relations(tagihan, ({ one, many: _many }) => ({
+  pelanggan: one(pelanggan, { fields: [tagihan.pelangganId], references: [pelanggan.id] }),
+  tarif: one(tarif, { fields: [tagihan.tarifId], references: [tarif.id] }),
+  cancelledBy: one(users, {
+    fields: [tagihan.dibatalkanOleh],
+    references: [users.id],
+    relationName: 'cancelledBy',
+  }),
+  pembayaran: _many(pembayaran),
+}));
+
+export const pembayaranRelations = relations(pembayaran, ({ one, many: _many }) => ({
+  tagihan: one(tagihan, { fields: [pembayaran.tagihanId], references: [tagihan.id] }),
+  pelanggan: one(pelanggan, { fields: [pembayaran.pelangganId], references: [pelanggan.id] }),
+  recordedBy: one(users, {
+    fields: [pembayaran.dicatatOleh],
+    references: [users.id],
+    relationName: 'recordedBy',
+  }),
+  cancelledBy: one(users, {
+    fields: [pembayaran.dibatalkanOleh],
+    references: [users.id],
+    relationName: 'cancelledBy',
+  }),
+  originalPayment: one(pembayaran, {
+    fields: [pembayaran.pembayaranAsliId],
+    references: [pembayaran.id],
+    relationName: 'reversal',
+  }),
+  reversal: one(pembayaran, {
+    fields: [pembayaran.pembayaranAsliId],
+    references: [pembayaran.id],
+    relationName: 'reversal',
+  }),
+  setoranDetail: _many(setoranDetail),
+}));
+
+export const tunggakanRelations = relations(tunggakan, ({ one, many: _many }) => ({
+  pelanggan: one(pelanggan, { fields: [tunggakan.pelangganId], references: [pelanggan.id] }),
+  assignedTo: one(users, {
+    fields: [tunggakan.ditagihOleh],
+    references: [users.id],
+    relationName: 'assignedTo',
+  }),
+}));
+
+export const setoranRelations = relations(setoran, ({ one, many: _many }) => ({
+  petugas: one(users, { fields: [setoran.petugasId], references: [users.id] }),
+  verifiedBy: one(users, {
+    fields: [setoran.diverifikasiOleh],
+    references: [users.id],
+    relationName: 'verifiedBy',
+  }),
+  details: _many(setoranDetail),
+}));
+
+export const setoranDetailRelations = relations(setoranDetail, ({ one }) => ({
+  setoran: one(setoran, { fields: [setoranDetail.setoranId], references: [setoran.id] }),
+  pembayaran: one(pembayaran, {
+    fields: [setoranDetail.pembayaranId],
+    references: [pembayaran.id],
+  }),
+}));
+
+export const bukuKasRelations = relations(bukuKas, ({ one, many: _many }) => ({
+  closedBy: one(users, {
+    fields: [bukuKas.ditutupOleh],
+    references: [users.id],
+    relationName: 'closedBy',
+  }),
+  openedBy: one(users, {
+    fields: [bukuKas.dibukaOleh],
+    references: [users.id],
+    relationName: 'openedBy',
+  }),
+  transaksi: _many(kasTransaksi),
+}));
+
+export const kasTransaksiRelations = relations(kasTransaksi, ({ one }) => ({
+  bukuKas: one(bukuKas, { fields: [kasTransaksi.bukuKasId], references: [bukuKas.id] }),
+}));
+
+export const keluhanRelations = relations(keluhan, ({ one }) => ({
+  pelanggan: one(pelanggan, { fields: [keluhan.pelangganId], references: [pelanggan.id] }),
+  handledBy: one(users, {
+    fields: [keluhan.ditanganiOleh],
+    references: [users.id],
+    relationName: 'handledBy',
+  }),
+}));
+
+export const pengangkutanRelations = relations(pengangkutan, ({ many: _many }) => ({
+  petugas: _many(users, { relationName: 'pengangkutanPetugas' }),
+}));
+
+export const penyuluhanRelations = relations(penyuluhan, ({ many: _many }) => ({
+  peserta: _many(users, { relationName: 'penyuluhanPeserta' }),
+}));

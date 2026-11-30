@@ -1,0 +1,21 @@
+{
+  "name": "E-RESIK-TELUK",
+  "short_name": "E-RESIK",
+  "description": "Sistem Manajemen Retribusi Sampah Kelurahan Teluk",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "lang": "id",
+  "dir": "ltr"
+}
