@@ -40,7 +40,6 @@ function requireDisposableLocalDatabase(): string {
   process.env.DATABASE_URL = connectionString;
   process.env.DATABASE_URL_UNPOOLED = connectionString;
   process.env.DB_DRIVER = 'pg';
-  process.env.NODE_ENV = 'test';
 
   return connectionString;
 }
