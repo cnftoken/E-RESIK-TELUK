@@ -16,7 +16,7 @@ import {
   tagihan,
 } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { PembayaranMetode, PelangganStatus, TagihanStatus } from '@/lib/domain';
+import { PembayaranMetode, PelangganStatus, StatusPembayaran, TagihanStatus } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
 const createPembayaranSchema = z.object({
@@ -328,6 +328,7 @@ export async function cancelPembayaran(id: string, formData: FormData) {
         .set({
           dibatalkanPada: new Date(),
           dibatalkanOleh: session.user.id,
+          status: StatusPembayaran.DIBATALKAN,
           alasanPembatalan: alasan.trim(),
           updatedAt: new Date(),
         })
