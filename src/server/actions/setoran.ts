@@ -1,6 +1,6 @@
 'use server';
 
-import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -9,6 +9,7 @@ import { setoran, setoranDetail, pembayaran, nomorUrut, users, pelanggan } from 
 import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode, Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
+import { fromZonedTime } from 'date-fns-tz';
 import { withAudit } from '@/server/services/audit';
 import { hasValidDiscrepancyReason, reconcileSetoran } from '@/server/services/setoran-reconciliation';
 
@@ -51,6 +52,9 @@ export async function createSetoran(formData: FormData) {
   const { periode, pembayaranIds, catatan, totalDisetor: totalDisetorInput, alasanSelisih } = parsed.data;
   const recordedAt = new Date();
   const totalDisetor = BigInt(totalDisetorInput);
+  const todayWIB = formatWIB(recordedAt, 'yyyy-MM-dd');
+  const dayStart = fromZonedTime(`${todayWIB}T00:00:00`, 'Asia/Jakarta');
+  const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
   const nomorPeriode = formatWIB(recordedAt, 'yyyy-MM');
   const nomorBulan = formatWIB(recordedAt, 'yyyyMM');
 
@@ -67,7 +71,9 @@ export async function createSetoran(formData: FormData) {
             inArray(pembayaran.id, pembayaranIds),
             eq(pembayaran.dicatatOleh, session.user.id),
             eq(pembayaran.metode, PembayaranMetode.TUNAI),
-            isNull(pembayaran.dibatalkanPada)
+            isNull(pembayaran.dibatalkanPada),
+            gte(pembayaran.dicatatPada, dayStart),
+            lt(pembayaran.dicatatPada, nextDayStart)
           )
         )
         .for('update');
