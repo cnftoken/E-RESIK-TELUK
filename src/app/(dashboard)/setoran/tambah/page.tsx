@@ -30,7 +30,7 @@ export default async function SetoranTambahPage(
     redirect('/dashboard');
   }
 
-  const { pelanggan: pelangganIdParam, periode: periodeParam } = await searchParams;
+  const { pelanggan: pelangganIdParam } = await searchParams;
 
   const allPelanggan = await db
     .select({ id: pelanggan.id, nama: pelanggan.nama, nomorPelanggan: pelanggan.nomorPelanggan })
@@ -47,7 +47,7 @@ export default async function SetoranTambahPage(
   }
 
   let openPayments: OpenPayment[] = [];
-  const selectedPeriode = periodeParam || getCurrentPeriod();
+  const selectedPeriode = getCurrentPeriod();
   const todayWIB = formatWIB(new Date(), 'yyyy-MM-dd');
   const dayStart = fromZonedTime(`${todayWIB}T00:00:00`, 'Asia/Jakarta');
   const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
@@ -158,9 +158,7 @@ export default async function SetoranTambahPage(
                   type="month"
                   value={selectedPeriode}
                   required
-                  onChange={(e) => {
-                    window.location.href = `/setoran/tambah?periode=${e.target.value}${pelangganIdParam ? `&pelanggan=${pelangganIdParam}` : ''}`;
-                  }}
+                  readOnly
                 />
               </div>
               <div>
@@ -274,7 +272,7 @@ export default async function SetoranTambahPage(
               name="pelangganFilter"
               value={pelangganIdParam || ''}
               onValueChange={(value) => {
-                window.location.href = `/setoran/tambah${value ? `?pelanggan=${value}` : ''}${periodeParam ? `&periode=${periodeParam}` : ''}`;
+                window.location.href = `/setoran/tambah${value ? `?pelanggan=${value}` : ''}`;
               }}
             >
               <SelectTrigger>
