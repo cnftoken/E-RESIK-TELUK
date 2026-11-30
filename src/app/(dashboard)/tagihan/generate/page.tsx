@@ -19,6 +19,8 @@ import { db } from '@/db';
 import { tarif, wilayah, kategori } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
+import { formatWIB } from '@/lib/wib';
+import { TarifStatus } from '@/lib/domain';
 
 export default async function TagihanGeneratePage() {
   const session = await getServerSession();
@@ -51,10 +53,10 @@ export default async function TagihanGeneratePage() {
     })
     .from(tarif)
     .leftJoin(kategori, eq(tarif.kategoriId, kategori.id))
-    .where(eq(tarif.status, 'DISETUJUI'))
+    .where(eq(tarif.status, TarifStatus.DISETUJUI))
     .orderBy(tarif.nama);
 
-  const currentPeriode = format(new Date(), 'yyyy-MM');
+  const currentPeriode = formatWIB(new Date(), 'yyyy-MM');
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -109,7 +111,7 @@ export default async function TagihanGeneratePage() {
                   name="jatuhTempo"
                   type="date"
                   required
-                  min={format(new Date(), 'yyyy-MM-dd')}
+                  min={formatWIB(new Date(), 'yyyy-MM-dd')}
                 />
               </div>
 
@@ -120,7 +122,6 @@ export default async function TagihanGeneratePage() {
                     <SelectValue placeholder="Semua Wilayah" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Semua Wilayah</SelectItem>
                     {allWilayah.map((w) => (
                       <SelectItem key={w.id} value={w.id}>
                         {w.nama} ({w.kode})
@@ -137,7 +138,6 @@ export default async function TagihanGeneratePage() {
                     <SelectValue placeholder="Semua Kategori" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Semua Kategori</SelectItem>
                     {allKategori.map((k) => (
                       <SelectItem key={k.id} value={k.id}>
                         {k.nama} ({k.kode})
