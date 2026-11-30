@@ -1,6 +1,15 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
-export default function HomePage() {
+import { getServerSession } from '@/lib/auth-server';
+
+export default async function HomePage() {
+  const session = await getServerSession();
+
+  if (session?.user) {
+    redirect('/dashboard');
+  }
+
   return (
     <main className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
