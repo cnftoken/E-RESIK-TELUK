@@ -22,7 +22,7 @@ import { formatRupiah } from '@/lib/rupiah';
 
 export default async function TagihanGeneratePage() {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
