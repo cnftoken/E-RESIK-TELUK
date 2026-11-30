@@ -19,7 +19,7 @@ const createBukuKasSchema = z.object({
 
 export async function createBukuKas(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -91,7 +91,7 @@ export async function createBukuKas(formData: FormData) {
 
 export async function closeBukuKas(id: string, _formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -179,7 +179,7 @@ export async function closeBukuKas(id: string, _formData: FormData) {
 
 export async function reopenBukuKas(id: string, _formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -224,7 +224,7 @@ export async function reopenBukuKas(id: string, _formData: FormData) {
 
 export async function addKasTransaksi(bukuKasId: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -293,7 +293,7 @@ export async function getBukuKasList(searchParams: {
   status?: string;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return { data: [], total: 0 };
   }
 
@@ -343,7 +343,7 @@ export async function getBukuKasList(searchParams: {
 
 export async function getBukuKasDetail(id: string) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin'].includes(session.user.role)) {
     return null;
   }
 
