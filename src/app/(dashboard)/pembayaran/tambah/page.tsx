@@ -8,19 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { db } from '@/db';
 import { pelanggan, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { PelangganSelector } from './pelanggan-selector';
 
 export default async function PembayaranTambahPage(
   searchParams: Promise<{ tagihan?: string; pelanggan?: string }>
@@ -45,8 +39,16 @@ export default async function PembayaranTambahPage(
 
   let selectedPelanggan = allPelanggan[0] || null;
   if (pelangganIdParam) {
-    const found = allPelanggan.find((p) => p.id === pelangganIdParam);
-    if (found) selectedPelanggan = found;
+    selectedPelanggan = allPelanggan.find((item) => item.id === pelangganIdParam) ?? null;
+  } else if (tagihanIdParam) {
+    const [invoice] = await db
+      .select({ pelangganId: tagihan.pelangganId })
+      .from(tagihan)
+      .where(eq(tagihan.id, tagihanIdParam))
+      .limit(1);
+    if (invoice) {
+      selectedPelanggan = allPelanggan.find((item) => item.id === invoice.pelangganId) ?? null;
+    }
   }
 
   let openTagihan: (typeof tagihan.$inferSelect)[] = [];
@@ -67,19 +69,6 @@ export default async function PembayaranTambahPage(
       .orderBy(tagihan.jatuhTempo);
 
     openTagihan = tagihanResult;
-  }
-
-  // If tagihanIdParam is provided, find that tagihan's pelanggan
-  if (tagihanIdParam && !pelangganIdParam) {
-    const t = await db
-      .select({ pelangganId: tagihan.pelangganId })
-      .from(tagihan)
-      .where(eq(tagihan.id, tagihanIdParam))
-      .limit(1);
-    if (t.length > 0) {
-      const found = allPelanggan.find((p) => p.id === t[0].pelangganId);
-      if (found) selectedPelanggan = found;
-    }
   }
 
   const totalSisa = openTagihan.reduce((sum, t) => sum + (t.nominal - t.dibayar), 0n);
@@ -114,25 +103,7 @@ export default async function PembayaranTambahPage(
 
               <div>
                 <Label htmlFor="pelangganId">Pelanggan *</Label>
-                <Select
-                  name="pelangganId"
-                  required
-                  defaultValue={selectedPelanggan?.id}
-                  onValueChange={(value) => {
-                    window.location.href = `/pembayaran/tambah?pelanggan=${value}`;
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Pilih pelanggan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {allPelanggan.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.nama} ({p.nomorPelanggan})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <PelangganSelector pelanggan={allPelanggan} selectedId={selectedPelanggan?.id} />
               </div>
 
               <div>
@@ -194,7 +165,7 @@ export default async function PembayaranTambahPage(
                   name="dicatatPada"
                   type="datetime-local"
                   required
-                  defaultValue={format(new Date(), "yyyy-MM-dd'T'HH:mm")}
+                  defaultValue={formatWIB(new Date(), "yyyy-MM-dd'T'HH:mm")}
                 />
               </div>
 
@@ -303,41 +274,3 @@ export default async function PembayaranTambahPage(
   );
 }
 
-export function TambahPageClient() {
-  if (typeof window !== 'undefined') {
-    const nominalInput = document.getElementById('nominal') as HTMLInputElement;
-    if (nominalInput) {
-      nominalInput.addEventListener('input', () => {
-        const nominal = BigInt(nominalInput.value || '0');
-        const rows = document.querySelectorAll('#alokasiTable tr');
-        let remaining = nominal;
-
-        rows.forEach((row) => {
-          const sisaCell = row.querySelector('[data-sisa]');
-          const akanCell = row.querySelector('[data-akan-dibayar]');
-          if (sisaCell && akanCell) {
-            const sisa = BigInt(sisaCell.getAttribute('data-sisa') || '0');
-            if (remaining <= 0n) {
-              akanCell.textContent = '—';
-              akanCell.setAttribute('data-akan-dibayar', '0');
-            } else {
-              const payAmount = sisa < remaining ? sisa : remaining;
-              akanCell.textContent = formatRupiahClient(payAmount);
-              akanCell.setAttribute('data-akan-dibayar', payAmount.toString());
-              remaining -= payAmount;
-            }
-          }
-        });
-      });
-    }
-  }
-  return null;
-}
-
-function formatRupiahClient(amount: bigint): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-  }).format(Number(amount));
-}
