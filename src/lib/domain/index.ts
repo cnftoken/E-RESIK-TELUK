@@ -20,7 +20,8 @@ export enum TarifStatus {
 }
 
 export enum TagihanStatus {
-  BELUM_BAYAR = 'belum_bayar',
+  DRAFT = 'draft',
+  TERBIT = 'terbit',
   SEBAGIAN = 'sebagian',
   LUNAS = 'lunas',
   DIBATALKAN = 'dibatalkan',
