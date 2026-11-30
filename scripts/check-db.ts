@@ -37,6 +37,7 @@ const expectedMigrations = [
   '0003_prd_constraints_and_indexes.sql',
   '0004_normalized_payment_ledger.sql',
   '0005_payment_status_and_methods.sql',
+  '0006_payment_integrity_guards.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -280,6 +281,47 @@ async function verifyCreditLedgerAppendOnly(pool: Pool): Promise<void> {
   }
 }
 
+async function verifyPaymentImmutability(pool: Pool): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const invoice = await client.query<{ id: string }>(
+      "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-PAYMENT-INVOICE', gen_random_uuid(), gen_random_uuid(), '2099-02', 100, 100, now()) RETURNING id"
+    );
+    const payment = await client.query<{ id: string }>(
+      "INSERT INTO public.pembayaran (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh) VALUES ('CHECK-PAYMENT-IMMUTABLE', $1, gen_random_uuid(), 100, 'CHECK-PAYMENT-IMMUTABLE-KEY', gen_random_uuid()) RETURNING id",
+      [invoice.rows[0].id]
+    );
+    await client.query(
+      "INSERT INTO public.pembayaran_alokasi (pembayaran_id, tagihan_id, nominal) VALUES ($1, $2, 100)",
+      [payment.rows[0].id, invoice.rows[0].id]
+    );
+
+    for (const operation of ['payment', 'allocation'] as const) {
+      let actualCode: string | undefined;
+      try {
+        if (operation === 'payment') {
+          await client.query('UPDATE public.pembayaran SET nominal = 90 WHERE id = $1', [payment.rows[0].id]);
+        } else {
+          await client.query('UPDATE public.pembayaran_alokasi SET nominal = 90 WHERE pembayaran_id = $1', [payment.rows[0].id]);
+        }
+      } catch (error) {
+        actualCode = getPostgresErrorCode(error);
+      }
+      if (actualCode !== 'P0001') {
+        throw new Error(`Payment ${operation} must reject mutation; received ${actualCode ?? 'no error'}`);
+      }
+    }
+    await client.query('ROLLBACK');
+    console.log('✓ Payment financial fields and allocations are immutable');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function verifyMigration(connectionString: string): Promise<void> {
   const pool = new Pool({ connectionString, max: 1 });
   try {
@@ -357,17 +399,21 @@ async function verifyMigration(connectionString: string): Promise<void> {
       throw new Error('Ekstensi pg_trgm tidak terpasang.');
     }
 
-    const triggerResult = await pool.query(
-      `SELECT 1 FROM information_schema.triggers
+    const triggerResult = await pool.query<{ trigger_name: string }>(
+      `SELECT trigger_name FROM information_schema.triggers
        WHERE event_object_schema = 'public'
-         AND event_object_table = 'audit_log'
-         AND trigger_name = 'audit_log_append_only'`
+         AND trigger_name = ANY($1::text[])`,
+      [['audit_log_append_only', 'kredit_ledger_append_only', 'pembayaran_financial_immutable', 'pembayaran_alokasi_append_only', 'pembayaran_distribution_check', 'pembayaran_alokasi_distribution_check', 'kredit_ledger_distribution_check']]
     );
-    if (triggerResult.rowCount !== 1) {
-      throw new Error('Trigger audit_log_append_only tidak ditemukan.');
+    const actualTriggers = new Set(triggerResult.rows.map((row) => row.trigger_name));
+    const requiredTriggers = ['audit_log_append_only', 'kredit_ledger_append_only', 'pembayaran_financial_immutable', 'pembayaran_alokasi_append_only', 'pembayaran_distribution_check', 'pembayaran_alokasi_distribution_check', 'kredit_ledger_distribution_check'];
+    const missingTriggers = requiredTriggers.filter((name) => !actualTriggers.has(name));
+    if (missingTriggers.length > 0) {
+      throw new Error(`Trigger database tidak lengkap: ${missingTriggers.join(', ')}`);
     }
 
     await verifyConstraintBehavior(pool);
+    await verifyPaymentImmutability(pool);
 
     console.log(`✓ ${actualTables.length} tabel ditemukan`);
     console.log(`✓ ${applied.length} migrasi tercatat`);
