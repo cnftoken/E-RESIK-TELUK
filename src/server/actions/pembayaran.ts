@@ -101,6 +101,13 @@ export async function createPembayaran(formData: FormData) {
   if (['transfer', 'ewallet'].includes(metode) && !referensi) {
     return { error: 'Referensi wajib diisi untuk pembayaran transfer dan e-wallet.' };
   }
+  if (
+    metode === PembayaranMetode.TUNAI &&
+    session.user.role === 'petugas' &&
+    tanggalWib(new Date(`${dicatatPada}:00+07:00`)) !== tanggalWib(new Date())
+  ) {
+    return { error: 'Pembayaran tunai petugas harus dicatat pada tanggal WIB hari ini agar masuk ke setoran harian.' };
+  }
 
   let pembayaranId: string;
   let nomorKuitansi: string;
