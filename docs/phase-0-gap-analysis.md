@@ -123,8 +123,6 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 
 ### F0-05: kontrak Vercel (parsial)
 
-- [x] Tambahkan runbook setup Neon, deployment Vercel, pemulihan data, dan rotasi kunci. Runbook rotasi kunci menetapkan larangan mengganti kunci sampai dukungan multi-versi tersedia.
-
 - [x] Tambahkan region `sin1` pada `vercel.json`.
 - [x] Gunakan `pnpm install --frozen-lockfile`.
 - [x] Perketat `check-vercel` agar memvalidasi framework, region, install command, urutan migrasi/build, security headers, cron path, schedule, CRON_SECRET, dan maxDuration.
