@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import { setoran, setoranDetail, pembayaran, pelanggan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
+import { Permission, UserRole, hasPermission } from '@/lib/domain';
 
 export const runtime = 'nodejs';
 
@@ -18,7 +19,10 @@ function rupiah(value: bigint | null): string {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (
+    !session?.user ||
+    !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)
+  ) {
     return NextResponse.json({ error: 'Tidak berhak mengakses' }, { status: 403 });
   }
 
@@ -51,7 +55,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!record) {
     return NextResponse.json({ error: 'Setoran tidak ditemukan' }, { status: 404 });
   }
-  if (session.user.role === 'PETUGAS' && record.petugasId !== session.user.id) {
+  if (session.user.role === UserRole.PETUGAS && record.petugasId !== session.user.id) {
     return NextResponse.json({ error: 'Tidak berhak mengakses setoran ini' }, { status: 403 });
   }
 
