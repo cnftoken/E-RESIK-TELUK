@@ -51,7 +51,7 @@ export default async function SetoranPage(
   if (periode) {
     conditions.push(eq(setoran.periode, periode));
   }
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === UserRole.PETUGAS) {
     conditions.push(eq(setoran.petugasId, session.user.id));
   }
 
