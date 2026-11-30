@@ -153,9 +153,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
             {s.totalDisetor !== null && s.totalDisetor !== s.totalNominal && (
               <div className="flex justify-between font-semibold text-destructive">
                 <span>Selisih (disetor - tercatat)</span>
-                <span className="font-mono">
-                  {formatRupiah(s.totalDisetor - s.totalNominal)}
-                </span>
+                <span className="font-mono">{formatRupiah(s.totalDisetor - s.totalNominal)}</span>
               </div>
             )}
             {s.alasanSelisih && (
