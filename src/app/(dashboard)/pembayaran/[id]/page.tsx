@@ -233,6 +233,10 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
         </Card>
       </div>
 
+      {requiresReconciliation && p.status === 'aktif' && (
+        <Card className="border-amber-200 bg-amber-50"><CardContent className="pt-6 text-sm text-amber-900">Pembayaran historis belum memiliki rincian alokasi yang dapat diverifikasi. Rekonsiliasi manual diperlukan sebelum pembatalan.</CardContent></Card>
+      )}
+
       {p.status === 'aktif' && !requiresReconciliation && (
         <Card className="border-yellow-200 bg-yellow-50">
           <CardHeader>
