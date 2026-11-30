@@ -16,9 +16,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { db } from '@/db';
-import { pelanggan, pembayaran, nomorUrut, setoranDetail } from '@/db/schema';
+import { pelanggan, pembayaran, nomorUrut, setoranDetail, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { PelangganStatus } from '@/lib/domain';
+import { TagihanStatus, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 
@@ -38,7 +38,15 @@ export default async function SetoranTambahPage(
     .where(eq(pelanggan.status, PelangganStatus.AKTIF))
     .orderBy(pelanggan.nama);
 
-  let openPayments: (typeof pembayaran.$inferSelect)[] = [];
+  interface OpenPayment {
+    id: string;
+    nomorPembayaran: string;
+    nominal: bigint;
+    metode: string;
+    dicatatPada: Date;
+  }
+
+  let openPayments: OpenPayment[] = [];
   const selectedPeriode = periodeParam || format(new Date(), 'yyyy-MM');
 
   if (pelangganIdParam) {
@@ -50,12 +58,21 @@ export default async function SetoranTambahPage(
 
     if (pelangganResult.length > 0) {
       const paymentResult = await db
-        .select()
+        .select({
+          id: pembayaran.id,
+          nomorPembayaran: pembayaran.nomorPembayaran,
+          nominal: pembayaran.nominal,
+          metode: pembayaran.metode,
+          dicatatPada: pembayaran.dicatatPada,
+          tagihanStatus: tagihan.status,
+        })
         .from(pembayaran)
+        .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
         .where(
           and(
             eq(pembayaran.pelangganId, pelangganIdParam),
-            isNull(pembayaran.dibatalkanPada)
+            isNull(pembayaran.dibatalkanPada),
+            eq(tagihan.status, TagihanStatus.LUNAS)
           )
         )
         .orderBy(pembayaran.dicatatPada);
@@ -67,17 +84,24 @@ export default async function SetoranTambahPage(
         })
         .from(pembayaran)
         .leftJoin(setoranDetail, eq(pembayaran.id, setoranDetail.pembayaranId))
-        .where(
-          and(
-            eq(pembayaran.pelangganId, pelangganIdParam),
-            eq(pembayaran.status, PembayaranStatus.LUNAS)
-          )
-        );
+        .where(eq(pembayaran.pelangganId, pelangganIdParam));
 
-      openPayments = paymentWithSetoran
-        .filter((p) => !p.setoranDetailId)
-        .map((p) => paymentResult.find((orig) => orig.id === p.pembayaranId)!)
-        .filter(Boolean);
+      const lunasPaymentIds = paymentResult
+        .filter((p) => p.tagihanStatus === TagihanStatus.LUNAS)
+        .map((p) => p.id);
+      const setoranDetailIds = new Set(
+        paymentWithSetoran.filter((p) => p.setoranDetailId).map((p) => p.pembayaranId)
+      );
+
+      openPayments = paymentResult
+        .filter((p) => lunasPaymentIds.includes(p.id) && !setoranDetailIds.has(p.id))
+        .map((p) => ({
+          id: p.id,
+          nomorPembayaran: p.nomorPembayaran,
+          nominal: p.nominal,
+          metode: p.metode,
+          dicatatPada: p.dicatatPada,
+        }));
     }
   }
 

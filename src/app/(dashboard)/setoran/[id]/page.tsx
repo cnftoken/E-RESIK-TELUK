@@ -92,7 +92,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
             {s.nomorSetoran}
           </h1>
           <p className="text-muted-foreground">
-            Periode: {s.periode} • Dicatat: {formatWIB(s.disetorPada)}
+            Periode: {s.periode} • Disetor: {formatWIB(s.disetorPada)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -137,8 +137,8 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Dicatat Pada</span>
-              <span>{formatWIB(s.dicatatPada)}</span>
+              <span className="text-muted-foreground">Disetor Pada</span>
+              <span>{formatWIB(s.disetorPada)}</span>
             </div>
             {s.diverifikasiPada && (
               <>
@@ -183,7 +183,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
                   <div className="text-right">
                     <p className="font-mono font-medium">{formatRupiah(detail.nominal)}</p>
                     <p className="text-xs capitalize text-muted-foreground">
-                      {detail.pembayaranMetode.toLowerCase()}
+                      {detail.pembayaranMetode?.toLowerCase() || '-'}
                     </p>
                   </div>
                 </div>

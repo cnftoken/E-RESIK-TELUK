@@ -7,9 +7,9 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { setoran, setoranDetail, pembayaran, nomorUrut, users } from '@/db/schema';
+import { setoran, setoranDetail, pembayaran, nomorUrut, users, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { SetoranStatus } from '@/lib/domain';
+import { SetoranStatus, TagihanStatus } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
 const createSetoranSchema = z.object({
@@ -47,17 +47,18 @@ export async function createSetoran(formData: FormData) {
       .select({
         id: pembayaran.id,
         nominal: pembayaran.nominal,
-        status: pembayaran.status,
+        tagihanStatus: tagihan.status,
         setoranDetail: {
           id: setoranDetail.id,
         },
       })
       .from(pembayaran)
       .leftJoin(setoranDetail, eq(pembayaran.id, setoranDetail.pembayaranId))
+      .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
       .where(
         and(
           sql`${pembayaran.id} IN (${validatedIds.map((_, i) => `$${i + 1}`).join(',')})`,
-          eq(pembayaran.status, 'lunas')
+          eq(tagihan.status, TagihanStatus.LUNAS)
         )
       );
 
@@ -66,7 +67,7 @@ export async function createSetoran(formData: FormData) {
     }
 
     for (const p of pembayaranResult) {
-      if (p.setoranDetail.id) {
+      if (p.setoranDetail?.id) {
         return { error: 'Beberapa pembayaran sudah disetor' };
       }
     }

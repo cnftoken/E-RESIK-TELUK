@@ -65,20 +65,18 @@ export default async function SetoranPage(
         periode: setoran.periode,
         totalNominal: setoran.totalNominal,
         status: setoran.status,
-        dicatatPada: setoran.dicatatPada,
+        disetorPada: setoran.disetorPada,
         diverifikasiPada: setoran.diverifikasiPada,
         petugasNama: users.name,
       })
       .from(setoran)
       .leftJoin(users, eq(setoran.petugasId, users.id))
       .where(whereClause)
-      .orderBy(desc(setoran.dicatatPada))
+      .orderBy(desc(setoran.disetorPada))
       .limit(PAGE_SIZE)
       .offset(offset),
     db.select({ count: count() }).from(setoran).where(whereClause),
   ]);
-
-  const totalPages = Math.ceil((totalResult[0]?.count ?? 0) / PAGE_SIZE);
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
@@ -181,37 +179,38 @@ export default async function SetoranPage(
           <DataTable
             columns={[
               {
-                accessorKey: 'nomorSetoran',
+                key: 'nomorSetoran',
                 header: 'Nomor Setoran',
-                cell: ({ row }) => (
+                render: (row) => (
                   <Link
-                    href={`/setoran/${row.original.id}`}
+                    href={`/setoran/${row.id}`}
                     className="font-mono text-primary hover:underline"
                   >
-                    {row.getValue('nomorSetoran')}
+                    {row.nomorSetoran}
                   </Link>
                 ),
               },
               {
-                accessorKey: 'periode',
+                key: 'periode',
                 header: 'Periode',
               },
               {
-                accessorKey: 'petugasNama',
+                key: 'petugasNama',
                 header: 'Petugas',
               },
               {
-                accessorKey: 'totalNominal',
+                key: 'totalNominal',
                 header: 'Total Nominal',
-                cell: ({ getValue }) => (
-                  <div className="text-right font-mono">{formatRupiah(getValue() as bigint)}</div>
+                render: (row) => (
+                  <div className="text-right font-mono">{formatRupiah(row.totalNominal)}</div>
                 ),
+                className: 'text-right',
               },
               {
-                accessorKey: 'status',
+                key: 'status',
                 header: 'Status',
-                cell: ({ getValue }) => {
-                  const status = getValue() as string;
+                render: (row) => {
+                  const status = row.status as string;
                   const colors: Record<string, string> = {
                     [SetoranStatus.MENUNGGU]: 'bg-yellow-100 text-yellow-800',
                     [SetoranStatus.DITERIMA]: 'bg-green-100 text-green-800',
@@ -227,20 +226,30 @@ export default async function SetoranPage(
                 },
               },
               {
-                accessorKey: 'dicatatPada',
-                header: 'Dicatat Pada',
-                cell: ({ getValue }) => formatWIB(getValue() as Date),
+                key: 'disetorPada',
+                header: 'Disetor Pada',
+                render: (row) => formatWIB(row.disetorPada),
               },
               {
-                accessorKey: 'diverifikasiPada',
+                key: 'diverifikasiPada',
                 header: 'Diverifikasi Pada',
-                cell: ({ getValue }) => (getValue() ? formatWIB(getValue() as Date) : '-'),
+                render: (row) => (row.diverifikasiPada ? formatWIB(row.diverifikasiPada) : '-'),
               },
             ]}
             data={setoranResult}
-            pageCount={totalPages}
-            currentPage={currentPage}
-            searchParams={{ search, status, periode }}
+            keyExtractor={(row) => row.id}
+            pagination={{
+              page: currentPage,
+              pageSize: PAGE_SIZE,
+              total: totalResult[0]?.count ?? 0,
+              onPageChange: (page) => {
+                const params = new URLSearchParams({ page: page.toString() });
+                if (search) params.set('search', search);
+                if (status) params.set('status', status);
+                if (periode) params.set('periode', periode);
+                window.location.href = `/setoran?${params.toString()}`;
+              },
+            }}
           />
         </CardContent>
       </Card>
