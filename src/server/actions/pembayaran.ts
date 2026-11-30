@@ -374,5 +374,5 @@ export async function cancelPembayaran(id: string, formData: FormData) {
   revalidatePath('/pembayaran');
   revalidatePath('/tagihan');
   revalidatePath('/dashboard');
-  redirect(`/pembayaran/${id}`);
+  return { success: true };
 }
