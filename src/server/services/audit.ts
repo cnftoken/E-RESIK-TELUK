@@ -12,7 +12,9 @@ export interface AuditData {
   userAgent?: string;
 }
 
-export async function withAudit(tx: any, data: AuditData): Promise<void> { // any: tx can be db or transaction (PgTransaction)
+type AuditExecutor = Pick<typeof db, 'insert'>;
+
+export async function withAudit(tx: AuditExecutor, data: AuditData): Promise<void> {
   await tx.insert(auditLog).values({
     userId: data.userId,
     action: data.aksi,
