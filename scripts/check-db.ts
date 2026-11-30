@@ -325,6 +325,37 @@ async function verifyPaymentImmutability(pool: Pool): Promise<void> {
   }
 }
 
+async function verifyPaymentDistribution(pool: Pool): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const invoice = await client.query<{ id: string }>(
+      "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-DISTRIBUTION-INVOICE', gen_random_uuid(), gen_random_uuid(), '2099-03', 0, 0, now()) RETURNING id"
+    );
+    const payment = await client.query<{ id: string }>(
+      "INSERT INTO public.pembayaran (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh) VALUES ('CHECK-DISTRIBUTION-PAYMENT', $1, gen_random_uuid(), 100, 'CHECK-DISTRIBUTION-KEY', gen_random_uuid()) RETURNING id",
+      [invoice.rows[0].id]
+    );
+    await client.query(
+      "INSERT INTO public.pembayaran_alokasi (pembayaran_id, tagihan_id, nominal) VALUES ($1, $2, 80)",
+      [payment.rows[0].id, invoice.rows[0].id]
+    );
+    let actualCode: string | undefined;
+    try {
+      await client.query('SET CONSTRAINTS ALL IMMEDIATE');
+    } catch (error) {
+      actualCode = getPostgresErrorCode(error);
+    }
+    await client.query('ROLLBACK');
+    if (actualCode !== '23514') {
+      throw new Error(`Unbalanced payment distribution must fail with 23514; received ${actualCode ?? 'no error'}`);
+    }
+    console.log('✓ Payment allocation and credit must equal the received amount');
+  } finally {
+    client.release();
+  }
+}
+
 async function verifyMigration(connectionString: string): Promise<void> {
   const pool = new Pool({ connectionString, max: 1 });
   try {
@@ -417,6 +448,7 @@ async function verifyMigration(connectionString: string): Promise<void> {
 
     await verifyConstraintBehavior(pool);
     await verifyPaymentImmutability(pool);
+    await verifyPaymentDistribution(pool);
 
     console.log(`✓ ${actualTables.length} tabel ditemukan`);
     console.log(`✓ ${applied.length} migrasi tercatat`);
