@@ -366,7 +366,7 @@ export async function getSetoranList(searchParams: {
   if (periode) {
     conditions.push(eq(setoran.periode, periode));
   }
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === UserRole.PETUGAS) {
     conditions.push(eq(setoran.petugasId, session.user.id));
   }
 
@@ -432,7 +432,7 @@ export async function getSetoranDetail(id: string) {
   }
 
   const setoranData = setoranResult[0];
-  if (session.user.role === 'PETUGAS' && setoranData.petugasId !== session.user.id) {
+  if (session.user.role === UserRole.PETUGAS && setoranData.petugasId !== session.user.id) {
     return null;
   }
 
