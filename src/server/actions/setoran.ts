@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { setoran, setoranDetail, pembayaran, nomorUrut, users, pelanggan } from '@/db/schema';
+import { setoran, setoranPembayaran, pembayaran, nomorUrut, users, pelanggan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode, Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
@@ -97,9 +97,9 @@ export async function createSetoran(formData: FormData) {
       }
 
       const assignedPayments = await tx
-        .select({ pembayaranId: setoranDetail.pembayaranId })
-        .from(setoranDetail)
-        .where(inArray(setoranDetail.pembayaranId, pembayaranIds));
+        .select({ pembayaranId: setoranPembayaran.pembayaranId })
+        .from(setoranPembayaran)
+        .where(inArray(setoranPembayaran.pembayaranId, pembayaranIds));
 
       if (assignedPayments.length > 0) {
         return { error: 'Sebagian pembayaran sudah dimasukkan ke setoran lain' };
@@ -145,7 +145,7 @@ export async function createSetoran(formData: FormData) {
         throw new Error('Setoran tidak berhasil disimpan');
       }
 
-      await tx.insert(setoranDetail).values(
+      await tx.insert(setoranPembayaran).values(
         paymentRows.map((payment) => ({
           setoranId: newSetoran.id,
           pembayaranId: payment.id,
@@ -201,15 +201,15 @@ export async function verifySetoran(id: string, _formData: FormData) {
 
       const linkedPayments = await tx
         .select({
-          detailNominal: setoranDetail.nominal,
+          detailNominal: setoranPembayaran.nominal,
           paymentNominal: pembayaran.nominal,
           metode: pembayaran.metode,
           dibatalkanPada: pembayaran.dibatalkanPada,
           dicatatOleh: pembayaran.dicatatOleh,
         })
-        .from(setoranDetail)
-        .innerJoin(pembayaran, eq(setoranDetail.pembayaranId, pembayaran.id))
-        .where(eq(setoranDetail.setoranId, id))
+        .from(setoranPembayaran)
+        .innerJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
+        .where(eq(setoranPembayaran.setoranId, id))
         .for('update');
 
       if (!areSetoranPaymentsConsistent(current.totalNominal, current.petugasId, linkedPayments)) {
@@ -438,9 +438,9 @@ export async function getSetoranDetail(id: string) {
 
   const detailResult = await db
     .select({
-      id: setoranDetail.id,
-      pembayaranId: setoranDetail.pembayaranId,
-      nominal: setoranDetail.nominal,
+      id: setoranPembayaran.id,
+      pembayaranId: setoranPembayaran.pembayaranId,
+      nominal: setoranPembayaran.nominal,
       pembayaranNomor: pembayaran.nomorPembayaran,
       pembayaranNominal: pembayaran.nominal,
       pembayaranMetode: pembayaran.metode,
@@ -448,10 +448,10 @@ export async function getSetoranDetail(id: string) {
       pelangganNama: pelanggan.nama,
       pelangganKode: pelanggan.nomorPelanggan,
     })
-    .from(setoranDetail)
-    .leftJoin(pembayaran, eq(setoranDetail.pembayaranId, pembayaran.id))
+    .from(setoranPembayaran)
+    .leftJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
     .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-    .where(eq(setoranDetail.setoranId, id))
+    .where(eq(setoranPembayaran.setoranId, id))
     .orderBy(pembayaran.dicatatPada);
 
   return { ...setoranData, details: detailResult };
