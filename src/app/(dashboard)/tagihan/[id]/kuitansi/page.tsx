@@ -1,11 +1,11 @@
-import { eq, and, desc, isNull } from 'drizzle-orm';
+import { eq, and, desc, isNull, or, sql } from 'drizzle-orm';
 import { ArrowLeft, Printer, Download } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { db } from '@/db';
-import { tagihan, pelanggan, tarif, wilayah, users, settings, pembayaran } from '@/db/schema';
+import { tagihan, pelanggan, tarif, wilayah, users, settings, pembayaran, pembayaranAlokasi } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { decryptNIK } from '@/lib/crypto';
 import { formatRupiah } from '@/lib/rupiah';
@@ -78,15 +78,16 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
     .select({
       id: pembayaran.id,
       nomorPembayaran: pembayaran.nomorPembayaran,
-      nominal: pembayaran.nominal,
+      nominal: sql<bigint>`COALESCE(${pembayaranAlokasi.nominal}, ${pembayaran.nominal})`,
       metode: pembayaran.metode,
       referensi: pembayaran.referensi,
       dicatatPada: pembayaran.dicatatPada,
       dicatatOlehNama: users.name,
     })
     .from(pembayaran)
+    .leftJoin(pembayaranAlokasi, eq(pembayaranAlokasi.pembayaranId, pembayaran.id))
     .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
-    .where(and(eq(pembayaran.tagihanId, id), isNull(pembayaran.dibatalkanPada)))
+    .where(and(or(eq(pembayaranAlokasi.tagihanId, id), eq(pembayaran.tagihanId, id)), isNull(pembayaran.dibatalkanPada)))
     .orderBy(desc(pembayaran.dicatatPada));
 
   let nikLast4 = '-';
