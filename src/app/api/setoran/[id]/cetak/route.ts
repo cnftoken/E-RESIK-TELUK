@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
 
 function rupiah(value: bigint | null): string {
   if (value === null) return 'Belum dicatat';
-  const grouped = value.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');
+  const grouped = value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return `Rp ${grouped}`;
 }
 
