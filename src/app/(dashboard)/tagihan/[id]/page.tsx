@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
 import { tagihan, pelanggan, tarif, wilayah, users, pembayaran, pembayaranAlokasi } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TagihanStatus } from '@/lib/domain';
+import { TagihanStatus, StatusPembayaran } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 
@@ -94,7 +94,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
     .from(pembayaran)
     .leftJoin(pembayaranAlokasi, eq(pembayaranAlokasi.pembayaranId, pembayaran.id))
     .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
-    .where(or(eq(pembayaranAlokasi.tagihanId, id), eq(pembayaran.tagihanId, id)))
+    .where(and(or(eq(pembayaranAlokasi.tagihanId, id), eq(pembayaran.tagihanId, id)), eq(pembayaran.status, StatusPembayaran.AKTIF)))
     .orderBy(desc(pembayaran.dicatatPada));
 
   return (
