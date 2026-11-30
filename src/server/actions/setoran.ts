@@ -10,6 +10,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode, SetoranStatus } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
+import { hasValidDiscrepancyReason, reconcileSetoran } from '@/server/services/setoran-reconciliation';
 
 const createSetoranSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
@@ -85,7 +86,7 @@ export async function createSetoran(formData: FormData) {
       }
 
       const totalNominal = paymentRows.reduce((sum, payment) => sum + payment.nominal, 0n);
-      if (totalDisetor !== totalNominal && !alasanSelisih?.trim()) {
+      if (!hasValidDiscrepancyReason(totalNominal, totalDisetor, alasanSelisih)) {
         return { error: 'Alasan selisih wajib diisi ketika uang disetor berbeda dari total tercatat' };
       }
 
@@ -180,12 +181,12 @@ export async function verifySetoran(id: string, _formData: FormData) {
         return { error: 'Jumlah uang fisik belum dicatat. Setoran lama perlu direkonsiliasi terlebih dahulu.' };
       }
 
-      const hasDifference = current.totalDisetor !== current.totalNominal;
-      if (hasDifference && !current.alasanSelisih?.trim()) {
+      const reconciliation = reconcileSetoran(current.totalNominal, current.totalDisetor);
+      if (!hasValidDiscrepancyReason(current.totalNominal, current.totalDisetor, current.alasanSelisih)) {
         return { error: 'Alasan selisih wajib diisi sebelum verifikasi' };
       }
 
-      const verifiedStatus = hasDifference ? SetoranStatus.SELISIH : SetoranStatus.DITERIMA;
+      const verifiedStatus = reconciliation.verifiedStatus;
       const verifiedAt = new Date();
 
       await tx
@@ -212,7 +213,7 @@ export async function verifySetoran(id: string, _formData: FormData) {
           status: verifiedStatus,
           totalNominal: current.totalNominal.toString(),
           totalDisetor: current.totalDisetor.toString(),
-          selisih: (current.totalDisetor - current.totalNominal).toString(),
+          selisih: reconciliation.selisih.toString(),
           alasanSelisih: current.alasanSelisih,
         },
       });
