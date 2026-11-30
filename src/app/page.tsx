@@ -63,7 +63,9 @@ export default async function HomePage() {
               <span className="block text-emerald-700">layanan lebih tertata.</span>
             </h1>
             <p className="mx-auto mt-7 max-w-xl text-base leading-8 text-slate-600 sm:text-lg lg:mx-0">
-              Urus kebutuhan layanan persampahan dari satu tempat. Periksa tagihan retribusi, pantau pembayaran, simpan kuitansi, dan sampaikan keluhan tanpa harus mencari informasi ke banyak tempat.
+              Urus kebutuhan layanan persampahan dari satu tempat. Periksa tagihan retribusi, pantau
+              pembayaran, simpan kuitansi, dan sampaikan keluhan tanpa harus mencari informasi ke
+              banyak tempat.
             </p>
 
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
@@ -138,16 +140,8 @@ export default async function HomePage() {
                     label="Pembayaran"
                     detail="Pantau status pembayaran"
                   />
-                  <PreviewTile
-                    icon={<UsersIcon />}
-                    label="Kuitansi"
-                    detail="Bukti pembayaran"
-                  />
-                  <PreviewTile
-                    icon={<ChartIcon />}
-                    label="Pengaduan"
-                    detail="Sampaikan keluhan"
-                  />
+                  <PreviewTile icon={<UsersIcon />} label="Kuitansi" detail="Bukti pembayaran" />
+                  <PreviewTile icon={<ChartIcon />} label="Pengaduan" detail="Sampaikan keluhan" />
                 </div>
 
                 <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4">
@@ -183,7 +177,8 @@ export default async function HomePage() {
               Semua lebih tertata.
             </h2>
             <p className="mt-4 text-base leading-7 text-slate-600">
-              Semua yang Anda perlukan untuk memantau kewajiban retribusi dan mengakses layanan persampahan Kelurahan Teluk.
+              Semua yang Anda perlukan untuk memantau kewajiban retribusi dan mengakses layanan
+              persampahan Kelurahan Teluk.
             </p>
           </div>
 
@@ -255,7 +250,9 @@ export default async function HomePage() {
           <p className="text-xs text-slate-500">
             © {new Date().getFullYear()} Kelurahan Teluk. Sistem Manajemen Retribusi Sampah.
           </p>
-          <p className="text-xs font-medium text-slate-400">Portal layanan persampahan untuk warga Kelurahan Teluk.</p>
+          <p className="text-xs font-medium text-slate-400">
+            Portal layanan persampahan untuk warga Kelurahan Teluk.
+          </p>
         </div>
       </footer>
     </main>
