@@ -28,7 +28,7 @@ export default async function PembayaranTambahPage(
   searchParams: Promise<{ tagihan?: string; pelanggan?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
