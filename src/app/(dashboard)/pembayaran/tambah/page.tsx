@@ -250,7 +250,7 @@ export default async function PembayaranTambahPage(
                             <td className="p-3 text-right font-mono">{formatRupiah(t.dibayar)}</td>
                             <td
                               className="p-3 text-right font-mono font-medium text-red-600"
-                              data-sisa={t.nominal - t.dibayar}
+                              data-sisa={(t.nominal - t.dibayar).toString()}
                             >
                               {formatRupiah(t.nominal - t.dibayar)}
                             </td>
