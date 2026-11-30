@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 
-import { auth } from '@/lib/auth';
-
 import type { NextRequest } from 'next/server';
 
 const publicPaths = [
@@ -43,37 +41,24 @@ function isProtectedPath(path: string): boolean {
   return protectedPaths.some((p) => path === p || path.startsWith(p + '/'));
 }
 
-interface SessionUser {
-  id: string;
-  email: string;
-  name: string;
-  role?: string;
-  [key: string]: unknown;
-}
-
-export async function middleware(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (isPublicPath(pathname)) {
+  if (isPublicPath(pathname) || !isProtectedPath(pathname)) {
     return NextResponse.next();
   }
 
-  if (isProtectedPath(pathname)) {
-    const session = await auth.api.getSession({
-      headers: request.headers,
-    });
+  // Edge middleware must not import Better Auth or Node.js modules.
+  // This cookie-presence check is only an early redirect; the actual
+  // session is verified in the server-side layouts and route handlers.
+  const hasSessionCookie =
+    request.cookies.has('better-auth.session_token') ||
+    request.cookies.has('__Secure-better-auth.session_token');
 
-    if (!session || !session.user) {
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-
-    const user = session.user as SessionUser;
-    const response = NextResponse.next();
-    response.headers.set('x-user-id', user.id);
-    response.headers.set('x-user-role', user.role ?? 'warga');
-    return response;
+  if (!hasSessionCookie) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('redirect', pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
   return NextResponse.next();
