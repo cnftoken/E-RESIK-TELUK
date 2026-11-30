@@ -333,6 +333,92 @@ export const pembayaran = pgTable(
   })
 );
 
+
+export const pembayaranAlokasi = pgTable(
+  'pembayaran_alokasi',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    pembayaranId: uuid('pembayaran_id').notNull().references(() => pembayaran.id, { onDelete: 'restrict' }),
+    tagihanId: uuid('tagihan_id').notNull().references(() => tagihan.id, { onDelete: 'restrict' }),
+    nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    paymentInvoiceIdx: uniqueIndex('pembayaran_alokasi_payment_invoice_unique').on(
+      table.pembayaranId,
+      table.tagihanId
+    ),
+    invoiceIdx: index('pembayaran_alokasi_tagihan_idx').on(table.tagihanId),
+    nominalPositiveCheck: check('pembayaran_alokasi_nominal_positive', sql`${table.nominal} > 0`),
+  })
+);
+
+export const kreditLedger = pgTable(
+  'kredit_ledger',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    pelangganId: uuid('pelanggan_id').notNull(),
+    pembayaranId: uuid('pembayaran_id').references(() => pembayaran.id, { onDelete: 'restrict' }),
+    tipe: varchar('tipe', { length: 32 }).notNull(),
+    mutasi: bigint('mutasi', { mode: 'bigint' }).notNull(),
+    idempotencyKey: varchar('idempotency_key', { length: 120 }).notNull().unique(),
+    catatan: text('catatan'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    customerCreatedIdx: index('kredit_ledger_pelanggan_created_idx').on(
+      table.pelangganId,
+      table.createdAt,
+      table.id
+    ),
+    paymentIdx: index('kredit_ledger_pembayaran_idx').on(table.pembayaranId),
+    nonzeroCheck: check('kredit_ledger_mutasi_nonzero', sql`${table.mutasi} <> 0`),
+    typeCheck: check(
+      'kredit_ledger_tipe_check',
+      sql`${table.tipe} IN ('penerimaan', 'pemakaian', 'pembatalan_penerimaan', 'penyesuaian')`
+    ),
+  })
+);
+
+export const setoranPembayaran = pgTable(
+  'setoran_pembayaran',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    setoranId: uuid('setoran_id').notNull().references(() => setoran.id, { onDelete: 'restrict' }),
+    pembayaranId: uuid('pembayaran_id').notNull().unique().references(() => pembayaran.id, { onDelete: 'restrict' }),
+    nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    setoranIdx: index('setoran_pembayaran_setoran_idx').on(table.setoranId),
+    nominalPositiveCheck: check('setoran_pembayaran_nominal_positive', sql`${table.nominal} > 0`),
+  })
+);
+
+export const pembayaranRekonsiliasi = pgTable(
+  'pembayaran_rekonsiliasi',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    pembayaranId: uuid('pembayaran_id').notNull().unique().references(() => pembayaran.id, { onDelete: 'restrict' }),
+    status: varchar('status', { length: 20 }).notNull().default('perlu_rekonsiliasi'),
+    alasan: text('alasan').notNull(),
+    direkonsiliasiOleh: uuid('direkonsiliasi_oleh'),
+    direkonsiliasiPada: timestamp('direkonsiliasi_pada', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    statusIdx: index('pembayaran_rekonsiliasi_status_idx').on(table.status),
+    completionCheck: check(
+      'pembayaran_rekonsiliasi_completion_check',
+      sql`(
+        (${table.status} = 'perlu_rekonsiliasi' AND ${table.direkonsiliasiOleh} IS NULL AND ${table.direkonsiliasiPada} IS NULL)
+        OR
+        (${table.status} = 'selesai' AND ${table.direkonsiliasiOleh} IS NOT NULL AND ${table.direkonsiliasiPada} IS NOT NULL)
+      )`
+    ),
+  })
+);
+
 export const tunggakan = pgTable(
   'tunggakan',
   {
