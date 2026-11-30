@@ -172,7 +172,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
                   {formatRupiah(sisaTagihan)}
                 </dd>
               </div>
-              {t.status === 'DIBATALKAN' && (
+              {t.status === 'dibatalkan' && (
                 <div className="rounded-lg border border-red-200 bg-red-50 p-4 md:col-span-2">
                   <dt className="text-sm text-red-800">Dibatalkan</dt>
                   <dd className="text-red-800">
@@ -230,7 +230,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             Riwayat Pembayaran
-            {(t.status === 'BELUM_BAYAR' || t.status === 'SEBAGIAN') && (
+            {(t.status === 'belum_bayar' || t.status === 'sebagian') && (
               <Link href={`/pembayaran/tambah?tagihan=${t.id}`} className="btn btn-sm btn-primary">
                 <RotateCcw className="mr-2 size-4" />
                 Catat Pembayaran
