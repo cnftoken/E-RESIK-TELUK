@@ -12,7 +12,7 @@ import { formatWIB } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
 
 const createSetoranSchema = z.object({
-  periode: z.string().regex(/^\\d{4}-\\d{2}$/),
+  periode: z.string().regex(/^\d{4}-\d{2}$/),
   pembayaranIds: z
     .array(z.string().uuid())
     .min(1)
