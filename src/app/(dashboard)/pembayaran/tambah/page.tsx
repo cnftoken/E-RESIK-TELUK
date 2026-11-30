@@ -286,7 +286,7 @@ export default async function PembayaranTambahPage(
                               className="p-3 text-right font-mono font-medium text-green-600"
                               data-akan-dibayar="0"
                             >
-                              Rp 0
+                              —
                             </td>
                             <td className="p-3 text-xs text-muted-foreground">
                               {formatWIB(new Date(t.jatuhTempo), 'dd MMM yyyy')}
@@ -325,7 +325,7 @@ export function TambahPageClient() {
           if (sisaCell && akanCell) {
             const sisa = BigInt(sisaCell.getAttribute('data-sisa') || '0');
             if (remaining <= 0n) {
-              akanCell.textContent = 'Rp 0';
+              akanCell.textContent = '—';
               akanCell.setAttribute('data-akan-dibayar', '0');
             } else {
               const payAmount = sisa < remaining ? sisa : remaining;
