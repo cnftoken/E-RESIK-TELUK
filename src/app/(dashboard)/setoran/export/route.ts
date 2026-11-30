@@ -8,7 +8,7 @@ import { SetoranStatus } from '@/lib/domain';
 
 function csvCell(value: string | number | bigint | null): string {
   let text = String(value ?? '');
-  if (/^[=+@\\-\\t\\r]/.test(text)) text = `'${text}`;
+  if (/^[-=+@]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 
@@ -105,9 +105,9 @@ export async function GET(request: NextRequest) {
     item.belumDirekonsiliasi,
     item.jumlahSelisih,
   ]);
-  const csv = [header, ...records].map((record) => record.map(csvCell).join(',')).join('\\r\\n');
+  const csv = [header, ...records].map((record) => record.map(csvCell).join(',')).join('\r\n');
 
-  return new NextResponse('\\uFEFF' + csv, {
+  return new NextResponse('\uFEFF' + csv, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
       'Content-Disposition': 'attachment; filename="rekap-setoran-per-petugas.csv"',
