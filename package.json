@@ -19,7 +19,7 @@
     "db:down": "docker compose down",
     "db:studio": "drizzle-kit studio",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "tsx scripts/migrate.ts",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/db/seed.ts",
     "check:env": "tsx scripts/check-env.ts",
@@ -28,7 +28,8 @@
     "check:consistency": "tsx scripts/check-consistency.ts",
     "check:bundle": "tsx scripts/check-bundle.ts",
     "check:readiness": "pnpm run check:env && pnpm run check:vercel && pnpm run check:db && pnpm run build && pnpm run check:bundle",
-    "ci:local": "pnpm run lint && pnpm run typecheck && pnpm run format:check && pnpm run test && pnpm run check:db"
+    "ci:local": "pnpm run lint && pnpm run typecheck && pnpm run format:check && pnpm run test && pnpm run check:db",
+    "db:migrate:drizzle": "drizzle-kit migrate"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
