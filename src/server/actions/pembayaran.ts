@@ -166,7 +166,8 @@ export async function createPembayaran(formData: FormData) {
 
       const paymentDate = new Date(`${dicatatPada}:00+07:00`);
       if (Number.isNaN(paymentDate.getTime())) throw new Error('Tanggal pembayaran tidak valid.');
-      const period = periodeWib(paymentDate).slice(0, 4);
+      const periodWib = periodeWib(paymentDate);
+      const period = periodWib.slice(0, 4);
       const sequenceRows = await tx
         .insert(nomorUrut)
         .values({ prefix: 'KW', periode: period, lastNumber: 1 })
@@ -252,7 +253,7 @@ export async function createPembayaran(formData: FormData) {
         if (!depositId) {
           const [depositSequence] = await tx
             .insert(nomorUrut)
-            .values({ prefix: 'STR', periode, lastNumber: 1 })
+            .values({ prefix: 'STR', periode: periodWib, lastNumber: 1 })
             .onConflictDoUpdate({
               target: [nomorUrut.prefix, nomorUrut.periode],
               set: { lastNumber: sql`${nomorUrut.lastNumber} + 1` },
@@ -265,7 +266,7 @@ export async function createPembayaran(formData: FormData) {
             .values({
               nomorSetoran,
               petugasId: session.user.id,
-              periode,
+              periode: periodWib,
               totalNominal: 0n,
               totalDisetor: null,
               status: SetoranStatus.MENUNGGU,
