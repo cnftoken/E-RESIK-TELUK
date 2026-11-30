@@ -1,4 +1,4 @@
-# PRD: Sistem Manajemen Retribusi Sampah Kelurahan Teluk
+# PRD: E-RESIK-TELUK
 
 Dokumen ini adalah sumber kebenaran utama (single source of truth) untuk pengembangan web app. Seluruh keputusan produk, aturan bisnis, arsitektur teknis, dan mekanisme operasional yang tertulis di sini menjadi acuan. Jika ada perbedaan antara kode dan dokumen ini, dokumen ini yang berlaku sampai ada revisi resmi.
 
@@ -6,7 +6,7 @@ Dokumen ini adalah sumber kebenaran utama (single source of truth) untuk pengemb
 
 | Atribut | Nilai |
 | --- | --- |
-| Nama produk | Sistem Manajemen Retribusi Sampah Kelurahan Teluk |
+| Nama produk | E-RESIK-TELUK |
 | Versi dokumen | 1.0 (draf untuk persetujuan) |
 | Tanggal | 30 November 2026 |
 | Pemilik produk | Ketua Pengurus Kelurahan Teluk |
