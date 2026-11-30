@@ -11,7 +11,6 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
-  const error = searchParams.get('error');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,12 +23,12 @@ export function LoginForm() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/auth/sign-in/credentials', {
+      const response = await fetch('/api/auth/sign-in/email', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, callbackURL: callbackUrl }),
         credentials: 'include',
       });
 
@@ -42,7 +41,7 @@ export function LoginForm() {
         router.refresh();
       }
     } catch {
-      setFormError('Terjadi kesalahan. Silakan coba lagi.');
+      setFormError('Tidak dapat menghubungi layanan login. Silakan coba lagi.');
     } finally {
       setIsLoading(false);
     }
@@ -50,9 +49,9 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {(error || formError) && (
+      {formError && (
         <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
-          {formError || error || 'Terjadi kesalahan saat masuk'}
+          {formError}
         </div>
       )}
 

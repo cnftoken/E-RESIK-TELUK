@@ -1,28 +1,75 @@
 import * as dotenv from 'dotenv';
-dotenv.config({ path: '.env.local' });
 import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Pool } from 'pg';
 
-function runCommand(cmd: string, cwd: string = process.cwd(), env?: NodeJS.ProcessEnv): string {
+dotenv.config({ path: '.env.local' });
+
+function requireDisposableLocalDatabase(): string {
+  const connectionString = process.env.CHECK_DATABASE_URL;
+  if (!connectionString) {
+    throw new Error(
+      'CHECK_DATABASE_URL is required. Use a dedicated local database ending in _test or _ci.'
+    );
+  }
+
+  if (process.env.CHECK_DB_ALLOW_RESET !== 'true') {
+    throw new Error(
+      'Database checks reset their target. Set CHECK_DB_ALLOW_RESET=true only after confirming the target is disposable.'
+    );
+  }
+
+  let databaseUrl: URL;
   try {
-    return execSync(cmd, { cwd, encoding: 'utf-8', stdio: 'pipe', env: env || { ...process.env } });
-  } catch (e) {
-    throw new Error(`Command failed: ${cmd}\n${e}`);
+    databaseUrl = new URL(connectionString);
+  } catch {
+    throw new Error('CHECK_DATABASE_URL must be a valid PostgreSQL URL.');
+  }
+
+  const localHosts = new Set(['localhost', '127.0.0.1']);
+  if (!localHosts.has(databaseUrl.hostname.toLowerCase())) {
+    throw new Error('Database checks are restricted to localhost PostgreSQL.');
+  }
+
+  const databaseName = decodeURIComponent(databaseUrl.pathname.replace(/^\/+/, ''));
+  if (!/(?:_test|_ci)$/.test(databaseName)) {
+    throw new Error('CHECK_DATABASE_URL database name must end in _test or _ci.');
+  }
+
+  process.env.DATABASE_URL = connectionString;
+  process.env.DATABASE_URL_UNPOOLED = connectionString;
+  process.env.DB_DRIVER = 'pg';
+
+  return connectionString;
+}
+
+function runCommand(cmd: string, cwd: string = process.cwd()): string {
+  try {
+    return execSync(cmd, {
+      cwd,
+      encoding: 'utf-8',
+      stdio: 'pipe',
+      env: { ...process.env },
+    });
+  } catch (error) {
+    throw new Error(`Command failed: ${cmd}\n${error}`);
   }
 }
 
-async function resetDatabase() {
-  console.log('🔄 Resetting database...');
-  const pool = new Pool({
-    connectionString: process.env.DATABASE_URL || 'postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk',
-    max: 1,
-  });
+async function resetDatabase(connectionString: string) {
+  console.log('Resetting disposable local test database...');
+  const pool = new Pool({ connectionString, max: 1 });
   const client = await pool.connect();
   try {
-    await client.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
-    console.log('✓ Database reset');
+    await client.query('BEGIN');
+    await client.query('DROP SCHEMA public CASCADE');
+    await client.query('CREATE SCHEMA public');
+    await client.query('COMMIT');
+    console.log('✓ Disposable database reset');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
   } finally {
     client.release();
     await pool.end();
@@ -30,23 +77,20 @@ async function resetDatabase() {
 }
 
 function checkMigrationFromZero() {
-  console.log('📦 Checking migration from zero...');
+  console.log('Checking migration from zero...');
 
-  // Use manual init-db.ts to avoid drizzle-kit BigInt bug (drizzle-kit 0.31)
   runCommand('tsx scripts/init-db.ts');
   console.log('✓ Database initialized from init-db.ts');
 
-  // Test idempotency by running init-db.ts again
   runCommand('tsx scripts/init-db.ts');
   console.log('✓ Initialization idempotent (second run succeeded)');
 }
 
 function checkEnumConsistency() {
-  console.log('🔍 Checking enum consistency...');
+  console.log('Checking enum consistency...');
 
   const domainPath = path.resolve(process.cwd(), 'src/lib/domain/index.ts');
   const domainContent = fs.readFileSync(domainPath, 'utf-8');
-
   const enumMatches = domainContent.match(/export enum (\w+)\s*{([^}]+)}/g);
   if (!enumMatches) {
     throw new Error('No enums found in domain/index.ts');
@@ -58,7 +102,7 @@ function checkEnumConsistency() {
       enumMatch
         .match(/{([^}]+)}/)?.[1]
         .split(',')
-        .map((v) => v.trim().split('=')[0].trim())
+        .map((value) => value.trim().split('=')[0].trim())
         .filter(Boolean) ?? [];
 
     console.log(`  Enum ${enumName}: ${values.join(', ')}`);
@@ -68,7 +112,7 @@ function checkEnumConsistency() {
 }
 
 function checkConstraints() {
-  console.log('🔍 Checking database constraints...');
+  console.log('Checking database constraints...');
 
   const schemaPath = path.resolve(process.cwd(), 'src/db/schema/index.ts');
   const schemaContent = fs.readFileSync(schemaPath, 'utf-8');
@@ -89,15 +133,14 @@ function checkConstraints() {
 }
 
 function checkSeed() {
-  console.log('🌱 Checking seed...');
+  console.log('Checking seed against disposable local database...');
 
-  // Let the seed script load from .env.local
   runCommand('tsx src/db/seed.ts');
   console.log('✓ Seed executed successfully');
 }
 
 function checkInvariants() {
-  console.log('🔍 Checking invariants...');
+  console.log('Checking documented financial invariants...');
 
   const invariants = [
     'I-1: Tagihan dibayar <= nominal',
@@ -113,23 +156,24 @@ function checkInvariants() {
     console.log(`  ${invariant}`);
   }
 
-  console.log('✓ Invariants documented (implementation in services)');
+  console.log('✓ Invariants documented');
 }
 
 async function main() {
-  console.log('🔍 Checking database...\n');
+  console.log('Checking database safety and schema...\n');
+  const connectionString = requireDisposableLocalDatabase();
 
-  await resetDatabase();
+  await resetDatabase(connectionString);
   checkMigrationFromZero();
   checkEnumConsistency();
   checkConstraints();
   checkSeed();
   checkInvariants();
 
-  console.log('\n✅ All database checks passed!');
+  console.log('\nAll database checks passed!');
 }
 
-main().catch((err: Error) => {
-  console.error('\n❌ Database check failed:', err.message);
+main().catch((error: Error) => {
+  console.error('\nDatabase check failed:', error.message);
   process.exit(1);
 });

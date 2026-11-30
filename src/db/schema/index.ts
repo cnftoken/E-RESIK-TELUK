@@ -354,6 +354,8 @@ export const setoran = pgTable(
     petugasId: uuid('petugas_id').notNull(),
     periode: varchar('periode', { length: 7 }).notNull(),
     totalNominal: bigint('total_nominal', { mode: 'bigint' }).notNull(),
+    totalDisetor: bigint('total_disetor', { mode: 'bigint' }),
+    alasanSelisih: text('alasan_selisih'),
     status: setoranStatusEnum('status').notNull().default(SetoranStatus.MENUNGGU),
     disetorPada: timestamp('disetor_pada', { withTimezone: true }).notNull().defaultNow(),
     diverifikasiOleh: uuid('diverifikasi_oleh'),

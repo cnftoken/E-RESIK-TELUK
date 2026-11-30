@@ -18,7 +18,7 @@ import {
 import { db } from '@/db';
 import { setoran, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { SetoranStatus } from '@/lib/domain';
+import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 
@@ -28,7 +28,7 @@ export default async function SetoranPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_READ)) {
     redirect('/dashboard');
   }
 
@@ -48,7 +48,7 @@ export default async function SetoranPage(
   if (periode) {
     conditions.push(eq(setoran.periode, periode));
   }
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === UserRole.PETUGAS) {
     conditions.push(eq(setoran.petugasId, session.user.id));
   }
 
@@ -64,6 +64,7 @@ export default async function SetoranPage(
         nomorSetoran: setoran.nomorSetoran,
         periode: setoran.periode,
         totalNominal: setoran.totalNominal,
+        totalDisetor: setoran.totalDisetor,
         status: setoran.status,
         disetorPada: setoran.disetorPada,
         diverifikasiPada: setoran.diverifikasiPada,
@@ -82,6 +83,7 @@ export default async function SetoranPage(
     { value: '', label: 'Semua Status' },
     { value: SetoranStatus.MENUNGGU, label: 'Menunggu' },
     { value: SetoranStatus.DITERIMA, label: 'Diterima' },
+    { value: SetoranStatus.SELISIH, label: 'Selisih' },
     { value: SetoranStatus.DITOLAK, label: 'Ditolak' },
   ];
 
@@ -207,6 +209,28 @@ export default async function SetoranPage(
                 className: 'text-right',
               },
               {
+                key: 'totalDisetor',
+                header: 'Total Disetor',
+                render: (row) => (
+                  <div className="text-right font-mono">
+                    {row.totalDisetor === null ? '-' : formatRupiah(row.totalDisetor)}
+                  </div>
+                ),
+                className: 'text-right',
+              },
+              {
+                key: 'selisih',
+                header: 'Selisih',
+                render: (row) => (
+                  <div className="text-right font-mono">
+                    {row.totalDisetor === null
+                      ? '-'
+                      : formatRupiah(row.totalDisetor - row.totalNominal)}
+                  </div>
+                ),
+                className: 'text-right',
+              },
+              {
                 key: 'status',
                 header: 'Status',
                 render: (row) => {
@@ -214,6 +238,7 @@ export default async function SetoranPage(
                   const colors: Record<string, string> = {
                     [SetoranStatus.MENUNGGU]: 'bg-yellow-100 text-yellow-800',
                     [SetoranStatus.DITERIMA]: 'bg-green-100 text-green-800',
+                    [SetoranStatus.SELISIH]: 'bg-orange-100 text-orange-800',
                     [SetoranStatus.DITOLAK]: 'bg-red-100 text-red-800',
                   };
                   return (

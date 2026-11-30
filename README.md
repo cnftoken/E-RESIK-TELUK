@@ -67,6 +67,19 @@ Aplikasi akan berjalan di `http://localhost:3000`.
 | Petugas 1   | petugas1@e-resik-teluk.local   | password123 |
 | Petugas 2   | petugas2@e-resik-teluk.local   | password123 |
 
+## 🛡️ Pemeriksaan Database yang Aman
+
+Pemeriksaan `pnpm check:db` menghapus dan membangun ulang skema database target, lalu menjalankan seed. Karena itu, skrip hanya menerima database PostgreSQL lokal dengan nama yang berakhiran `_test` atau `_ci`.
+
+Buat database khusus untuk pengujian, lalu jalankan:
+
+```bash
+CHECK_DATABASE_URL=postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk_test \
+CHECK_DB_ALLOW_RESET=true pnpm check:db
+```
+
+Jangan isi `CHECK_DATABASE_URL` dengan URL Neon, database produksi, atau database kerja. `pnpm check:readiness` juga memerlukan kedua variabel tersebut karena menjalankan pemeriksaan database.
+
 ## 🧪 Testing
 
 ```bash

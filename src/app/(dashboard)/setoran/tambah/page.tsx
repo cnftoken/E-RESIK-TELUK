@@ -1,5 +1,5 @@
-import { format } from 'date-fns';
-import { eq, and, isNull } from 'drizzle-orm';
+import { fromZonedTime } from 'date-fns-tz';
+import { eq, and, gte, isNull, lt } from 'drizzle-orm';
 import { ArrowLeft, Calculator, Check } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -16,21 +16,27 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { db } from '@/db';
-import { pelanggan, pembayaran, nomorUrut, setoranDetail, tagihan } from '@/db/schema';
+import { pelanggan, pembayaran, nomorUrut, setoranDetail } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TagihanStatus, PelangganStatus } from '@/lib/domain';
+import {
+  PembayaranMetode,
+  Permission,
+  PelangganStatus,
+  UserRole,
+  hasPermission,
+} from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
-import { formatWIB } from '@/lib/wib';
+import { formatWIB, getCurrentPeriod } from '@/lib/wib';
 
 export default async function SetoranTambahPage(
   searchParams: Promise<{ pelanggan?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_CREATE)) {
     redirect('/dashboard');
   }
 
-  const { pelanggan: pelangganIdParam, periode: periodeParam } = await searchParams;
+  const { pelanggan: pelangganIdParam } = await searchParams;
 
   const allPelanggan = await db
     .select({ id: pelanggan.id, nama: pelanggan.nama, nomorPelanggan: pelanggan.nomorPelanggan })
@@ -41,69 +47,68 @@ export default async function SetoranTambahPage(
   interface OpenPayment {
     id: string;
     nomorPembayaran: string;
+    nomorPelanggan: string;
+    pelangganNama: string;
     nominal: bigint;
     metode: string;
     dicatatPada: Date;
   }
 
-  let openPayments: OpenPayment[] = [];
-  const selectedPeriode = periodeParam || format(new Date(), 'yyyy-MM');
+  const selectedPeriode = getCurrentPeriod();
+  const todayWIB = formatWIB(new Date(), 'yyyy-MM-dd');
+  const dayStart = fromZonedTime(`${todayWIB}T00:00:00`, 'Asia/Jakarta');
+  const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
 
-  if (pelangganIdParam) {
-    const pelangganResult = await db
-      .select({ id: pelanggan.id })
-      .from(pelanggan)
-      .where(eq(pelanggan.id, pelangganIdParam))
-      .limit(1);
+  const paymentConditions = [
+    eq(pembayaran.dicatatOleh, session.user.id),
+    eq(pembayaran.metode, PembayaranMetode.TUNAI),
+    isNull(pembayaran.dibatalkanPada),
+    gte(pembayaran.dicatatPada, dayStart),
+    lt(pembayaran.dicatatPada, nextDayStart),
+    ...(pelangganIdParam ? [eq(pembayaran.pelangganId, pelangganIdParam)] : []),
+  ];
 
-    if (pelangganResult.length > 0) {
-      const paymentResult = await db
-        .select({
-          id: pembayaran.id,
-          nomorPembayaran: pembayaran.nomorPembayaran,
-          nominal: pembayaran.nominal,
-          metode: pembayaran.metode,
-          dicatatPada: pembayaran.dicatatPada,
-          tagihanStatus: tagihan.status,
-        })
-        .from(pembayaran)
-        .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
-        .where(
-          and(
-            eq(pembayaran.pelangganId, pelangganIdParam),
-            isNull(pembayaran.dibatalkanPada),
-            eq(tagihan.status, TagihanStatus.LUNAS)
-          )
-        )
-        .orderBy(pembayaran.dicatatPada);
+  const paymentResult = await db
+    .select({
+      id: pembayaran.id,
+      nomorPembayaran: pembayaran.nomorPembayaran,
+      nomorPelanggan: pelanggan.nomorPelanggan,
+      pelangganNama: pelanggan.nama,
+      nominal: pembayaran.nominal,
+      metode: pembayaran.metode,
+      dicatatPada: pembayaran.dicatatPada,
+    })
+    .from(pembayaran)
+    .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+    .where(and(...paymentConditions))
+    .orderBy(pembayaran.dicatatPada);
 
-      const paymentWithSetoran = await db
-        .select({
-          pembayaranId: pembayaran.id,
-          setoranDetailId: setoranDetail.id,
-        })
-        .from(pembayaran)
-        .leftJoin(setoranDetail, eq(pembayaran.id, setoranDetail.pembayaranId))
-        .where(eq(pembayaran.pelangganId, pelangganIdParam));
+  const paymentWithSetoran = await db
+    .select({
+      pembayaranId: pembayaran.id,
+      setoranDetailId: setoranDetail.id,
+    })
+    .from(pembayaran)
+    .leftJoin(setoranDetail, eq(pembayaran.id, setoranDetail.pembayaranId))
+    .where(and(...paymentConditions));
 
-      const lunasPaymentIds = paymentResult
-        .filter((p) => p.tagihanStatus === TagihanStatus.LUNAS)
-        .map((p) => p.id);
-      const setoranDetailIds = new Set(
-        paymentWithSetoran.filter((p) => p.setoranDetailId).map((p) => p.pembayaranId)
-      );
+  const setoranDetailIds = new Set(
+    paymentWithSetoran
+      .filter((payment) => payment.setoranDetailId)
+      .map((payment) => payment.pembayaranId)
+  );
 
-      openPayments = paymentResult
-        .filter((p) => lunasPaymentIds.includes(p.id) && !setoranDetailIds.has(p.id))
-        .map((p) => ({
-          id: p.id,
-          nomorPembayaran: p.nomorPembayaran,
-          nominal: p.nominal,
-          metode: p.metode,
-          dicatatPada: p.dicatatPada,
-        }));
-    }
-  }
+  const openPayments: OpenPayment[] = paymentResult
+    .filter((payment) => !setoranDetailIds.has(payment.id))
+    .map((payment) => ({
+      id: payment.id,
+      nomorPembayaran: payment.nomorPembayaran,
+      nomorPelanggan: payment.nomorPelanggan,
+      pelangganNama: payment.pelangganNama,
+      nominal: payment.nominal,
+      metode: payment.metode,
+      dicatatPada: payment.dicatatPada,
+    }));
 
   const nextNomorUrutResult = await db
     .select({ lastNumber: nomorUrut.lastNumber })
@@ -131,14 +136,12 @@ export default async function SetoranTambahPage(
             Tambah Setoran
           </h1>
           <p className="text-muted-foreground">
-            Buat setoran baru dari pembayaran yang sudah lunas
+            Buat setoran dari pembayaran tunai yang Anda catat
           </p>
         </div>
       </div>
 
       <form action="/api/setoran" method="POST" className="space-y-6" id="setoranForm">
-        <input type="hidden" name="dicatatPada" id="dicatatPada" value={new Date().toISOString()} />
-
         <Card>
           <CardHeader>
             <CardTitle>Informasi Setoran</CardTitle>
@@ -158,14 +161,29 @@ export default async function SetoranTambahPage(
                   type="month"
                   value={selectedPeriode}
                   required
-                  onChange={(e) => {
-                    window.location.href = `/setoran/tambah?periode=${e.target.value}${pelangganIdParam ? `&pelanggan=${pelangganIdParam}` : ''}`;
-                  }}
+                  readOnly
                 />
               </div>
               <div>
                 <Label htmlFor="petugas">Petugas</Label>
                 <Input id="petugas" value={session.user.name} readOnly className="bg-muted" />
+              </div>
+              <div>
+                <Label htmlFor="totalDisetor">Jumlah uang fisik disetor (Rp) *</Label>
+                <Input
+                  id="totalDisetor"
+                  name="totalDisetor"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputMode="numeric"
+                  placeholder="Masukkan jumlah uang yang diserahkan"
+                  required
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Isi jumlah uang tunai yang benar-benar diterima bendahara. Total tercatat dihitung
+                  dari pembayaran terpilih.
+                </p>
               </div>
               <div>
                 <Label htmlFor="dicatatPada">Tanggal Dicatat</Label>
@@ -178,6 +196,17 @@ export default async function SetoranTambahPage(
               </div>
             </div>
 
+            <div>
+              <Label htmlFor="alasanSelisih">Alasan selisih (wajib jika jumlah berbeda)</Label>
+              <textarea
+                id="alasanSelisih"
+                name="alasanSelisih"
+                rows={2}
+                maxLength={500}
+                className="flex min-h-[64px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                placeholder="Contoh: uang kurang karena ..."
+              />
+            </div>
             <div>
               <Label htmlFor="catatan">Catatan (Opsional)</Label>
               <textarea
@@ -197,7 +226,8 @@ export default async function SetoranTambahPage(
               <div>
                 <CardTitle>Pembayaran yang Akan Disetor</CardTitle>
                 <CardDescription>
-                  Pilih pembayaran lunas yang belum disetor. Total: {formatRupiah(totalNominal)}
+                  Pembayaran tunai aktif hari ini yang belum disetor. Total tercatat:{' '}
+                  {formatRupiah(totalNominal)}
                 </CardDescription>
               </div>
             </div>
@@ -206,8 +236,8 @@ export default async function SetoranTambahPage(
             {openPayments.length === 0 ? (
               <div className="py-8 text-center text-muted-foreground">
                 {pelangganIdParam
-                  ? 'Tidak ada pembayaran lunas yang belum disetor untuk pelanggan ini.'
-                  : 'Pilih pelanggan terlebih dahulu untuk melihat pembayaran yang tersedia.'}
+                  ? 'Tidak ada pembayaran tunai aktif hari ini yang belum disetor untuk pelanggan ini.'
+                  : 'Tidak ada pembayaran tunai aktif hari ini yang belum disetor.'}
               </div>
             ) : (
               <div className="max-h-96 space-y-2 overflow-y-auto">
@@ -225,6 +255,9 @@ export default async function SetoranTambahPage(
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{payment.nomorPembayaran}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {payment.nomorPelanggan} - {payment.pelangganNama}
+                      </p>
                       <p className="text-sm text-muted-foreground">
                         {formatWIB(payment.dicatatPada)} • {formatRupiah(payment.nominal)} •{' '}
                         {payment.metode}
@@ -247,7 +280,7 @@ export default async function SetoranTambahPage(
               name="pelangganFilter"
               value={pelangganIdParam || ''}
               onValueChange={(value) => {
-                window.location.href = `/setoran/tambah${value ? `?pelanggan=${value}` : ''}${periodeParam ? `&periode=${periodeParam}` : ''}`;
+                window.location.href = `/setoran/tambah${value ? `?pelanggan=${value}` : ''}`;
               }}
             >
               <SelectTrigger>

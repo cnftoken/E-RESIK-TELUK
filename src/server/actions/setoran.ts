@@ -1,126 +1,157 @@
 'use server';
 
-import { format } from 'date-fns';
-import { eq, and, desc, sql, count } from 'drizzle-orm';
+import { fromZonedTime } from 'date-fns-tz';
+import { and, count, desc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import {
-  setoran,
-  setoranDetail,
-  pembayaran,
-  nomorUrut,
-  users,
-  tagihan,
-  pelanggan,
-} from '@/db/schema';
+import { setoran, setoranDetail, pembayaran, nomorUrut, users, pelanggan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { SetoranStatus, TagihanStatus } from '@/lib/domain';
+import { PembayaranMetode, Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
+import { formatWIB } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
+import {
+  areSetoranPaymentsConsistent,
+  hasValidDiscrepancyReason,
+  reconcileSetoran,
+} from '@/server/services/setoran-reconciliation';
 
 const createSetoranSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
-  pembayaranIds: z.array(z.string().uuid()).min(1),
+  pembayaranIds: z
+    .array(z.string().uuid())
+    .min(1)
+    .refine((ids) => new Set(ids).size === ids.length, 'Pembayaran tidak boleh duplikat'),
   catatan: z.string().max(500).optional().nullable(),
-  dicatatPada: z.string().datetime(),
+  totalDisetor: z
+    .string()
+    .regex(/^\d{1,15}$/, 'Jumlah uang disetor harus berupa angka bulat non-negatif'),
+  alasanSelisih: z.string().max(500).optional().nullable(),
 });
+
+function canAccessSetoran(role: string): boolean {
+  return hasPermission(role as UserRole, Permission.SETORAN_READ);
+}
+
+function canVerifySetoran(role: string): boolean {
+  return hasPermission(role as UserRole, Permission.SETORAN_VERIFY);
+}
 
 export async function createSetoran(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !canAccessSetoran(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const periode = formData.get('periode');
-  const pembayaranIds = formData.getAll('pembayaranIds') as string[];
-  const catatan = formData.get('catatan')?.toString() || null;
-  const dicatatPada = formData.get('dicatatPada');
-
-  const parsed = createSetoranSchema.safeParse({ periode, pembayaranIds, catatan, dicatatPada });
+  const parsed = createSetoranSchema.safeParse({
+    periode: formData.get('periode'),
+    pembayaranIds: formData.getAll('pembayaranIds'),
+    catatan: formData.get('catatan')?.toString() || null,
+    totalDisetor: formData.get('totalDisetor'),
+    alasanSelisih: formData.get('alasanSelisih')?.toString() || null,
+  });
   if (!parsed.success) {
-    return { error: 'Data tidak valid' };
+    return { error: 'Data setoran tidak valid', details: parsed.error.flatten().fieldErrors };
   }
 
   const {
-    periode: validatedPeriode,
-    pembayaranIds: validatedIds,
-    catatan: validatedCatatan,
-    dicatatPada: validatedDicatatPada,
+    periode,
+    pembayaranIds,
+    catatan,
+    totalDisetor: totalDisetorInput,
+    alasanSelisih,
   } = parsed.data;
+  const recordedAt = new Date();
+  const totalDisetor = BigInt(totalDisetorInput);
+  const todayWIB = formatWIB(recordedAt, 'yyyy-MM-dd');
+  const dayStart = fromZonedTime(`${todayWIB}T00:00:00`, 'Asia/Jakarta');
+  const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+  const nomorPeriode = formatWIB(recordedAt, 'yyyy-MM');
+  const nomorBulan = formatWIB(recordedAt, 'yyyyMM');
 
   try {
-    const pembayaranResult = await db
-      .select({
-        id: pembayaran.id,
-        nominal: pembayaran.nominal,
-        tagihanStatus: tagihan.status,
-        setoranDetail: {
-          id: setoranDetail.id,
-        },
-      })
-      .from(pembayaran)
-      .leftJoin(setoranDetail, eq(pembayaran.id, setoranDetail.pembayaranId))
-      .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
-      .where(
-        and(
-          sql`${pembayaran.id} IN (${validatedIds.map((_, i) => `$${i + 1}`).join(',')})`,
-          eq(tagihan.status, TagihanStatus.LUNAS)
-        )
-      );
-
-    if (pembayaranResult.length !== validatedIds.length) {
-      return { error: 'Beberapa pembayaran tidak valid atau belum lunas' };
-    }
-
-    for (const p of pembayaranResult) {
-      if (p.setoranDetail?.id) {
-        return { error: 'Beberapa pembayaran sudah disetor' };
-      }
-    }
-
-    const totalNominal = pembayaranResult.reduce((sum, p) => sum + p.nominal, 0n);
-
-    const currentPeriode = format(new Date(validatedDicatatPada), 'yyyy-MM');
-    const nomorUrutResult = await db
-      .select({ lastNumber: nomorUrut.lastNumber })
-      .from(nomorUrut)
-      .where(and(eq(nomorUrut.prefix, 'STR'), eq(nomorUrut.periode, currentPeriode)))
-      .limit(1);
-
-    const nextNomorUrut = nomorUrutResult[0]?.lastNumber ?? 0;
-    const nomorSetoran = `STR-${format(new Date(validatedDicatatPada), 'yyyyMM')}-${String(nextNomorUrut + 1).padStart(6, '0')}`;
-
     const result = await db.transaction(async (tx) => {
-      await tx
+      const paymentRows = await tx
+        .select({
+          id: pembayaran.id,
+          nominal: pembayaran.nominal,
+        })
+        .from(pembayaran)
+        .where(
+          and(
+            inArray(pembayaran.id, pembayaranIds),
+            eq(pembayaran.dicatatOleh, session.user.id),
+            eq(pembayaran.metode, PembayaranMetode.TUNAI),
+            isNull(pembayaran.dibatalkanPada),
+            gte(pembayaran.dicatatPada, dayStart),
+            lt(pembayaran.dicatatPada, nextDayStart)
+          )
+        )
+        .for('update');
+
+      if (paymentRows.length !== pembayaranIds.length) {
+        return {
+          error: 'Pembayaran harus berupa pembayaran tunai aktif yang dicatat oleh akun Anda',
+        };
+      }
+
+      const assignedPayments = await tx
+        .select({ pembayaranId: setoranDetail.pembayaranId })
+        .from(setoranDetail)
+        .where(inArray(setoranDetail.pembayaranId, pembayaranIds));
+
+      if (assignedPayments.length > 0) {
+        return { error: 'Sebagian pembayaran sudah dimasukkan ke setoran lain' };
+      }
+
+      const totalNominal = paymentRows.reduce((sum, payment) => sum + payment.nominal, 0n);
+      if (!hasValidDiscrepancyReason(totalNominal, totalDisetor, alasanSelisih)) {
+        return {
+          error: 'Alasan selisih wajib diisi ketika uang disetor berbeda dari total tercatat',
+        };
+      }
+
+      const [sequence] = await tx
         .insert(nomorUrut)
-        .values({ prefix: 'STR', periode: currentPeriode, lastNumber: nextNomorUrut + 1 })
+        .values({ prefix: 'STR', periode: nomorPeriode, lastNumber: 1 })
         .onConflictDoUpdate({
           target: [nomorUrut.prefix, nomorUrut.periode],
-          set: { lastNumber: nextNomorUrut + 1 },
-        });
+          set: { lastNumber: sql`${nomorUrut.lastNumber} + 1` },
+        })
+        .returning({ lastNumber: nomorUrut.lastNumber });
 
+      if (!sequence) {
+        throw new Error('Nomor setoran tidak dapat dibuat');
+      }
+
+      const nomorSetoran = `STR-${nomorBulan}-${String(sequence.lastNumber).padStart(6, '0')}`;
       const [newSetoran] = await tx
         .insert(setoran)
         .values({
           nomorSetoran,
           petugasId: session.user.id,
-          periode: validatedPeriode,
+          periode,
           totalNominal,
+          totalDisetor,
+          alasanSelisih: totalDisetor === totalNominal ? null : alasanSelisih?.trim(),
           status: SetoranStatus.MENUNGGU,
-          disetorPada: new Date(validatedDicatatPada),
-          catatan: validatedCatatan,
+          disetorPada: recordedAt,
+          catatan,
         })
         .returning({ id: setoran.id });
 
-      const detailValues = pembayaranResult.map((p) => ({
-        setoranId: newSetoran.id,
-        pembayaranId: p.id,
-        nominal: p.nominal,
-      }));
+      if (!newSetoran) {
+        throw new Error('Setoran tidak berhasil disimpan');
+      }
 
-      await tx.insert(setoranDetail).values(detailValues);
+      await tx.insert(setoranDetail).values(
+        paymentRows.map((payment) => ({
+          setoranId: newSetoran.id,
+          pembayaranId: payment.id,
+          nominal: payment.nominal,
+        }))
+      );
 
       await withAudit(tx, {
         userId: session.user.id,
@@ -130,6 +161,9 @@ export async function createSetoran(formData: FormData) {
         dataBaru: {
           nomorSetoran,
           totalNominal: totalNominal.toString(),
+          totalDisetor: totalDisetor.toString(),
+          alasanSelisih: totalDisetor === totalNominal ? null : alasanSelisih?.trim(),
+          pembayaranIds,
           status: SetoranStatus.MENUNGGU,
         },
       });
@@ -138,41 +172,80 @@ export async function createSetoran(formData: FormData) {
     });
 
     if ('error' in result) {
-      return { error: result.error };
+      return result;
     }
 
     revalidatePath('/setoran');
     revalidatePath('/pembayaran');
-
-    redirect(`/setoran/${result.setoranId}`);
+    return result;
   } catch {
-    return { error: 'Gagal membuat setoran' };
+    return { error: 'Gagal membuat setoran. Periksa kembali pembayaran yang dipilih.' };
   }
 }
 
 export async function verifySetoran(id: string, _formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !canVerifySetoran(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const current = await db.select().from(setoran).where(eq(setoran.id, id)).limit(1);
-  if (current.length === 0) {
-    return { error: 'Setoran tidak ditemukan' };
-  }
-
-  if (current[0].status !== SetoranStatus.MENUNGGU) {
-    return { error: 'Setoran sudah diverifikasi atau ditolak' };
-  }
-
   try {
-    await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
+      const [current] = await tx.select().from(setoran).where(eq(setoran.id, id)).for('update');
+      if (!current) {
+        return { error: 'Setoran tidak ditemukan' };
+      }
+      if (current.status !== SetoranStatus.MENUNGGU) {
+        return { error: 'Setoran sudah diverifikasi atau ditolak' };
+      }
+
+      const linkedPayments = await tx
+        .select({
+          detailNominal: setoranDetail.nominal,
+          paymentNominal: pembayaran.nominal,
+          metode: pembayaran.metode,
+          dibatalkanPada: pembayaran.dibatalkanPada,
+          dicatatOleh: pembayaran.dicatatOleh,
+        })
+        .from(setoranDetail)
+        .innerJoin(pembayaran, eq(setoranDetail.pembayaranId, pembayaran.id))
+        .where(eq(setoranDetail.setoranId, id))
+        .for('update');
+
+      if (!areSetoranPaymentsConsistent(current.totalNominal, current.petugasId, linkedPayments)) {
+        return {
+          error: 'Rekonsiliasi ditolak: rincian pembayaran tidak konsisten dengan total setoran',
+        };
+      }
+
+      if (current.totalDisetor === null) {
+        return {
+          error:
+            'Jumlah uang fisik belum dicatat. Setoran lama perlu direkonsiliasi terlebih dahulu.',
+        };
+      }
+
+      const reconciliation = reconcileSetoran(current.totalNominal, current.totalDisetor);
+      if (
+        !hasValidDiscrepancyReason(
+          current.totalNominal,
+          current.totalDisetor,
+          current.alasanSelisih
+        )
+      ) {
+        return { error: 'Alasan selisih wajib diisi sebelum verifikasi' };
+      }
+
+      const verifiedStatus = reconciliation.verifiedStatus;
+      const verifiedAt = new Date();
+
       await tx
         .update(setoran)
         .set({
-          status: SetoranStatus.DITERIMA,
+          status: verifiedStatus,
           diverifikasiOleh: session.user.id,
-          diverifikasiPada: new Date(),
+          diverifikasiPada: verifiedAt,
+          updatedAt: verifiedAt,
         })
         .where(eq(setoran.id, id));
 
@@ -181,15 +254,30 @@ export async function verifySetoran(id: string, _formData: FormData) {
         aksi: 'SETORAN_VERIFY',
         entitas: 'setoran',
         entitasId: id,
-        dataLama: { status: current[0].status },
-        dataBaru: { status: SetoranStatus.DITERIMA },
+        dataLama: {
+          status: current.status,
+          totalNominal: current.totalNominal.toString(),
+          totalDisetor: current.totalDisetor.toString(),
+        },
+        dataBaru: {
+          status: verifiedStatus,
+          totalNominal: current.totalNominal.toString(),
+          totalDisetor: current.totalDisetor.toString(),
+          selisih: reconciliation.selisih.toString(),
+          alasanSelisih: current.alasanSelisih,
+        },
       });
+
+      return { success: true };
     });
+
+    if ('error' in result) {
+      return result;
+    }
 
     revalidatePath('/setoran');
     revalidatePath(`/setoran/${id}`);
-
-    return { success: true };
+    return result;
   } catch {
     return { error: 'Gagal memverifikasi setoran' };
   }
@@ -197,33 +285,33 @@ export async function verifySetoran(id: string, _formData: FormData) {
 
 export async function rejectSetoran(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!session?.user || !canVerifySetoran(session.user.role)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
   const alasan = formData.get('alasan');
-  if (!alasan || typeof alasan !== 'string' || alasan.trim().length === 0) {
+  if (typeof alasan !== 'string' || alasan.trim().length === 0) {
     return { error: 'Alasan penolakan wajib diisi' };
   }
 
-  const current = await db.select().from(setoran).where(eq(setoran.id, id)).limit(1);
-  if (current.length === 0) {
-    return { error: 'Setoran tidak ditemukan' };
-  }
-
-  if (current[0].status !== SetoranStatus.MENUNGGU) {
-    return { error: 'Setoran sudah diverifikasi atau ditolak' };
-  }
-
   try {
-    await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
+      const [current] = await tx.select().from(setoran).where(eq(setoran.id, id)).for('update');
+      if (!current) {
+        return { error: 'Setoran tidak ditemukan' };
+      }
+      if (current.status !== SetoranStatus.MENUNGGU) {
+        return { error: 'Setoran sudah diverifikasi atau ditolak' };
+      }
+
       await tx
         .update(setoran)
         .set({
           status: SetoranStatus.DITOLAK,
           diverifikasiOleh: session.user.id,
           diverifikasiPada: new Date(),
-          catatan: alasan,
+          catatan: alasan.trim(),
+          updatedAt: new Date(),
         })
         .where(eq(setoran.id, id));
 
@@ -232,15 +320,20 @@ export async function rejectSetoran(id: string, formData: FormData) {
         aksi: 'SETORAN_REJECT',
         entitas: 'setoran',
         entitasId: id,
-        dataLama: { status: current[0].status },
-        dataBaru: { status: SetoranStatus.DITOLAK, catatan: alasan },
+        dataLama: { status: current.status },
+        dataBaru: { status: SetoranStatus.DITOLAK, catatan: alasan.trim() },
       });
+
+      return { success: true };
     });
+
+    if ('error' in result) {
+      return result;
+    }
 
     revalidatePath('/setoran');
     revalidatePath(`/setoran/${id}`);
-
-    return { success: true };
+    return result;
   } catch {
     return { error: 'Gagal menolak setoran' };
   }
@@ -253,7 +346,7 @@ export async function getSetoranList(searchParams: {
   periode?: string;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !canAccessSetoran(session.user.role)) {
     return { data: [], total: 0 };
   }
 
@@ -273,13 +366,13 @@ export async function getSetoranList(searchParams: {
   if (periode) {
     conditions.push(eq(setoran.periode, periode));
   }
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === UserRole.PETUGAS) {
     conditions.push(eq(setoran.petugasId, session.user.id));
   }
 
   const whereClause =
     conditions.length > 0
-      ? conditions.reduce((acc, c) => (acc ? sql`${acc} AND ${c}` : c))
+      ? conditions.reduce((acc, condition) => (acc ? sql`${acc} AND ${condition}` : condition))
       : undefined;
 
   const [setoranResult, totalResult] = await Promise.all([
@@ -311,7 +404,7 @@ export async function getSetoranList(searchParams: {
 
 export async function getSetoranDetail(id: string) {
   const session = await getServerSession();
-  if (!session?.user) {
+  if (!session?.user || !canAccessSetoran(session.user.role)) {
     return null;
   }
 
@@ -338,9 +431,8 @@ export async function getSetoranDetail(id: string) {
     return null;
   }
 
-  const s = setoranResult[0];
-
-  if (session.user.role === 'PETUGAS' && s.petugasId !== session.user.id) {
+  const setoranData = setoranResult[0];
+  if (session.user.role === UserRole.PETUGAS && setoranData.petugasId !== session.user.id) {
     return null;
   }
 
@@ -362,5 +454,5 @@ export async function getSetoranDetail(id: string) {
     .where(eq(setoranDetail.setoranId, id))
     .orderBy(pembayaran.dicatatPada);
 
-  return { ...s, details: detailResult };
+  return { ...setoranData, details: detailResult };
 }
