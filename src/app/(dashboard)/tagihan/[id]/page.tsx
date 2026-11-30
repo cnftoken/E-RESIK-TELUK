@@ -230,7 +230,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             Riwayat Pembayaran
-            {(t.status === 'belum_bayar' || t.status === 'sebagian') && (
+            {(t.status === 'terbit' || t.status === 'sebagian') && (
               <Link href={`/pembayaran/tambah?tagihan=${t.id}`} className="btn btn-sm btn-primary">
                 <RotateCcw className="mr-2 size-4" />
                 Catat Pembayaran
