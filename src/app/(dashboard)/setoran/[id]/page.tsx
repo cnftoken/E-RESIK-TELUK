@@ -1,0 +1,251 @@
+import { eq } from 'drizzle-orm';
+import { FileText, ArrowLeft, Download, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+import { redirect, notFound } from 'next/navigation';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { db } from '@/db';
+import { setoran, setoranDetail, pembayaran, pelanggan, users } from '@/db/schema';
+import { getServerSession } from '@/lib/auth-server';
+import { SetoranStatus } from '@/lib/domain';
+import { formatRupiah } from '@/lib/rupiah';
+import { formatWIB } from '@/lib/wib';
+
+interface SetoranDetailPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default async function SetoranDetailPage({ params }: SetoranDetailPageProps) {
+  const session = await getServerSession();
+  if (!session?.user) {
+    redirect('/login');
+  }
+
+  const { id } = await params;
+
+  const setoranResult = await db
+    .select({
+      id: setoran.id,
+      nomorSetoran: setoran.nomorSetoran,
+      petugasId: setoran.petugasId,
+      periode: setoran.periode,
+      totalNominal: setoran.totalNominal,
+      status: setoran.status,
+      dicatatPada: setoran.dicatatPada,
+      diverifikasiPada: setoran.diverifikasiPada,
+      diverifikasiOleh: setoran.diverifikasiOleh,
+      catatan: setoran.catatan,
+      petugasNama: users.name,
+      verifikatorNama: users.name,
+    })
+    .from(setoran)
+    .leftJoin(users, eq(setoran.petugasId, users.id))
+    .leftJoin(users, eq(setoran.diverifikasiOleh, users.id))
+    .where(eq(setoran.id, id))
+    .limit(1);
+
+  if (setoranResult.length === 0) {
+    notFound();
+  }
+
+  const s = setoranResult[0];
+
+  if (session.user.role === 'PETUGAS' && s.petugasId !== session.user.id) {
+    redirect('/dashboard');
+  } else if (!['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+    redirect('/dashboard');
+  }
+
+  const detailResult = await db
+    .select({
+      id: setoranDetail.id,
+      pembayaranId: setoranDetail.pembayaranId,
+      nominal: setoranDetail.nominal,
+      pembayaranNomor: pembayaran.nomorPembayaran,
+      pembayaranNominal: pembayaran.nominal,
+      pembayaranMetode: pembayaran.metode,
+      pembayaranDicatatPada: pembayaran.dicatatPada,
+      pelangganNama: pelanggan.nama,
+      pelangganKode: pelanggan.nomorPelanggan,
+    })
+    .from(setoranDetail)
+    .leftJoin(pembayaran, eq(setoranDetail.pembayaranId, pembayaran.id))
+    .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+    .where(eq(setoranDetail.setoranId, id))
+    .orderBy(pembayaran.dicatatPada);
+
+  const canVerify =
+    ['SUPER_ADMIN', 'ADMIN'].includes(session.user.role) && s.status === SetoranStatus.MENUNGGU;
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="flex items-center gap-4">
+        <Link href="/setoran" className="btn btn-ghost">
+          <ArrowLeft className="mr-1 size-4" />
+          Kembali
+        </Link>
+        <div className="flex-1">
+          <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
+            <FileText className="size-6" />
+            {s.nomorSetoran}
+          </h1>
+          <p className="text-muted-foreground">
+            Periode: {s.periode} • Dicatat: {formatWIB(s.dicatatPada)}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge
+            variant={
+              s.status === SetoranStatus.MENUNGGU
+                ? 'secondary'
+                : s.status === SetoranStatus.DITERIMA
+                  ? 'default'
+                  : 'destructive'
+            }
+          >
+            {s.status}
+          </Badge>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Informasi Setoran
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Nomor Setoran</span>
+              <span className="font-mono font-medium">{s.nomorSetoran}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Periode</span>
+              <span>{s.periode}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Petugas</span>
+              <span>{s.petugasNama}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Total Nominal</span>
+              <span className="font-mono text-lg font-medium text-primary">
+                {formatRupiah(s.totalNominal)}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Dicatat Pada</span>
+              <span>{formatWIB(s.dicatatPada)}</span>
+            </div>
+            {s.diverifikasiPada && (
+              <>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Diverifikasi Pada</span>
+                  <span>{formatWIB(s.diverifikasiPada)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Diverifikasi Oleh</span>
+                  <span>{s.verifikatorNama || '-'}</span>
+                </div>
+              </>
+            )}
+            {s.catatan && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Catatan</span>
+                <span>{s.catatan}</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Detail Pembayaran ({detailResult.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="max-h-96 space-y-2 overflow-y-auto">
+              {detailResult.map((detail) => (
+                <div
+                  key={detail.id}
+                  className="flex items-center justify-between rounded-lg border p-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{detail.pembayaranNomor}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {detail.pelangganKode} - {detail.pelangganNama}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-mono font-medium">{formatRupiah(detail.nominal)}</p>
+                    <p className="text-xs capitalize text-muted-foreground">
+                      {detail.pembayaranMetode.toLowerCase()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 border-t pt-4">
+              <div className="flex justify-between text-lg font-bold">
+                <span>Total</span>
+                <span className="font-mono text-primary">{formatRupiah(s.totalNominal)}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {canVerify && (
+        <Card className="border-yellow-200 bg-yellow-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-yellow-800">
+              <AlertCircle className="size-4" />
+              Tindakan Verifikasi
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex gap-4">
+            <form action={`/api/setoran/${id}/verifikasi`} method="POST">
+              <Button type="submit" className="bg-green-600 text-white hover:bg-green-700">
+                <CheckCircle className="mr-2 size-4" />
+                Terima Setoran
+              </Button>
+            </form>
+            <form action={`/api/setoran/${id}/tolak`} method="POST">
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  name="alasan"
+                  placeholder="Alasan penolakan (wajib)"
+                  required
+                  className="flex h-10 w-64 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                />
+                <Button type="submit" variant="destructive">
+                  <XCircle className="mr-2 size-4" />
+                  Tolak
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-medium text-muted-foreground">Aksi</CardTitle>
+        </CardHeader>
+        <CardContent className="flex gap-4">
+          <Button variant="outline" asChild>
+            <Link href={`/setoran/${id}/cetak`} target="_blank">
+              <Download className="mr-2 size-4" />
+              Cetak Bukti Setoran
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
