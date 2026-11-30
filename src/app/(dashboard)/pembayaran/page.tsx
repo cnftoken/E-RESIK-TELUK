@@ -29,7 +29,7 @@ export default async function PembayaranPage(
   searchParams: Promise<{ page?: string; search?: string; metode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
@@ -51,7 +51,7 @@ export default async function PembayaranPage(
     conditions.push(eq(pembayaran.metode, metode as PembayaranMetode));
   }
 
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === 'petugas') {
     conditions.push(eq(pembayaran.dicatatOleh, session.user.id));
   }
 
