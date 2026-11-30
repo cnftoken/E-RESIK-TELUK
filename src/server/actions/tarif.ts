@@ -117,8 +117,7 @@ export async function createTarif(formData: FormData) {
       revalidatePath('/tarif');
       redirect(`/tarif/${newId}`);
     });
-  } catch (error) {
-    console.error('Create tarif error:', error);
+  } catch {
     return { error: 'Gagal menyimpan tarif' };
   }
 }
@@ -209,8 +208,7 @@ export async function updateTarif(id: string, formData: FormData) {
       revalidatePath(`/tarif/${id}`);
       redirect(`/tarif/${id}`);
     });
-  } catch (error) {
-    console.error('Update tarif error:', error);
+  } catch {
     return { error: 'Gagal memperbarui tarif' };
   }
 }
@@ -255,8 +253,7 @@ export async function approveTarif(id: string) {
       revalidatePath('/tarif');
       revalidatePath(`/tarif/${id}`);
     });
-  } catch (error) {
-    console.error('Approve tarif error:', error);
+  } catch {
     return { error: 'Gagal menyetujui tarif' };
   }
 
@@ -313,8 +310,7 @@ export async function rejectTarif(id: string, formData: FormData) {
       revalidatePath('/tarif');
       revalidatePath(`/tarif/${id}`);
     });
-  } catch (error) {
-    console.error('Reject tarif error:', error);
+  } catch {
     return { error: 'Gagal menolak tarif' };
   }
 
@@ -359,8 +355,7 @@ export async function submitForApproval(id: string) {
       revalidatePath('/tarif');
       revalidatePath(`/tarif/${id}`);
     });
-  } catch (error) {
-    console.error('Submit tarif error:', error);
+  } catch {
     return { error: 'Gagal mengajukan tarif' };
   }
 
