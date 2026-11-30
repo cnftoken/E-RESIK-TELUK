@@ -231,16 +231,20 @@ Preview wajib memakai `NOTIF_DRIVER=dry-run` dan tidak boleh memiliki `EMAIL_API
 - [PRD](docs/PRD.md) - Product Requirements Document
 - [Analisis kesenjangan Fase 0](docs/phase-0-gap-analysis.md)
 - [ADR-08: PostgreSQL lokal](docs/adr/ADR-08-driver-lokal-pg.md)
+- [ADR-09: SQL migration runner](docs/adr/ADR-09-custom-sql-migration-runner.md)
 - [ADR](docs/adr/) - Architecture Decision Records
-- Runbook operasional (setup database, deploy, pemulihan, dan rotasi kunci) menjadi pekerjaan F0-06; dokumen belum tersedia.
+- [Runbook setup Neon](docs/runbook/setup-neon.md)
+- [Runbook deploy Vercel](docs/runbook/deploy-vercel.md)
+- [Runbook pemulihan data](docs/runbook/restore-data.md)
+- [Runbook rotasi kunci](docs/runbook/rotasi-kunci.md)
 
 ## 🔐 Keamanan
 
 - Semua secret divalidasi di `src/env.ts`
 - NIK dienkripsi dengan AES-256-GCM
 - Rate limiting pada endpoint sensitif
-- RBAC berbasis peran (Super Admin, Admin, Petugas, Warga)
-- Audit log untuk semua perubahan keuangan
+- Model role aplikasi saat ini masih generik dan belum memenuhi delapan peran PRD; jangan gunakan untuk operasional Production sebelum matriks RBAC diselaraskan dan diuji.
+- Audit log untuk perubahan keuangan; kesesuaian cakupan audit dengan seluruh BR-17 masih dalam validasi
 
 ## 📝 Lisensi
 
