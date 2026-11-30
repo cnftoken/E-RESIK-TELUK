@@ -28,7 +28,7 @@ export default async function TagihanPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+  if (!session?.user || !['super_admin', 'admin', 'petugas'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
@@ -53,7 +53,7 @@ export default async function TagihanPage(
     conditions.push(eq(tagihan.periode, periode));
   }
 
-  if (session.user.role === 'PETUGAS') {
+  if (session.user.role === 'petugas') {
     const petugasWilayah = await db
       .select({ wilayahId: pelanggan.wilayahId })
       .from(pelanggan)
