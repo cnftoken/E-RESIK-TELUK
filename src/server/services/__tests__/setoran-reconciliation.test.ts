@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+
+import { SetoranStatus } from '@/lib/domain';
+import {
+  hasValidDiscrepancyReason,
+  reconcileSetoran,
+} from '@/server/services/setoran-reconciliation';
+
+describe('setoran reconciliation', () => {
+  it('accepts an exact cash match', () => {
+    const result = reconcileSetoran(125000n, 125000n);
+
+    expect(result.selisih).toBe(0n);
+    expect(result.hasDifference).toBe(false);
+    expect(result.verifiedStatus).toBe(SetoranStatus.DITERIMA);
+    expect(result.requiresReason).toBe(false);
+    expect(hasValidDiscrepancyReason(125000n, 125000n, null)).toBe(true);
+  });
+
+  it('marks a short deposit as discrepancy and requires a reason', () => {
+    const result = reconcileSetoran(125000n, 100000n);
+
+    expect(result.selisih).toBe(-25000n);
+    expect(result.hasDifference).toBe(true);
+    expect(result.verifiedStatus).toBe(SetoranStatus.SELISIH);
+    expect(result.requiresReason).toBe(true);
+    expect(hasValidDiscrepancyReason(125000n, 100000n, 'Kurang Rp25.000')).toBe(true);
+    expect(hasValidDiscrepancyReason(125000n, 100000n, '   ')).toBe(false);
+  });
+
+  it('marks an excess deposit as discrepancy', () => {
+    const result = reconcileSetoran(100000n, 110000n);
+
+    expect(result.selisih).toBe(10000n);
+    expect(result.verifiedStatus).toBe(SetoranStatus.SELISIH);
+  });
+
+  it('rejects negative amounts', () => {
+    expect(() => reconcileSetoran(-1n, 0n)).toThrow('Nominal setoran tidak boleh negatif');
+    expect(() => reconcileSetoran(0n, -1n)).toThrow('Nominal setoran tidak boleh negatif');
+  });
+});
