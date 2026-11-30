@@ -381,12 +381,13 @@ export const pembayaranAlokasiReversal = pgTable(
     tagihanId: uuid('tagihan_id').notNull().references(() => tagihan.id, { onDelete: 'restrict' }),
     nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
     alasan: text('alasan').notNull(),
-    dibatalkanOleh: uuid('dibatalkan_oleh').notNull(),
+    dibatalkanOleh: uuid('dibatalkan_oleh').notNull().references(() => users.id, { onDelete: 'restrict' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     invoiceIdx: index('pembayaran_alokasi_reversal_tagihan_idx').on(table.tagihanId),
     nominalPositiveCheck: check('pembayaran_alokasi_reversal_nominal_positive', sql`${table.nominal} > 0`),
+    reasonCheck: check('pembayaran_alokasi_reversal_reason_check', sql`length(trim(${table.alasan})) >= 5`),
   })
 );
 export const kreditLedger = pgTable(
