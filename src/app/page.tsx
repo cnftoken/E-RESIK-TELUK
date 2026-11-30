@@ -11,32 +11,29 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                />
-              </svg>
-            </div>
-            <span className="text-xl font-bold text-foreground">E-RESIK-TELUK</span>
-          </div>
-          <nav className="flex items-center gap-4">
+    <main className="min-h-screen overflow-hidden bg-white text-slate-950">
+      <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-2xl">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
+          <Link href="/" className="group flex items-center gap-3" aria-label="E-RESIK-TELUK beranda">
+            <span className="flex size-10 items-center justify-center rounded-[14px] bg-emerald-700 text-white shadow-sm shadow-emerald-900/15 transition-transform group-hover:scale-[1.03]">
+              <LeafIcon />
+            </span>
+            <span>
+              <span className="block text-[15px] font-semibold tracking-[-0.03em]">E-RESIK-TELUK</span>
+              <span className="block text-[10px] font-medium uppercase tracking-[0.19em] text-slate-500">Kelurahan Teluk</span>
+            </span>
+          </Link>
+
+          <nav className="flex items-center gap-2 sm:gap-3" aria-label="Navigasi utama">
             <Link
               href="/login"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-full px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"
             >
               Masuk
             </Link>
             <Link
               href="/register"
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
             >
               Daftar
             </Link>
@@ -44,59 +41,166 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <section className="flex flex-1 flex-col items-center justify-center px-4 py-20 text-center">
-        <div className="max-w-3xl space-y-8">
-          <div>
-            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Sistem Manajemen Retribusi Sampah
-              <br />
-              <span className="text-primary">Kelurahan Teluk</span>
+      <section className="relative isolate">
+        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.11),transparent_68%)]" />
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-20 sm:px-8 sm:pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-32 lg:pt-32">
+          <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-2 text-xs font-semibold tracking-wide text-emerald-800">
+              <span className="size-1.5 rounded-full bg-emerald-600" />
+              LAYANAN DIGITAL KELURAHAN TELUK
+            </div>
+
+            <h1 className="text-[2.75rem] font-semibold leading-[1.08] tracking-[-0.065em] text-slate-950 sm:text-6xl lg:text-[4.25rem]">
+              Lingkungan bersih,
+              <span className="block text-emerald-700">layanan lebih tertata.</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-              Digitalisasi administrasi retribusi sampah untuk transparansi keuangan, efisiensi
-              penagihan, dan pelayanan warga yang lebih baik.
+            <p className="mx-auto mt-7 max-w-xl text-base leading-8 text-slate-600 sm:text-lg lg:mx-0">
+              Kelola administrasi retribusi sampah dengan lebih mudah dan transparan.
+              Satu layanan digital untuk mendukung petugas dan warga Kelurahan Teluk.
+            </p>
+
+            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+              <Link
+                href="/login"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-emerald-700 px-7 text-sm font-semibold text-white shadow-lg shadow-emerald-900/15 transition-all hover:-translate-y-0.5 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              >
+                Masuk ke layanan
+                <ArrowRightIcon />
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex min-h-14 items-center justify-center rounded-full border border-slate-300 bg-white px-7 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              >
+                Daftar sebagai warga
+              </Link>
+            </div>
+
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-medium text-slate-500 lg:justify-start">
+              <span className="inline-flex items-center gap-2"><CheckIcon /> Administrasi terpusat</span>
+              <span className="inline-flex items-center gap-2"><CheckIcon /> Akses sesuai akun</span>
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-[560px] lg:ml-auto">
+            <div className="absolute -inset-5 -z-10 rounded-[2.5rem] bg-emerald-100/70 blur-3xl" />
+            <div className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-[0_32px_100px_-45px_rgba(15,23,42,0.35)]">
+              <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">RINGKASAN LAYANAN</p>
+                  <p className="mt-1 text-base font-semibold tracking-tight text-slate-900">E-RESIK-TELUK</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
+                  <span className="size-1.5 rounded-full bg-emerald-500" />
+                  DIGITAL
+                </span>
+              </div>
+
+              <div className="space-y-5 bg-slate-50/70 p-5 sm:p-7">
+                <div className="rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-600 p-6 text-white shadow-lg shadow-emerald-900/10">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-medium text-emerald-100">Sistem terpadu</p>
+                      <p className="mt-2 max-w-xs text-2xl font-semibold leading-tight tracking-tight">Pengelolaan retribusi dalam satu tempat.</p>
+                    </div>
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/15"><LeafIcon /></span>
+                  </div>
+                  <div className="mt-8 flex items-center gap-2 text-xs font-medium text-emerald-50">
+                    <ShieldIcon />
+                    Data dan aktivitas tercatat secara terstruktur
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <PreviewTile icon={<ReceiptIcon />} label="Tagihan" detail="Penerbitan & pemantauan" />
+                  <PreviewTile icon={<WalletIcon />} label="Pembayaran" detail="Riwayat transaksi" />
+                  <PreviewTile icon={<UsersIcon />} label="Data warga" detail="Informasi pelanggan" />
+                  <PreviewTile icon={<ChartIcon />} label="Laporan" detail="Ringkasan operasional" />
+                </div>
+
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><BellIcon /></span>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">Informasi lebih terorganisir</p>
+                    <p className="mt-0.5 text-xs leading-5 text-slate-500">Mendukung koordinasi layanan antara petugas dan warga.</p>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center justify-between border-t border-slate-100 bg-white px-6 py-4 text-[11px] font-medium text-slate-400">
+                <span>LAYANAN KELURAHAN TELUK</span>
+                <span>MUDAH · TERTATA · TRANSPARAN</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-slate-200/70 bg-slate-50/70">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Fitur layanan</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-4xl">
+              Semua lebih tertata.
+            </h2>
+            <p className="mt-4 text-base leading-7 text-slate-600">
+              Fitur yang dirancang untuk membantu pengelolaan retribusi dan pelayanan warga secara terintegrasi.
             </p>
           </div>
 
-          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Link
-              href="/login"
-              className="w-full rounded-lg bg-primary px-8 py-3 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
-            >
-              Masuk ke Dashboard
-            </Link>
-            <Link
-              href="/register"
-              className="w-full rounded-lg border border-input bg-background px-8 py-3 text-base font-medium text-foreground transition-colors hover:bg-accent sm:w-auto"
-            >
-              Daftar sebagai Warga
-            </Link>
-          </div>
-
-          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
             <FeatureCard
-              icon={<TrashIcon />}
-              title="Manajemen Tagihan"
-              description="Penerbitan tagihan otomatis berdasarkan tarif yang disetujui dengan alokasi pembayaran FIFO"
+              icon={<ReceiptIcon />}
+              number="01"
+              title="Manajemen tagihan"
+              description="Mendukung penerbitan tagihan berdasarkan tarif yang ditetapkan serta pencatatan alokasi pembayaran."
             />
             <FeatureCard
               icon={<UsersIcon />}
-              title="Portal Warga Mandiri"
-              description="Warga dapat melihat tagihan, riwayat pembayaran, unduh kuitansi, dan ajukan keluhan"
+              number="02"
+              title="Portal warga"
+              description="Warga dapat mengakses informasi tagihan, melihat riwayat pembayaran, mengunduh kuitansi, dan menyampaikan keluhan."
             />
             <FeatureCard
               icon={<ChartIcon />}
-              title="Pelaporan Terintegrasi"
-              description="Laporan keuangan, operasional, dan kinerja petugas siap untuk pertanggungjawaban"
+              number="03"
+              title="Pelaporan terintegrasi"
+              description="Membantu penyusunan laporan keuangan, operasional, dan kinerja sebagai bahan pemantauan dan pertanggungjawaban."
             />
           </div>
         </div>
       </section>
 
-      <footer className="border-t px-4 py-12">
-        <div className="container mx-auto text-center text-sm text-muted-foreground">
-          <p>E-RESIK-TELUK &copy; {new Date().getFullYear()} Kelurahan Teluk</p>
-          <p className="mt-1">Sistem Manajemen Retribusi Sampah Terintegrasi</p>
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
+        <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 px-7 py-12 text-center sm:px-12 sm:py-16">
+          <div className="pointer-events-none absolute -right-24 -top-36 size-96 rounded-full bg-emerald-500/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-40 -left-24 size-96 rounded-full bg-teal-500/15 blur-3xl" />
+          <div className="relative mx-auto max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">Mulai dari sini</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">
+              Layanan yang lebih mudah diakses.
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-base">
+              Masuk ke akun Anda untuk menggunakan layanan E-RESIK-TELUK atau lakukan pendaftaran warga.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link href="/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-50">
+                Masuk sekarang <ArrowRightIcon />
+              </Link>
+              <Link href="/register" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                Buat akun warga
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-slate-200/80">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-center sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:text-left">
+          <div className="flex items-center justify-center gap-2.5 sm:justify-start">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-700 text-white"><LeafIcon /></span>
+            <span className="text-sm font-semibold tracking-tight text-slate-800">E-RESIK-TELUK</span>
+          </div>
+          <p className="text-xs text-slate-500">© {new Date().getFullYear()} Kelurahan Teluk. Sistem Manajemen Retribusi Sampah.</p>
+          <p className="text-xs font-medium text-slate-400">Melayani dengan lebih tertata.</p>
         </div>
       </footer>
     </main>
@@ -105,59 +209,113 @@ export default async function HomePage() {
 
 function FeatureCard({
   icon,
+  number,
   title,
   description,
 }: {
   icon: React.ReactNode;
+  number: string;
   title: string;
   description: string;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-6 text-left transition-shadow hover:shadow-md">
-      <div className="mb-4 flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        {icon}
+    <article className="group rounded-3xl border border-slate-200/80 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-[0_24px_60px_-36px_rgba(15,23,42,0.3)] sm:p-8">
+      <div className="flex items-center justify-between">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
+          {icon}
+        </span>
+        <span className="text-xs font-semibold tracking-[0.16em] text-slate-300">{number}</span>
       </div>
-      <h3 className="mb-2 text-lg font-semibold text-foreground">{title}</h3>
-      <p className="text-sm text-muted-foreground">{description}</p>
+      <h3 className="mt-7 text-lg font-semibold tracking-tight text-slate-950">{title}</h3>
+      <p className="mt-3 text-sm leading-7 text-slate-600">{description}</p>
+    </article>
+  );
+}
+
+function PreviewTile({ icon, label, detail }: { icon: React.ReactNode; label: string; detail: string }) {
+  return (
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
+      <span className="flex size-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">{icon}</span>
+      <p className="mt-4 text-sm font-semibold text-slate-900">{label}</p>
+      <p className="mt-1 text-[11px] leading-5 text-slate-500">{detail}</p>
     </div>
   );
 }
 
-function TrashIcon() {
+function LeafIcon() {
   return (
-    <svg className="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M19 11H7m10 0a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-      />
+    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20.5 3.5C12 3.5 5 6.5 5 13.5a6 6 0 006 6c7 0 9.5-8 9.5-16Z" />
+      <path d="M3.5 21c3-5 7-8.5 13-12" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg className="size-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 12 4 4L19 6" />
+    </svg>
+  );
+}
+
+function ShieldIcon() {
+  return (
+    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
+function ReceiptIcon() {
+  return (
+    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 3v18l4-2 4 2 4-2 4 2V3l-4 2-4-2-4 2-4-2Z" />
+      <path d="M8 9h8M8 13h6" />
+    </svg>
+  );
+}
+
+function WalletIcon() {
+  return (
+    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6.5A2.5 2.5 0 015.5 4H20v16H5.5A2.5 2.5 0 013 17.5v-11Z" />
+      <path d="M3 7h17M16 13h4" />
+      <path d="M16 13h.01" />
     </svg>
   );
 }
 
 function UsersIcon() {
   return (
-    <svg className="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-      />
+    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8ZM20 8v6M23 11h-6" />
     </svg>
   );
 }
 
 function ChartIcon() {
   return (
-    <svg className="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-      />
+    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-6" />
+      <path d="M16 7h4v4" />
+    </svg>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
     </svg>
   );
 }
