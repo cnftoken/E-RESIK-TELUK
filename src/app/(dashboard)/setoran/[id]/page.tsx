@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { FileText, ArrowLeft, Download, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
@@ -12,6 +13,9 @@ import { getServerSession } from '@/lib/auth-server';
 import { SetoranStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+
+const petugasUser = alias(users, 'setoran_petugas');
+const verifikatorUser = alias(users, 'setoran_verifikator');
 
 interface SetoranDetailPageProps {
   params: Promise<{ id: string }>;
@@ -32,17 +36,19 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
       petugasId: setoran.petugasId,
       periode: setoran.periode,
       totalNominal: setoran.totalNominal,
+      totalDisetor: setoran.totalDisetor,
+      alasanSelisih: setoran.alasanSelisih,
       status: setoran.status,
       disetorPada: setoran.disetorPada,
       diverifikasiPada: setoran.diverifikasiPada,
       diverifikasiOleh: setoran.diverifikasiOleh,
       catatan: setoran.catatan,
-      petugasNama: users.name,
-      verifikatorNama: users.name,
+      petugasNama: petugasUser.name,
+      verifikatorNama: verifikatorUser.name,
     })
     .from(setoran)
-    .leftJoin(users, eq(setoran.petugasId, users.id))
-    .leftJoin(users, eq(setoran.diverifikasiOleh, users.id))
+    .leftJoin(petugasUser, eq(setoran.petugasId, petugasUser.id))
+    .leftJoin(verifikatorUser, eq(setoran.diverifikasiOleh, verifikatorUser.id))
     .where(eq(setoran.id, id))
     .limit(1);
 
@@ -102,7 +108,9 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
                 ? 'secondary'
                 : s.status === SetoranStatus.DITERIMA
                   ? 'default'
-                  : 'destructive'
+                  : s.status === SetoranStatus.SELISIH
+                    ? 'outline'
+                    : 'destructive'
             }
           >
             {s.status}
@@ -136,6 +144,26 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
                 {formatRupiah(s.totalNominal)}
               </span>
             </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Total Uang Disetor</span>
+              <span className="font-mono font-medium">
+                {s.totalDisetor === null ? 'Belum dicatat' : formatRupiah(s.totalDisetor)}
+              </span>
+            </div>
+            {s.totalDisetor !== null && s.totalDisetor !== s.totalNominal && (
+              <div className="flex justify-between font-semibold text-destructive">
+                <span>Selisih (disetor - tercatat)</span>
+                <span className="font-mono">
+                  {formatRupiah(s.totalDisetor - s.totalNominal)}
+                </span>
+              </div>
+            )}
+            {s.alasanSelisih && (
+              <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+                <p className="font-semibold">Alasan selisih</p>
+                <p className="mt-1 whitespace-pre-wrap">{s.alasanSelisih}</p>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-muted-foreground">Disetor Pada</span>
               <span>{formatWIB(s.disetorPada)}</span>
@@ -211,7 +239,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
             <form action={`/api/setoran/${id}/verifikasi`} method="POST">
               <Button type="submit" className="bg-green-600 text-white hover:bg-green-700">
                 <CheckCircle className="mr-2 size-4" />
-                Terima Setoran
+                Verifikasi Setoran
               </Button>
             </form>
             <form action={`/api/setoran/${id}/tolak`} method="POST">
