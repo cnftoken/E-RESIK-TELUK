@@ -33,7 +33,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
       periode: setoran.periode,
       totalNominal: setoran.totalNominal,
       status: setoran.status,
-      dicatatPada: setoran.dicatatPada,
+      disetorPada: setoran.disetorPada,
       diverifikasiPada: setoran.diverifikasiPada,
       diverifikasiOleh: setoran.diverifikasiOleh,
       catatan: setoran.catatan,
@@ -92,7 +92,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
             {s.nomorSetoran}
           </h1>
           <p className="text-muted-foreground">
-            Periode: {s.periode} • Dicatat: {formatWIB(s.dicatatPada)}
+            Periode: {s.periode} • Dicatat: {formatWIB(s.disetorPada)}
           </p>
         </div>
         <div className="flex items-center gap-2">
