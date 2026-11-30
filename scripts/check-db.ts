@@ -334,6 +334,27 @@ async function verifyPaymentDistribution(pool: Pool): Promise<void> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    const customer = await client.query<{ id: string }>('SELECT gen_random_uuid() AS id');
+    const validInvoice = await client.query<{ id: string }>(
+      "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-VALID-DISTRIBUTION-INVOICE', $1, gen_random_uuid(), '2099-04', 0, 0, now()) RETURNING id",
+      [customer.rows[0].id]
+    );
+    const validPayment = await client.query<{ id: string }>(
+      "INSERT INTO public.pembayaran (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh) VALUES ('CHECK-VALID-DISTRIBUTION-PAYMENT', $1, $2, 100, 'CHECK-VALID-DISTRIBUTION-KEY', gen_random_uuid()) RETURNING id",
+      [validInvoice.rows[0].id, customer.rows[0].id]
+    );
+    await client.query(
+      "INSERT INTO public.pembayaran_alokasi (pembayaran_id, tagihan_id, nominal) VALUES ($1, $2, 70)",
+      [validPayment.rows[0].id, validInvoice.rows[0].id]
+    );
+    await client.query(
+      "INSERT INTO public.kredit_ledger (pelanggan_id, pembayaran_id, tipe, mutasi, idempotency_key) VALUES ($1, $2, 'penerimaan', 30, 'CHECK-VALID-DISTRIBUTION-CREDIT')",
+      [customer.rows[0].id, validPayment.rows[0].id]
+    );
+    await client.query('COMMIT');
+    console.log('✓ Balanced payment distribution is accepted');
+
+    await client.query('BEGIN');
     const invoice = await client.query<{ id: string }>(
       "INSERT INTO public.tagihan (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo) VALUES ('CHECK-DISTRIBUTION-INVOICE', gen_random_uuid(), gen_random_uuid(), '2099-03', 0, 0, now()) RETURNING id"
     );
