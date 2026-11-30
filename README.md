@@ -48,7 +48,7 @@ Isi variabel pada `.env.local` sesuai lingkungan lokal. Gunakan nilai berikut un
 pnpm db:up
 ```
 
-Ini akan memulai PostgreSQL 16 di port 5432 dan pgAdmin di port 5050.
+Ini akan memulai PostgreSQL 16 di port 5432. Database lokal menggunakan kredensial pengembangan yang hanya boleh dipakai di mesin lokal.
 
 ### 4. Jalankan Migrasi Database
 
