@@ -12,6 +12,7 @@ import {
   PengumumanJenis,
   PenyuluhanStatus,
   SetoranStatus,
+  StatusPembayaran,
   TagihanStatus,
   TarifStatus,
   TunggakanStatus,
@@ -35,6 +36,7 @@ const expectedMigrations = [
   '0002_setoran_reconciliation.sql',
   '0003_prd_constraints_and_indexes.sql',
   '0004_normalized_payment_ledger.sql',
+  '0005_payment_status_and_methods.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -43,6 +45,7 @@ const expectedEnums: Record<string, string[]> = {
   tarif_status: Object.values(TarifStatus),
   tagihan_status: Object.values(TagihanStatus),
   pembayaran_metode: Object.values(PembayaranMetode),
+  status_pembayaran: Object.values(StatusPembayaran),
   tunggakan_status: Object.values(TunggakanStatus),
   setoran_status: Object.values(SetoranStatus),
   buku_kas_status: Object.values(BukuKasStatus),
@@ -75,6 +78,7 @@ const expectedIndexes = [
   'kredit_ledger_pembayaran_idx',
   'setoran_pembayaran_setoran_idx',
   'pembayaran_rekonsiliasi_status_idx',
+  'pembayaran_status_tanggal_idx',
 ];
 
 function requireDisposableLocalDatabase(): string {
