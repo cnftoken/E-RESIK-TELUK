@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { SetoranStatus } from '@/lib/domain';
+import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import {
   hasValidDiscrepancyReason,
   reconcileSetoran,
 } from '@/server/services/setoran-reconciliation';
 
 describe('setoran reconciliation', () => {
+  it('allows officers to create and read setoran but reserves verification for finance admins', () => {
+    expect(hasPermission(UserRole.PETUGAS, Permission.SETORAN_CREATE)).toBe(true);
+    expect(hasPermission(UserRole.PETUGAS, Permission.SETORAN_READ)).toBe(true);
+    expect(hasPermission(UserRole.PETUGAS, Permission.SETORAN_VERIFY)).toBe(false);
+    expect(hasPermission(UserRole.ADMIN, Permission.SETORAN_VERIFY)).toBe(true);
+  });
+
   it('accepts an exact cash match', () => {
     const result = reconcileSetoran(125000n, 125000n);
 
