@@ -1,31 +1,44 @@
+import * as dotenv from 'dotenv';
+dotenv.config({ path: '.env.local' });
 import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
+import { Pool } from 'pg';
 
-function runCommand(cmd: string, cwd: string = process.cwd()): string {
+function runCommand(cmd: string, cwd: string = process.cwd(), env?: NodeJS.ProcessEnv): string {
   try {
-    return execSync(cmd, { cwd, encoding: 'utf-8', stdio: 'pipe' });
+    return execSync(cmd, { cwd, encoding: 'utf-8', stdio: 'pipe', env: env || { ...process.env } });
   } catch (e) {
     throw new Error(`Command failed: ${cmd}\n${e}`);
+  }
+}
+
+async function resetDatabase() {
+  console.log('🔄 Resetting database...');
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL || 'postgresql://e_resik:e_resik_password@localhost:5432/e_resik_teluk',
+    max: 1,
+  });
+  const client = await pool.connect();
+  try {
+    await client.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
+    console.log('✓ Database reset');
+  } finally {
+    client.release();
+    await pool.end();
   }
 }
 
 function checkMigrationFromZero() {
   console.log('📦 Checking migration from zero...');
 
-  const migrationDir = path.resolve(process.cwd(), 'drizzle');
-  if (fs.existsSync(migrationDir)) {
-    fs.rmSync(migrationDir, { recursive: true });
-  }
+  // Use manual init-db.ts to avoid drizzle-kit BigInt bug (drizzle-kit 0.31)
+  runCommand('tsx scripts/init-db.ts');
+  console.log('✓ Database initialized from init-db.ts');
 
-  runCommand('pnpm db:generate');
-  console.log('✓ Migration generated');
-
-  runCommand('pnpm db:migrate');
-  console.log('✓ Migration applied');
-
-  runCommand('pnpm db:migrate');
-  console.log('✓ Migration idempotent (second run succeeded)');
+  // Test idempotency by running init-db.ts again
+  runCommand('tsx scripts/init-db.ts');
+  console.log('✓ Initialization idempotent (second run succeeded)');
 }
 
 function checkEnumConsistency() {
@@ -78,7 +91,8 @@ function checkConstraints() {
 function checkSeed() {
   console.log('🌱 Checking seed...');
 
-  runCommand('pnpm db:seed');
+  // Let the seed script load from .env.local
+  runCommand('tsx src/db/seed.ts');
   console.log('✓ Seed executed successfully');
 }
 
@@ -105,6 +119,7 @@ function checkInvariants() {
 async function main() {
   console.log('🔍 Checking database...\n');
 
+  await resetDatabase();
   checkMigrationFromZero();
   checkEnumConsistency();
   checkConstraints();

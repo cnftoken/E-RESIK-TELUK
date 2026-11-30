@@ -14,34 +14,40 @@ const schemaSQL = `
 -- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- Enums
-CREATE TYPE user_role AS ENUM ('SUPER_ADMIN', 'ADMIN', 'PETUGAS', 'WARGA');
-CREATE TYPE pelanggan_status AS ENUM ('AKTIF', 'NONAKTIF', 'MENUNGGU_VERIFIKASI');
-CREATE TYPE tarif_status AS ENUM ('DRAFT', 'DISETUJUI', 'DITOLAK', 'TIDAK_BERLAKU');
-CREATE TYPE tagihan_status AS ENUM ('BELUM_BAYAR', 'LUNAS', 'DIBATALKAN', 'MENUNGGU_PELUNASAN');
-CREATE TYPE pembayaran_metode AS ENUM ('TUNAI', 'TRANSFER', 'QRIS', 'VA');
-CREATE TYPE tunggakan_status AS ENUM ('TERBUKA', 'DITAGIH', 'SEDANG_BAYAR', 'LUNAS', 'DIBATALKAN');
-CREATE TYPE setoran_status AS ENUM ('MENUNGGU', 'DIVERIFIKASI', 'DITOLAK', 'DISETOR');
-CREATE TYPE buku_kas_status AS ENUM ('DRAFT', 'DITUTUP', 'DIBUKA');
-CREATE TYPE keluhan_status AS ENUM ('BARU', 'DIPROSES', 'SELESAI', 'DITOLAK');
-CREATE TYPE pengumuman_jenis AS ENUM ('UMUM', 'PENGUMUMAN_TAGIHAN', 'PENGUMUMAN_PEMBAYARAN', 'PENGUMUMAN_SISTEM');
-CREATE TYPE pengangkutan_status AS ENUM ('DIRENCANAKAN', 'SEDANG_BERJALAN', 'SELESAI', 'DIBATALKAN');
-CREATE TYPE penyuluhan_status AS ENUM ('DIRENCANAKAN', 'SEDANG_BERJALAN', 'SELESAI', 'DIBATALKAN');
-CREATE TYPE notifikasi_status AS ENUM ('MENUNGGU', 'TERKIRIM', 'GAGAL');
-CREATE TYPE notifikasi_channel AS ENUM ('EMAIL', 'WHATSAPP', 'IN_APP');
-CREATE TYPE periode_kunci_status AS ENUM ('TERBUKA', 'TERKUNCI');
+-- Enums (idempotent)
+DO $$ BEGIN CREATE TYPE user_role AS ENUM ('SUPER_ADMIN', 'ADMIN', 'PETUGAS', 'WARGA'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE pelanggan_status AS ENUM ('AKTIF', 'NONAKTIF', 'MENUNGGU_VERIFIKASI'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE tarif_status AS ENUM ('DRAFT', 'DISETUJUI', 'DITOLAK', 'TIDAK_BERLAKU'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE tagihan_status AS ENUM ('BELUM_BAYAR', 'LUNAS', 'DIBATALKAN', 'MENUNGGU_PELUNASAN'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE pembayaran_metode AS ENUM ('TUNAI', 'TRANSFER', 'QRIS', 'VA'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE tunggakan_status AS ENUM ('TERBUKA', 'DITAGIH', 'SEDANG_BAYAR', 'LUNAS', 'DIBATALKAN'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE setoran_status AS ENUM ('MENUNGGU', 'DIVERIFIKASI', 'DITOLAK', 'DISETOR'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE buku_kas_status AS ENUM ('DRAFT', 'DITUTUP', 'DIBUKA'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE keluhan_status AS ENUM ('BARU', 'DIPROSES', 'SELESAI', 'DITOLAK'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE pengumuman_jenis AS ENUM ('UMUM', 'PENGUMUMAN_TAGIHAN', 'PENGUMUMAN_PEMBAYARAN', 'PENGUMUMAN_SISTEM'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE pengangkutan_status AS ENUM ('DIRENCANAKAN', 'SEDANG_BERJALAN', 'SELESAI', 'DIBATALKAN'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE penyuluhan_status AS ENUM ('DIRENCANAKAN', 'SEDANG_BERJALAN', 'SELESAI', 'DIBATALKAN'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE notifikasi_status AS ENUM ('MENUNGGU', 'TERKIRIM', 'GAGAL'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE notifikasi_channel AS ENUM ('EMAIL', 'WHATSAPP', 'IN_APP'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE TYPE periode_kunci_status AS ENUM ('TERBUKA', 'TERKUNCI'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- Tables
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   email VARCHAR(255) NOT NULL UNIQUE,
   name VARCHAR(255) NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
+  image TEXT,
+  password_hash VARCHAR(255),
   role user_role NOT NULL DEFAULT 'WARGA',
+  nik_encrypted TEXT,
+  nik_iv VARCHAR(88),
+  nik_auth_tag VARCHAR(88),
+  nik_key_version INTEGER DEFAULT 1,
   phone VARCHAR(20),
   address TEXT,
   rt VARCHAR(10),
   rw VARCHAR(10),
+  wilayah_id UUID,
   is_active BOOLEAN NOT NULL DEFAULT true,
   email_verified BOOLEAN NOT NULL DEFAULT false,
   last_login_at TIMESTAMPTZ,
@@ -49,7 +55,7 @@ CREATE TABLE users (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE sessions (
+CREATE TABLE IF NOT EXISTS sessions (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   token VARCHAR(255) NOT NULL UNIQUE,
@@ -59,7 +65,7 @@ CREATE TABLE sessions (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE verification_tokens (
+CREATE TABLE IF NOT EXISTS verification_tokens (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   identifier VARCHAR(255) NOT NULL,
   token VARCHAR(255) NOT NULL UNIQUE,
@@ -67,7 +73,7 @@ CREATE TABLE verification_tokens (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE wilayah (
+CREATE TABLE IF NOT EXISTS wilayah (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   kode VARCHAR(20) NOT NULL UNIQUE,
   nama VARCHAR(100) NOT NULL,
@@ -78,7 +84,7 @@ CREATE TABLE wilayah (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE kategori (
+CREATE TABLE IF NOT EXISTS kategori (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   kode VARCHAR(20) NOT NULL UNIQUE,
   nama VARCHAR(100) NOT NULL,
@@ -88,7 +94,7 @@ CREATE TABLE kategori (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE pelanggan (
+CREATE TABLE IF NOT EXISTS pelanggan (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nomor_pelanggan VARCHAR(30) NOT NULL UNIQUE,
   nama VARCHAR(255) NOT NULL,
@@ -110,7 +116,7 @@ CREATE TABLE pelanggan (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE tarif (
+CREATE TABLE IF NOT EXISTS tarif (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   kode VARCHAR(20) NOT NULL UNIQUE,
   nama VARCHAR(100) NOT NULL,
@@ -126,7 +132,7 @@ CREATE TABLE tarif (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE tagihan (
+CREATE TABLE IF NOT EXISTS tagihan (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nomor_tagihan VARCHAR(30) NOT NULL UNIQUE,
   pelanggan_id UUID NOT NULL REFERENCES pelanggan(id) ON DELETE RESTRICT,
@@ -144,7 +150,7 @@ CREATE TABLE tagihan (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE pembayaran (
+CREATE TABLE IF NOT EXISTS pembayaran (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nomor_pembayaran VARCHAR(30) NOT NULL UNIQUE,
   tagihan_id UUID NOT NULL REFERENCES tagihan(id) ON DELETE RESTRICT,
@@ -163,7 +169,7 @@ CREATE TABLE pembayaran (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE tunggakan (
+CREATE TABLE IF NOT EXISTS tunggakan (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nomor_tunggakan VARCHAR(30) NOT NULL UNIQUE,
   pelanggan_id UUID NOT NULL REFERENCES pelanggan(id) ON DELETE RESTRICT,
@@ -178,7 +184,7 @@ CREATE TABLE tunggakan (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE setoran (
+CREATE TABLE IF NOT EXISTS setoran (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nomor_setoran VARCHAR(30) NOT NULL UNIQUE,
   petugas_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
@@ -193,7 +199,7 @@ CREATE TABLE setoran (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE setoran_detail (
+CREATE TABLE IF NOT EXISTS setoran_detail (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   setoran_id UUID NOT NULL REFERENCES setoran(id) ON DELETE CASCADE,
   pembayaran_id UUID NOT NULL REFERENCES pembayaran(id) ON DELETE RESTRICT,
@@ -201,7 +207,7 @@ CREATE TABLE setoran_detail (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE buku_kas (
+CREATE TABLE IF NOT EXISTS buku_kas (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   periode VARCHAR(7) NOT NULL UNIQUE,
   saldo_awal BIGINT NOT NULL DEFAULT 0,
@@ -218,7 +224,7 @@ CREATE TABLE buku_kas (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE kas_transaksi (
+CREATE TABLE IF NOT EXISTS kas_transaksi (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   buku_kas_id UUID NOT NULL REFERENCES buku_kas(id) ON DELETE CASCADE,
   jenis VARCHAR(20) NOT NULL,
@@ -231,7 +237,7 @@ CREATE TABLE kas_transaksi (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE keluhan (
+CREATE TABLE IF NOT EXISTS keluhan (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nomor_tiket VARCHAR(30) NOT NULL UNIQUE,
   pelanggan_id UUID NOT NULL REFERENCES pelanggan(id) ON DELETE RESTRICT,
@@ -246,7 +252,7 @@ CREATE TABLE keluhan (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE pengumuman (
+CREATE TABLE IF NOT EXISTS pengumuman (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   judul VARCHAR(255) NOT NULL,
   konten TEXT NOT NULL,
@@ -261,7 +267,7 @@ CREATE TABLE pengumuman (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE pengangkutan (
+CREATE TABLE IF NOT EXISTS pengangkutan (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nomor_pengangkutan VARCHAR(30) NOT NULL UNIQUE,
   tanggal TIMESTAMPTZ NOT NULL,
@@ -274,7 +280,7 @@ CREATE TABLE pengangkutan (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE penyuluhan (
+CREATE TABLE IF NOT EXISTS penyuluhan (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   nomor_penyuluhan VARCHAR(30) NOT NULL UNIQUE,
   judul VARCHAR(255) NOT NULL,
@@ -289,7 +295,7 @@ CREATE TABLE penyuluhan (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE outbox_notifikasi (
+CREATE TABLE IF NOT EXISTS outbox_notifikasi (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   channel notifikasi_channel NOT NULL,
   recipient VARCHAR(255) NOT NULL,
@@ -306,7 +312,7 @@ CREATE TABLE outbox_notifikasi (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE audit_log (
+CREATE TABLE IF NOT EXISTS audit_log (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   user_id UUID REFERENCES users(id) ON DELETE SET NULL,
   action VARCHAR(100) NOT NULL,
@@ -319,7 +325,7 @@ CREATE TABLE audit_log (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE settings (
+CREATE TABLE IF NOT EXISTS settings (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   key VARCHAR(100) NOT NULL UNIQUE,
   value TEXT NOT NULL,
@@ -328,7 +334,7 @@ CREATE TABLE settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE nomor_urut (
+CREATE TABLE IF NOT EXISTS nomor_urut (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   prefix VARCHAR(10) NOT NULL,
   period VARCHAR(7) NOT NULL,
@@ -339,68 +345,68 @@ CREATE TABLE nomor_urut (
 );
 
 -- Indexes
-CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_role ON users(role);
-CREATE INDEX idx_users_is_active ON users(is_active);
-CREATE INDEX idx_sessions_user_id ON sessions(user_id);
-CREATE INDEX idx_sessions_token ON sessions(token);
-CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);
-CREATE INDEX idx_verification_tokens_identifier ON verification_tokens(identifier);
-CREATE INDEX idx_verification_tokens_token ON verification_tokens(token);
-CREATE INDEX idx_wilayah_parent_id ON wilayah(parent_id);
-CREATE INDEX idx_wilayah_level ON wilayah(level);
-CREATE INDEX idx_wilayah_is_active ON wilayah(is_active);
-CREATE INDEX idx_kategori_kode ON kategori(kode);
-CREATE INDEX idx_kategori_is_active ON kategori(is_active);
-CREATE INDEX idx_pelanggan_nomor_pelanggan ON pelanggan(nomor_pelanggan);
-CREATE INDEX idx_pelanggan_wilayah_id ON pelanggan(wilayah_id);
-CREATE INDEX idx_pelanggan_kategori_id ON pelanggan(kategori_id);
-CREATE INDEX idx_pelanggan_status ON pelanggan(status);
-CREATE INDEX idx_tarif_kode ON tarif(kode);
-CREATE INDEX idx_tarif_kategori_id ON tarif(kategori_id);
-CREATE INDEX idx_tarif_status ON tarif(status);
-CREATE INDEX idx_tarif_berlaku ON tarif(berlaku_mulai, berlaku_sampai);
-CREATE INDEX idx_tagihan_nomor_tagihan ON tagihan(nomor_tagihan);
-CREATE INDEX idx_tagihan_pelanggan_id ON tagihan(pelanggan_id);
-CREATE INDEX idx_tagihan_tarif_id ON tagihan(tarif_id);
-CREATE INDEX idx_tagihan_periode ON tagihan(periode);
-CREATE INDEX idx_tagihan_status ON tagihan(status);
-CREATE UNIQUE INDEX idx_tagihan_pelanggan_periode ON tagihan(pelanggan_id, periode);
-CREATE INDEX idx_pembayaran_nomor_pembayaran ON pembayaran(nomor_pembayaran);
-CREATE INDEX idx_pembayaran_tagihan_id ON pembayaran(tagihan_id);
-CREATE INDEX idx_pembayaran_pelanggan_id ON pembayaran(pelanggan_id);
-CREATE INDEX idx_pembayaran_idempotency_key ON pembayaran(idempotency_key);
-CREATE INDEX idx_pembayaran_dicatat_oleh ON pembayaran(dicatat_oleh);
-CREATE INDEX idx_pembayaran_asli_id ON pembayaran(pembayaran_asli_id);
-CREATE INDEX idx_tunggakan_nomor_tunggakan ON tunggakan(nomor_tunggakan);
-CREATE INDEX idx_tunggakan_pelanggan_id ON tunggakan(pelanggan_id);
-CREATE INDEX idx_tunggakan_status ON tunggakan(status);
-CREATE INDEX idx_setoran_nomor_setoran ON setoran(nomor_setoran);
-CREATE INDEX idx_setoran_petugas_id ON setoran(petugas_id);
-CREATE INDEX idx_setoran_periode ON setoran(periode);
-CREATE INDEX idx_setoran_status ON setoran(status);
-CREATE INDEX idx_setoran_detail_setoran_id ON setoran_detail(setoran_id);
-CREATE UNIQUE INDEX idx_setoran_detail_pembayaran_id ON setoran_detail(pembayaran_id);
-CREATE INDEX idx_buku_kas_periode ON buku_kas(periode);
-CREATE INDEX idx_buku_kas_status ON buku_kas(status);
-CREATE INDEX idx_kas_transaksi_buku_kas_id ON kas_transaksi(buku_kas_id);
-CREATE INDEX idx_kas_transaksi_referensi ON kas_transaksi(referensi_id, referensi_tipe);
-CREATE INDEX idx_keluhan_nomor_tiket ON keluhan(nomor_tiket);
-CREATE INDEX idx_keluhan_pelanggan_id ON keluhan(pelanggan_id);
-CREATE INDEX idx_keluhan_status ON keluhan(status);
-CREATE INDEX idx_pengumuman_is_published ON pengumuman(is_published);
-CREATE INDEX idx_pengumuman_berlaku ON pengumuman(berlaku_mulai, berlaku_sampai);
-CREATE INDEX idx_pengangkutan_nomor_pengangkutan ON pengangkutan(nomor_pengangkutan);
-CREATE INDEX idx_pengangkutan_status ON pengangkutan(status);
-CREATE INDEX idx_penyuluhan_nomor_penyuluhan ON penyuluhan(nomor_penyuluhan);
-CREATE INDEX idx_penyuluhan_status ON penyuluhan(status);
-CREATE INDEX idx_outbox_notifikasi_status ON outbox_notifikasi(status);
-CREATE INDEX idx_outbox_notifikasi_scheduled_for ON outbox_notifikasi(scheduled_for);
-CREATE INDEX idx_audit_log_user_id ON audit_log(user_id);
-CREATE INDEX idx_audit_log_entity ON audit_log(entity_type, entity_id);
-CREATE INDEX idx_audit_log_created_at ON audit_log(created_at);
-CREATE INDEX idx_settings_key ON settings(key);
-CREATE INDEX idx_nomor_urut_prefix_period ON nomor_urut(prefix, period);
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+CREATE INDEX IF NOT EXISTS idx_users_is_active ON users(is_active);
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_verification_tokens_identifier ON verification_tokens(identifier);
+CREATE INDEX IF NOT EXISTS idx_verification_tokens_token ON verification_tokens(token);
+CREATE INDEX IF NOT EXISTS idx_wilayah_parent_id ON wilayah(parent_id);
+CREATE INDEX IF NOT EXISTS idx_wilayah_level ON wilayah(level);
+CREATE INDEX IF NOT EXISTS idx_wilayah_is_active ON wilayah(is_active);
+CREATE INDEX IF NOT EXISTS idx_kategori_kode ON kategori(kode);
+CREATE INDEX IF NOT EXISTS idx_kategori_is_active ON kategori(is_active);
+CREATE INDEX IF NOT EXISTS idx_pelanggan_nomor_pelanggan ON pelanggan(nomor_pelanggan);
+CREATE INDEX IF NOT EXISTS idx_pelanggan_wilayah_id ON pelanggan(wilayah_id);
+CREATE INDEX IF NOT EXISTS idx_pelanggan_kategori_id ON pelanggan(kategori_id);
+CREATE INDEX IF NOT EXISTS idx_pelanggan_status ON pelanggan(status);
+CREATE INDEX IF NOT EXISTS idx_tarif_kode ON tarif(kode);
+CREATE INDEX IF NOT EXISTS idx_tarif_kategori_id ON tarif(kategori_id);
+CREATE INDEX IF NOT EXISTS idx_tarif_status ON tarif(status);
+CREATE INDEX IF NOT EXISTS idx_tarif_berlaku ON tarif(berlaku_mulai, berlaku_sampai);
+CREATE INDEX IF NOT EXISTS idx_tagihan_nomor_tagihan ON tagihan(nomor_tagihan);
+CREATE INDEX IF NOT EXISTS idx_tagihan_pelanggan_id ON tagihan(pelanggan_id);
+CREATE INDEX IF NOT EXISTS idx_tagihan_tarif_id ON tagihan(tarif_id);
+CREATE INDEX IF NOT EXISTS idx_tagihan_periode ON tagihan(periode);
+CREATE INDEX IF NOT EXISTS idx_tagihan_status ON tagihan(status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tagihan_pelanggan_periode ON tagihan(pelanggan_id, periode);
+CREATE INDEX IF NOT EXISTS idx_pembayaran_nomor_pembayaran ON pembayaran(nomor_pembayaran);
+CREATE INDEX IF NOT EXISTS idx_pembayaran_tagihan_id ON pembayaran(tagihan_id);
+CREATE INDEX IF NOT EXISTS idx_pembayaran_pelanggan_id ON pembayaran(pelanggan_id);
+CREATE INDEX IF NOT EXISTS idx_pembayaran_idempotency_key ON pembayaran(idempotency_key);
+CREATE INDEX IF NOT EXISTS idx_pembayaran_dicatat_oleh ON pembayaran(dicatat_oleh);
+CREATE INDEX IF NOT EXISTS idx_pembayaran_asli_id ON pembayaran(pembayaran_asli_id);
+CREATE INDEX IF NOT EXISTS idx_tunggakan_nomor_tunggakan ON tunggakan(nomor_tunggakan);
+CREATE INDEX IF NOT EXISTS idx_tunggakan_pelanggan_id ON tunggakan(pelanggan_id);
+CREATE INDEX IF NOT EXISTS idx_tunggakan_status ON tunggakan(status);
+CREATE INDEX IF NOT EXISTS idx_setoran_nomor_setoran ON setoran(nomor_setoran);
+CREATE INDEX IF NOT EXISTS idx_setoran_petugas_id ON setoran(petugas_id);
+CREATE INDEX IF NOT EXISTS idx_setoran_periode ON setoran(periode);
+CREATE INDEX IF NOT EXISTS idx_setoran_status ON setoran(status);
+CREATE INDEX IF NOT EXISTS idx_setoran_detail_setoran_id ON setoran_detail(setoran_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_setoran_detail_pembayaran_id ON setoran_detail(pembayaran_id);
+CREATE INDEX IF NOT EXISTS idx_buku_kas_periode ON buku_kas(periode);
+CREATE INDEX IF NOT EXISTS idx_buku_kas_status ON buku_kas(status);
+CREATE INDEX IF NOT EXISTS idx_kas_transaksi_buku_kas_id ON kas_transaksi(buku_kas_id);
+CREATE INDEX IF NOT EXISTS idx_kas_transaksi_referensi ON kas_transaksi(referensi_id, referensi_tipe);
+CREATE INDEX IF NOT EXISTS idx_keluhan_nomor_tiket ON keluhan(nomor_tiket);
+CREATE INDEX IF NOT EXISTS idx_keluhan_pelanggan_id ON keluhan(pelanggan_id);
+CREATE INDEX IF NOT EXISTS idx_keluhan_status ON keluhan(status);
+CREATE INDEX IF NOT EXISTS idx_pengumuman_is_published ON pengumuman(is_published);
+CREATE INDEX IF NOT EXISTS idx_pengumuman_berlaku ON pengumuman(berlaku_mulai, berlaku_sampai);
+CREATE INDEX IF NOT EXISTS idx_pengangkutan_nomor_pengangkutan ON pengangkutan(nomor_pengangkutan);
+CREATE INDEX IF NOT EXISTS idx_pengangkutan_status ON pengangkutan(status);
+CREATE INDEX IF NOT EXISTS idx_penyuluhan_nomor_penyuluhan ON penyuluhan(nomor_penyuluhan);
+CREATE INDEX IF NOT EXISTS idx_penyuluhan_status ON penyuluhan(status);
+CREATE INDEX IF NOT EXISTS idx_outbox_notifikasi_status ON outbox_notifikasi(status);
+CREATE INDEX IF NOT EXISTS idx_outbox_notifikasi_scheduled_for ON outbox_notifikasi(scheduled_for);
+CREATE INDEX IF NOT EXISTS idx_audit_log_user_id ON audit_log(user_id);
+CREATE INDEX IF NOT EXISTS idx_audit_log_entity ON audit_log(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_audit_log_created_at ON audit_log(created_at);
+CREATE INDEX IF NOT EXISTS idx_settings_key ON settings(key);
+CREATE INDEX IF NOT EXISTS idx_nomor_urut_prefix_period ON nomor_urut(prefix, period);
 `;
 
 async function initDatabase() {

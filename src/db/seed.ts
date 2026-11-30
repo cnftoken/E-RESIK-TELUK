@@ -39,8 +39,7 @@ async function seed() {
     kategori, 
     wilayah, 
     sessions, 
-    verifications, 
-    accounts, 
+    verification_tokens, 
     users, 
     settings, 
     nomor_urut 

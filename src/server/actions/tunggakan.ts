@@ -1,0 +1,429 @@
+'use server';
+
+import { format } from 'date-fns';
+import { eq, and, desc, sql, count, ilike, or, inArray } from 'drizzle-orm';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+
+import { db } from '@/db';
+import { tunggakan, tagihan, pelanggan, nomorUrut, users } from '@/db/schema';
+import { getServerSession } from '@/lib/auth-server';
+import { TunggakanStatus, TagihanStatus } from '@/lib/domain';
+import { withAudit } from '@/server/services/audit';
+
+const createTunggakanSchema = z.object({
+  pelangganId: z.string().uuid(),
+  tagihanIds: z.array(z.string().uuid()).min(1),
+  catatan: z.string().max(500).optional().nullable(),
+});
+
+export async function createTunggakan(formData: FormData) {
+  const session = await getServerSession();
+  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  const pelangganId = formData.get('pelangganId');
+  const tagihanIds = formData.getAll('tagihanIds') as string[];
+  const catatan = formData.get('catatan')?.toString() || null;
+
+  const parsed = createTunggakanSchema.safeParse({ pelangganId, tagihanIds, catatan });
+  if (!parsed.success) {
+    return { error: 'Data tidak valid' };
+  }
+
+  const {
+    pelangganId: validatedPelangganId,
+    tagihanIds: validatedTagihanIds,
+    catatan: validatedCatatan,
+  } = parsed.data;
+
+  try {
+    const pelangganResult = await db
+      .select({ id: pelanggan.id })
+      .from(pelanggan)
+      .where(eq(pelanggan.id, validatedPelangganId))
+      .limit(1);
+    if (pelangganResult.length === 0) {
+      return { error: 'Pelanggan tidak ditemukan' };
+    }
+
+    const tagihanResult = await db
+      .select({
+        id: tagihan.id,
+        nominal: tagihan.nominal,
+        dibayar: tagihan.dibayar,
+        status: tagihan.status,
+      })
+      .from(tagihan)
+      .where(inArray(tagihan.id, validatedTagihanIds));
+
+    if (tagihanResult.length !== validatedTagihanIds.length) {
+      return { error: 'Beberapa tagihan tidak ditemukan' };
+    }
+
+    for (const t of tagihanResult) {
+      if (t.status === TagihanStatus.LUNAS || t.status === TagihanStatus.DIBATALKAN) {
+        return {
+          error: 'Tidak dapat membuat tunggakan untuk tagihan yang sudah lunas atau dibatalkan',
+        };
+      }
+    }
+
+    const existingTunggakan = await db
+      .select({ id: tunggakan.id })
+      .from(tunggakan)
+      .where(
+        and(
+          eq(tunggakan.pelangganId, validatedPelangganId),
+          eq(tunggakan.status, TunggakanStatus.TERBUKA)
+        )
+      )
+      .limit(1);
+
+    if (existingTunggakan.length > 0) {
+      return { error: 'Pelanggan sudah memiliki tunggakan terbuka' };
+    }
+
+    const totalNominal = tagihanResult.reduce((sum, t) => sum + (t.nominal - t.dibayar), 0n);
+
+    const currentPeriode = format(new Date(), 'yyyy-MM');
+    const nomorUrutResult = await db
+      .select({ lastNumber: nomorUrut.lastNumber })
+      .from(nomorUrut)
+      .where(and(eq(nomorUrut.prefix, 'TNG'), eq(nomorUrut.periode, currentPeriode)))
+      .limit(1);
+
+    const nextNomorUrut = nomorUrutResult[0]?.lastNumber ?? 0;
+    const nomorTunggakan = `TNG-${format(new Date(), 'yyyyMM')}-${String(nextNomorUrut + 1).padStart(6, '0')}`;
+
+    const result = await db.transaction(async (tx) => {
+      await tx
+        .insert(nomorUrut)
+        .values({ prefix: 'TNG', periode: currentPeriode, lastNumber: nextNomorUrut + 1 })
+        .onConflictDoUpdate({
+          target: [nomorUrut.prefix, nomorUrut.periode],
+          set: { lastNumber: nextNomorUrut + 1 },
+        });
+
+      const [newTunggakan] = await tx
+        .insert(tunggakan)
+        .values({
+          nomorTunggakan,
+          pelangganId: validatedPelangganId,
+          tagihanIds: validatedTagihanIds,
+          totalNominal,
+          status: TunggakanStatus.TERBUKA,
+          catatan: validatedCatatan,
+        })
+        .returning({ id: tunggakan.id });
+
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'TUNGGAKAN_CREATE',
+        entitas: 'tunggakan',
+        entitasId: newTunggakan.id,
+        dataBaru: {
+          nomorTunggakan,
+          totalNominal: totalNominal.toString(),
+          status: TunggakanStatus.TERBUKA,
+        },
+      });
+
+      return { success: true, tunggakanId: newTunggakan.id, nomorTunggakan };
+    });
+
+    if ('error' in result) {
+      return { error: result.error };
+    }
+
+    revalidatePath('/tunggakan');
+
+    redirect(`/tunggakan/${result.tunggakanId}`);
+  } catch {
+    return { error: 'Gagal membuat tunggakan' };
+  }
+}
+
+export async function startPenagihan(id: string, _formData: FormData) {
+  const session = await getServerSession();
+  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  const current = await db.select().from(tunggakan).where(eq(tunggakan.id, id)).limit(1);
+  if (current.length === 0) {
+    return { error: 'Tunggakan tidak ditemukan' };
+  }
+
+  if (current[0].status !== TunggakanStatus.TERBUKA) {
+    return { error: 'Tunggakan sudah dalam penagihan atau selesai' };
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tunggakan)
+        .set({
+          status: TunggakanStatus.DALAM_PENAGIHAN,
+          ditagihOleh: session.user.id,
+          ditagihPada: new Date(),
+        })
+        .where(eq(tunggakan.id, id));
+
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'TUNGGAKAN_PENAGIHAN',
+        entitas: 'tunggakan',
+        entitasId: id,
+        dataLama: { status: current[0].status },
+        dataBaru: { status: TunggakanStatus.DALAM_PENAGIHAN },
+      });
+    });
+
+    revalidatePath('/tunggakan');
+    revalidatePath(`/tunggakan/${id}`);
+
+    return { success: true };
+  } catch {
+    return { error: 'Gagal memulai penagihan' };
+  }
+}
+
+export async function cancelTunggakan(id: string, formData: FormData) {
+  const session = await getServerSession();
+  if (!session?.user || !['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  const alasan = formData.get('alasan');
+  if (!alasan || typeof alasan !== 'string' || alasan.trim().length === 0) {
+    return { error: 'Alasan pembatalan wajib diisi' };
+  }
+
+  const current = await db.select().from(tunggakan).where(eq(tunggakan.id, id)).limit(1);
+  if (current.length === 0) {
+    return { error: 'Tunggakan tidak ditemukan' };
+  }
+
+  if (
+    current[0].status === TunggakanStatus.LUNAS ||
+    current[0].status === TunggakanStatus.DIBATALKAN
+  ) {
+    return { error: 'Tunggakan sudah selesai atau dibatalkan' };
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tunggakan)
+        .set({
+          status: TunggakanStatus.DIBATALKAN,
+          catatan: alasan,
+        })
+        .where(eq(tunggakan.id, id));
+
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'TUNGGAKAN_CANCEL',
+        entitas: 'tunggakan',
+        entitasId: id,
+        dataLama: { status: current[0].status },
+        dataBaru: { status: TunggakanStatus.DIBATALKAN, catatan: alasan },
+      });
+    });
+
+    revalidatePath('/tunggakan');
+    revalidatePath(`/tunggakan/${id}`);
+
+    return { success: true };
+  } catch {
+    return { error: 'Gagal membatalkan tunggakan' };
+  }
+}
+
+export async function getTunggakanList(searchParams: {
+  page?: number;
+  search?: string;
+  status?: string;
+}) {
+  const session = await getServerSession();
+  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+    return { data: [], total: 0 };
+  }
+
+  const PAGE_SIZE = 25;
+  const { page = 1, search = '', status = '' } = searchParams;
+  const offset = (page - 1) * PAGE_SIZE;
+
+  const conditions = [];
+  if (search) {
+    conditions.push(
+      or(
+        ilike(tunggakan.nomorTunggakan, `%${search}%`),
+        ilike(pelanggan.nama, `%${search}%`),
+        ilike(pelanggan.nomorPelanggan, `%${search}%`)
+      )
+    );
+  }
+  if (status) {
+    conditions.push(eq(tunggakan.status, status as TunggakanStatus));
+  }
+  if (session.user.role === 'PETUGAS') {
+    conditions.push(eq(tunggakan.ditagihOleh, session.user.id));
+  }
+
+  const whereClause =
+    conditions.length > 0
+      ? conditions.reduce((acc, c) => (acc ? sql`${acc} AND ${c}` : c))
+      : undefined;
+
+  const [tunggakanResult, totalResult] = await Promise.all([
+    db
+      .select({
+        id: tunggakan.id,
+        nomorTunggakan: tunggakan.nomorTunggakan,
+        pelangganId: tunggakan.pelangganId,
+        totalNominal: tunggakan.totalNominal,
+        status: tunggakan.status,
+        ditagihPada: tunggakan.ditagihPada,
+        lunasPada: tunggakan.lunasPada,
+        pelangganNama: pelanggan.nama,
+        pelangganKode: pelanggan.nomorPelanggan,
+        pelangganRt: pelanggan.rt,
+        pelangganRw: pelanggan.rw,
+        petugasNama: users.name,
+      })
+      .from(tunggakan)
+      .leftJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
+      .leftJoin(users, eq(tunggakan.ditagihOleh, users.id))
+      .where(whereClause)
+      .orderBy(desc(tunggakan.createdAt))
+      .limit(PAGE_SIZE)
+      .offset(offset),
+    db.select({ count: count() }).from(tunggakan).where(whereClause),
+  ]);
+
+  return {
+    data: tunggakanResult,
+    total: totalResult[0]?.count ?? 0,
+  };
+}
+
+export async function getTunggakanDetail(id: string) {
+  const session = await getServerSession();
+  if (!session?.user) {
+    return null;
+  }
+
+  const tunggakanResult = await db
+    .select({
+      id: tunggakan.id,
+      nomorTunggakan: tunggakan.nomorTunggakan,
+      pelangganId: tunggakan.pelangganId,
+      tagihanIds: tunggakan.tagihanIds,
+      totalNominal: tunggakan.totalNominal,
+      status: tunggakan.status,
+      ditagihOleh: tunggakan.ditagihOleh,
+      ditagihPada: tunggakan.ditagihPada,
+      lunasPada: tunggakan.lunasPada,
+      catatan: tunggakan.catatan,
+      pelangganNama: pelanggan.nama,
+      pelangganKode: pelanggan.nomorPelanggan,
+      pelangganAlamat: pelanggan.alamat,
+      pelangganRt: pelanggan.rt,
+      pelangganRw: pelanggan.rw,
+      petugasNama: users.name,
+    })
+    .from(tunggakan)
+    .leftJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
+    .leftJoin(users, eq(tunggakan.ditagihOleh, users.id))
+    .where(eq(tunggakan.id, id))
+    .limit(1);
+
+  if (tunggakanResult.length === 0) {
+    return null;
+  }
+
+  const t = tunggakanResult[0];
+
+  if (session.user.role === 'PETUGAS' && t.ditagihOleh !== session.user.id) {
+    return null;
+  }
+
+  const tagihanIds = t.tagihanIds as string[];
+  const tagihanResult =
+    tagihanIds.length > 0
+      ? await db
+          .select({
+            id: tagihan.id,
+            nomorTagihan: tagihan.nomorTagihan,
+            periode: tagihan.periode,
+            nominal: tagihan.nominal,
+            dibayar: tagihan.dibayar,
+            status: tagihan.status,
+            jatuhTempo: tagihan.jatuhTempo,
+          })
+          .from(tagihan)
+          .where(inArray(tagihan.id, tagihanIds))
+          .orderBy(tagihan.jatuhTempo)
+      : [];
+
+  return { ...t, tagihan: tagihanResult };
+}
+
+export async function checkAndUpdateTunggakanStatus(pelangganId: string) {
+  const session = await getServerSession();
+  if (!session?.user || !['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  const openTunggakan = await db
+    .select({ id: tunggakan.id, tagihanIds: tunggakan.tagihanIds })
+    .from(tunggakan)
+    .where(
+      and(
+        eq(tunggakan.pelangganId, pelangganId),
+        eq(tunggakan.status, TunggakanStatus.DALAM_PENAGIHAN)
+      )
+    )
+    .limit(1);
+
+  if (openTunggakan.length === 0) {
+    return { success: true };
+  }
+
+  const t = openTunggakan[0];
+  const tagihanIds = t.tagihanIds as string[];
+
+  const tagihanResult = await db
+    .select({ status: tagihan.status })
+    .from(tagihan)
+    .where(inArray(tagihan.id, tagihanIds));
+
+  const allLunas =
+    tagihanResult.length > 0 && tagihanResult.every((tag) => tag.status === TagihanStatus.LUNAS);
+
+  if (allLunas) {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tunggakan)
+        .set({
+          status: TunggakanStatus.LUNAS,
+          lunasPada: new Date(),
+        })
+        .where(eq(tunggakan.id, t.id));
+
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'TUNGGAKAN_LUNAS',
+        entitas: 'tunggakan',
+        entitasId: t.id,
+        dataBaru: { status: TunggakanStatus.LUNAS },
+      });
+    });
+  }
+
+  return { success: true };
+}

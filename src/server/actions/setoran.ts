@@ -7,7 +7,15 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { setoran, setoranDetail, pembayaran, nomorUrut, users, tagihan } from '@/db/schema';
+import {
+  setoran,
+  setoranDetail,
+  pembayaran,
+  nomorUrut,
+  users,
+  tagihan,
+  pelanggan,
+} from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { SetoranStatus, TagihanStatus } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
@@ -101,12 +109,10 @@ export async function createSetoran(formData: FormData) {
           periode: validatedPeriode,
           totalNominal,
           status: SetoranStatus.MENUNGGU,
-          dicatatPada: new Date(validatedDicatatPada),
+          disetorPada: new Date(validatedDicatatPada),
           catatan: validatedCatatan,
         })
         .returning({ id: setoran.id });
-
-      newSetoranId = newSetoran.id;
 
       const detailValues = pembayaranResult.map((p) => ({
         setoranId: newSetoran.id,
@@ -284,14 +290,14 @@ export async function getSetoranList(searchParams: {
         periode: setoran.periode,
         totalNominal: setoran.totalNominal,
         status: setoran.status,
-        dicatatPada: setoran.dicatatPada,
+        disetorPada: setoran.disetorPada,
         diverifikasiPada: setoran.diverifikasiPada,
         petugasNama: users.name,
       })
       .from(setoran)
       .leftJoin(users, eq(setoran.petugasId, users.id))
       .where(whereClause)
-      .orderBy(desc(setoran.dicatatPada))
+      .orderBy(desc(setoran.disetorPada))
       .limit(PAGE_SIZE)
       .offset(offset),
     db.select({ count: count() }).from(setoran).where(whereClause),
@@ -316,7 +322,7 @@ export async function getSetoranDetail(id: string) {
       periode: setoran.periode,
       totalNominal: setoran.totalNominal,
       status: setoran.status,
-      dicatatPada: setoran.dicatatPada,
+      disetorPada: setoran.disetorPada,
       diverifikasiPada: setoran.diverifikasiPada,
       catatan: setoran.catatan,
       petugasId: setoran.petugasId,

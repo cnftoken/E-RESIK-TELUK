@@ -262,6 +262,13 @@ function checkPlaceholderText() {
     'src/app/(dashboard)/tagihan/generate/page.tsx',
     'src/app/(dashboard)/pembayaran/page.tsx',
     'src/app/(dashboard)/pembayaran/tambah/page.tsx',
+    'src/app/(dashboard)/setoran/page.tsx',
+    'src/app/(dashboard)/setoran/tambah/page.tsx',
+    'src/app/(dashboard)/setoran/[id]/page.tsx',
+    'src/app/(dashboard)/kas/page.tsx',
+    'src/app/(dashboard)/kas/tambah/page.tsx',
+    'src/app/(dashboard)/tunggakan/page.tsx',
+    'src/app/(dashboard)/tunggakan/[id]/page.tsx',
     'src/components/ui/select.tsx',
     'src/components/ui/textarea.tsx',
   ];

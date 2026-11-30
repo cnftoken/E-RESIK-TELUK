@@ -1,4 +1,4 @@
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   pgTable,
   uuid,
@@ -268,7 +268,9 @@ export const tagihan = pgTable(
     tarifId: uuid('tarif_id').notNull(),
     periode: varchar('periode', { length: 7 }).notNull(),
     nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
-    dibayar: bigint('dibayar', { mode: 'bigint' }).notNull().default(0n),
+    dibayar: bigint('dibayar', { mode: 'bigint' })
+      .notNull()
+      .default(sql`0`),
     status: tagihanStatusEnum('status').notNull().default(TagihanStatus.BELUM_BAYAR),
     jatuhTempo: timestamp('jatuh_tempo', { withTimezone: true }).notNull(),
     diterbitkanPada: timestamp('diterbitkan_pada', { withTimezone: true }).notNull().defaultNow(),
@@ -388,10 +390,18 @@ export const bukuKas = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     periode: varchar('periode', { length: 7 }).notNull().unique(),
-    saldoAwal: bigint('saldo_awal', { mode: 'bigint' }).notNull().default(0n),
-    totalPemasukan: bigint('total_pemasukan', { mode: 'bigint' }).notNull().default(0n),
-    totalPengeluaran: bigint('total_pengeluaran', { mode: 'bigint' }).notNull().default(0n),
-    saldoAkhir: bigint('saldo_akhir', { mode: 'bigint' }).notNull().default(0n),
+    saldoAwal: bigint('saldo_awal', { mode: 'bigint' })
+      .notNull()
+      .default(sql`0`),
+    totalPemasukan: bigint('total_pemasukan', { mode: 'bigint' })
+      .notNull()
+      .default(sql`0`),
+    totalPengeluaran: bigint('total_pengeluaran', { mode: 'bigint' })
+      .notNull()
+      .default(sql`0`),
+    saldoAkhir: bigint('saldo_akhir', { mode: 'bigint' })
+      .notNull()
+      .default(sql`0`),
     status: bukuKasStatusEnum('status').notNull().default(BukuKasStatus.DRAFT),
     ditutupOleh: uuid('ditutup_oleh'),
     ditutupPada: timestamp('ditutup_pada', { withTimezone: true }),
