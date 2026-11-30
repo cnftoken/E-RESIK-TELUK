@@ -26,7 +26,7 @@ const createPembayaranSchema = z.object({
   metode: z.nativeEnum(PembayaranMetode),
   referensi: z.string().trim().max(100).optional().nullable(),
   idempotencyKey: z.string().trim().min(16).max(100),
-  dicatatPada: z.string().datetime({ offset: true }),
+  dicatatPada: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
 });
 
 function periodeWib(value: Date): string {
@@ -147,7 +147,8 @@ export async function createPembayaran(formData: FormData) {
       });
       const remaining = allocationResult.kredit;
 
-      const paymentDate = new Date(dicatatPada);
+      const paymentDate = new Date(`${dicatatPada}:00+07:00`);
+      if (Number.isNaN(paymentDate.getTime())) throw new Error('Tanggal pembayaran tidak valid.');
       const period = periodeWib(paymentDate).slice(0, 4);
       const sequenceRows = await tx
         .insert(nomorUrut)
