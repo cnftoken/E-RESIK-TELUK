@@ -18,7 +18,8 @@ export const STATUS_LABELS: Record<string, string> = {
   tidak_aktif: 'Tidak Aktif',
 
   // Tagihan status
-  belum_bayar: 'Belum Bayar',
+  draft: 'Draf',
+  terbit: 'Terbit',
   sebagian: 'Sebagian',
   lunas: 'Lunas',
   dibatalkan: 'Dibatalkan',
