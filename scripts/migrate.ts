@@ -7,8 +7,10 @@ import { Pool } from 'pg';
 dotenv.config({ path: '.env.local' });
 dotenv.config();
 
-const connectionString = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
-if (!connectionString) throw new Error('DATABASE_URL_UNPOOLED atau DATABASE_URL wajib diisi untuk migrasi.');
+const connectionString = process.env.DATABASE_URL_UNPOOLED;
+if (!connectionString) {
+  throw new Error('DATABASE_URL_UNPOOLED wajib diisi. Migrasi tidak boleh memakai koneksi pooled.');
+}
 
 const pool = new Pool({ connectionString, max: 1, connectionTimeoutMillis: 10_000 });
 const migrationsDir = path.join(process.cwd(), 'migrations');

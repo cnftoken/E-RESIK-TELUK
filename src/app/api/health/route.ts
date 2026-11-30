@@ -1,10 +1,11 @@
+import { sql } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 
 import { db } from '@/db';
 
 export async function GET() {
   try {
-    await db.execute('SELECT 1');
+    await db.execute(sql`SELECT 1`);
 
     return NextResponse.json({
       status: 'healthy',

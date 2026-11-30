@@ -1,179 +1,349 @@
+import { randomUUID } from 'node:crypto';
+import { execSync } from 'node:child_process';
 import * as dotenv from 'dotenv';
-import { execSync } from 'child_process';
-import * as fs from 'fs';
-import * as path from 'path';
 import { Pool } from 'pg';
 
+import {
+  BukuKasStatus,
+  KeluhanStatus,
+  PembayaranMetode,
+  PelangganStatus,
+  PengangkutanStatus,
+  PengumumanJenis,
+  PenyuluhanStatus,
+  SetoranStatus,
+  TagihanStatus,
+  TarifStatus,
+  TunggakanStatus,
+  UserRole,
+} from '@/lib/domain';
+
 dotenv.config({ path: '.env.local' });
+dotenv.config();
+
+const expectedTables = [
+  'users', 'sessions', 'accounts', 'verifications', 'wilayah', 'kategori', 'pelanggan',
+  'tarif', 'tagihan', 'pembayaran', 'tunggakan', 'setoran', 'setoran_detail', 'buku_kas',
+  'kas_transaksi', 'keluhan', 'pengangkutan', 'penyuluhan', 'pengumuman', 'audit_log',
+  'nomor_urut', 'outbox_notifikasi', 'settings',
+];
+
+const expectedMigrations = [
+  '0000_initial_schema.sql',
+  '0001_better_auth_user_model.sql',
+  '0002_setoran_reconciliation.sql',
+  '0003_prd_constraints_and_indexes.sql',
+];
+
+const expectedEnums: Record<string, string[]> = {
+  user_role: Object.values(UserRole),
+  pelanggan_status: Object.values(PelangganStatus),
+  tarif_status: Object.values(TarifStatus),
+  tagihan_status: Object.values(TagihanStatus),
+  pembayaran_metode: Object.values(PembayaranMetode),
+  tunggakan_status: Object.values(TunggakanStatus),
+  setoran_status: Object.values(SetoranStatus),
+  buku_kas_status: Object.values(BukuKasStatus),
+  keluhan_status: Object.values(KeluhanStatus),
+  pengumuman_jenis: Object.values(PengumumanJenis),
+  pengangkutan_status: Object.values(PengangkutanStatus),
+  penyuluhan_status: Object.values(PenyuluhanStatus),
+};
+
+const expectedConstraints = [
+  'tagihan_dibayar_bounds',
+  'pembayaran_nominal_positive',
+  'setoran_total_disetor_nonnegative',
+  'setoran_selisih_requires_reason',
+];
+
+const expectedIndexes = [
+  'setoran_detail_pembayaran_idx',
+  'pelanggan_wilayah_status_idx',
+  'pelanggan_nama_trgm_idx',
+  'tagihan_periode_status_idx',
+  'pembayaran_dicatat_pada_idx',
+  'audit_log_entity_idx',
+];
 
 function requireDisposableLocalDatabase(): string {
   const connectionString = process.env.CHECK_DATABASE_URL;
   if (!connectionString) {
     throw new Error(
-      'CHECK_DATABASE_URL is required. Use a dedicated local database ending in _test or _ci.'
+      'CHECK_DATABASE_URL wajib diisi. Gunakan database PostgreSQL lokal khusus dengan akhiran _test atau _ci.'
     );
   }
-
   if (process.env.CHECK_DB_ALLOW_RESET !== 'true') {
     throw new Error(
-      'Database checks reset their target. Set CHECK_DB_ALLOW_RESET=true only after confirming the target is disposable.'
+      'Pemeriksaan akan menghapus schema public target. Set CHECK_DB_ALLOW_RESET=true hanya untuk database disposable.'
     );
   }
 
-  let databaseUrl: URL;
+  let url: URL;
   try {
-    databaseUrl = new URL(connectionString);
+    url = new URL(connectionString);
   } catch {
-    throw new Error('CHECK_DATABASE_URL must be a valid PostgreSQL URL.');
+    throw new Error('CHECK_DATABASE_URL harus berupa URL PostgreSQL yang valid.');
   }
 
-  const localHosts = new Set(['localhost', '127.0.0.1']);
-  if (!localHosts.has(databaseUrl.hostname.toLowerCase())) {
-    throw new Error('Database checks are restricted to localhost PostgreSQL.');
+  if (!['localhost', '127.0.0.1', '::1'].includes(url.hostname.toLowerCase())) {
+    throw new Error('Pemeriksaan database dibatasi hanya untuk PostgreSQL lokal.');
   }
-
-  const databaseName = decodeURIComponent(databaseUrl.pathname.replace(/^\/+/, ''));
+  const databaseName = decodeURIComponent(url.pathname.slice(1));
   if (!/(?:_test|_ci)$/.test(databaseName)) {
-    throw new Error('CHECK_DATABASE_URL database name must end in _test or _ci.');
+    throw new Error('Nama database CHECK_DATABASE_URL harus berakhiran _test atau _ci.');
   }
 
   process.env.DATABASE_URL = connectionString;
   process.env.DATABASE_URL_UNPOOLED = connectionString;
   process.env.DB_DRIVER = 'pg';
-
   return connectionString;
 }
 
-function runCommand(cmd: string, cwd: string = process.cwd()): string {
-  try {
-    return execSync(cmd, {
-      cwd,
-      encoding: 'utf-8',
-      stdio: 'pipe',
-      env: { ...process.env },
-    });
-  } catch (error) {
-    throw new Error(`Command failed: ${cmd}\n${error}`);
-  }
+function runMigration(): void {
+  execSync('pnpm db:migrate', {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    stdio: 'inherit',
+    env: { ...process.env },
+  });
 }
 
-async function resetDatabase(connectionString: string) {
-  console.log('Resetting disposable local test database...');
+async function resetDisposableDatabase(connectionString: string): Promise<void> {
   const pool = new Pool({ connectionString, max: 1 });
-  const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-    await client.query('DROP SCHEMA public CASCADE');
-    await client.query('CREATE SCHEMA public');
-    await client.query('COMMIT');
-    console.log('✓ Disposable database reset');
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
+    await pool.query('DROP SCHEMA public CASCADE');
+    await pool.query('CREATE SCHEMA public');
   } finally {
-    client.release();
     await pool.end();
   }
 }
 
-function checkMigrationFromZero() {
-  console.log('Checking migration from zero...');
-
-  runCommand('tsx scripts/init-db.ts');
-  console.log('✓ Database initialized from init-db.ts');
-
-  runCommand('tsx scripts/init-db.ts');
-  console.log('✓ Initialization idempotent (second run succeeded)');
+function getPostgresErrorCode(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return undefined;
+  return typeof error.code === 'string' ? error.code : undefined;
 }
 
-function checkEnumConsistency() {
-  console.log('Checking enum consistency...');
+async function expectConstraintViolation(
+  pool: Pool,
+  query: string,
+  values: unknown[],
+  expectedCode: string,
+  description: string
+): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    let actualCode: string | undefined;
+    try {
+      await client.query(query, values);
+    } catch (error) {
+      actualCode = getPostgresErrorCode(error);
+    }
+    await client.query('ROLLBACK');
 
-  const domainPath = path.resolve(process.cwd(), 'src/lib/domain/index.ts');
-  const domainContent = fs.readFileSync(domainPath, 'utf-8');
-  const enumMatches = domainContent.match(/export enum (\w+)\s*{([^}]+)}/g);
-  if (!enumMatches) {
-    throw new Error('No enums found in domain/index.ts');
+    if (actualCode !== expectedCode) {
+      throw new Error(
+        `${description}: expected SQLSTATE ${expectedCode}, received ${actualCode ?? 'no error'}`
+      );
+    }
+    console.log(`✓ ${description} rejects invalid data (${expectedCode})`);
+  } finally {
+    client.release();
   }
+}
 
-  for (const enumMatch of enumMatches) {
-    const enumName = enumMatch.match(/export enum (\w+)/)?.[1];
-    const values =
-      enumMatch
-        .match(/{([^}]+)}/)?.[1]
-        .split(',')
-        .map((value) => value.trim().split('=')[0].trim())
-        .filter(Boolean) ?? [];
+async function verifyAuditLogAppendOnly(pool: Pool): Promise<void> {
+  const client = await pool.connect();
+  try {
+    for (const operation of ['UPDATE', 'DELETE'] as const) {
+      await client.query('BEGIN');
+      const inserted = await client.query<{ id: string }>(
+        "INSERT INTO public.audit_log (action, entity) VALUES ('constraint-test', 'audit_log') RETURNING id"
+      );
+      const auditId = inserted.rows[0]?.id;
+      if (!auditId) {
+        await client.query('ROLLBACK');
+        throw new Error('Audit log test row was not created.');
+      }
 
-    console.log(`  Enum ${enumName}: ${values.join(', ')}`);
+      let actualCode: string | undefined;
+      try {
+        if (operation === 'UPDATE') {
+          await client.query('UPDATE public.audit_log SET action = $1 WHERE id = $2', [
+            'mutated',
+            auditId,
+          ]);
+        } else {
+          await client.query('DELETE FROM public.audit_log WHERE id = $1', [auditId]);
+        }
+      } catch (error) {
+        actualCode = getPostgresErrorCode(error);
+      }
+      await client.query('ROLLBACK');
+
+      if (actualCode !== 'P0001') {
+        throw new Error(
+          `Audit log append-only trigger expected SQLSTATE P0001 for ${operation}, received ${actualCode ?? 'no error'}`
+        );
+      }
+      console.log(`✓ Audit log rejects ${operation} operations`);
+    }
+  } finally {
+    client.release();
   }
-
-  console.log('✓ Domain enums documented');
 }
 
-function checkConstraints() {
-  console.log('Checking database constraints...');
+async function verifyConstraintBehavior(pool: Pool): Promise<void> {
+  await expectConstraintViolation(
+    pool,
+    `INSERT INTO public.tagihan
+      (nomor_tagihan, pelanggan_id, tarif_id, periode, nominal, dibayar, jatuh_tempo)
+     VALUES ('CHECK-TAGIHAN-BOUNDS', gen_random_uuid(), gen_random_uuid(), '2099-01', 100, 101, now())`,
+    [],
+    '23514',
+    'Tagihan dibayar bounds'
+  );
 
-  const schemaPath = path.resolve(process.cwd(), 'src/db/schema/index.ts');
-  const schemaContent = fs.readFileSync(schemaPath, 'utf-8');
+  await expectConstraintViolation(
+    pool,
+    `INSERT INTO public.pembayaran
+      (nomor_pembayaran, tagihan_id, pelanggan_id, nominal, idempotency_key, dicatat_oleh)
+     VALUES ('CHECK-PEMBAYARAN-NOMINAL', gen_random_uuid(), gen_random_uuid(), 0,
+             'CHECK-IDEMPOTENCY-NOMINAL', gen_random_uuid())`,
+    [],
+    '23514',
+    'Pembayaran nominal positive'
+  );
 
-  const uniqueIndexes = (schemaContent.match(/uniqueIndex\(/g) || []).length;
-  const indexes = (schemaContent.match(/index\(/g) || []).length;
-  const foreignKeys = (schemaContent.match(/references\(/g) || []).length;
+  await expectConstraintViolation(
+    pool,
+    `INSERT INTO public.setoran_detail (setoran_id, pembayaran_id, nominal)
+     VALUES (gen_random_uuid(), $1::uuid, 100), (gen_random_uuid(), $1::uuid, 100)`,
+    [randomUUID()],
+    '23505',
+    'Satu pembayaran hanya boleh masuk satu setoran'
+  );
 
-  console.log(`  Unique indexes: ${uniqueIndexes}`);
-  console.log(`  Indexes: ${indexes}`);
-  console.log(`  Foreign keys: ${foreignKeys}`);
+  await verifyAuditLogAppendOnly(pool);
+}
 
-  if (uniqueIndexes === 0) {
-    throw new Error('No unique indexes found in schema');
+async function verifyMigration(connectionString: string): Promise<void> {
+  const pool = new Pool({ connectionString, max: 1 });
+  try {
+    const tables = await pool.query<{ table_name: string }>(
+      `SELECT table_name
+       FROM information_schema.tables
+       WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+       ORDER BY table_name`
+    );
+    const actualTables = tables.rows.map((row) => row.table_name);
+    const missingTables = expectedTables.filter((name) => !actualTables.includes(name));
+    if (missingTables.length > 0) {
+      throw new Error(`Tabel hasil migrasi tidak lengkap: ${missingTables.join(', ')}`);
+    }
+
+    const migrations = await pool.query<{ name: string }>(
+      'SELECT name FROM public._e_resik_migrations ORDER BY name'
+    );
+    const applied = migrations.rows.map((row) => row.name);
+    const missingMigrations = expectedMigrations.filter((name) => !applied.includes(name));
+    if (missingMigrations.length > 0) {
+      throw new Error(`Catatan migrasi tidak lengkap: ${missingMigrations.join(', ')}`);
+    }
+
+    const enumResult = await pool.query<{ typname: string; labels: string[] }>(
+      `SELECT t.typname, array_agg(e.enumlabel::text ORDER BY e.enumsortorder) AS labels
+       FROM pg_type t
+       JOIN pg_enum e ON e.enumtypid = t.oid
+       JOIN pg_namespace n ON n.oid = t.typnamespace
+       WHERE n.nspname = 'public'
+       GROUP BY t.typname`
+    );
+    const actualEnums = new Map(enumResult.rows.map((row) => [row.typname, row.labels]));
+    for (const [enumName, expectedValues] of Object.entries(expectedEnums)) {
+      const actualValues = actualEnums.get(enumName);
+      if (!actualValues || JSON.stringify(actualValues) !== JSON.stringify(expectedValues)) {
+        throw new Error(
+          `Enum ${enumName} tidak cocok dengan domain. Expected ${JSON.stringify(expectedValues)}, received ${JSON.stringify(actualValues ?? [])}.`
+        );
+      }
+    }
+    if (actualEnums.size !== Object.keys(expectedEnums).length) {
+      throw new Error(
+        `Jumlah enum tidak sesuai. Diharapkan ${Object.keys(expectedEnums).length}, ditemukan ${actualEnums.size}.`
+      );
+    }
+
+    const constraintResult = await pool.query<{ conname: string }>(
+      `SELECT conname FROM pg_constraint
+       WHERE conrelid IN (
+         'public.tagihan'::regclass,
+         'public.pembayaran'::regclass,
+         'public.setoran'::regclass
+       )`
+    );
+    const actualConstraints = new Set(constraintResult.rows.map((row) => row.conname));
+    const missingConstraints = expectedConstraints.filter((name) => !actualConstraints.has(name));
+    if (missingConstraints.length > 0) {
+      throw new Error(`Constraint database tidak lengkap: ${missingConstraints.join(', ')}`);
+    }
+
+    const indexResult = await pool.query<{ indexname: string }>(
+      "SELECT indexname FROM pg_indexes WHERE schemaname = 'public'"
+    );
+    const actualIndexes = new Set(indexResult.rows.map((row) => row.indexname));
+    const missingIndexes = expectedIndexes.filter((name) => !actualIndexes.has(name));
+    if (missingIndexes.length > 0) {
+      throw new Error(`Indeks database tidak lengkap: ${missingIndexes.join(', ')}`);
+    }
+
+    const extensionResult = await pool.query(
+      "SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'"
+    );
+    if (extensionResult.rowCount !== 1) {
+      throw new Error('Ekstensi pg_trgm tidak terpasang.');
+    }
+
+    const triggerResult = await pool.query(
+      `SELECT 1 FROM information_schema.triggers
+       WHERE event_object_schema = 'public'
+         AND event_object_table = 'audit_log'
+         AND trigger_name = 'audit_log_append_only'`
+    );
+    if (triggerResult.rowCount !== 1) {
+      throw new Error('Trigger audit_log_append_only tidak ditemukan.');
+    }
+
+    await verifyConstraintBehavior(pool);
+
+    console.log(`✓ ${actualTables.length} tabel ditemukan`);
+    console.log(`✓ ${applied.length} migrasi tercatat`);
+    console.log(`✓ ${actualEnums.size} enum cocok dengan domain`);
+    console.log(`✓ ${expectedConstraints.length} constraint utama ditemukan`);
+    console.log(`✓ ${expectedIndexes.length} indeks PRD ditemukan`);
+    console.log('✓ pg_trgm dan audit append-only aktif');
+  } finally {
+    await pool.end();
   }
-
-  console.log('✓ Database constraints present');
 }
 
-function checkSeed() {
-  console.log('Checking seed against disposable local database...');
-
-  runCommand('tsx src/db/seed.ts');
-  console.log('✓ Seed executed successfully');
-}
-
-function checkInvariants() {
-  console.log('Checking documented financial invariants...');
-
-  const invariants = [
-    'I-1: Tagihan dibayar <= nominal',
-    'I-2: Pembayaran status konsisten dengan tagihan',
-    'I-3: Setoran nominal = sum pembayaran detail',
-    'I-4: Buku kas saldo akhir = saldo awal + pemasukan - pengeluaran',
-    'I-5: Tunggakan total = sum tagihan terbuka',
-    'I-6: NIK terenkripsi di database',
-    'I-7: Audit log untuk setiap perubahan keuangan',
-  ];
-
-  for (const invariant of invariants) {
-    console.log(`  ${invariant}`);
-  }
-
-  console.log('✓ Invariants documented');
-}
-
-async function main() {
-  console.log('Checking database safety and schema...\n');
+async function main(): Promise<void> {
+  console.log('Memeriksa migrasi dari database kosong (hanya database lokal disposable).');
   const connectionString = requireDisposableLocalDatabase();
 
-  await resetDatabase(connectionString);
-  checkMigrationFromZero();
-  checkEnumConsistency();
-  checkConstraints();
-  checkSeed();
-  checkInvariants();
+  await resetDisposableDatabase(connectionString);
+  console.log('✓ Schema public database disposable direset');
 
-  console.log('\nAll database checks passed!');
+  runMigration();
+  runMigration(); // memastikan migrasi yang sudah diterapkan dilewati secara idempoten
+  await verifyMigration(connectionString);
+
+  console.log('✓ Pemeriksaan migrasi database selesai');
 }
 
-main().catch((error: Error) => {
-  console.error('\nDatabase check failed:', error.message);
-  process.exit(1);
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : 'Kesalahan tidak diketahui';
+  console.error('Pemeriksaan database gagal:', message);
+  process.exitCode = 1;
 });

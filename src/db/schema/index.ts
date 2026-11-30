@@ -11,6 +11,7 @@ import {
   pgEnum,
   uniqueIndex,
   index,
+  check,
 } from 'drizzle-orm/pg-core';
 
 import {
@@ -229,6 +230,8 @@ export const pelanggan = pgTable(
   (table) => ({
     nomorIdx: uniqueIndex('pelanggan_nomor_idx').on(table.nomorPelanggan),
     wilayahIdx: index('pelanggan_wilayah_idx').on(table.wilayahId),
+    wilayahStatusIdx: index('pelanggan_wilayah_status_idx').on(table.wilayahId, table.status),
+    namaTrgmIdx: index('pelanggan_nama_trgm_idx').using('gin', table.nama.op('gin_trgm_ops')),
     kategoriIdx: index('pelanggan_kategori_idx').on(table.kategoriId),
     statusIdx: index('pelanggan_status_idx').on(table.status),
   })
@@ -290,6 +293,11 @@ export const tagihan = pgTable(
       table.pelangganId,
       table.periode
     ),
+    periodeStatusIdx: index('tagihan_periode_status_idx').on(table.periode, table.status),
+    dibayarBoundsCheck: check(
+      'tagihan_dibayar_bounds',
+      sql`${table.dibayar} >= 0 AND ${table.dibayar} <= ${table.nominal}`
+    ),
   })
 );
 
@@ -319,7 +327,9 @@ export const pembayaran = pgTable(
     pelangganIdx: index('pembayaran_pelanggan_idx').on(table.pelangganId),
     idempotencyIdx: uniqueIndex('pembayaran_idempotency_idx').on(table.idempotencyKey),
     dicatatOlehIdx: index('pembayaran_dicatat_oleh_idx').on(table.dicatatOleh),
+    dicatatPadaIdx: index('pembayaran_dicatat_pada_idx').on(table.dicatatPada),
     pembayaranAsliIdx: index('pembayaran_asli_idx').on(table.pembayaranAsliId),
+    nominalPositiveCheck: check('pembayaran_nominal_positive', sql`${table.nominal} > 0`),
   })
 );
 

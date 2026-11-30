@@ -859,7 +859,7 @@ Keputusan: gunakan Vercel-managed. Alasannya, penagihan terpusat, variabel konek
 8. Aktifkan automated preview branching hanya setelah anonimisasi preview siap (Bagian 11.8).
 9. Hubungkan Vercel Blob store ke proyek agar BLOB\_READ\_WRITE\_TOKEN otomatis tersedia.
 10. Di komputer lokal, jalankan vercel link, lalu vercel env pull .env.local.
-11. Jalankan pnpm db:generate untuk membuat migrasi awal, lalu pnpm db:migrate ke branch dev.
+11. Susun SQL migration awal yang ditinjau di direktori migrations/, lalu jalankan pnpm db:migrate ke branch dev. Pembuatan migrasi mengikuti ADR-09 dan Bagian 11.6.
 12. Jalankan pnpm db:seed untuk data contoh. Perintah seed dilarang dijalankan terhadap database production.
 13. Push ke branch fitur. Vercel membuat preview deployment dan Neon membuat branch preview/NAMA-BRANCH.
 14. Uji preview. Setelah disetujui, merge ke main. Deployment production menjalankan migrasi lebih dahulu, lalu build.
@@ -923,36 +923,15 @@ Aturan koneksi:
 
 ### 11.6 Migrasi skema
 
-Konfigurasi drizzle-kit:
+Direktori `migrations/` adalah satu-satunya sumber migrasi yang dapat diterapkan. Setiap perubahan schema wajib memperbarui deklarasi Drizzle di `src/db/schema/` dan menambahkan SQL migration yang ditinjau pada perubahan yang sama.
 
-```ts
-// drizzle.config.ts
-import { defineConfig } from 'drizzle-kit';
+Perintah resmi:
 
-export default defineConfig({
-  schema: './src/server/db/schema.ts',
-  out: './drizzle',
-  dialect: 'postgresql',
-  dbCredentials: { url: process.env.DATABASE_URL_UNPOOLED! },
-});
-```
+- `pnpm db:migrate`: menjalankan `tsx scripts/migrate.ts`.
+- Runner hanya menerima `DATABASE_URL_UNPOOLED`, memakai advisory lock, memverifikasi checksum SHA-256, menolak baseline pada schema aplikasi yang sudah ada tanpa histori, dan menerapkan setiap berkas dalam transaksi.
+- `pnpm db:studio`: inspeksi schema melalui Drizzle Studio. Drizzle Kit tidak dipakai untuk menerapkan, menghasilkan, atau mendorong migrasi secara terpisah.
 
-Skrip yang wajib tersedia di package.json:
-
-- db:generate menjalankan drizzle-kit generate untuk membuat berkas SQL migrasi dari perubahan skema.
-- db:migrate menjalankan drizzle-kit migrate.
-- db:studio untuk inspeksi lokal saja.
-- db:seed untuk data contoh. Skrip menolak berjalan jika VERCEL\_ENV bernilai production.
-- db:anonymize untuk anonimisasi preview (Bagian 11.8).
-
-Aturan migrasi:
-
-- Build command di Vercel diatur menjadi pnpm db:migrate lalu pnpm build. Setiap lingkungan memiliki database sendiri, sehingga migrasi dijalankan untuk semua lingkungan.
-- Migrasi harus kompatibel mundur (pola expand dan contract). Kolom baru ditambahkan lebih dahulu. Kode baru di-deploy. Kolom lama dihapus pada migrasi berikutnya setelah kode lama tidak lagi berjalan.
-- Alasannya, migrasi berjalan sebelum deploy selesai. Jika deploy gagal, database sudah termigrasi dan kode lama harus tetap bisa berjalan.
-- Berkas migrasi yang sudah di-merge tidak boleh diedit. Perbaikan dibuat sebagai migrasi baru.
-- Perubahan skema di production tidak boleh dilakukan langsung lewat SQL manual.
-
+Perintah `db:generate`, `db:migrate:drizzle`, dan `db:push` tidak disediakan karena akan membentuk jalur migrasi kedua atau melewati pemeriksaan runner. Keputusan teknis ini dicatat pada ADR-09.
 ### 11.7 Strategi branch Neon dan lingkungan
 
 | Lingkungan  | Git                         | Vercel      | Branch Neon                                | Isi data                                  | Catatan                                                     |
@@ -1240,6 +1219,8 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | Versi | Tanggal          | Perubahan                                           | Pemohon        |
 | ----- | ---------------- | --------------------------------------------------- | -------------- |
 | 1.0   | 30 November 2026 | Draf awal PRD sebagai sumber kebenaran pengembangan | Tim pengembang |
+| 1.0   | 30 November 2026 | Mencatat ADR-08: PostgreSQL lokal untuk pengembangan dan test; Neon tetap menjadi database deploy. Tidak mengubah kebutuhan pengguna atau aturan bisnis. | Tim pengembang |
+| 1.0   | 1 Desember 2026 | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis. | Tim pengembang |
 
 ### E. Sumber teknis yang diverifikasi
 

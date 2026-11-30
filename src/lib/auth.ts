@@ -28,7 +28,7 @@ export const auth = betterAuth({
   },
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
-  trustedOrigins: [env.APP_URL],
+  trustedOrigins: [env.NEXT_PUBLIC_APP_URL],
   user: {
     additionalFields: {
       role: {

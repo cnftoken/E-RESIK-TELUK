@@ -1,48 +1,73 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+
 import * as dotenv from 'dotenv';
+
+import { env, envShape } from '@/env';
+
 dotenv.config({ path: '.env.local' });
+dotenv.config();
 
-import { env } from '@/env';
-import * as fs from 'fs';
-import * as path from 'path';
-
-function checkEnvExample() {
+function readExampleKeys(): Set<string> {
   const envExamplePath = path.resolve(process.cwd(), '.env.example');
   if (!fs.existsSync(envExamplePath)) {
     throw new Error('.env.example file not found');
   }
 
-  const envExampleContent = fs.readFileSync(envExamplePath, 'utf-8');
-  const envVars = envExampleContent
-    .split('\n')
-    .filter((line) => line.trim() && !line.trim().startsWith('#'))
+  const keys = fs
+    .readFileSync(envExamplePath, 'utf-8')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !line.startsWith('#'))
     .map((line) => line.split('=')[0].trim())
     .filter(Boolean);
 
-  console.log('✓ .env.example found with', envVars.length, 'variables');
-  return envVars;
-}
-
-function validateEnv() {
-  try {
-    const e = env;
-    console.log('✓ Environment validation passed');
-    console.log('  NODE_ENV:', e.NODE_ENV);
-    console.log('  APP_URL:', e.APP_URL);
-    console.log('  DB_DRIVER:', e.DB_DRIVER);
-    console.log('  STORAGE_DRIVER:', e.STORAGE_DRIVER);
-    console.log('  NOTIF_DRIVER:', e.NOTIF_DRIVER);
-    return true;
-  } catch (error) {
-    console.error('✗ Environment validation failed:', error);
-    throw error;
+  const duplicates = keys.filter((key, index) => keys.indexOf(key) !== index);
+  if (duplicates.length > 0) {
+    throw new Error(
+      `.env.example contains duplicate keys: ${[...new Set(duplicates)].join(', ')}`
+    );
   }
+
+  return new Set(keys);
 }
 
-function checkSecretsNotInClient() {
+function checkEnvironmentContract(): void {
+  const schemaKeys = new Set(Object.keys(envShape.shape));
+  const exampleKeys = readExampleKeys();
+  const missingFromExample = [...schemaKeys].filter((key) => !exampleKeys.has(key));
+  const unknownInExample = [...exampleKeys].filter((key) => !schemaKeys.has(key));
+
+  if (missingFromExample.length > 0 || unknownInExample.length > 0) {
+    const details = [
+      missingFromExample.length > 0
+        ? `Missing from .env.example: ${missingFromExample.join(', ')}`
+        : '',
+      unknownInExample.length > 0
+        ? `Not defined by src/env.ts: ${unknownInExample.join(', ')}`
+        : '',
+    ].filter(Boolean);
+    throw new Error(details.join('\n'));
+  }
+
+  console.log(`✓ Environment contract synchronized (${schemaKeys.size} variables)`);
+}
+
+function validateEnvironment(): void {
+  const parsed = env;
+  console.log('✓ Environment validation passed');
+  console.log('  NODE_ENV:', parsed.NODE_ENV);
+  console.log('  NEXT_PUBLIC_APP_URL:', parsed.NEXT_PUBLIC_APP_URL);
+  console.log('  DB_DRIVER:', parsed.DB_DRIVER);
+  console.log('  STORAGE_DRIVER:', parsed.STORAGE_DRIVER);
+  console.log('  NOTIF_DRIVER:', parsed.NOTIF_DRIVER);
+}
+
+function checkSecretsNotInClient(): void {
   const clientDirs = ['src/app', 'src/components'];
-  const excludePatterns = ['src/app/api/', 'src/app/**/route.ts', 'src/app/**/route.tsx'];
   const secretPatterns = [
     'DATABASE_URL',
+    'DATABASE_URL_UNPOOLED',
     'BETTER_AUTH_SECRET',
     'ENCRYPTION_KEY',
     'CRON_SECRET',
@@ -51,62 +76,67 @@ function checkSecretsNotInClient() {
     'WA_API_KEY',
   ];
 
-  let violations = 0;
+  const violations: string[] = [];
 
-  for (const dir of clientDirs) {
-    const fullPath = path.resolve(process.cwd(), dir);
-    if (!fs.existsSync(fullPath)) continue;
+  for (const directory of clientDirs) {
+    const root = path.resolve(process.cwd(), directory);
+    if (!fs.existsSync(root)) continue;
 
-    const files = fs.readdirSync(fullPath, { recursive: true });
-    for (const file of files) {
-      if (typeof file !== 'string') continue;
-      if (!file.endsWith('.ts') && !file.endsWith('.tsx')) continue;
+    const pending = [root];
+    while (pending.length > 0) {
+      const current = pending.pop();
+      if (!current) continue;
 
-      // Skip server-side route handlers
-      const filePath = path.join(fullPath, file);
-      const relativePath = path.relative(process.cwd(), filePath);
-      const shouldExclude = excludePatterns.some((pattern) => {
-        if (pattern.endsWith('/')) {
-          return relativePath.startsWith(pattern);
+      for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+        const fullPath = path.join(current, entry.name);
+        if (entry.isDirectory()) {
+          pending.push(fullPath);
+          continue;
         }
-        // Simple glob match for route.ts files
-        const regex = new RegExp(
-          '^' + pattern.replace(/\*\*/g, '.*').replace(/\*/g, '[^/]*') + '$'
-        );
-        return regex.test(relativePath);
-      });
+        if (!entry.isFile() || !/\.tsx?$/.test(entry.name)) continue;
 
-      if (shouldExclude) continue;
+        const content = fs.readFileSync(fullPath, 'utf-8');
+        const isClientModule = /^\s*['"]use client['"];?/m.test(content);
+        if (!isClientModule) continue;
 
-      const content = fs.readFileSync(filePath, 'utf-8');
-
-      for (const pattern of secretPatterns) {
-        if (content.includes(`process.env.${pattern}`) || content.includes(`env.${pattern}`)) {
-          console.error(`✗ Secret ${pattern} accessed in client code: ${filePath}`);
-          violations++;
+        if (/from\s+['"]@\/env['"]/.test(content)) {
+          violations.push(
+            `${path.relative(process.cwd(), fullPath)}: imports server environment module`
+          );
+        }
+        for (const secret of secretPatterns) {
+          if (
+            content.includes(`process.env.${secret}`) ||
+            content.includes(`env.${secret}`)
+          ) {
+            violations.push(`${path.relative(process.cwd(), fullPath)}: ${secret}`);
+          }
         }
       }
     }
   }
 
-  if (violations === 0) {
-    console.log('✓ No secrets found in client code');
-  } else {
-    throw new Error(`Found ${violations} secret access violations in client code`);
+  if (violations.length > 0) {
+    throw new Error(
+      `Secret environment access found in application source:\n${violations.join('\n')}`
+    );
   }
+
+  console.log('✓ No direct secret access found in UI source');
 }
 
-async function main() {
-  console.log('🔍 Checking environment configuration...\n');
-
-  checkEnvExample();
-  validateEnv();
+function main(): void {
+  console.log('Checking environment configuration...\n');
+  checkEnvironmentContract();
+  validateEnvironment();
   checkSecretsNotInClient();
-
-  console.log('\n✅ All environment checks passed!');
+  console.log('\nEnvironment checks passed.');
 }
 
-main().catch((err: Error) => {
-  console.error('\n❌ Environment check failed:', err.message);
-  process.exit(1);
-});
+try {
+  main();
+} catch (error) {
+  const message = error instanceof Error ? error.message : 'Unknown error';
+  console.error(`Environment check failed: ${message}`);
+  process.exitCode = 1;
+}

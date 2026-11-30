@@ -10,7 +10,13 @@ import { Label } from '@/components/ui/label';
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+  const requestedCallbackUrl = searchParams.get('callbackUrl') ?? '/dashboard';
+  const callbackUrl =
+    requestedCallbackUrl.startsWith('/') &&
+    !requestedCallbackUrl.startsWith('//') &&
+    !requestedCallbackUrl.includes(String.fromCharCode(92))
+      ? requestedCallbackUrl
+      : '/dashboard';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - fix/production-readiness-safety
+  pull_request:
+    branches:
+      - main
+      - fix/production-readiness-safety
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: e_resik
+          POSTGRES_PASSWORD: e_resik_password
+          POSTGRES_DB: e_resik_teluk_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U e_resik -d e_resik_teluk_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      APP_TIMEZONE: Asia/Jakarta
+      DATABASE_URL: postgresql://e_resik:e_resik_password@127.0.0.1:5432/e_resik_teluk_test
+      DATABASE_URL_UNPOOLED: postgresql://e_resik:e_resik_password@127.0.0.1:5432/e_resik_teluk_test
+      DB_DRIVER: pg
+      BETTER_AUTH_SECRET: ci-only-better-auth-secret-not-used-outside-tests
+      BETTER_AUTH_URL: http://localhost:3000
+      SENTRY_DSN: ''
+      ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      STORAGE_DRIVER: local
+      NOTIF_DRIVER: dry-run
+      CRON_SECRET: ci-only-cron-secret-not-used-outside-tests
+      LOG_LEVEL: error
+      CHECK_DATABASE_URL: postgresql://e_resik:e_resik_password@127.0.0.1:5432/e_resik_teluk_test
+      CHECK_DB_ALLOW_RESET: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run local-equivalent quality gates
+        run: pnpm ci:local
+

@@ -253,9 +253,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
 };
 
 export function hasPermission(role: UserRole, permission: Permission): boolean {
-  return ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
+  if (!Object.prototype.hasOwnProperty.call(ROLE_PERMISSIONS, role)) return false;
+  return ROLE_PERMISSIONS[role].includes(permission);
 }
 
 export function getPermissions(role: UserRole): Permission[] {
-  return ROLE_PERMISSIONS[role] ?? [];
+  if (!Object.prototype.hasOwnProperty.call(ROLE_PERMISSIONS, role)) return [];
+  return [...ROLE_PERMISSIONS[role]];
 }

@@ -24,11 +24,23 @@ pnpm install
 cp .env.example .env.local
 ```
 
-Edit `.env.local` dan sesuaikan nilai-nilai berikut:
+Isi variabel pada `.env.local` sesuai lingkungan lokal. Gunakan nilai berikut untuk variabel non-rahasia:
 
+- `NODE_ENV`: `development`
+- `NEXT_PUBLIC_APP_URL` dan `BETTER_AUTH_URL`: `http://localhost:3000`
+- `APP_TIMEZONE`: `Asia/Jakarta`
+- `DB_DRIVER`: `pg`
+- `STORAGE_DRIVER`: `local`
+- `NOTIF_DRIVER`: `dry-run`
+- `LOG_LEVEL`: `info`
+- `DATABASE_URL` dan `DATABASE_URL_UNPOOLED`: URL PostgreSQL lokal dari Docker Compose
 - `BETTER_AUTH_SECRET`: Generate dengan `openssl rand -base64 32`
-- `ENCRYPTION_KEY`: Generate dengan `openssl rand -base64 32` (harus 32 byte = 44 karakter base64)
-- `CRON_SECRET`: Generate dengan `openssl rand -base64 32`
+- `ENCRYPTION_KEY`: Generate dengan `openssl rand -base64 32`; hasil decode wajib tepat 32 byte
+- `CRON_SECRET`: Generate dengan `openssl rand -base64 32` untuk Vercel Preview dan Production; tidak wajib di lokal
+- Untuk lokal, `STORAGE_DRIVER=local` dan `NOTIF_DRIVER=dry-run`; token Blob dan key provider boleh kosong.
+- Untuk Vercel Preview, gunakan `STORAGE_DRIVER=blob`, `BLOB_READ_WRITE_TOKEN`, `CRON_SECRET`, dan `NOTIF_DRIVER=dry-run`; jangan isi `EMAIL_API_KEY` atau `WA_API_KEY`.
+- Untuk Vercel Production, gunakan `STORAGE_DRIVER=blob`, `BLOB_READ_WRITE_TOKEN`, `CRON_SECRET`, `NOTIF_DRIVER=provider`, dan `EMAIL_API_KEY`.
+- `SENTRY_DSN` opsional.
 
 ### 3. Jalankan Database Lokal
 
@@ -44,11 +56,9 @@ Ini akan memulai PostgreSQL 16 di port 5432 dan pgAdmin di port 5050.
 pnpm db:migrate
 ```
 
-### 5. Seed Data Awal
+### 5. Data Pengembangan
 
-```bash
-pnpm db:seed
-```
+Tidak ada seed command saat ini. Seed lokal non-destruktif akan ditambahkan setelah model domain dan invariant PRD Bagian 9.6 diselaraskan.
 
 ### 6. Jalankan Development Server
 
@@ -58,18 +68,9 @@ pnpm dev
 
 Aplikasi akan berjalan di `http://localhost:3000`.
 
-## 👤 Akun Default (Setelah Seed)
-
-| Peran       | Email                          | Password    |
-| ----------- | ------------------------------ | ----------- |
-| Super Admin | superadmin@e-resik-teluk.local | password123 |
-| Admin       | admin@e-resik-teluk.local      | password123 |
-| Petugas 1   | petugas1@e-resik-teluk.local   | password123 |
-| Petugas 2   | petugas2@e-resik-teluk.local   | password123 |
-
 ## 🛡️ Pemeriksaan Database yang Aman
 
-Pemeriksaan `pnpm check:db` menghapus dan membangun ulang skema database target, lalu menjalankan seed. Karena itu, skrip hanya menerima database PostgreSQL lokal dengan nama yang berakhiran `_test` atau `_ci`.
+Pemeriksaan `pnpm check:db` menghapus dan membangun ulang schema database target, menerapkan migrasi, lalu menguji enum, constraint, indeks, dan trigger. Pemeriksaan tidak menjalankan seed. Karena itu, skrip hanya menerima database PostgreSQL lokal dengan nama yang berakhiran `_test` atau `_ci`.
 
 Buat database khusus untuk pengujian, lalu jalankan:
 
@@ -89,7 +90,10 @@ pnpm test
 # Test dengan UI
 pnpm test:ui
 
-# E2E Tests (memerlukan dev server berjalan)
+# Install browser Playwright sekali pada mesin lokal
+pnpm exec playwright install
+
+# E2E Tests (server dijalankan otomatis oleh Playwright)
 pnpm test:e2e
 
 # E2E Tests dengan UI
@@ -157,7 +161,6 @@ src/
 │   ├── (portal)/          # Route group untuk portal warga
 │   ├── api/               # API Routes
 │   │   ├── auth/          # Better Auth endpoints
-│   │   ├── cron/          # Cron job endpoints
 │   │   └── health/        # Health check
 │   ├── globals.css        # Global styles
 │   ├── layout.tsx         # Root layout
@@ -165,15 +168,16 @@ src/
 ├── components/
 │   └── ui/                # shadcn/ui components
 ├── db/                    # Database layer
+│   ├── adapters/          # PostgreSQL and Neon adapters
 │   ├── schema/            # Drizzle schemas
-│   ├── index.ts           # Database connection
-│   └── seed.ts            # Seed script
+│   ├── index.ts           # Database adapter selector
+│   ├── pool-config.ts     # Shared pool limits and timeout
+├── env.ts                 # Environment validation
 ├── lib/                   # Utilities & constants
 │   ├── domain/            # Domain enums & labels
 │   ├── auth.ts            # Better Auth config
 │   ├── config.ts          # App configuration
 │   ├── crypto.ts          # Encryption utilities
-│   ├── env.ts             # Environment validation
 │   ├── redact.ts          # Redaction utilities
 │   ├── rupiah.ts          # Rupiah formatting
 │   ├── utils.ts           # General utilities
@@ -199,38 +203,36 @@ src/
 | `pnpm db:up`        | Start PostgreSQL lokal          |
 | `pnpm db:down`      | Stop PostgreSQL lokal           |
 | `pnpm db:studio`    | Buka Drizzle Studio             |
-| `pnpm db:generate`  | Generate migrasi                |
-| `pnpm db:migrate`   | Jalankan migrasi                |
-| `pnpm db:push`      | Push schema ke database         |
-| `pnpm db:seed`      | Seed data awal                  |
+| `pnpm db:migrate`   | Jalankan SQL migration dengan checksum dan koneksi unpooled |
 
 ## 🌍 Environment Variables
 
 Lihat `.env.example` untuk daftar lengkap variabel environment.
 
-### Variabel Wajib (Development)
+### Variabel Wajib
 
-- `DATABASE_URL` - Connection string PostgreSQL
-- `DATABASE_URL_UNPOOLED` - Connection string untuk migrasi
-- `BETTER_AUTH_SECRET` - Secret untuk Better Auth (min 32 char)
-- `ENCRYPTION_KEY` - Key enkripsi AES-256-GCM (32 byte base64)
-- `CRON_SECRET` - Secret untuk cron jobs (min 32 char)
+- `NEXT_PUBLIC_APP_URL` - URL publik aplikasi
+- `BETTER_AUTH_URL` - URL dasar Better Auth
+- `BETTER_AUTH_SECRET` - Secret Better Auth (minimal 32 karakter)
+- `ENCRYPTION_KEY` - Kunci AES-256-GCM (tepat 32 byte setelah decode Base64)
+- `DATABASE_URL` - Koneksi pooled untuk runtime
+- `DATABASE_URL_UNPOOLED` - Koneksi langsung yang wajib tersedia untuk migrasi
 
-### Variabel Produksi (Tambahan)
+### Vercel Preview dan Production
 
 - `DB_DRIVER=neon` - Gunakan Neon driver
-- `STORAGE_DRIVER=blob` - Gunakan Vercel Blob
-- `NOTIF_DRIVER=provider` - Gunakan provider notifikasi
-- `BLOB_READ_WRITE_TOKEN` - Token Vercel Blob
-- `EMAIL_API_KEY` - API key email provider
-- `WA_API_KEY` - API key WhatsApp provider
+- `STORAGE_DRIVER=blob` dan `BLOB_READ_WRITE_TOKEN` - Penyimpanan berkas Vercel Blob
+- `CRON_SECRET` - Secret autentikasi cron (minimal 32 karakter)
+
+Preview wajib memakai `NOTIF_DRIVER=dry-run` dan tidak boleh memiliki `EMAIL_API_KEY` atau `WA_API_KEY`. Production wajib memakai `NOTIF_DRIVER=provider` dan `EMAIL_API_KEY`. `WA_API_KEY` baru dipakai pada fase WhatsApp. `SENTRY_DSN` opsional.
 
 ## 📚 Dokumentasi
 
 - [PRD](docs/PRD.md) - Product Requirements Document
+- [Analisis kesenjangan Fase 0](docs/phase-0-gap-analysis.md)
+- [ADR-08: PostgreSQL lokal](docs/adr/ADR-08-driver-lokal-pg.md)
 - [ADR](docs/adr/) - Architecture Decision Records
-- [Runbook Deploy](docs/runbook/deploy-vercel.md)
-- [Runbook Setup Neon](docs/runbook/setup-neon.md)
+- Runbook operasional (setup database, deploy, pemulihan, dan rotasi kunci) menjadi pekerjaan F0-06; dokumen belum tersedia.
 
 ## 🔐 Keamanan
 
