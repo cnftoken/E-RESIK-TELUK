@@ -71,16 +71,13 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
   const legacyReconciliation = await db.select({ id: pembayaranRekonsiliasi.id }).from(pembayaranRekonsiliasi).where(eq(pembayaranRekonsiliasi.pembayaranId, id)).limit(1);
   const requiresReconciliation = legacyReconciliation.length > 0;
 
-  if (session.user.role === 'petugas' && p.pelangganId !== session.user.id) {
-    // Check if petugas recorded this payment
+  if (session.user.role === 'petugas') {
     const isRecorder = await db
       .select({ id: pembayaran.id })
       .from(pembayaran)
       .where(and(eq(pembayaran.id, id), eq(pembayaran.dicatatOleh, session.user.id)))
       .limit(1);
-    if (isRecorder.length === 0) {
-      redirect('/dashboard');
-    }
+    if (isRecorder.length === 0) redirect('/dashboard');
   } else if (!['super_admin', 'admin'].includes(session.user.role)) {
     redirect('/dashboard');
   }
