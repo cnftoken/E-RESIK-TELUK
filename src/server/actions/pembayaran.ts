@@ -11,6 +11,7 @@ import {
   nomorUrut,
   pembayaran,
   pembayaranAlokasi,
+  pembayaranAlokasiReversal,
   pembayaranRekonsiliasi,
   pelanggan,
   tagihan,
@@ -371,6 +372,7 @@ export async function cancelPembayaran(id: string, formData: FormData) {
 
       const allocations = await tx
         .select({
+          id: pembayaranAlokasi.id,
           tagihanId: pembayaranAlokasi.tagihanId,
           nominal: pembayaranAlokasi.nominal,
         })
@@ -383,6 +385,19 @@ export async function cancelPembayaran(id: string, formData: FormData) {
 
       if (allocations.length === 0 && creditRows.length === 0) {
         throw new Error('PAYMENT_ALLOCATION_MISSING');
+      }
+
+      if (allocations.length > 0) {
+        await tx.insert(pembayaranAlokasiReversal).values(
+          allocations.map((allocation) => ({
+            pembayaranAlokasiId: allocation.id,
+            pembayaranId: id,
+            tagihanId: allocation.tagihanId,
+            nominal: allocation.nominal,
+            alasan: alasan.trim(),
+            dibatalkanOleh: session.user.id,
+          }))
+        );
       }
 
       for (const allocation of allocations) {
