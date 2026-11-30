@@ -84,15 +84,16 @@ export async function createPembayaran(formData: FormData) {
   }
 
   let pembayaranId: string;
+  let nomorKuitansi: string;
   try {
     const result = await db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${idempotencyKey}, 0))`);
       const existing = await tx
-        .select({ id: pembayaran.id })
+        .select({ id: pembayaran.id, nomorPembayaran: pembayaran.nomorPembayaran })
         .from(pembayaran)
         .where(eq(pembayaran.idempotencyKey, idempotencyKey))
         .limit(1);
-      if (existing[0]) return { id: existing[0].id };
+      if (existing[0]) return { id: existing[0].id, nomorKuitansi: existing[0].nomorPembayaran };
 
       const customer = await tx
         .select({ id: pelanggan.id, nama: pelanggan.nama })
@@ -229,9 +230,10 @@ export async function createPembayaran(formData: FormData) {
         },
       });
 
-      return { id: newPaymentId };
+      return { id: newPaymentId, nomorKuitansi };
     });
     pembayaranId = result.id;
+    nomorKuitansi = result.nomorKuitansi;
   } catch (error) {
     return { error: error instanceof Error && error.message.includes('Pelanggan') ? error.message : 'Gagal mencatat pembayaran.' };
   }
@@ -239,7 +241,7 @@ export async function createPembayaran(formData: FormData) {
   revalidatePath('/pembayaran');
   revalidatePath('/tagihan');
   revalidatePath('/dashboard');
-  redirect(`/pembayaran/${pembayaranId}`);
+  return { success: true, pembayaranId, nomorPembayaran: nomorKuitansi };
 }
 
 export async function cancelPembayaran(id: string, formData: FormData) {
