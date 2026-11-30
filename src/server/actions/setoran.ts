@@ -12,6 +12,7 @@ import { PembayaranMetode, Permission, SetoranStatus, UserRole, hasPermission } 
 import { formatWIB } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
 import {
+  areSetoranPaymentsConsistent,
   hasValidDiscrepancyReason,
   reconcileSetoran,
 } from '@/server/services/setoran-reconciliation';
@@ -211,23 +212,7 @@ export async function verifySetoran(id: string, _formData: FormData) {
         .where(eq(setoranDetail.setoranId, id))
         .for('update');
 
-      const totalDetail = linkedPayments.reduce(
-        (sum, payment) => sum + payment.detailNominal,
-        0n
-      );
-      const invalidPayment = linkedPayments.some(
-        (payment) =>
-          payment.detailNominal !== payment.paymentNominal ||
-          payment.metode !== PembayaranMetode.TUNAI ||
-          payment.dibatalkanPada !== null ||
-          payment.dicatatOleh !== current.petugasId
-      );
-
-      if (
-        linkedPayments.length === 0 ||
-        invalidPayment ||
-        totalDetail !== current.totalNominal
-      ) {
+      if (!areSetoranPaymentsConsistent(current.totalNominal, current.petugasId, linkedPayments)) {
         return {
           error: 'Rekonsiliasi ditolak: rincian pembayaran tidak konsisten dengan total setoran',
         };
