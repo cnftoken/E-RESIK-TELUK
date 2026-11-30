@@ -147,7 +147,7 @@ export default async function SetoranTambahPage(
     .select({ lastNumber: nomorUrut.lastNumber })
     .from(nomorUrut)
     .where(
-      and(eq(nomorUrut.prefix, 'STR'), eq(nomorUrut.periode, selectedPeriode.replace('-', '-')))
+      and(eq(nomorUrut.prefix, 'STR'), eq(nomorUrut.periode, selectedPeriode))
     )
     .limit(1);
 
@@ -317,7 +317,7 @@ export default async function SetoranTambahPage(
           <Link href="/setoran" className="btn btn-secondary">
             Batal
           </Link>
-          <Button type="submit" className="btn btn-primary">
+          <Button type="submit" className="btn btn-primary" disabled={openPayments.length === 0}>
             <Check className="mr-2 size-4" />
             Serahkan Setoran
           </Button>
