@@ -121,6 +121,18 @@ Workflow menggunakan database service ephemeral milik runner GitHub Actions. Pem
 - [ ] Jalankan migrasi dua kali dan seluruh uji constraint pada PostgreSQL disposable; belum ada hasil eksekusi terverifikasi.
 
 
+
+
+### F0-06: quality gates dan dokumentasi (parsial)
+
+- [x] Tambahkan runbook setup Neon, deployment Vercel, pemulihan data, dan rotasi kunci. Runbook rotasi kunci menetapkan larangan mengganti kunci sampai dukungan keyring multi-versi dan backfill tersedia.
+- [x] Sinkronkan README, `.env.example`, dan dokumentasi migrasi dengan jalur implementasi aktif.
+- [x] Hapus layanan pgAdmin lokal yang tidak diperlukan dan memiliki kredensial default lemah.
+- [x] Perketat pemindai konsistensi: hilangkan pengecualian halaman aplikasi yang menyembunyikan pemeriksaan placeholder dan hapus daftar pengecualian cron/seed yang sudah dihapus.
+- [x] Tambahkan konfigurasi Dependabot untuk pembaruan dependency dan GitHub Actions mingguan.
+- [ ] Jalankan quality gates dan verifikasi seluruh runbook pada lingkungan dengan pnpm dan Docker.
+- [ ] Lengkapi backup logis offsite mingguan dan uji restore untuk memenuhi NFR-07.
+
 ### F0-05: kontrak Vercel (parsial)
 
 - [x] Tambahkan region `sin1` pada `vercel.json`.
