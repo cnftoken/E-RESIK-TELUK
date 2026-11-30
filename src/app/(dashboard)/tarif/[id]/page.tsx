@@ -55,7 +55,7 @@ export default async function TarifDetailPage({ params }: TarifDetailPageProps) 
 
   const t = tarifResult[0];
 
-  if (!['SUPER_ADMIN', 'ADMIN'].includes(session.user.role)) {
+  if (!['super_admin', 'admin'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
