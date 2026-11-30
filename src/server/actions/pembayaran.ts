@@ -18,6 +18,7 @@ import {
 import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode, PelangganStatus, StatusPembayaran, TagihanStatus } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
+import { allocatePaymentFifo } from '@/server/services/payment-allocation';
 
 const createPembayaranSchema = z.object({
   pelangganId: z.string().uuid(),
@@ -85,6 +86,7 @@ export async function createPembayaran(formData: FormData) {
   let pembayaranId: string;
   try {
     const result = await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${idempotencyKey}, 0))`);
       const existing = await tx
         .select({ id: pembayaran.id })
         .from(pembayaran)
@@ -122,23 +124,28 @@ export async function createPembayaran(formData: FormData) {
         .orderBy(tagihan.jatuhTempo, tagihan.periode)
         .for('update');
 
-      let remaining = BigInt(nominal);
-      const allocations: Array<{ tagihanId: string; nominal: bigint; dibayar: bigint; status: TagihanStatus }> = [];
-      for (const invoice of openInvoices) {
-        if (remaining === 0n) break;
-        const outstanding = invoice.nominal - invoice.dibayar;
-        if (outstanding <= 0n) continue;
-        const allocated = outstanding < remaining ? outstanding : remaining;
-        const paid = invoice.dibayar + allocated;
-        const status =
-          paid === 0n
-            ? TagihanStatus.BELUM_BAYAR
-            : paid >= invoice.nominal
-              ? TagihanStatus.LUNAS
-              : TagihanStatus.SEBAGIAN;
-        allocations.push({ tagihanId: invoice.id, nominal: allocated, dibayar: paid, status });
-        remaining -= allocated;
-      }
+      const allocationResult = allocatePaymentFifo(
+        openInvoices.map((invoice) => ({
+          tagihanId: invoice.id,
+          nominal: invoice.nominal,
+          dibayar: invoice.dibayar,
+        })),
+        BigInt(nominal)
+      );
+      const invoiceById = new Map(openInvoices.map((invoice) => [invoice.id, invoice]));
+      const allocations = allocationResult.allocations.map((allocation) => {
+        const invoice = invoiceById.get(allocation.tagihanId);
+        if (!invoice) throw new Error('Tagihan alokasi tidak ditemukan.');
+        const dibayar = invoice.dibayar + allocation.nominal;
+        return {
+          tagihanId: allocation.tagihanId,
+          nominal: allocation.nominal,
+          dibayar,
+          status:
+            dibayar >= invoice.nominal ? TagihanStatus.LUNAS : TagihanStatus.SEBAGIAN,
+        };
+      });
+      const remaining = allocationResult.kredit;
 
       const paymentDate = new Date(dicatatPada);
       const period = periodeWib(paymentDate).slice(0, 4);
