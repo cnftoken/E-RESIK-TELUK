@@ -254,6 +254,7 @@ function checkPlaceholderText() {
     'src/app/(dashboard)/pengguna/page.tsx',
     'src/app/(dashboard)/wilayah/page.tsx',
     'src/app/(dashboard)/kategori/page.tsx',
+    'src/app/(dashboard)/pelanggan/page.tsx',
     'src/components/ui/select.tsx',
   ];
   const placeholders = ['lorem ipsum', 'john doe', 'nama pelanggan', 'xxx', 'rp 0', 'placeholder'];
