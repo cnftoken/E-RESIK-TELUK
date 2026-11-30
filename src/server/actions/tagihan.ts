@@ -118,7 +118,7 @@ export async function generateTagihan(formData: FormData) {
           periode,
           nominal: p.nominal,
           dibayar: 0n,
-          status: TagihanStatus.BELUM_BAYAR,
+          status: TagihanStatus.TERBIT,
           jatuhTempo: new Date(`${jatuhTempo}T23:59:59+07:00`),
           diterbitkanPada: new Date(),
         };
@@ -166,7 +166,7 @@ export async function generateTagihan(formData: FormData) {
             and(
               eq(tagihan.pelangganId, customerId),
               or(
-                eq(tagihan.status, TagihanStatus.BELUM_BAYAR),
+                eq(tagihan.status, TagihanStatus.TERBIT),
                 eq(tagihan.status, TagihanStatus.SEBAGIAN)
               )
             )
