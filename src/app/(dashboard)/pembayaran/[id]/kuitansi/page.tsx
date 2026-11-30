@@ -5,7 +5,7 @@ import { redirect, notFound } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { db } from '@/db';
-import { pembayaran, pelanggan, tagihan, users, settings } from '@/db/schema';
+import { pembayaran, pelanggan, tagihan, users, settings, pembayaranAlokasi, kreditLedger } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { decryptNIK } from '@/lib/crypto';
 import { formatRupiah } from '@/lib/rupiah';
@@ -32,6 +32,7 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
       metode: pembayaran.metode,
       referensi: pembayaran.referensi,
       dicatatPada: pembayaran.dicatatPada,
+      status: pembayaran.status,
       pelangganNama: pelanggan.nama,
       pelangganKode: pelanggan.nomorPelanggan,
       pelangganAlamat: pelanggan.alamat,
@@ -58,7 +59,11 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
 
   const p = pembayaranResult[0];
 
-  if (!['SUPER_ADMIN', 'ADMIN', 'PETUGAS', 'WARGA'].includes(session.user.role)) {
+  const allocations = await db.select({ nomorTagihan: tagihan.nomorTagihan, periode: tagihan.periode, nominal: pembayaranAlokasi.nominal }).from(pembayaranAlokasi).innerJoin(tagihan, eq(pembayaranAlokasi.tagihanId, tagihan.id)).where(eq(pembayaranAlokasi.pembayaranId, id));
+  const creditEntries = await db.select({ mutasi: kreditLedger.mutasi }).from(kreditLedger).where(eq(kreditLedger.pembayaranId, id));
+  const creditBalance = creditEntries.reduce((sum, entry) => sum + entry.mutasi, 0n);
+
+  if (!['SUPER_ADMIN', 'ADMIN', 'PETUGAS'].includes(session.user.role)) {
     redirect('/dashboard');
   }
 
@@ -93,9 +98,11 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
 
   const metodeLabel =
     {
-      TUNAI: 'Tunai',
-      TRANSFER: 'Transfer Bank',
-      QRIS: 'QRIS',
+      tunai: 'Tunai',
+      transfer: 'Transfer Bank',
+      qris: 'QRIS',
+      ewallet: 'E-wallet',
+      lainnya: 'Lainnya',
     }[p.metode] || p.metode;
 
   const printStyles = `
@@ -137,6 +144,7 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
             <h1 className="mb-1 mt-4 text-2xl font-bold">KUITANSI PEMBAYARAN</h1>
             <p className="text-lg font-medium">Retribusi Pengelolaan Sampah</p>
             <p className="mt-2 font-mono text-xl">{p.nomorPembayaran}</p>
+            {p.status === 'dibatalkan' && <p className="mt-2 font-bold text-red-700">DIBATALKAN — BUKAN BUKTI PEMBAYARAN AKTIF</p>}
           </div>
 
           <div className="grid gap-4 text-sm md:grid-cols-2">
@@ -179,19 +187,23 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
               </thead>
               <tbody>
                 <tr className="border-b">
-                  <td className="p-2">Pembayaran retribusi sampah</td>
+                  <td className="p-2">Pembayaran diterima</td>
                   <td className="p-2 text-right font-mono">{formatRupiah(p.nominal)}</td>
                 </tr>
-                {p.tagihanNomor && (
-                  <tr className="border-b">
-                    <td className="p-2 text-sm text-muted-foreground">
-                      Tagihan: {p.tagihanNomor} ({p.tagihanPeriode})
-                    </td>
-                    <td className="p-2 text-right"></td>
+                {allocations.map((allocation) => (
+                  <tr key={`${allocation.nomorTagihan}-${allocation.periode}`} className="border-b">
+                    <td className="p-2 text-sm text-muted-foreground">Alokasi: {allocation.nomorTagihan} ({allocation.periode})</td>
+                    <td className="p-2 text-right font-mono">{formatRupiah(allocation.nominal)}</td>
                   </tr>
+                ))}
+                {allocations.length === 0 && p.tagihanNomor && (
+                  <tr className="border-b"><td className="p-2 text-sm text-muted-foreground">Tagihan historis: {p.tagihanNomor} ({p.tagihanPeriode})</td><td className="p-2 text-right">—</td></tr>
+                )}
+                {creditBalance > 0n && (
+                  <tr className="border-b"><td className="p-2">Kredit pelanggan</td><td className="p-2 text-right font-mono">{formatRupiah(creditBalance)}</td></tr>
                 )}
                 <tr>
-                  <td className="p-2 font-medium">Total</td>
+                  <td className="p-2 font-medium">Total diterima</td>
                   <td className="p-2 text-right font-mono font-bold">{formatRupiah(p.nominal)}</td>
                 </tr>
               </tbody>
