@@ -4,7 +4,7 @@ Acuan: PRD 11.1–11.12 dan AGENTS.md 5.4–5.8. Runbook ini tidak menjalankan d
 
 ## Status kesiapan saat ini
 
-**Deployment Production masih diblokir.** Project Vercel `e-resik-teluk` sudah terhubung ke repository GitHub `cnftoken/E-RESIK-TELUK`; domain `e-resik-teluk-app.vercel.app` terverifikasi dan private Blob store tersedia di `sin1`. Proyek Neon `E-RESIK-TELUK` sudah ada di `aws-ap-southeast-1`, tetapi variabel koneksi `DATABASE_URL` dan `DATABASE_URL_UNPOOLED` di Vercel masih kosong. Database/branch yang diperiksa baru berisi tabel internal `neon_auth`, belum memiliki skema aplikasi E-RESIK. Secret autentikasi, enkripsi, dan cron telah disimpan terpisah untuk Preview dan Production. Jadwal outbox telah diubah menjadi `0 * * * *` (sekali setiap jam pada menit ke-0 UTC). Vercel Hobby tetap tidak mendukung frekuensi per jam karena batasnya satu cron eksekusi per hari. Jadwal belum aktif: project belum memiliki resource QStash yang terhubung; sebelum go-live, gunakan Vercel plan yang mendukung cron per jam atau hubungkan QStash ke project dan konfigurasikan schedule serta autentikasinya. Migrasi belum dijalankan karena readiness gate belum terbukti hijau.
+**Deployment Production masih diblokir.** Project Vercel `e-resik-teluk` sudah terhubung ke repository GitHub `cnftoken/E-RESIK-TELUK`; domain `e-resik-teluk-app.vercel.app` terverifikasi dan private Blob store tersedia di `sin1`. Proyek Neon `E-RESIK-TELUK` sudah ada di `aws-ap-southeast-1`, tetapi variabel koneksi `DATABASE_URL` dan `DATABASE_URL_UNPOOLED` di Vercel masih kosong. Database/branch yang diperiksa baru berisi tabel internal `neon_auth`, belum memiliki skema aplikasi E-RESIK. Secret autentikasi, enkripsi, dan cron telah disimpan terpisah untuk Preview dan Production. Jadwal outbox adalah `0 * * * *` (sekali setiap jam pada menit ke-0 UTC), tetapi tidak didaftarkan sebagai Vercel Cron karena paket Hobby hanya mendukung jadwal harian. QStash sudah diinstal di akun tetapi belum ditautkan ke project dan variabel QStash masih kosong; seluruh cron tetap nonaktif sampai QStash terhubung dan schedule serta autentikasi endpoint dikonfigurasi. Migrasi belum dijalankan karena readiness gate belum terbukti hijau.
 
 ## Gate sebelum deployment
 
@@ -35,7 +35,7 @@ Setelah persetujuan eksplisit untuk menghubungkan layanan:
 5. Pastikan Build Command menjalankan `pnpm db:migrate` sebelum `pnpm build`. Perintah ini baru boleh diaktifkan setelah migrasi telah diuji pada branch Neon non-production dan target environment terjamin benar.
 6. Private Vercel Blob store `e-resik-teluk-private` di region `sin1` sudah terhubung dan `BLOB_READ_WRITE_TOKEN` tersedia. Neon tetap harus diprovision/ditautkan ke project sebelum URL koneksi diisi. Jangan memasukkan secret ke file atau konfigurasi repository.
 7. Atur environment Preview dan Production secara terpisah. Preview wajib memakai `DB_DRIVER=neon`, `STORAGE_DRIVER=blob`, `NOTIF_DRIVER=dry-run`, dan secret enkripsi khusus Preview.
-8. Handler cron tersedia. Jadwal outbox adalah sekali setiap jam (`0 * * * *` UTC); paket Vercel Hobby tidak mendukung frekuensi ini. Gunakan plan yang mendukung cron per jam atau hubungkan scheduler eksternal QStash ke project, lalu konfigurasi autentikasi endpoint sebelum deployment. Jangan menganggap jadwal aktif sebelum scheduler benar-benar terhubung.
+8. Handler cron tersedia dan diperiksa oleh `check:vercel`, tetapi tidak dijalankan oleh Vercel Cron pada paket Hobby. Hubungkan QStash ke project, atur jadwal sesuai Lampiran C PRD, dan verifikasi signature sebelum mengaktifkan job. Sampai itu selesai, generate tagihan, tandai tunggakan, outbox, dan pemeriksaan invariant harus dianggap nonaktif.
 
 ## Urutan rilis Preview
 
@@ -53,7 +53,7 @@ Setelah persetujuan eksplisit untuk menghubungkan layanan:
 1. Pastikan UAT dan checklist PRD 11.12 telah disetujui.
 2. Pastikan backup terbaru tersedia dan prosedur restore telah diuji.
 3. Pastikan environment Production memakai pooled URL runtime dan direct URL khusus migrasi.
-4. Pastikan `NOTIF_DRIVER=provider` dan kredensial provider hanya tersedia di Production setelah provider dipilih serta diuji.
+4. `NOTIF_DRIVER=dry-run` dipakai sementara sampai penyedia email dipilih dan diuji. Notifikasi eksternal belum dikirim. Ubah ke `provider` dan sediakan `EMAIL_API_KEY` sebelum mengaktifkan pengiriman notifikasi Production.
 5. Jalankan deployment dari commit yang sudah diverifikasi.
 6. Verifikasi health, login, transaksi uji yang disetujui, cron, audit, dan observabilitas.
 7. Promosi atau rollback Production hanya dilakukan dengan persetujuan pemilik produk dan rencana pemulihan tertulis.
