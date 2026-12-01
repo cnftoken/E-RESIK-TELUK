@@ -3,16 +3,10 @@ import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { cleanupExpiredReportExports, getReportExportJob } from '@/server/services/laporan-export';
 import { createReportExportDownloadToken } from '@/server/services/laporan-export-links';
-import {
-  cleanupExpiredReportExports,
-  getReportExportJob,
-} from '@/server/services/laporan-export';
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
   if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
     return NextResponse.json({ error: 'Tidak berhak mengakses ekspor' }, { status: 403 });
@@ -41,7 +35,12 @@ export async function GET(
   }
 
   let downloadUrl: string | null = null;
-  if (job.status === 'completed' && job.storageKey && job.expiresAt && job.expiresAt.getTime() > Date.now()) {
+  if (
+    job.status === 'completed' &&
+    job.storageKey &&
+    job.expiresAt &&
+    job.expiresAt.getTime() > Date.now()
+  ) {
     const token = createReportExportDownloadToken(job.id, session.user.id, job.expiresAt);
     downloadUrl = `/api/laporan/export/jobs/${job.id}/download?token=${encodeURIComponent(token)}`;
   }
