@@ -20,14 +20,19 @@ async function main(): Promise<void> {
     throw new Error('SUPER_ADMIN_PASSWORD harus 12–128 karakter.');
   }
 
-  const [{ and, eq }, { createPgAdapter }, { createAuth }, { UserRole }, { accounts, sessions, users }] =
-    await Promise.all([
-      import('drizzle-orm'),
-      import('../src/db/adapters/pg'),
-      import('../src/lib/create-auth'),
-      import('../src/lib/domain'),
-      import('../src/db/schema'),
-    ]);
+  const [
+    { and, eq },
+    { createPgAdapter },
+    { createAuth },
+    { UserRole },
+    { accounts, sessions, users },
+  ] = await Promise.all([
+    import('drizzle-orm'),
+    import('../src/db/adapters/pg'),
+    import('../src/lib/create-auth'),
+    import('../src/lib/domain'),
+    import('../src/db/schema'),
+  ]);
 
   const directConnectionString = process.env.DATABASE_URL_UNPOOLED;
   if (!directConnectionString) {
