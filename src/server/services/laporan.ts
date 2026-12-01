@@ -54,6 +54,20 @@ export async function getReports(filters: ReportFilters) {
       .where(eq(pembayaranAlokasiReversal.pembayaranAlokasiId, pembayaranAlokasi.id))
   );
 
+  const depositPaymentTotals = db
+    .select({
+      setoranId: setoranDetail.setoranId,
+      nominal: sum(setoranDetail.nominal).as('nominal'),
+    })
+    .from(setoranDetail)
+    .innerJoin(pembayaran, eq(setoranDetail.pembayaranId, pembayaran.id))
+    .where(and(
+      eq(pembayaran.status, StatusPembayaran.AKTIF),
+      eq(pembayaran.metode, 'tunai')
+    ))
+    .groupBy(setoranDetail.setoranId)
+    .as('deposit_payment_totals');
+
   const [
     revenueBills,
     revenueAllocations,
@@ -168,12 +182,7 @@ export async function getReports(filters: ReportFilters) {
       })
       .from(setoran)
       .leftJoin(users, eq(setoran.petugasId, users.id))
-      .leftJoin(setoranDetail, eq(setoranDetail.setoranId, setoran.id))
-      .leftJoin(pembayaran, and(
-        eq(setoranDetail.pembayaranId, pembayaran.id),
-        eq(pembayaran.status, StatusPembayaran.AKTIF),
-        eq(pembayaran.metode, 'tunai')
-      ))
+      .leftJoin(depositPaymentTotals, eq(depositPaymentTotals.setoranId, setoran.id))
       .where(and(
         gte(setoran.disetorPada, paymentStart),
         lt(setoran.disetorPada, paymentEnd)
@@ -194,7 +203,8 @@ export async function getReports(filters: ReportFilters) {
         and(
           gte(tunggakan.ditagihPada, paymentStart),
           lt(tunggakan.ditagihPada, paymentEnd),
-          isNull(tunggakan.lunasPada)
+          isNull(tunggakan.lunasPada),
+          inArray(tunggakan.status, ['terbuka', 'dalam_penagihan'])
         )
       )
       .groupBy(tunggakan.ditagihOleh, users.name)
