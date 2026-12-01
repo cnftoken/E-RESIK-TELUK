@@ -55,6 +55,8 @@ describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
       id: '8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3',
       userId: 'c0e4b45e-b3a8-4d22-bf8f-98c40f4f0b21',
       status: 'completed',
+      format: 'csv',
+      rowCount: 0,
       storageKey: '/api/files/report-exports/result.csv',
       filename: 'laporan-2026-11.csv',
       contentType: 'text/csv; charset=utf-8',
