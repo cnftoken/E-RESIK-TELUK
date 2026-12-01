@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { db } from '@/db';
 import { auditLog, sessions, users } from '@/db/schema';
-import { Permission, UserRole } from '@/lib/domain';
+import { UserRole } from '@/lib/domain';
 import { setPenggunaActive } from '@/server/services/pengguna';
 
 const actorId = randomUUID();
