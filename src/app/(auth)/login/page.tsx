@@ -36,10 +36,7 @@ export default function LoginPage() {
           </Suspense>
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Belum punya akun?{' '}
-          <a href="/register" className="text-primary hover:underline">
-            Daftar sebagai Warga
-          </a>
+          Akun diberikan oleh administrator.
         </p>
       </div>
     </main>
