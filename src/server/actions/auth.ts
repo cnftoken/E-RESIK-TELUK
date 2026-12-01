@@ -2,39 +2,9 @@
 
 import { z } from 'zod';
 
-import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
-
-const loginSchema = z.object({
-  email: z.string().email('Email tidak valid'),
-  password: z.string().min(1, 'Kata sandi wajib diisi'),
-});
-
-export async function masukAction(email: string, password: string) {
-  const parsed = loginSchema.safeParse({ email, password });
-  if (!parsed.success) {
-    return { success: false, error: 'Email atau kata sandi salah' };
-  }
-
-  try {
-    const result = await auth.api.signInEmail({
-      body: {
-        email: parsed.data.email,
-        password: parsed.data.password,
-      },
-      headers: {},
-    });
-
-    if (result?.token) {
-      return { success: true };
-    }
-    return { success: false, error: 'Email atau kata sandi salah' };
-  } catch {
-    return { success: false, error: 'Email atau kata sandi salah' };
-  }
-}
 
 const inviteSchema = z.object({
   email: z.string().email('Email tidak valid'),
