@@ -1,4 +1,3 @@
-import { eq, ilike, desc, count, sql } from 'drizzle-orm';
 import { FileText, Plus, Lock, Unlock } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -14,13 +13,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { db } from '@/db';
-import { bukuKas } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { BukuKasStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { listBukuKasAction } from '@/server/actions/buku-kas-list';
 
 const PAGE_SIZE = 25;
 
@@ -34,41 +32,19 @@ export default async function KasPage(
 
   const { page = '1', search = '', status = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
-  const conditions = [];
-  if (search) {
-    conditions.push(ilike(bukuKas.periode, `%${search}%`));
+  const result = await listBukuKasAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+    status: status || undefined,
+  });
+
+  if ('error' in result) {
+    redirect('/dashboard');
   }
-  if (status) {
-    conditions.push(eq(bukuKas.status, status as BukuKasStatus));
-  }
 
-  const whereClause =
-    conditions.length > 0
-      ? conditions.reduce((acc, c) => (acc ? sql`${acc} AND ${c}` : c))
-      : undefined;
-
-  const [bukuKasResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: bukuKas.id,
-        periode: bukuKas.periode,
-        saldoAwal: bukuKas.saldoAwal,
-        totalPemasukan: bukuKas.totalPemasukan,
-        totalPengeluaran: bukuKas.totalPengeluaran,
-        saldoAkhir: bukuKas.saldoAkhir,
-        status: bukuKas.status,
-        ditutupPada: bukuKas.ditutupPada,
-        dibukaPada: bukuKas.dibukaPada,
-      })
-      .from(bukuKas)
-      .where(whereClause)
-      .orderBy(desc(bukuKas.periode))
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(bukuKas).where(whereClause),
-  ]);
+  const { rows: bukuKasResult, total } = result;
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
@@ -212,7 +188,7 @@ export default async function KasPage(
             pagination={{
               page: currentPage,
               pageSize: PAGE_SIZE,
-              total: totalResult[0]?.count ?? 0,
+              total,
               onPageChange: (page) => {
                 const params = new URLSearchParams({ page: page.toString() });
                 if (search) params.set('search', search);
