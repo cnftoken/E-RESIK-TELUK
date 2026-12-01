@@ -284,7 +284,11 @@ export async function createTagihanDraft(
       .limit(1);
     const [legacyHeader] = settingsRow
       ? []
-      : await tx.select({ value: settings.value }).from(settings).where(eq(settings.key, 'kop_surat')).limit(1);
+      : await tx
+          .select({ value: settings.value })
+          .from(settings)
+          .where(eq(settings.key, 'kop_surat'))
+          .limit(1);
     const invoiceSettings = {
       ...(settingsRow ? parsePengaturan(settingsRow.value) : DEFAULT_PENGATURAN),
       kopSurat: settingsRow
