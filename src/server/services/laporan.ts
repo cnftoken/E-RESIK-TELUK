@@ -72,9 +72,9 @@ export async function getReports(filters: ReportFilters) {
     monthlyPaymentRows,
     customerRows,
     depositRows,
-    collectionRows,
     operationRows,
     educationRows,
+    collectionRows,
   ] = await Promise.all([
     db
       .select({
