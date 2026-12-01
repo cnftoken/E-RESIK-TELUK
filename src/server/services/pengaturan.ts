@@ -9,7 +9,7 @@ import { withAudit } from '@/server/services/audit';
 
 const pengaturanSchema = z.object({
   namaKelurahan: z.string().trim().min(2).max(150),
-  alamat: z.string().trim().min(5).max(500),
+  alamat: z.string().trim().max(500),
   kontak: z.string().trim().max(100),
   tanggalJatuhTempo: z.number().int().min(1).max(31),
   dendaAktif: z.boolean(),
@@ -22,6 +22,15 @@ const pengaturanSchema = z.object({
   penandaTanganNama: z.string().trim().max(150),
   penandaTanganJabatan: z.string().trim().max(100),
   kopSurat: z.string().trim().min(5).max(1000),
+}).superRefine((value, context) => {
+  if (value.dendaAktif) {
+    if (BigInt(value.dendaPerPeriode) <= 0n) {
+      context.addIssue({ code: 'custom', path: ['dendaPerPeriode'], message: 'Denda per periode harus lebih besar dari nol.' });
+    }
+    if (BigInt(value.dendaMaksimum) < BigInt(value.dendaPerPeriode)) {
+      context.addIssue({ code: 'custom', path: ['dendaMaksimum'], message: 'Batas maksimum tidak boleh lebih kecil dari denda per periode.' });
+    }
+  }
 });
 
 export type PengaturanUmum = z.infer<typeof pengaturanSchema>;
@@ -59,7 +68,11 @@ export function validatePengaturan(value: unknown) {
 }
 
 export async function getPengaturanUmum(): Promise<PengaturanUmum> {
-  const [row] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, 'umum')).limit(1);
+  const [row] = await db
+    .select({ value: settings.value })
+    .from(settings)
+    .where(eq(settings.key, 'umum'))
+    .limit(1);
   if (row) return parsePengaturan(row.value);
 
   const [legacyHeader] = await db
