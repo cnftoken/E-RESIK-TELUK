@@ -4,6 +4,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { createReportExportJob } from '@/server/services/laporan-export';
+import { consumeReportExportRateLimit } from '@/server/services/report-export-rate-limit';
 
 import { GET, POST } from './route';
 
@@ -13,12 +14,16 @@ vi.mock('@/server/services/laporan', () => ({
   countReportRows: vi.fn(),
 }));
 vi.mock('@/server/services/laporan-export', () => ({ createReportExportJob: vi.fn() }));
+vi.mock('@/server/services/report-export-rate-limit', () => ({
+  consumeReportExportRateLimit: vi.fn(),
+}));
 vi.mock('@/server/services/audit', () => ({ createAuditLog: vi.fn() }));
 
 const sessionMock = vi.mocked(getServerSession);
 const reportsMock = vi.mocked(getReports);
 const countRowsMock = vi.mocked(countReportRows);
 const createJobMock = vi.mocked(createReportExportJob);
+const rateLimitMock = vi.mocked(consumeReportExportRateLimit);
 
 const emptyReports = {
   revenue: [],
@@ -35,9 +40,25 @@ const emptyReports = {
 afterEach(() => {
   vi.clearAllMocks();
   countRowsMock.mockResolvedValue(2);
+  rateLimitMock.mockResolvedValue({ allowed: true, retryAfterMs: 0 });
 });
 
 describe('GET /api/laporan/export (FR-LAP-07)', () => {
+  it('FR-LAP-07: membatasi permintaan ekspor kedua dalam jendela 15 menit', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01', role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    rateLimitMock.mockResolvedValue({ allowed: false, retryAfterMs: 900_000 });
+
+    const response = await GET(new Request('http://localhost/api/laporan/export'));
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('900');
+    expect(await response.json()).toMatchObject({ retryAfterMs: 900_000 });
+    expect(countRowsMock).not.toHaveBeenCalled();
+    expect(reportsMock).not.toHaveBeenCalled();
+  });
+
   it('menolak ekspor tanpa permission laporan', async () => {
     sessionMock.mockResolvedValue({
       user: { role: UserRole.WARGA },
