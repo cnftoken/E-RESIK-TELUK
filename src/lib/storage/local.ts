@@ -1,5 +1,6 @@
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ReadableStream } from 'node:stream/web';
 
 import type { StorageAdapter } from './types';
 
@@ -32,9 +33,12 @@ export function createLocalStorage(): StorageAdapter {
       if (!key) return null;
       const data = await readLocalFile(key);
       if (!data) return null;
-      const buffer = new ArrayBuffer(data.byteLength);
-      new Uint8Array(buffer).set(data);
-      return new Blob([buffer]).stream();
+      return new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(data);
+          controller.close();
+        },
+      });
     },
     async delete(url) {
       const key = keyFromUrl(url);
