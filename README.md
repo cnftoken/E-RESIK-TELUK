@@ -63,10 +63,10 @@ pnpm db:migrate
 Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil, akun Ketua pertama dapat dibuat secara eksplisit melalui bootstrap admin satu kali. Atur variabel berikut hanya pada environment lokal yang dituju:
 
 ```bash
-SUPER_ADMIN_BOOTSTRAP=true \\
-SUPER_ADMIN_EMAIL=ketua@example.com \\
-SUPER_ADMIN_PASSWORD='<password-kuat-minimal-12-karakter>' \\
-SUPER_ADMIN_NAME='Ketua' \\
+SUPER_ADMIN_BOOTSTRAP=true \
+SUPER_ADMIN_EMAIL=ketua@example.com \
+SUPER_ADMIN_PASSWORD='<password-kuat-minimal-12-karakter>' \
+SUPER_ADMIN_NAME='Ketua' \
 pnpm db:bootstrap-admin
 ```
 
