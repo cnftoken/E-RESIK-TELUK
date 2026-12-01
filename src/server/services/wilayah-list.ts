@@ -56,3 +56,15 @@ export async function listWilayah(params: WilayahListParams = {}): Promise<Wilay
     total: totalResult[0]?.count ?? 0,
   };
 }
+
+export interface WilayahDropdown {
+  id: string;
+  nama: string;
+}
+
+export async function listWilayahDropdown(): Promise<WilayahDropdown[]> {
+  return db
+    .select({ id: wilayah.id, nama: wilayah.nama })
+    .from(wilayah)
+    .orderBy(wilayah.nama);
+}

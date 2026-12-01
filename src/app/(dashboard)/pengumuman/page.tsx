@@ -2,13 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { db } from '@/db';
-import { kategori, wilayah } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { canWritePengumuman } from '@/server/auth/page-access';
-import { listPengumumanAdmin } from '@/server/services/pengumuman';
+import { listPengumumanAction } from '@/server/actions/pengumuman-list';
+import { listWilayahDropdownAction } from '@/server/actions/wilayah-list';
+import { listKategoriDropdownAction } from '@/server/actions/kategori-list';
 
 import { PengumumanForm } from './PengumumanForm';
 
@@ -22,11 +22,24 @@ export default async function PengumumanPage(searchParams: Promise<{ page?: stri
 
   const { page = '1' } = await searchParams;
   const currentPage = Math.max(1, parseInt(page, 10) || 1);
-  const [{ rows, total }, wilayahList, kategoriList] = await Promise.all([
-    listPengumumanAdmin({ page: currentPage, pageSize: PAGE_SIZE }),
-    db.select({ id: wilayah.id, nama: wilayah.nama }).from(wilayah),
-    db.select({ id: kategori.id, nama: kategori.nama }).from(kategori),
+  const [pengumumanResult, wilayahResult, kategoriResult] = await Promise.all([
+    listPengumumanAction({ page: currentPage, pageSize: PAGE_SIZE }),
+    listWilayahDropdownAction(),
+    listKategoriDropdownAction(),
   ]);
+
+  if (
+    'error' in pengumumanResult ||
+    'error' in wilayahResult ||
+    'error' in kategoriResult
+  ) {
+    redirect('/dashboard');
+  }
+
+  const { rows, total } = pengumumanResult;
+
+  const wilayahList = wilayahResult.wilayah;
+  const kategoriList = kategoriResult.kategori;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (

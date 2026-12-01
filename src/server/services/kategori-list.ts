@@ -1,4 +1,4 @@
-import { and, count, desc, ilike, or } from 'drizzle-orm';
+import { count, desc, ilike, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { kategori } from '@/db/schema';
@@ -57,4 +57,16 @@ export async function listKategori(params: KategoriListParams = {}): Promise<Kat
     rows: rows as unknown as KategoriRow[],
     total: totalResult[0]?.count ?? 0,
   };
+}
+
+export interface KategoriDropdown {
+  id: string;
+  nama: string;
+}
+
+export async function listKategoriDropdown(): Promise<KategoriDropdown[]> {
+  return db
+    .select({ id: kategori.id, nama: kategori.nama })
+    .from(kategori)
+    .orderBy(kategori.nama);
 }

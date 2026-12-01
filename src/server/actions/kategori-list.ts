@@ -2,11 +2,15 @@
 
 import { getServerSession } from '@/lib/auth-server';
 import { canAccessDashboard } from '@/server/auth/page-access';
-import { listKategori } from '@/server/services/kategori-list';
+import { listKategori, listKategoriDropdown } from '@/server/services/kategori-list';
 
 export interface KategoriListActionResult {
   rows: Awaited<ReturnType<typeof listKategori>>['rows'];
   total: number;
+}
+
+export interface KategoriDropdownActionResult {
+  kategori: Awaited<ReturnType<typeof listKategoriDropdown>>;
 }
 
 export async function listKategoriAction(params: {
@@ -24,4 +28,13 @@ export async function listKategoriAction(params: {
     pageSize: params.pageSize,
     search: params.search,
   });
+}
+
+export async function listKategoriDropdownAction(): Promise<KategoriDropdownActionResult | { error: string }> {
+  const session = await getServerSession();
+  if (!session?.user || !canAccessDashboard(session.user)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  return { kategori: await listKategoriDropdown() };
 }
