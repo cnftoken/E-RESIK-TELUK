@@ -2,11 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { cleanupExpiredReportExports, listReportExportJobs } from '@/server/services/laporan-export';
 import { createReportExportDownloadToken } from '@/server/services/laporan-export-links';
-import {
-  cleanupExpiredReportExports,
-  listReportExportJobs,
-} from '@/server/services/laporan-export';
 
 export async function GET() {
   const session = await getServerSession();
@@ -18,11 +15,16 @@ export async function GET() {
   const jobs = await listReportExportJobs(session.user.id);
   return NextResponse.json({
     jobs: jobs.map((job) => {
-      const expired = job.status === 'completed' && job.expiresAt !== null && job.expiresAt.getTime() <= Date.now();
-      const canDownload = job.status === 'completed' && job.expiresAt !== null && !expired;
-      const token = canDownload && job.expiresAt
-        ? createReportExportDownloadToken(job.id, session.user.id, job.expiresAt)
-        : null;
+      const expired =
+        job.status === 'completed' &&
+        job.expiresAt !== null &&
+        job.expiresAt.getTime() <= Date.now();
+      const canDownload =
+        job.status === 'completed' && job.expiresAt !== null && !expired;
+      const token =
+        canDownload && job.expiresAt
+          ? createReportExportDownloadToken(job.id, session.user.id, job.expiresAt)
+          : null;
       return {
         ...job,
         status: expired ? 'expired' : job.status,
