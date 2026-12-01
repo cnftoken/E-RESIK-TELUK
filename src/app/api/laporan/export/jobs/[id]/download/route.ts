@@ -11,13 +11,13 @@ import { verifyReportExportDownloadToken } from '@/server/services/laporan-expor
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-export async function GET(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
   if (!session?.user) {
-    return NextResponse.json({ error: 'Silakan masuk untuk mengunduh laporan' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'Silakan masuk untuk mengunduh laporan' },
+      { status: 401 }
+    );
   }
   if (!hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
     return NextResponse.json({ error: 'Tidak berhak mengunduh laporan' }, { status: 403 });
@@ -29,7 +29,10 @@ export async function GET(
   }
   const token = new URL(request.url).searchParams.get('token') ?? '';
   if (!verifyReportExportDownloadToken(id, session.user.id, token)) {
-    return NextResponse.json({ error: 'Tautan unduhan tidak valid atau kedaluwarsa' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Tautan unduhan tidak valid atau kedaluwarsa' },
+      { status: 403 }
+    );
   }
 
   const job = await getReportExportJob(id, session.user.id);
@@ -40,7 +43,15 @@ export async function GET(
     !job.expiresAt ||
     job.expiresAt.getTime() <= Date.now()
   ) {
-    return NextResponse.json({ error: 'Berkas laporan tidak tersedia atau sudah kedaluwarsa' }, { status: 410 });
+    return NextResponse.json(
+      { error: 'Berkas laporan tidak tersedia atau sudah kedaluwarsa' },
+      { status: 410 }
+    );
+  }
+
+  const stream = await (await getStorage()).get(job.storageKey);
+  if (!stream) {
+    return NextResponse.json({ error: 'Berkas laporan tidak ditemukan' }, { status: 404 });
   }
 
   await createAuditLog({
@@ -51,13 +62,11 @@ export async function GET(
     dataBaru: { format: job.format, rowCount: job.rowCount },
   });
 
-  const stream = await (await getStorage()).get(job.storageKey);
-  if (!stream) return NextResponse.json({ error: 'Berkas laporan tidak ditemukan' }, { status: 404 });
-
+  const filename = job.filename?.replace(/[^a-zA-Z0-9._-]/g, '') || 'laporan';
   return new NextResponse(stream, {
     headers: {
       'Content-Type': job.contentType ?? 'application/octet-stream',
-      'Content-Disposition': `attachment; filename="${job.filename ?? 'laporan'}"`,
+      'Content-Disposition': `attachment; filename="${filename}"`,
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
     },
