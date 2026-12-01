@@ -16,11 +16,13 @@ describe('local storage adapter', () => {
     const url = await adapter.put(key, data, 'text/plain');
     expect(url).toBe(`/api/files/${key}`);
 
-    const read = await readLocalFile(key);
+    const stream = await adapter.get(url);
+    const read = stream ? new Uint8Array(await new Response(stream).arrayBuffer()) : null;
     expect(read).not.toBeNull();
     expect(new TextDecoder().decode(read ?? new Uint8Array())).toBe('isi berkas');
 
     await adapter.delete(url);
     expect(await readLocalFile(key)).toBeNull();
+    expect(await adapter.get(url)).toBeNull();
   });
 });
