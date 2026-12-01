@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, lte } from 'drizzle-orm';
+import { and, eq, isNotNull, lte, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { reportExportJob } from '@/db/schema';
@@ -55,7 +55,7 @@ export async function processReportExportJob(jobId: string, userId?: string) {
     .set({
       status: 'processing',
       startedAt: new Date(),
-      attempts: reportExportJob.attempts,
+      attempts: sql`${reportExportJob.attempts} + 1`,
       updatedAt: new Date(),
       error: null,
     })
