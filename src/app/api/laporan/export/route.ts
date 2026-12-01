@@ -140,6 +140,7 @@ export async function POST(request: Request) {
       userId: user.id,
       format: parsed.data.format,
       filters,
+      rowCount,
     });
     return NextResponse.json(
       { jobId: job.id, status: job.status, rowCount, message: 'Ekspor masuk antrean pemrosesan.' },
