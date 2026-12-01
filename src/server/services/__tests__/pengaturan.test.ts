@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_PENGATURAN, parsePengaturan, validatePengaturan } from '@/server/services/pengaturan';
+import {
+  DEFAULT_PENGATURAN,
+  parsePengaturan,
+  validatePengaturan,
+} from '@/server/services/pengaturan';
 
 describe('FR-SYS-01 pengaturan validation', () => {
   it('uses PRD defaults for due date, penalties, and approval threshold', () => {
