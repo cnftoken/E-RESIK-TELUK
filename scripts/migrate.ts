@@ -39,6 +39,7 @@ const applicationTables = [
   'nomor_urut',
   'outbox_notifikasi',
   'settings',
+  'report_export_job',
 ];
 
 async function migrate() {
