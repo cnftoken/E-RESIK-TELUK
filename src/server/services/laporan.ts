@@ -281,8 +281,7 @@ export async function getReports(filters: ReportFilters) {
         ...row,
         totalTagihan,
         realisasi,
-        persentase:
-          Number(totalTagihan) > 0 ? (Number(realisasi) / Number(totalTagihan)) * 100 : 0,
+        persentase: Number(totalTagihan) > 0 ? (Number(realisasi) / Number(totalTagihan)) * 100 : 0,
       };
     }),
     arrears: arrearsRows,
