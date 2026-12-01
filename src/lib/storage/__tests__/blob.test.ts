@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-
 import { del, get, put } from '@vercel/blob';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createBlobStorage } from '@/lib/storage/blob';
 
@@ -20,7 +19,7 @@ describe('private Blob storage adapter (FR-LAP-07)', () => {
   it('stores files in private Blob storage with one-day retention', async () => {
     putMock.mockResolvedValue({
       url: 'https://private.blob.vercel-storage.com/report.csv',
-    } as Awaited<ReturnType<typeof put>>);
+    } as unknown as Awaited<ReturnType<typeof put>>);
 
     const location = await createBlobStorage().put(
       'report-exports/report.csv',
@@ -29,37 +28,30 @@ describe('private Blob storage adapter (FR-LAP-07)', () => {
     );
 
     expect(location).toBe('https://private.blob.vercel-storage.com/report.csv');
-    expect(putMock).toHaveBeenCalledWith(
-      'report-exports/report.csv',
-      expect.any(Blob),
-      {
-        access: 'private',
-        contentType: 'text/csv',
-        ttlDays: 1,
-      }
-    );
+    expect(putMock).toHaveBeenCalledWith('report-exports/report.csv', expect.any(Blob), {
+      access: 'private',
+      contentType: 'text/csv',
+      ttlDays: 1,
+    });
   });
 
   it('reads only through the private Blob SDK and deletes by location', async () => {
     getMock.mockResolvedValue({
       statusCode: 200,
       stream: new Blob(['isi privat']).stream(),
-    } as Awaited<ReturnType<typeof get>>);
+    } as unknown as Awaited<ReturnType<typeof get>>);
 
     const adapter = createBlobStorage();
     const stream = await adapter.get('https://private.blob.vercel-storage.com/report.csv');
 
-    expect(getMock).toHaveBeenCalledWith(
-      'https://private.blob.vercel-storage.com/report.csv',
-      { access: 'private' }
-    );
+    expect(getMock).toHaveBeenCalledWith('https://private.blob.vercel-storage.com/report.csv', {
+      access: 'private',
+    });
     expect(stream).not.toBeNull();
     expect(await new Response(stream).text()).toBe('isi privat');
 
     await adapter.delete('https://private.blob.vercel-storage.com/report.csv');
-    expect(deleteMock).toHaveBeenCalledWith(
-      'https://private.blob.vercel-storage.com/report.csv'
-    );
+    expect(deleteMock).toHaveBeenCalledWith('https://private.blob.vercel-storage.com/report.csv');
   });
 
   it('returns no stream when the private blob does not exist', async () => {
