@@ -29,7 +29,7 @@ export function PengaturanForm({ value }: { value: PengaturanUmum }) {
           </div>
           <div className="space-y-2 md:col-span-2">
             <Label htmlFor="alamat">Alamat</Label>
-            <Input id="alamat" name="alamat" required maxLength={500} defaultValue={value.alamat} />
+            <Input id="alamat" name="alamat" maxLength={500} defaultValue={value.alamat} />
           </div>
           <div className="space-y-2 md:col-span-2">
             <Label htmlFor="kopSurat">Kop surat kuitansi dan laporan</Label>
