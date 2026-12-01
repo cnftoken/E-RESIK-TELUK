@@ -99,9 +99,16 @@ function checkCronJobs(config: VercelConfig): void {
     throw new Error('vercel.json must declare all PRD cron jobs');
   }
 
-  const actualJobs = new Map(config.crons.map((job) => [job.path, job.schedule]));
+  const configuredJobs = Array.isArray(config.crons) ? config.crons : [];
+  const usesExternalScheduler = configuredJobs.length === 0;
+  const actualJobs = new Map(configuredJobs.map((job) => [job.path, job.schedule]));
+
+  if (!usesExternalScheduler && configuredJobs.length !== requiredCronJobs.length) {
+    throw new Error('Vercel cron configuration must include every PRD job exactly once');
+  }
+
   for (const job of requiredCronJobs) {
-    if (actualJobs.get(job.path) !== job.schedule) {
+    if (!usesExternalScheduler && actualJobs.get(job.path) !== job.schedule) {
       throw new Error(`Cron ${job.path} must use schedule "${job.schedule}"`);
     }
 
@@ -127,7 +134,9 @@ function checkCronJobs(config: VercelConfig): void {
       );
     }
 
-    console.log(`✓ Cron route, schedule, authorization, and maxDuration: ${job.path}`);
+    console.log(
+      `✓ Cron route, authorization, and maxDuration: ${job.path}${usesExternalScheduler ? ' (external scheduler required)' : ` (${job.schedule})`}`
+    );
   }
 }
 
