@@ -8,7 +8,7 @@ import {
   pembayaranAlokasiReversal,
   pelanggan,
   setoran,
-  setoranDetail,
+  setoranPembayaran,
   tagihan,
   tunggakan,
   users,
@@ -56,11 +56,11 @@ export async function getReports(filters: ReportFilters) {
 
   const depositPaymentTotals = db
     .select({
-      setoranId: setoranDetail.setoranId,
-      nominal: sum(setoranDetail.nominal).as('nominal'),
+      setoranId: setoranPembayaran.setoranId,
+      nominal: sum(setoranPembayaran.nominal).as('nominal'),
     })
-    .from(setoranDetail)
-    .innerJoin(pembayaran, eq(setoranDetail.pembayaranId, pembayaran.id))
+    .from(setoranPembayaran)
+    .innerJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
     .where(and(
       eq(pembayaran.status, StatusPembayaran.AKTIF),
       eq(pembayaran.metode, 'tunai')
