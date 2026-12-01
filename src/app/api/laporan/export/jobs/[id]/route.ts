@@ -18,10 +18,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   }
   const job = await getReportExportJob(id, session.user.id);
   if (!job) {
-    return NextResponse.json(
-      { error: 'Pekerjaan ekspor tidak ditemukan' },
-      { status: 404 }
-    );
+    return NextResponse.json({ error: 'Pekerjaan ekspor tidak ditemukan' }, { status: 404 });
   }
 
   if (job.status === 'completed' && job.expiresAt && job.expiresAt.getTime() <= Date.now()) {
