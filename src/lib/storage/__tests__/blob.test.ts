@@ -1,3 +1,5 @@
+import { ReadableStream } from 'node:stream/web';
+
 import { del, get, put } from '@vercel/blob';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -38,7 +40,12 @@ describe('private Blob storage adapter (FR-LAP-07)', () => {
   it('reads only through the private Blob SDK and deletes by location', async () => {
     getMock.mockResolvedValue({
       statusCode: 200,
-      stream: new Blob(['isi privat']).stream(),
+      stream: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('isi privat'));
+          controller.close();
+        },
+      }),
     } as unknown as Awaited<ReturnType<typeof get>>);
 
     const adapter = createBlobStorage();
