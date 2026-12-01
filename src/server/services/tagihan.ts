@@ -21,7 +21,7 @@ import { AppError } from './errors';
 
 export interface GenerateTagihanInput {
   periode: string;
-  jatuhTempo: string;
+  jatuhTempo?: string;
   wilayahId?: string | null;
   kategoriId?: string | null;
   actorId: string;
@@ -60,7 +60,7 @@ export async function generateTagihanForPeriod(
   input: GenerateTagihanInput,
   executor?: TagihanExecutor
 ): Promise<GenerateTagihanResult> {
-  const { periode, jatuhTempo, wilayahId, kategoriId, actorId } = input;
+  const { periode, wilayahId, kategoriId, actorId } = input;
 
   const run = async (tx: TagihanExecutor): Promise<GenerateTagihanResult> => {
     const [settingsRow] = await tx
@@ -71,12 +71,16 @@ export async function generateTagihanForPeriod(
     const [legacyHeader] = settingsRow
       ? []
       : await tx.select({ value: settings.value }).from(settings).where(eq(settings.key, 'kop_surat')).limit(1);
+    const parsedSettings = settingsRow ? parsePengaturan(settingsRow.value) : DEFAULT_PENGATURAN;
     const invoiceSettings = {
-      ...(settingsRow ? parsePengaturan(settingsRow.value) : DEFAULT_PENGATURAN),
+      ...parsedSettings,
       kopSurat: settingsRow
-        ? parsePengaturan(settingsRow.value).kopSurat
+        ? parsedSettings.kopSurat
         : legacyHeader?.value ?? DEFAULT_PENGATURAN.kopSurat,
     };
+    const [year, month] = periode.split('-').map(Number);
+    const lastDay = new Date(year, month, 0).getDate();
+    const effectiveJatuhTempo = `${periode}-${String(Math.min(invoiceSettings.tanggalJatuhTempo, lastDay)).padStart(2, '0')}`;
     const pelangganConditions = [eq(pelanggan.status, PelangganStatus.AKTIF)];
     if (wilayahId) pelangganConditions.push(eq(pelanggan.wilayahId, wilayahId));
     if (kategoriId) pelangganConditions.push(eq(tarif.kategoriId, kategoriId));
@@ -149,7 +153,7 @@ export async function generateTagihanForPeriod(
         nominal: p.nominal,
         dibayar: 0n,
         status: TagihanStatus.TERBIT,
-        jatuhTempo: new Date(`${jatuhTempo}T23:59:59+07:00`),
+        jatuhTempo: new Date(`${effectiveJatuhTempo}T23:59:59+07:00`),
         pengaturanSnapshot: invoiceSettings,
         diterbitkanPada: new Date(),
       };
@@ -243,7 +247,7 @@ export async function generateTagihanForPeriod(
       oldData: null,
       newData: JSON.stringify({
         periode,
-        jatuhTempo,
+        jatuhTempo: effectiveJatuhTempo,
         wilayahId,
         kategoriId,
         created: toCreate.length,
