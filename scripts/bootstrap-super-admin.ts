@@ -20,16 +20,20 @@ async function main(): Promise<void> {
     throw new Error('SUPER_ADMIN_PASSWORD harus 12–128 karakter.');
   }
 
-  const [{ eq }, { createNeonAdapter }, { createAuth }, { UserRole }, { users }] =
+  const [{ eq }, { createPgAdapter }, { createAuth }, { UserRole }, { users }] =
     await Promise.all([
       import('drizzle-orm'),
-      import('../src/db/adapters/neon'),
+      import('../src/db/adapters/pg'),
       import('../src/lib/create-auth'),
       import('../src/lib/domain'),
       import('../src/db/schema'),
     ]);
 
-  const { db, pool } = createNeonAdapter();
+  const directConnectionString = process.env.DATABASE_URL_UNPOOLED;
+  if (!directConnectionString) {
+    throw new Error('DATABASE_URL_UNPOOLED wajib diisi untuk bootstrap akun Ketua.');
+  }
+  const { db, pool } = createPgAdapter(directConnectionString);
 
   try {
     const [existing] = await db
