@@ -109,7 +109,8 @@ export default async function TagihanPage(
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
-    { value: 'terbit', label: 'Belum Bayar' },
+    { value: 'draft', label: 'Draf' },
+    { value: 'terbit', label: 'Terbit' },
     { value: 'sebagian', label: 'Sebagian' },
     { value: 'lunas', label: 'Lunas' },
     { value: 'dibatalkan', label: 'Dibatalkan' },
@@ -225,6 +226,10 @@ export default async function TagihanPage(
           <Link href="/tagihan/generate" className="btn btn-primary">
             <Plus className="mr-2 size-4" />
             Generate Tagihan
+          </Link>
+          <Link href="/tagihan/draft" className="btn btn-outline">
+            <Plus className="mr-2 size-4" />
+            Buat Draf
           </Link>
         </div>
       </div>

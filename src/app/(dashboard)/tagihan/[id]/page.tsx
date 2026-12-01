@@ -1,10 +1,12 @@
 import { and, eq, desc, or, sql } from 'drizzle-orm';
-import { FileText, ArrowLeft, Download, RotateCcw } from 'lucide-react';
+import { FileText, ArrowLeft, Download, RotateCcw, AlertTriangle, Play } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { db } from '@/db';
 import {
   tagihan,
@@ -20,6 +22,15 @@ import { TagihanStatus, StatusPembayaran } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
+import { publishTagihanAction, cancelTagihanAction } from '@/server/actions/tagihan';
+
+async function handlePublish(formData: FormData): Promise<void> {
+  await publishTagihanAction(formData);
+}
+
+async function handleCancel(formData: FormData): Promise<void> {
+  await cancelTagihanAction(formData);
+}
 
 interface TagihanDetailPageProps {
   params: Promise<{ id: string }>;
@@ -132,6 +143,25 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
             <Download className="mr-2 size-4" />
             Unduh Kuitansi
           </Link>
+          {t.status === TagihanStatus.DRAFT && (
+            <form action={handlePublish} className="inline">
+              <input type="hidden" name="id" value={t.id} />
+              <Button type="submit" className="btn btn-primary">
+                <Play className="mr-2 size-4" />
+                Terbitkan
+              </Button>
+            </form>
+          )}
+          {t.status === TagihanStatus.TERBIT && (
+            <form action={handleCancel} className="inline">
+              <input type="hidden" name="id" value={t.id} />
+              <Input name="alasan" placeholder="Alasan pembatalan" className="w-48 text-xs" />
+              <Button type="submit" className="btn btn-destructive btn-sm">
+                <AlertTriangle className="mr-1 size-3" />
+                Batalkan
+              </Button>
+            </form>
+          )}
         </div>
       </div>
 
