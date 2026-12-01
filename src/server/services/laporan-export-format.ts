@@ -38,7 +38,9 @@ function columnName(index: number): string {
   return result;
 }
 
-export function buildReportSections(reports: Awaited<ReturnType<typeof getReports>>): ExportSection[] {
+export function buildReportSections(
+  reports: Awaited<ReturnType<typeof getReports>>
+): ExportSection[] {
   return [
     {
       title: 'FR-LAP-01 Pendapatan',
