@@ -32,10 +32,9 @@ describe('GET /api/laporan/export/jobs/[id] (FR-LAP-07)', () => {
     } as Awaited<ReturnType<typeof getServerSession>>);
     jobMock.mockResolvedValue(null);
 
-    const response = await GET(
-      new Request(`http://localhost/api/laporan/export/jobs/${jobId}`),
-      { params: Promise.resolve({ id: jobId }) }
-    );
+    const response = await GET(new Request(`http://localhost/api/laporan/export/jobs/${jobId}`), {
+      params: Promise.resolve({ id: jobId }),
+    });
 
     expect(response.status).toBe(404);
     expect(jobMock).toHaveBeenCalledWith(jobId, userId);
