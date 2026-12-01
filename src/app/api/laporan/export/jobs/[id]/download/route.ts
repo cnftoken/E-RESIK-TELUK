@@ -1,0 +1,48 @@
+import { NextResponse } from 'next/server';
+
+import { getServerSession } from '@/lib/auth-server';
+import { getStorage } from '@/lib/storage';
+import { getReportExportJob } from '@/server/services/laporan-export';
+import { verifyReportExportDownloadToken } from '@/server/services/laporan-export-links';
+
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getServerSession();
+  if (!session?.user) {
+    return NextResponse.json({ error: 'Silakan masuk untuk mengunduh laporan' }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const token = new URL(request.url).searchParams.get('token') ?? '';
+  if (!verifyReportExportDownloadToken(id, session.user.id, token)) {
+    return NextResponse.json({ error: 'Tautan unduhan tidak valid atau kedaluwarsa' }, { status: 403 });
+  }
+
+  const job = await getReportExportJob(id, session.user.id);
+  if (
+    !job ||
+    job.status !== 'completed' ||
+    !job.storageKey ||
+    !job.expiresAt ||
+    job.expiresAt.getTime() <= Date.now()
+  ) {
+    return NextResponse.json({ error: 'Berkas laporan tidak tersedia atau sudah kedaluwarsa' }, { status: 410 });
+  }
+
+  const stream = await (await getStorage()).get(job.storageKey);
+  if (!stream) return NextResponse.json({ error: 'Berkas laporan tidak ditemukan' }, { status: 404 });
+
+  return new NextResponse(stream, {
+    headers: {
+      'Content-Type': job.contentType ?? 'application/octet-stream',
+      'Content-Disposition': `attachment; filename="${job.filename ?? 'laporan'}"`,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
