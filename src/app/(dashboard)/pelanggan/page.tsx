@@ -1,4 +1,3 @@
-import { eq, ilike, or, desc, count, sql, and } from 'drizzle-orm';
 import { Users, Plus, Search, Download, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -7,12 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { db } from '@/db';
-import { pelanggan, wilayah, kategori, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { decryptNIK } from '@/lib/crypto';
-import { PelangganStatus } from '@/lib/domain';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { listPelangganAction } from '@/server/actions/pelanggan-list';
 
 import { PelangganTable, type PelangganRow } from './PelangganTable';
 
@@ -28,76 +24,19 @@ export default async function PelangganPage(
 
   const { page = '1', search = '', status = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
-  const conditions = [];
-  if (search) {
-    conditions.push(
-      or(
-        ilike(pelanggan.nama, `%${search}%`),
-        ilike(pelanggan.nomorPelanggan, `%${search}%`),
-        ilike(pelanggan.alamat, `%${search}%`),
-        sql`${pelanggan.nikEncrypted} LIKE %${search.slice(-4)}%`
-      )
-    );
+  const result = await listPelangganAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+    status: status || undefined,
+  });
+
+  if ('error' in result) {
+    redirect('/dashboard');
   }
-  if (status) {
-    conditions.push(eq(pelanggan.status, status as PelangganStatus));
-  }
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-  const [pelangganResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: pelanggan.id,
-        nomorPelanggan: pelanggan.nomorPelanggan,
-        nama: pelanggan.nama,
-        nikEncrypted: pelanggan.nikEncrypted,
-        nikIv: pelanggan.nikIv,
-        nikAuthTag: pelanggan.nikAuthTag,
-        nikKeyVersion: pelanggan.nikKeyVersion,
-        status: pelanggan.status,
-        noTelp: pelanggan.noTelp,
-        email: pelanggan.email,
-        tanggalDaftar: pelanggan.tanggalDaftar,
-        wilayahNama: wilayah.nama,
-        wilayahKode: wilayah.kode,
-        kategoriNama: kategori.nama,
-        verifiedByName: users.name,
-      })
-      .from(pelanggan)
-      .leftJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .leftJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
-      .leftJoin(users, eq(pelanggan.verifiedBy, users.id))
-      .where(whereClause)
-      .orderBy(desc(pelanggan.createdAt))
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(pelanggan).where(whereClause),
-  ]);
-
-  const total = totalResult[0]?.count ?? 0;
-
-  const rows: PelangganRow[] = pelangganResult.map((p) => ({
-    id: p.id,
-    nomorPelanggan: p.nomorPelanggan,
-    nama: p.nama,
-    nikLast4: p.nikEncrypted
-      ? decryptNIK({
-          ciphertext: p.nikEncrypted,
-          iv: p.nikIv,
-          authTag: p.nikAuthTag,
-          keyVersion: p.nikKeyVersion,
-        }).slice(-4)
-      : '****',
-    wilayahNama: p.wilayahNama,
-    wilayahKode: p.wilayahKode,
-    kategoriNama: p.kategoriNama,
-    status: p.status,
-    noTelp: p.noTelp,
-    email: p.email,
-    tanggalDaftar: p.tanggalDaftar.toISOString(),
-  }));
+  const { rows: pelangganResult, total } = result;
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
@@ -188,7 +127,7 @@ export default async function PelangganPage(
         </CardHeader>
         <CardContent>
           <PelangganTable
-            rows={rows}
+            rows={pelangganResult as PelangganRow[]}
             total={total}
             currentPage={currentPage}
             pageSize={PAGE_SIZE}
