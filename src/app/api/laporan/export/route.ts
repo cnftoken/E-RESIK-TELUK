@@ -261,7 +261,8 @@ export async function GET(request: Request) {
 
   const periode = params.get('periode') ?? getCurrentPeriod();
   const tanggalMulai = params.get('tanggalMulai') ?? `${periode}-01`;
-  const tanggalSelesai = params.get('tanggalSelesai') ?? `${periode}-${new Date(Number(periode.slice(0, 4)), Number(periode.slice(5, 7)), 0).getDate()}`;
+  const defaultLastDay = new Date(Number(periode.slice(0, 4)), Number(periode.slice(5, 7)), 0).getDate();
+  const tanggalSelesai = params.get('tanggalSelesai') ?? `${periode}-${String(defaultLastDay).padStart(2, '0')}`;
   if (
     !/^\d{4}-(0[1-9]|1[0-2])$/.test(periode) ||
     !/^\d{4}-\d{2}-\d{2}$/.test(tanggalMulai) ||
