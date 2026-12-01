@@ -1,4 +1,3 @@
-import { ilike, or, desc, count } from 'drizzle-orm';
 import { Tag, Plus, Search, Edit, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -8,11 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { db } from '@/db';
-import { kategori } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { listKategoriAction } from '@/server/actions/kategori-list';
 
 const PAGE_SIZE = 25;
 
@@ -26,35 +24,18 @@ export default async function KategoriPage(
 
   const { page = '1', search = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
-  const whereClause = search
-    ? or(
-        ilike(kategori.nama, `%${search}%`),
-        ilike(kategori.kode, `%${search}%`),
-        ilike(kategori.deskripsi ?? '', `%${search}%`)
-      )
-    : undefined;
+  const result = await listKategoriAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+  });
 
-  const [kategoriResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: kategori.id,
-        kode: kategori.kode,
-        nama: kategori.nama,
-        deskripsi: kategori.deskripsi,
-        isActive: kategori.isActive,
-        createdAt: kategori.createdAt,
-      })
-      .from(kategori)
-      .where(whereClause)
-      .orderBy(desc(kategori.createdAt))
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(kategori).where(whereClause),
-  ]);
+  if ('error' in result) {
+    redirect('/dashboard');
+  }
 
-  const total = totalResult[0]?.count ?? 0;
+  const { rows: kategoriResult, total } = result;
 
   const columns = [
     {
