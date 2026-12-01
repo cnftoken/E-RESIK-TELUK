@@ -16,7 +16,7 @@ type SearchParams = Promise<{
 }>;
 
 function isValidDate(value: string): boolean {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.toISOString().slice(0, 10) === value;
@@ -84,7 +84,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
   }
 
   const params = await searchParams;
-  const periode = /^\\d{4}-(0[1-9]|1[0-2])$/.test(params.periode ?? '')
+  const periode = /^\d{4}-(0[1-9]|1[0-2])$/.test(params.periode ?? '')
     ? params.periode!
     : getCurrentPeriod();
   const defaultStart = `${periode}-01`;
