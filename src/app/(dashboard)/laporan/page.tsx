@@ -7,6 +7,8 @@ import { formatRupiah } from '@/lib/rupiah';
 import { getCurrentPeriod } from '@/lib/wib';
 import { getReports } from '@/server/services/laporan';
 
+import { LaporanExportActions } from './LaporanExportActions';
+
 type SearchParams = Promise<{
   periode?: string;
   tanggalMulai?: string;
@@ -151,17 +153,11 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
               </button>
             </div>
           </form>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {(['csv', 'xlsx', 'pdf'] as const).map((format) => (
-              <a
-                key={format}
-                href={`/api/laporan/export?format=${format}&periode=${periode}&tanggalMulai=${tanggalMulai}&tanggalSelesai=${tanggalSelesai}`}
-                className="inline-flex h-9 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted"
-              >
-                Ekspor {format.toUpperCase()}
-              </a>
-            ))}
-          </div>
+          <LaporanExportActions
+            periode={periode}
+            tanggalMulai={tanggalMulai}
+            tanggalSelesai={tanggalSelesai}
+          />
         </CardContent>
       </Card>
 
