@@ -15,6 +15,10 @@ export function canManageUsers(user: RoleCarrier | null | undefined): boolean {
   return userHasPermission(user, Permission.PENGGUNA_KELOLA);
 }
 
+export function canViewAudit(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.AUDIT_BACA);
+}
+
 export function isFieldOfficer(user: RoleCarrier | null | undefined): boolean {
   return user?.role === UserRole.SEKSI_IURAN;
 }

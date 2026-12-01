@@ -78,5 +78,8 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Validate Docker Compose (local Postgres)
+        run: docker compose config
+
       - name: Run local-equivalent quality gates
         run: pnpm ci:local
