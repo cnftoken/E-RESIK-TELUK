@@ -2,15 +2,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
-import { getReports } from '@/server/services/laporan';
+import { countReportRows, getReports } from '@/server/services/laporan';
+import { createReportExportJob } from '@/server/services/laporan-export';
+import { createAuditLog } from '@/server/services/audit';
 
-import { GET } from './route';
+import { GET, POST } from './route';
 
 vi.mock('@/lib/auth-server', () => ({ getServerSession: vi.fn() }));
-vi.mock('@/server/services/laporan', () => ({ getReports: vi.fn() }));
+vi.mock('@/server/services/laporan', () => ({
+  getReports: vi.fn(),
+  countReportRows: vi.fn(),
+}));
+vi.mock('@/server/services/laporan-export', () => ({ createReportExportJob: vi.fn() }));
+vi.mock('@/server/services/audit', () => ({ createAuditLog: vi.fn() }));
 
 const sessionMock = vi.mocked(getServerSession);
 const reportsMock = vi.mocked(getReports);
+const countRowsMock = vi.mocked(countReportRows);
+const createJobMock = vi.mocked(createReportExportJob);
 
 const emptyReports = {
   revenue: [],
@@ -26,6 +35,7 @@ const emptyReports = {
 
 afterEach(() => {
   vi.clearAllMocks();
+  countRowsMock.mockResolvedValue(2);
 });
 
 describe('GET /api/laporan/export (FR-LAP-07)', () => {
@@ -49,6 +59,71 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
 
     expect(response.status).toBe(400);
     expect(reportsMock).not.toHaveBeenCalled();
+  });
+
+
+  it('FR-LAP-07: mengantrekan ekspor lebih dari 10.000 baris', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01', role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    countRowsMock.mockResolvedValue(10_001);
+    createJobMock.mockResolvedValue({
+      id: 'e5c6c7c9-cf3d-4d95-8e5e-2b2df7c30d7e',
+      status: 'queued',
+      requestedAt: new Date('2026-12-01T00:00:00.000Z'),
+    } as Awaited<ReturnType<typeof createReportExportJob>>);
+
+    const response = await POST(
+      new Request('http://localhost/api/laporan/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          format: 'csv',
+          periode: '2026-11',
+          tanggalMulai: '2026-11-01',
+          tanggalSelesai: '2026-11-30',
+        }),
+      })
+    );
+
+    expect(response.status).toBe(202);
+    expect(await response.json()).toMatchObject({
+      jobId: 'e5c6c7c9-cf3d-4d95-8e5e-2b2df7c30d7e',
+      status: 'queued',
+      rowCount: 10_001,
+    });
+    expect(createJobMock).toHaveBeenCalledWith({
+      userId: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01',
+      format: 'csv',
+      filters: {
+        periode: '2026-11',
+        tanggalMulai: '2026-11-01',
+        tanggalSelesai: '2026-11-30',
+      },
+    });
+    expect(reportsMock).not.toHaveBeenCalled();
+  });
+
+  it('FR-LAP-07: menolak rentang tanggal kalender yang tidak valid', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01', role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    const response = await POST(
+      new Request('http://localhost/api/laporan/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          format: 'csv',
+          periode: '2026-11',
+          tanggalMulai: '2026-11-31',
+          tanggalSelesai: '2026-11-30',
+        }),
+      })
+    );
+
+    expect(response.status).toBe(400);
+    expect(countRowsMock).not.toHaveBeenCalled();
   });
 
   it('menghasilkan CSV dengan rentang laporan yang diminta', async () => {
