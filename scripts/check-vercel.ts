@@ -15,7 +15,7 @@ type VercelConfig = {
 const requiredCronJobs = [
   { path: '/api/cron/generate-tagihan', schedule: '5 17 * * *' },
   { path: '/api/cron/tandai-tunggakan', schedule: '15 17 * * *' },
-  { path: '/api/cron/proses-outbox', schedule: '*/5 * * * *' },
+  { path: '/api/cron/proses-outbox', schedule: '0 * * * *' },
   { path: '/api/cron/periksa-invariant', schedule: '30 17 * * *' },
 ] as const;
 
