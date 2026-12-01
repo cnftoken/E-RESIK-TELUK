@@ -12,12 +12,18 @@ export interface JobResult {
   catatan?: string;
 }
 
+type CronDatabase = Pick<
+  typeof db,
+  'transaction' | 'select' | 'insert' | 'update' | 'delete' | 'execute'
+>;
+
 async function withJob(
+  database: CronDatabase,
   nama: string,
   periode: string | null,
   body: () => Promise<{ jumlahDiproses: number; catatan?: string }>
 ): Promise<JobResult> {
-  return db.transaction(async (tx) => {
+  return database.transaction(async (tx) => {
     const [run] = await tx
       .insert(jobRun)
       .values({ nama, periode, status: JobRunStatus.BERJALAN })
@@ -48,9 +54,9 @@ async function withJob(
   });
 }
 
-export async function processOutbox(): Promise<JobResult> {
-  return withJob('proses-outbox', null, async () => {
-    const pending = await db
+export async function processOutbox(database: CronDatabase = db): Promise<JobResult> {
+  return withJob(database, 'proses-outbox', null, async () => {
+    const pending = await database
       .select({ id: outboxNotifikasi.id })
       .from(outboxNotifikasi)
       .where(eq(outboxNotifikasi.status, 'pending'))
@@ -58,7 +64,7 @@ export async function processOutbox(): Promise<JobResult> {
     if (pending.length === 0) {
       return { jumlahDiproses: 0, catatan: 'Tidak ada outbox pending' };
     }
-    await db
+    await database
       .update(outboxNotifikasi)
       .set({ status: 'sent', sentAt: new Date(), attempts: sql`${outboxNotifikasi.attempts} + 1` })
       .where(
@@ -71,11 +77,11 @@ export async function processOutbox(): Promise<JobResult> {
   });
 }
 
-export async function markTunggakan(): Promise<JobResult> {
+export async function markTunggakan(database: CronDatabase = db): Promise<JobResult> {
   const periode = periodeWib(new Date());
-  return withJob('tandai-tunggakan', periode, async () => {
+  return withJob(database, 'tandai-tunggakan', periode, async () => {
     const now = new Date();
-    const overdue = await db
+    const overdue = await database
       .select({
         pelangganId: tagihan.pelangganId,
         id: tagihan.id,
@@ -105,7 +111,7 @@ export async function markTunggakan(): Promise<JobResult> {
     let processed = 0;
     for (const [pelangganId, entry] of byCustomer) {
       const nomorTunggakan = `TUNG-${periode.replace('-', '')}-${pelangganId.slice(0, 8).toUpperCase()}`;
-      const inserted = await db
+      const inserted = await database
         .insert(tunggakan)
         .values({
           nomorTunggakan,
@@ -128,26 +134,26 @@ export interface InvariantReport {
   violations: Array<{ invariant: string; jumlah: number }>;
 }
 
-export async function checkInvariants(): Promise<InvariantReport> {
+export async function checkInvariants(database: CronDatabase = db): Promise<InvariantReport> {
   const periode = periodeWib(new Date());
-  const checks: Array<{ invariant: string; sql: ReturnType<typeof sql> }> = [
+  const checks: Array<{ invariant: string; query: ReturnType<typeof sql> }> = [
     {
       invariant: 'I-1 tagihan dibayar <= nominal',
-      sql: sql`SELECT count(*)::int AS n FROM public.tagihan WHERE dibayar > nominal OR dibayar < 0`,
+      query: sql`SELECT count(*)::int AS n FROM public.tagihan WHERE dibayar > nominal OR dibayar < 0`,
     },
     {
       invariant: 'I-2 kredit ledger tidak negatif per pelanggan',
-      sql: sql`SELECT count(*)::int AS n FROM (
+      query: sql`SELECT count(*)::int AS n FROM (
         SELECT pelanggan_id FROM public.kredit_ledger GROUP BY pelanggan_id
         HAVING sum(mutasi) < 0) s`,
     },
     {
       invariant: 'I-3 pembayaran nominal positif',
-      sql: sql`SELECT count(*)::int AS n FROM public.pembayaran WHERE nominal <= 0`,
+      query: sql`SELECT count(*)::int AS n FROM public.pembayaran WHERE nominal <= 0`,
     },
     {
       invariant: 'I-4 alokasi tidak melebihi nominal tagihan',
-      sql: sql`SELECT count(*)::int AS n FROM (
+      query: sql`SELECT count(*)::int AS n FROM (
         SELECT t.id FROM public.tagihan t
         JOIN (SELECT tagihan_id, sum(nominal) s FROM public.pembayaran_alokasi GROUP BY tagihan_id) a
         ON a.tagihan_id = t.id WHERE a.s > t.nominal) s`,
@@ -156,14 +162,14 @@ export async function checkInvariants(): Promise<InvariantReport> {
 
   const violations: Array<{ invariant: string; jumlah: number }> = [];
   for (const check of checks) {
-    const result = await db.execute(check.sql);
+    const result = await database.execute(check.query);
     const rows = result.rows as Array<{ n: number }>;
     const jumlah = rows[0]?.n ?? 0;
     if (jumlah > 0) violations.push({ invariant: check.invariant, jumlah });
   }
 
   const status = violations.length === 0 ? JobRunStatus.SELESAI : JobRunStatus.GAGAL;
-  await db.insert(jobRun).values({
+  await database.insert(jobRun).values({
     nama: 'periksa-invariant',
     periode,
     status,
