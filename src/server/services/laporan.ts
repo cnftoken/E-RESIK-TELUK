@@ -73,6 +73,7 @@ export async function getReports(filters: ReportFilters) {
     revenueAllocations,
     arrearsRows,
     paymentRows,
+    monthlyPaymentRows,
     customerRows,
     depositRows,
     collectionRows,
@@ -160,6 +161,22 @@ export async function getReports(filters: ReportFilters) {
 
     db
       .select({
+        bulan: sql<string>`to_char(${pembayaran.dicatatPada} at time zone 'Asia/Jakarta', 'YYYY-MM')`,
+        metode: pembayaran.metode,
+        jumlah: sql<number>`count(*)::int`,
+        total: sql<string>`coalesce(sum(${pembayaran.nominal}), 0)::text`,
+      })
+      .from(pembayaran)
+      .where(and(
+        eq(pembayaran.status, StatusPembayaran.AKTIF),
+        gte(pembayaran.dicatatPada, paymentStart),
+        lt(pembayaran.dicatatPada, paymentEnd)
+      ))
+      .groupBy(sql`1`, pembayaran.metode)
+      .orderBy(sql`1`, pembayaran.metode),
+
+    db
+      .select({
         wilayah: wilayah.nama,
         kategori: kategori.nama,
         status: pelanggan.status,
@@ -234,6 +251,7 @@ export async function getReports(filters: ReportFilters) {
     }),
     arrears: arrearsRows,
     payments: paymentRows,
+    monthlyPayments: monthlyPaymentRows,
     customers: customerRows,
     deposits: depositRows,
     collections: collectionRows,
