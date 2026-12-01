@@ -43,6 +43,7 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
       dibayar: tagihan.dibayar,
       status: tagihan.status,
       jatuhTempo: tagihan.jatuhTempo,
+      pengaturanSnapshot: tagihan.pengaturanSnapshot,
       diterbitkanPada: tagihan.diterbitkanPada,
       pelangganNama: pelanggan.nama,
       pelangganKode: pelanggan.nomorPelanggan,
@@ -75,14 +76,8 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
     redirect('/dashboard');
   }
 
-  const settingsResult = await db
-    .select({ value: settings.value })
-    .from(settings)
-    .where(eq(settings.key, 'kop_surat'))
-    .limit(1);
-
-  const kopSurat =
-    settingsResult[0]?.value || 'PEMERINTAH KELURAHAN TELUK\nKECAMATAN TELUK\nKOTA BATAM';
+  const snapshot = t.pengaturanSnapshot as { kopSurat?: string };
+  const kopSurat = snapshot.kopSurat || 'PEMERINTAH KELURAHAN TELUK';
 
   const pembayaranResult = await db
     .select({
