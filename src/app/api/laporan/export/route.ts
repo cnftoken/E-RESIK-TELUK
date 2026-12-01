@@ -1,33 +1,42 @@
 import { randomUUID } from 'node:crypto';
+
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
-import { getCurrentPeriod } from '@/lib/wib';
 import { isSameOriginRequest } from '@/lib/security/origin';
+import { getCurrentPeriod } from '@/lib/wib';
 import { createAuditLog } from '@/server/services/audit';
-import { generateReportExport, countReportExportRows } from '@/server/services/laporan-export-format';
-import { createReportExportJob } from '@/server/services/laporan-export';
 import { countReportRows, getReports } from '@/server/services/laporan';
+import { createReportExportJob } from '@/server/services/laporan-export';
+import {
+  countReportExportRows,
+  generateReportExport,
+} from '@/server/services/laporan-export-format';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}, 'Tanggal tidak valid');
+const dateSchema = z
+  .string()
+  .regex(/^\\d{4}-\\d{2}-\\d{2}$/)
+  .refine((value) => {
+    const date = new Date(`${value}T00:00:00.000Z`);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }, 'Tanggal tidak valid');
 
-const inputSchema = z.object({
-  format: z.enum(['csv', 'pdf', 'xlsx']),
-  periode: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
-  tanggalMulai: dateSchema,
-  tanggalSelesai: dateSchema,
-}).refine((value) => value.tanggalSelesai >= value.tanggalMulai, {
-  path: ['tanggalSelesai'],
-  message: 'Tanggal selesai harus sama atau setelah tanggal mulai',
-});
+const inputSchema = z
+  .object({
+    format: z.enum(['csv', 'pdf', 'xlsx']),
+    periode: z.string().regex(/^\\d{4}-(0[1-9]|1[0-2])$/),
+    tanggalMulai: dateSchema,
+    tanggalSelesai: dateSchema,
+  })
+  .refine((value) => value.tanggalSelesai >= value.tanggalMulai, {
+    path: ['tanggalSelesai'],
+    message: 'Tanggal selesai harus sama atau setelah tanggal mulai',
+  });
 
 type ExportFormat = z.infer<typeof inputSchema>['format'];
 
@@ -37,11 +46,7 @@ function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   return buffer;
 }
 
-function exportResponse(
-  bytes: Uint8Array,
-  contentType: string,
-  filename: string
-) {
+function exportResponse(bytes: Uint8Array, contentType: string, filename: string) {
   return new NextResponse(toArrayBuffer(bytes), {
     headers: {
       'Content-Type': contentType,
@@ -66,11 +71,17 @@ function parseInput(value: unknown) {
 
 export async function GET(request: Request) {
   const user = await authorizedUser();
-  if (!user) return NextResponse.json({ error: 'Tidak berhak mengakses laporan' }, { status: 403 });
+  if (!user) {
+    return NextResponse.json({ error: 'Tidak berhak mengakses laporan' }, { status: 403 });
+  }
 
   const params = new URL(request.url).searchParams;
   const periode = params.get('periode') ?? getCurrentPeriod();
-  const lastDay = new Date(Number(periode.slice(0, 4)), Number(periode.slice(5, 7)), 0).getDate();
+  const lastDay = new Date(
+    Number(periode.slice(0, 4)),
+    Number(periode.slice(5, 7)),
+    0
+  ).getDate();
   const parsed = parseInput({
     format: params.get('format') ?? 'csv',
     periode,
@@ -79,7 +90,10 @@ export async function GET(request: Request) {
       params.get('tanggalSelesai') ?? `${periode}-${String(lastDay).padStart(2, '0')}`,
   });
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Rentang tanggal atau format ekspor tidak valid' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Rentang tanggal atau format ekspor tidak valid' },
+      { status: 400 }
+    );
   }
 
   const filters = {
@@ -116,7 +130,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Origin permintaan tidak valid' }, { status: 403 });
   }
   const user = await authorizedUser();
-  if (!user) return NextResponse.json({ error: 'Tidak berhak mengakses laporan' }, { status: 403 });
+  if (!user) {
+    return NextResponse.json({ error: 'Tidak berhak mengakses laporan' }, { status: 403 });
+  }
 
   let body: unknown;
   try {
@@ -126,7 +142,10 @@ export async function POST(request: Request) {
   }
   const parsed = parseInput(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Rentang tanggal atau format ekspor tidak valid' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Rentang tanggal atau format ekspor tidak valid' },
+      { status: 400 }
+    );
   }
 
   const filters = {
