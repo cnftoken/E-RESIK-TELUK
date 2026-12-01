@@ -11,7 +11,10 @@ import { createTagihanDraft, publishTagihan, cancelTagihan } from '@/server/serv
 
 const generateTagihanSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
-  jatuhTempo: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional(),
+  jatuhTempo: z
+    .string()
+    .regex(/^\\d{4}-\\d{2}-\\d{2}$/)
+    .optional(),
   wilayahId: z.string().uuid().optional().nullable(),
   kategoriId: z.string().uuid().optional().nullable(),
 });
