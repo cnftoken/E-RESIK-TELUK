@@ -154,7 +154,6 @@ export async function POST(request: Request) {
   });
   return exportResponse(
     generated.bytes,
-    parsed.data.format,
     generated.contentType,
     `laporan-${filters.periode}.${generated.extension}`
   );
