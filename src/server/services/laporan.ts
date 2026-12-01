@@ -1,0 +1,169 @@
+import { and, eq, gte, inArray, isNull, lt, notExists, sql, sum } from 'drizzle-orm';
+
+import { db } from '@/db';
+import {
+  kategori,
+  pembayaran,
+  pembayaranAlokasi,
+  pembayaranAlokasiReversal,
+  pelanggan,
+  setoran,
+  setoranDetail,
+  tagihan,
+  tunggakan,
+  users,
+  wilayah,
+} from '@/db/schema';
+import { StatusPembayaran, TagihanStatus } from '@/lib/domain';
+import { getPeriodDateRange, nowWIB, toUTC } from '@/lib/wib';
+
+export interface ReportFilters {
+  periode: string;
+  tanggalMulai: string;
+  tanggalSelesai: string;
+}
+
+function dateBoundary(value: string, end = false): Date {
+  const [year, month, day] = value.split('-').map(Number);
+  return toUTC(new Date(year, month - 1, day, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0));
+}
+
+export async function getReports(filters: ReportFilters) {
+  const { start: periodStart, end: periodEnd } = getPeriodDateRange(filters.periode);
+  const paymentStart = dateBoundary(filters.tanggalMulai);
+  const paymentEnd = dateBoundary(filters.tanggalSelesai, true);
+  const today = toUTC(new Date(nowWIB().getFullYear(), nowWIB().getMonth(), nowWIB().getDate()));
+
+  const issuedStatuses = [TagihanStatus.TERBIT, TagihanStatus.SEBAGIAN, TagihanStatus.LUNAS];
+  const validAllocation = notExists(
+    db.select({ id: pembayaranAlokasiReversal.id })
+      .from(pembayaranAlokasiReversal)
+      .where(eq(pembayaranAlokasiReversal.pembayaranAlokasiId, pembayaranAlokasi.id))
+  );
+
+  const [revenueRows, arrearsRows, paymentRows, customerRows, depositRows, collectionRows] =
+    await Promise.all([
+      db.select({
+        periode: tagihan.periode,
+        wilayah: wilayah.nama,
+        kategori: kategori.nama,
+        totalTagihan: sum(tagihan.nominal),
+        realisasi: sql<string>`coalesce(sum(case when ${pembayaran.status} = ${StatusPembayaran.AKTIF} then ${pembayaranAlokasi.nominal} else 0 end), 0)::text`,
+      })
+        .from(tagihan)
+        .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+        .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
+        .innerJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
+        .leftJoin(pembayaranAlokasi, eq(pembayaranAlokasi.tagihanId, tagihan.id))
+        .leftJoin(pembayaran, and(
+          eq(pembayaranAlokasi.pembayaranId, pembayaran.id),
+          eq(pembayaran.status, StatusPembayaran.AKTIF)
+        ))
+        .where(and(
+          gte(tagihan.diterbitkanPada, periodStart),
+          lt(tagihan.diterbitkanPada, periodEnd),
+          inArray(tagihan.status, issuedStatuses),
+          validAllocation
+        ))
+        .groupBy(tagihan.periode, wilayah.nama, kategori.nama)
+        .orderBy(wilayah.nama, kategori.nama),
+
+      db.select({
+        wilayah: wilayah.nama,
+        bucket: sql<string>`case
+          when ${tagihan.jatuhTempo} >= ${today} - interval '30 days' then '1-30'
+          when ${tagihan.jatuhTempo} >= ${today} - interval '60 days' then '31-60'
+          when ${tagihan.jatuhTempo} >= ${today} - interval '90 days' then '61-90'
+          else '>90'
+        end`,
+        jumlah: sql<number>`count(*)::int`,
+        sisa: sql<string>`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)::text`,
+      })
+        .from(tagihan)
+        .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+        .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
+        .where(and(
+          inArray(tagihan.status, [TagihanStatus.TERBIT, TagihanStatus.SEBAGIAN]),
+          lt(tagihan.jatuhTempo, today),
+          sql`${tagihan.nominal} > ${tagihan.dibayar}`
+        ))
+        .groupBy(wilayah.nama, sql`2`)
+        .orderBy(wilayah.nama, sql`2`),
+
+      db.select({
+        tanggal: sql<string>`to_char(${pembayaran.dicatatPada} at time zone 'Asia/Jakarta', 'YYYY-MM-DD')`,
+        metode: pembayaran.metode,
+        jumlah: sql<number>`count(*)::int`,
+        total: sql<string>`coalesce(sum(${pembayaran.nominal}), 0)::text`,
+      })
+        .from(pembayaran)
+        .where(and(
+          eq(pembayaran.status, StatusPembayaran.AKTIF),
+          gte(pembayaran.dicatatPada, paymentStart),
+          lt(pembayaran.dicatatPada, paymentEnd)
+        ))
+        .groupBy(sql`1`, pembayaran.metode)
+        .orderBy(sql`1`, pembayaran.metode),
+
+      db.select({
+        wilayah: wilayah.nama,
+        kategori: kategori.nama,
+        status: pelanggan.status,
+        jumlah: sql<number>`count(*)::int`,
+      })
+        .from(pelanggan)
+        .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
+        .innerJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
+        .groupBy(wilayah.nama, kategori.nama, pelanggan.status)
+        .orderBy(wilayah.nama, kategori.nama, pelanggan.status),
+
+      db.select({
+        petugasId: setoran.petugasId,
+        petugas: users.name,
+        periode: setoran.periode,
+        jumlahSetoran: sql<number>`count(distinct ${setoran.id})::int`,
+        nominalSetoran: sql<string>`coalesce(sum(distinct ${setoran.totalNominal}), 0)::text`,
+        nominalTerverifikasi: sql<string>`coalesce(sum(distinct ${setoran.totalDisetor}), 0)::text`,
+      })
+        .from(setoran)
+        .leftJoin(users, eq(setoran.petugasId, users.id))
+        .where(and(
+          gte(setoran.disetorPada, paymentStart),
+          lt(setoran.disetorPada, paymentEnd)
+        ))
+        .groupBy(setoran.petugasId, users.name, setoran.periode)
+        .orderBy(users.name, setoran.periode),
+
+      db.select({
+        petugasId: tunggakan.ditagihOleh,
+        petugas: users.name,
+        jumlahKasus: sql<number>`count(*)::int`,
+        totalTertagih: sql<string>`coalesce(sum(${tunggakan.totalNominal}), 0)::text`,
+      })
+        .from(tunggakan)
+        .leftJoin(users, eq(tunggakan.ditagihOleh, users.id))
+        .where(and(
+          gte(tunggakan.ditagihPada, paymentStart),
+          lt(tunggakan.ditagihPada, paymentEnd),
+          isNull(tunggakan.lunasPada)
+        ))
+        .groupBy(tunggakan.ditagihOleh, users.name)
+        .orderBy(users.name),
+    ]);
+
+  return {
+    revenue: revenueRows.map((row) => ({
+      ...row,
+      totalTagihan: String(row.totalTagihan ?? '0'),
+      realisasi: String(row.realisasi ?? '0'),
+      persentase: Number(row.totalTagihan) > 0
+        ? (Number(row.realisasi) / Number(row.totalTagihan)) * 100
+        : 0,
+    })),
+    arrears: arrearsRows,
+    payments: paymentRows,
+    customers: customerRows,
+    deposits: depositRows,
+    collections: collectionRows,
+  };
+}
