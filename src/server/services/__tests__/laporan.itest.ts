@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
 import { eq } from 'drizzle-orm';
+import { Pool } from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { db } from '@/db';
 import * as schema from '@/db/schema';
-import { getStorage } from '@/lib/storage';
 import { PembayaranMetode, StatusPembayaran, TagihanStatus } from '@/lib/domain';
+import { getStorage } from '@/lib/storage';
 import {
   cleanupExpiredReportExports,
   createReportExportJob,
@@ -15,8 +15,6 @@ import {
   processReportExportJob,
 } from '@/server/services/laporan-export';
 import { countReportRows, getReports } from '@/server/services/laporan';
-
-import { Pool } from 'pg';
 
 const connectionString = process.env.CHECK_DATABASE_URL;
 if (!connectionString) {
@@ -195,6 +193,7 @@ describe('FR-LAP-01 sampai FR-LAP-06 report queries', () => {
     expect(rowCount).toBe(actualRows);
     expect(rowCount).toBe(4);
   });
+
   it('memproses ekspor besar sebagai job persisten dan menghapus berkas setelah kedaluwarsa', async () => {
     const filters = {
       periode: '2099-12',
@@ -243,5 +242,4 @@ describe('FR-LAP-01 sampai FR-LAP-06 report queries', () => {
     }
     storageLocation = null;
   });
-
 });
