@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { getStorage } from '@/lib/storage';
+import { createAuditLog } from '@/server/services/audit';
 import { getReportExportJob } from '@/server/services/laporan-export';
 import { verifyReportExportDownloadToken } from '@/server/services/laporan-export-links';
 
@@ -41,6 +42,14 @@ export async function GET(
   ) {
     return NextResponse.json({ error: 'Berkas laporan tidak tersedia atau sudah kedaluwarsa' }, { status: 410 });
   }
+
+  await createAuditLog({
+    userId: session.user.id,
+    aksi: 'laporan.export.download',
+    entitas: 'laporan',
+    entitasId: job.id,
+    dataBaru: { format: job.format, rowCount: job.rowCount },
+  });
 
   const stream = await (await getStorage()).get(job.storageKey);
   if (!stream) return NextResponse.json({ error: 'Berkas laporan tidak ditemukan' }, { status: 404 });
