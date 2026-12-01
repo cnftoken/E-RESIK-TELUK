@@ -2,14 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { db } from '@/db';
-import { pelanggan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { KeluhanStatus } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { canProcessKeluhan } from '@/server/auth/page-access';
 import { listKeluhanAdmin } from '@/server/services/keluhan';
+import { listPelangganDropdownAction } from '@/server/actions/pelanggan-list';
 
 import { KeluhanForm } from './KeluhanForm';
 
@@ -27,10 +26,16 @@ export default async function KeluhanPage(
   const currentPage = Math.max(1, parseInt(page, 10) || 1);
   const statusFilter = status && status in KeluhanStatus ? (status as KeluhanStatus) : undefined;
 
-  const [{ rows, total }, pelangganList] = await Promise.all([
+  const [{ rows, total }, pelangganResult] = await Promise.all([
     listKeluhanAdmin({ page: currentPage, pageSize: PAGE_SIZE, search, status: statusFilter }),
-    db.select({ id: pelanggan.id, nama: pelanggan.nama }).from(pelanggan),
+    listPelangganDropdownAction(),
   ]);
+
+  if ('error' in pelangganResult) {
+    redirect('/dashboard');
+  }
+
+  const pelangganList = pelangganResult.pelanggan;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const pageHref = (target: number) => {

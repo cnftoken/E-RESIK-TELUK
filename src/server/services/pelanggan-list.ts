@@ -106,3 +106,15 @@ export async function listPelanggan(params: PelangganListParams = {}): Promise<P
 
   return { rows: pelangganRows, total };
 }
+
+export interface PelangganDropdown {
+  id: string;
+  nama: string;
+}
+
+export async function listPelangganDropdown(): Promise<PelangganDropdown[]> {
+  return db
+    .select({ id: pelanggan.id, nama: pelanggan.nama })
+    .from(pelanggan)
+    .orderBy(pelanggan.nama);
+}

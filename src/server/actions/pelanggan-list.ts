@@ -2,11 +2,15 @@
 
 import { getServerSession } from '@/lib/auth-server';
 import { canAccessDashboard } from '@/server/auth/page-access';
-import { listPelanggan } from '@/server/services/pelanggan-list';
+import { listPelanggan, listPelangganDropdown } from '@/server/services/pelanggan-list';
 
 export interface PelangganListActionResult {
   rows: Awaited<ReturnType<typeof listPelanggan>>['rows'];
   total: number;
+}
+
+export interface PelangganDropdownActionResult {
+  pelanggan: Awaited<ReturnType<typeof listPelangganDropdown>>;
 }
 
 export async function listPelangganAction(params: {
@@ -26,4 +30,13 @@ export async function listPelangganAction(params: {
     search: params.search,
     status: params.status,
   });
+}
+
+export async function listPelangganDropdownAction(): Promise<PelangganDropdownActionResult | { error: string }> {
+  const session = await getServerSession();
+  if (!session?.user || !canAccessDashboard(session.user)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  return { pelanggan: await listPelangganDropdown() };
 }
