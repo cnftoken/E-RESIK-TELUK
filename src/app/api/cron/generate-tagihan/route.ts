@@ -14,13 +14,8 @@ export async function GET(request: Request) {
   }
 
   const periode = periodeWib(new Date());
-  const [year, month] = periode.split('-').map(Number);
-  const lastDay = new Date(year, month, 0).getDate();
-  const jatuhTempo = `${periode}-${String(lastDay).padStart(2, '0')}`;
-
   const result = await generateTagihanForPeriod({
     periode,
-    jatuhTempo,
     actorId: '00000000-0000-0000-0000-000000000000',
   });
 
