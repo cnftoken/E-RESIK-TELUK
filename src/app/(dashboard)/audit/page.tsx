@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getServerSession } from '@/lib/auth-server';
+import { UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { canViewAudit } from '@/server/auth/page-access';
 import { listAuditLogs } from '@/server/services/audit';
@@ -42,6 +43,13 @@ export default async function AuditPage(searchParams: Promise<AuditSearchParams>
     to: filters.to,
   });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const canExport = [UserRole.KETUA, UserRole.BENDAHARA].includes(session.user.role as UserRole);
+  const exportParams = new URLSearchParams();
+  for (const key of ['search', 'actor', 'action', 'entity', 'from', 'to'] as const) {
+    const value = filters[key];
+    if (value) exportParams.set(key, value);
+  }
+  const exportHref = `/api/audit/export?${exportParams.toString()}`;
 
   const pageHref = (target: number) => {
     const params = new URLSearchParams();
@@ -62,6 +70,11 @@ export default async function AuditPage(searchParams: Promise<AuditSearchParams>
             Catatan perubahan data keuangan dan operasional yang bersifat append-only.
           </p>
         </div>
+        {canExport ? (
+          <a href={exportHref} className="btn btn-outline">
+            Ekspor CSV
+          </a>
+        ) : null}
       </div>
 
       <Card>
