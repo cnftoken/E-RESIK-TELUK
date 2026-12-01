@@ -23,5 +23,14 @@ export async function POST(
   }
   const job = await processReportExportJob(id, session.user.id);
   if (!job) return NextResponse.json({ error: 'Pekerjaan ekspor tidak ditemukan' }, { status: 404 });
-  return NextResponse.json(job, { status: job.status === 'failed' ? 500 : 200 });
+  return NextResponse.json(
+    {
+      id: job.id,
+      status: job.status,
+      rowCount: 'rowCount' in job ? job.rowCount : undefined,
+      expiresAt: 'expiresAt' in job ? job.expiresAt : undefined,
+      error: job.status === 'failed' ? 'Ekspor gagal diproses. Buat permintaan baru.' : null,
+    },
+    { status: job.status === 'failed' ? 500 : 200 }
+  );
 }
