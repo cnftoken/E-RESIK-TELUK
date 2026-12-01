@@ -10,6 +10,7 @@ import { getCurrentPeriod } from '@/lib/wib';
 import { createAuditLog } from '@/server/services/audit';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { createReportExportJob } from '@/server/services/laporan-export';
+import { consumeReportExportRateLimit } from '@/server/services/report-export-rate-limit';
 import {
   countReportExportRows,
   generateReportExport,
@@ -91,6 +92,20 @@ export async function GET(request: Request) {
     return NextResponse.json(
       { error: 'Rentang tanggal atau format ekspor tidak valid' },
       { status: 400 }
+    );
+  }
+
+  const rateLimit = await consumeReportExportRateLimit(user.id);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: 'Batas ekspor tercapai. Coba lagi setelah 15 menit sejak permintaan terakhir.',
+        retryAfterMs: rateLimit.retryAfterMs,
+      },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(Math.ceil(rateLimit.retryAfterMs / 1000)) },
+      }
     );
   }
 
