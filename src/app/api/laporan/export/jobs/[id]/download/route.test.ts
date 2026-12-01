@@ -65,8 +65,10 @@ describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
       expiresAt: new Date(Date.now() + 60_000),
     } as Awaited<ReturnType<typeof getReportExportJob>>);
     storageMock.mockResolvedValue({
+      put: vi.fn(),
       get: vi.fn().mockResolvedValue(new Blob(['laporan aman']).stream()),
-    } as Awaited<ReturnType<typeof getStorage>>);
+      delete: vi.fn(),
+    });
 
     const response = await GET(
       new Request(
