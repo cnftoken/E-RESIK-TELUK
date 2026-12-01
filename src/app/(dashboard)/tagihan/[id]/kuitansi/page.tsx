@@ -76,7 +76,14 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
     redirect('/dashboard');
   }
 
-  const snapshot = t.pengaturanSnapshot as { kopSurat?: string };
+  const snapshot = t.pengaturanSnapshot as {
+    kopSurat?: string;
+    namaBank?: string;
+    nomorRekening?: string;
+    namaPemilikRekening?: string;
+    penandaTanganNama?: string;
+    penandaTanganJabatan?: string;
+  };
   const kopSurat = snapshot.kopSurat || 'PEMERINTAH KELURAHAN TELUK';
 
   const pembayaranResult = await db
@@ -263,7 +270,21 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
           </div>
         )}
 
+        {snapshot.namaBank && snapshot.nomorRekening ? (
+          <div className="rounded-md border p-3 text-sm">
+            <p className="font-medium">Informasi Rekening</p>
+            <p>{snapshot.namaBank} · {snapshot.nomorRekening}</p>
+            {snapshot.namaPemilikRekening ? <p>Atas nama {snapshot.namaPemilikRekening}</p> : null}
+          </div>
+        ) : null}
+
         <div className="space-y-4 border-t pt-6">
+          {snapshot.penandaTanganNama || snapshot.penandaTanganJabatan ? (
+            <div className="mb-6 ml-auto w-1/2 text-center text-sm">
+              <p>{snapshot.penandaTanganJabatan || 'Penanggung Jawab'}</p>
+              <p className="mt-16 border-t pt-2 font-medium">{snapshot.penandaTanganNama || ' '}</p>
+            </div>
+          ) : null}
           <div className="flex justify-between">
             <div className="w-1/3 text-center">
               <p className="text-sm text-muted-foreground">Petugas Pencatat</p>
