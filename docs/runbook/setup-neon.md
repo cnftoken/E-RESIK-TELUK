@@ -4,7 +4,7 @@ Dokumen ini menyiapkan koneksi Neon sesuai PRD 11.1–11.7 dan AGENTS.md 5.6–5
 
 ## Status kesiapan saat ini
 
-**Jangan jalankan migrasi pada Neon dulu.** Proyek Neon `E-RESIK-TELUK` sudah tersedia pada organisasi Vercel, region `aws-ap-southeast-1`, PostgreSQL 18. Proyek Vercel `e-resik-teluk` sudah terhubung ke repository GitHub `cnftoken/E-RESIK-TELUK`, dan domain `e-resik-teluk-app.vercel.app` terverifikasi. Integrasi Neon menampilkan variabel `DATABASE_URL` dan `DATABASE_URL_UNPOOLED`, tetapi nilainya masih kosong pada Vercel sehingga koneksi aplikasi belum aktif. Branch `main` dan dua branch Preview yang ada hanya memiliki tabel internal `neon_auth`; skema aplikasi E-RESIK belum dimigrasikan. Enam secret `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, dan `CRON_SECRET` telah disimpan terpisah untuk Preview dan Production melalui Vercel Environment Variables. Tidak ada connection string atau nilai secret yang dicatat di repository. Belum ada migrasi aplikasi yang dijalankan.
+**Jangan jalankan migrasi pada Neon dulu.** Proyek Neon `E-RESIK-TELUK` sudah tersedia pada organisasi Vercel, region `aws-ap-southeast-1`, PostgreSQL 18. Proyek Vercel `e-resik-teluk` sudah terhubung ke repository GitHub `cnftoken/E-RESIK-TELUK`, dan domain `e-resik-teluk-app.vercel.app` terverifikasi. Integrasi Neon menampilkan variabel `DATABASE_URL` dan `DATABASE_URL_UNPOOLED`, tetapi nilainya masih kosong pada Vercel sehingga koneksi aplikasi belum aktif. Branch `main` dan dua branch Preview yang ada hanya memiliki tabel internal `neon_auth`; skema aplikasi E-RESIK belum dimigrasikan. Enam secret `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, dan `CRON_SECRET` telah disimpan terpisah untuk Preview dan Production melalui Vercel Environment Variables. Tidak ada connection string atau nilai secret yang dicatat di repository. Belum ada migrasi aplikasi yang dijalankan. Untuk login, gunakan Better Auth self-managed yang sudah ada pada aplikasi; jangan aktifkan Neon Managed Auth karena itu akan mengganti provider autentikasi.
 
 ## Prasyarat
 
@@ -28,7 +28,7 @@ Dokumen ini menyiapkan koneksi Neon sesuai PRD 11.1–11.7 dan AGENTS.md 5.6–5
    - `NEXT_PUBLIC_APP_URL` dan `BETTER_AUTH_URL` sesuai URL environment
    - `APP_TIMEZONE=Asia/Jakarta`
    - `STORAGE_DRIVER=blob` dan token Blob yang sesuai bila pengujian upload sudah diaktifkan
-   - `NOTIF_DRIVER=dry-run` untuk Preview
+   - `NOTIF_DRIVER=dry-run` untuk Preview dan Production sampai provider notifikasi dipilih
 7. Generate `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, dan `CRON_SECRET` secara terpisah. Gunakan kunci enkripsi Preview yang berbeda dari Production.
 8. Buat/ pilih branch Neon non-production dari snapshot yang aman. Jangan gunakan branch default Production untuk validasi migrasi.
 9. Jalankan inspeksi read-only pada branch uji: daftar tabel, enum, constraint, indeks, extension, dan jumlah baris. Simpan hasil audit tanpa data pribadi.
@@ -36,6 +36,7 @@ Dokumen ini menyiapkan koneksi Neon sesuai PRD 11.1–11.7 dan AGENTS.md 5.6–5
 11. Jalankan ulang `pnpm db:migrate` untuk membuktikan idempotensi, kemudian jalankan suite integrasi dengan `DB_DRIVER=neon`.
 12. Bandingkan hasil integrasi Neon dengan PostgreSQL lokal. Semua invariant keuangan harus lulus sebelum Preview dipakai.
 13. Catat branch, commit, nama migrasi, checksum, waktu, dan hasil verifikasi. Jangan mencatat URL koneksi atau secret.
+14. Buat akun Ketua pertama hanya melalui `pnpm db:bootstrap-admin` dengan `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD`, dan `SUPER_ADMIN_NAME` yang disediakan sementara oleh operator. Jangan menaruh password tersebut di repository atau log; hapus variabel sementara setelah bootstrap.
 
 ## Pemeriksaan wajib sebelum mengizinkan migrasi
 
