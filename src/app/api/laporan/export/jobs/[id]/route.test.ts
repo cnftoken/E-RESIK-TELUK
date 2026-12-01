@@ -30,7 +30,7 @@ describe('GET /api/laporan/export/jobs/[id] (FR-LAP-07)', () => {
     sessionMock.mockResolvedValue({
       user: { id: userId, role: UserRole.KETUA },
     } as Awaited<ReturnType<typeof getServerSession>>);
-    jobMock.mockResolvedValue(null);
+    jobMock.mockResolvedValue(null as never);
 
     const response = await GET(new Request(`http://localhost/api/laporan/export/jobs/${jobId}`), {
       params: Promise.resolve({ id: jobId }),
