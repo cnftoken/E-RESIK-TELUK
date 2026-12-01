@@ -20,7 +20,7 @@ export const maxDuration = 60;
 
 const dateSchema = z
   .string()
-  .regex(/^\\d{4}-\\d{2}-\\d{2}$/)
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine((value) => {
     const date = new Date(`${value}T00:00:00.000Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
@@ -29,7 +29,7 @@ const dateSchema = z
 const inputSchema = z
   .object({
     format: z.enum(['csv', 'pdf', 'xlsx']),
-    periode: z.string().regex(/^\\d{4}-(0[1-9]|1[0-2])$/),
+    periode: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
     tanggalMulai: dateSchema,
     tanggalSelesai: dateSchema,
   })
