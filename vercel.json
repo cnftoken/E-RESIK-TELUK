@@ -3,7 +3,9 @@
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install --frozen-lockfile",
   "framework": "nextjs",
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "functions": {
     "src/app/api/cron/generate-tagihan/route.ts": {
       "maxDuration": 60
@@ -43,24 +45,6 @@
           "value": "DENY"
         }
       ]
-    }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/generate-tagihan",
-      "schedule": "5 17 * * *"
-    },
-    {
-      "path": "/api/cron/tandai-tunggakan",
-      "schedule": "15 17 * * *"
-    },
-    {
-      "path": "/api/cron/proses-outbox",
-      "schedule": "0 * * * *"
-    },
-    {
-      "path": "/api/cron/periksa-invariant",
-      "schedule": "30 0 * * *"
     }
   ],
   "rewrites": [
