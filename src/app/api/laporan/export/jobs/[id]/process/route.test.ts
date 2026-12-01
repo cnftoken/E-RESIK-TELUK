@@ -58,7 +58,6 @@ describe('POST /api/laporan/export/jobs/[id]/process (FR-LAP-07)', () => {
     processMock.mockResolvedValue({
       id: jobId,
       status: 'completed',
-      expiresAt: new Date('2026-12-02T00:00:00.000Z'),
     });
 
     const response = await POST(
