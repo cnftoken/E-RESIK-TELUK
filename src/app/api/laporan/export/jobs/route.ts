@@ -3,7 +3,10 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { createReportExportDownloadToken } from '@/server/services/laporan-export-links';
-import { listReportExportJobs } from '@/server/services/laporan-export';
+import {
+  cleanupExpiredReportExports,
+  listReportExportJobs,
+} from '@/server/services/laporan-export';
 
 export async function GET() {
   const session = await getServerSession();
@@ -11,6 +14,7 @@ export async function GET() {
     return NextResponse.json({ error: 'Tidak berhak mengakses daftar ekspor' }, { status: 403 });
   }
 
+  await cleanupExpiredReportExports();
   const jobs = await listReportExportJobs(session.user.id);
   return NextResponse.json({
     jobs: jobs.map((job) => {
