@@ -98,6 +98,8 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
 
       <ReportTable title="FR-LAP-03 · Pembayaran per tanggal dan metode" headers={['Tanggal (WIB)', 'Metode', 'Transaksi', 'Pendapatan kas']} rows={reports.payments.map((r) => [r.tanggal, r.metode, r.jumlah, formatRupiah(BigInt(r.total))])} />
 
+      <ReportTable title="FR-LAP-03 · Pembayaran bulanan per metode" headers={['Bulan (WIB)', 'Metode', 'Transaksi', 'Pendapatan kas']} rows={reports.monthlyPayments.map((r) => [r.bulan, r.metode, r.jumlah, formatRupiah(BigInt(r.total))])} />
+
       <ReportTable title="FR-LAP-04 · Pelanggan per wilayah, kategori, dan status" headers={['Wilayah', 'Kategori', 'Status', 'Jumlah pelanggan']} rows={reports.customers.map((r) => [r.wilayah, r.kategori, r.status, r.jumlah])} />
 
       <ReportTable title="FR-LAP-05 · Setoran dan penagihan per petugas" headers={['Petugas', 'Periode', 'Jumlah setoran', 'Nominal tercatat', 'Nominal disetor']} rows={reports.deposits.map((r) => [r.petugas ?? 'Tidak diketahui', r.periode, r.jumlahSetoran, formatRupiah(BigInt(r.nominalSetoran)), formatRupiah(BigInt(r.nominalDisetor))])} />
