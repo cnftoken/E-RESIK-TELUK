@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, lte, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, lt, lte, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { reportExportJob } from '@/db/schema';
@@ -47,7 +47,14 @@ export async function createReportExportJob(input: CreateReportExportInput) {
 }
 
 export async function processReportExportJob(jobId: string, userId?: string) {
-  const conditions = [eq(reportExportJob.id, jobId), eq(reportExportJob.status, 'queued')];
+  const staleBefore = new Date(Date.now() - 10 * 60 * 1000);
+  const conditions = [
+    eq(reportExportJob.id, jobId),
+    or(
+      eq(reportExportJob.status, 'queued'),
+      and(eq(reportExportJob.status, 'processing'), lt(reportExportJob.startedAt, staleBefore))
+    ),
+  ];
   if (userId) conditions.push(eq(reportExportJob.userId, userId));
 
   const [job] = await db
@@ -73,6 +80,15 @@ export async function processReportExportJob(jobId: string, userId?: string) {
       .where(userId ? and(eq(reportExportJob.id, jobId), eq(reportExportJob.userId, userId)) : eq(reportExportJob.id, jobId))
       .limit(1);
     return existing ?? null;
+  }
+
+  if (job.attempts > 3) {
+    const [failed] = await db
+      .update(reportExportJob)
+      .set({ status: 'failed', error: 'Batas percobaan pemrosesan terlampaui', updatedAt: new Date() })
+      .where(eq(reportExportJob.id, job.id))
+      .returning({ id: reportExportJob.id, status: reportExportJob.status });
+    return failed;
   }
 
   try {
@@ -155,7 +171,15 @@ export async function processQueuedReportExports(limit = 3) {
   const pending = await db
     .select({ id: reportExportJob.id, userId: reportExportJob.userId })
     .from(reportExportJob)
-    .where(eq(reportExportJob.status, 'queued'))
+    .where(
+      or(
+        eq(reportExportJob.status, 'queued'),
+        and(
+          eq(reportExportJob.status, 'processing'),
+          lt(reportExportJob.startedAt, new Date(Date.now() - 10 * 60 * 1000))
+        )
+      )
+    )
     .orderBy(reportExportJob.requestedAt)
     .limit(limit);
 
