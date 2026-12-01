@@ -89,7 +89,7 @@ export async function listAuditLogs({
   if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) {
     conditions.push(gte(auditLog.createdAt, fromZonedTime(`${from}T00:00:00`, WIB_TIMEZONE)));
   }
-  if (to && /^\\d{4}-\\d{2}-\\d{2}$/.test(to)) {
+  if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) {
     conditions.push(lte(auditLog.createdAt, fromZonedTime(`${to}T23:59:59.999`, WIB_TIMEZONE)));
   }
   const where = conditions.length ? and(...conditions) : undefined;
