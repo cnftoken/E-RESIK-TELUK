@@ -14,12 +14,35 @@ import {
 import { PelangganStatus, StatusPembayaran, TagihanStatus, TarifStatus } from '@/lib/domain';
 
 import { allocateCustomerCreditFifo } from './credit-allocation';
+import { withAudit } from './audit';
+import { AppError } from './errors';
 
 export interface GenerateTagihanInput {
   periode: string;
   jatuhTempo: string;
   wilayahId?: string | null;
   kategoriId?: string | null;
+  actorId: string;
+}
+
+export interface CreateTagihanDraftInput {
+  pelangganId: string;
+  tarifId: string;
+  periode: string;
+  nominal: bigint;
+  jatuhTempo: Date;
+  sumber?: 'otomatis' | 'manual' | 'migrasi';
+  actorId: string;
+}
+
+export interface PublishTagihanInput {
+  id: string;
+  actorId: string;
+}
+
+export interface CancelTagihanInput {
+  id: string;
+  alasan: string;
   actorId: string;
 }
 
@@ -216,6 +239,162 @@ export async function generateTagihanForPeriod(
       skipped: pelangganWithTarif.length - toCreate.length,
       message: `Berhasil generate ${toCreate.length} tagihan, ${pelangganWithTarif.length - toCreate.length} dilewati (sudah ada)`,
     };
+  };
+
+  if (executor) return run(executor);
+  return db.transaction(run);
+}
+
+export async function createTagihanDraft(
+  input: CreateTagihanDraftInput,
+  executor?: TagihanExecutor
+): Promise<typeof tagihan.$inferSelect> {
+  const { pelangganId, tarifId, periode, nominal, jatuhTempo, sumber, actorId } = input;
+
+  const run = async (tx: TagihanExecutor): Promise<typeof tagihan.$inferSelect> => {
+    const [sequence] = await tx
+      .insert(nomorUrut)
+      .values({ prefix: 'TGN', periode, lastNumber: 1 })
+      .onConflictDoUpdate({
+        target: [nomorUrut.prefix, nomorUrut.periode],
+        set: { lastNumber: sql`${nomorUrut.lastNumber} + 1` },
+      })
+      .returning({ lastNumber: nomorUrut.lastNumber });
+    if (!sequence) throw new Error('Nomor tagihan tidak dapat dibuat.');
+
+    const lastNumber = sequence.lastNumber;
+    const nomorTagihan = `TGN-${periode.replace('-', '')}-${String(lastNumber).padStart(6, '0')}`;
+
+    const [inserted] = await tx
+      .insert(tagihan)
+      .values({
+        nomorTagihan,
+        pelangganId,
+        tarifId,
+        periode,
+        nominal,
+        dibayar: 0n,
+        status: TagihanStatus.DRAFT,
+        jatuhTempo,
+      })
+      .returning();
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'TAGIHAN_DRAFT_CREATE',
+      entitas: 'tagihan',
+      entitasId: inserted.id,
+      dataBaru: {
+        nomorTagihan,
+        pelangganId,
+        periode,
+        nominal: nominal.toString(),
+        status: TagihanStatus.DRAFT,
+        sumber,
+      },
+    });
+
+    return inserted;
+  };
+
+  if (executor) return run(executor);
+  return db.transaction(run);
+}
+
+export async function publishTagihan(
+  input: PublishTagihanInput,
+  executor?: TagihanExecutor
+): Promise<typeof tagihan.$inferSelect> {
+  const { id, actorId } = input;
+
+  const run = async (tx: TagihanExecutor): Promise<typeof tagihan.$inferSelect> => {
+    const [current] = await tx
+      .select({ id: tagihan.id, status: tagihan.status, dibayar: tagihan.dibayar })
+      .from(tagihan)
+      .where(eq(tagihan.id, id))
+      .limit(1);
+
+    if (!current) {
+      throw new AppError('TIDAK_BERHAK');
+    }
+
+    if (current.status !== TagihanStatus.DRAFT) {
+      throw new Error('Hanya tagihan draf yang dapat diterbitkan.');
+    }
+
+    const [published] = await tx
+      .update(tagihan)
+      .set({
+        status: TagihanStatus.TERBIT,
+        diterbitkanPada: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(tagihan.id, id))
+      .returning();
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'TAGIHAN_PUBLISH',
+      entitas: 'tagihan',
+      entitasId: id,
+      dataLama: { status: current.status },
+      dataBaru: { status: TagihanStatus.TERBIT },
+    });
+
+    return published;
+  };
+
+  if (executor) return run(executor);
+  return db.transaction(run);
+}
+
+export async function cancelTagihan(
+  input: CancelTagihanInput,
+  executor?: TagihanExecutor
+): Promise<typeof tagihan.$inferSelect> {
+  const { id, alasan, actorId } = input;
+
+  const run = async (tx: TagihanExecutor): Promise<typeof tagihan.$inferSelect> => {
+    const [current] = await tx
+      .select({ id: tagihan.id, status: tagihan.status, dibayar: tagihan.dibayar })
+      .from(tagihan)
+      .where(eq(tagihan.id, id))
+      .limit(1);
+
+    if (!current) {
+      throw new AppError('TIDAK_BERHAK');
+    }
+
+    if (current.status !== TagihanStatus.TERBIT) {
+      throw new Error('Hanya tagihan terbit yang dapat dibatalkan.');
+    }
+
+    if (current.dibayar > 0n) {
+      throw new AppError('TAGIHAN_SUDAH_DIBAYAR');
+    }
+
+    const [canceled] = await tx
+      .update(tagihan)
+      .set({
+        status: TagihanStatus.DIBATALKAN,
+        dibatalkanPada: new Date(),
+        dibatalkanOleh: actorId,
+        alasanPembatalan: alasan,
+        updatedAt: new Date(),
+      })
+      .where(eq(tagihan.id, id))
+      .returning();
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'TAGIHAN_CANCEL',
+      entitas: 'tagihan',
+      entitasId: id,
+      dataLama: { status: current.status, dibayar: current.dibayar.toString() },
+      dataBaru: { status: TagihanStatus.DIBATALKAN, alasan },
+    });
+
+    return canceled;
   };
 
   if (executor) return run(executor);

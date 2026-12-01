@@ -1,0 +1,372 @@
+import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
+
+import { db } from '@/db';
+import { kategori, pelanggan, wilayah } from '@/db/schema';
+import { PelangganStatus, UserRole, Permission, hasPermission } from '@/lib/domain';
+import { encryptNIK } from '@/lib/crypto';
+import { withAudit } from '@/server/services/audit';
+
+export interface PelangganInput {
+  nomorPelanggan: string;
+  nama: string;
+  nik: string;
+  alamat: string;
+  rt: string;
+  rw: string;
+  wilayahId: string;
+  kategoriId: string;
+  noTelp: string | null;
+  email: string | null;
+  status: PelangganStatus;
+}
+
+export interface PelangganRow {
+  id: string;
+  nomorPelanggan: string;
+  nama: string;
+  nikEncrypted: string;
+  nikIv: string;
+  nikAuthTag: string;
+  nikKeyVersion: number;
+  alamat: string;
+  rt: string;
+  rw: string;
+  wilayahId: string;
+  kategoriId: string;
+  status: PelangganStatus;
+  noTelp: string | null;
+  email: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  wilayahNama: string | null;
+  wilayahKode: string | null;
+  kategoriNama: string | null;
+}
+
+export interface PelangganListParams {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: PelangganStatus;
+  wilayahId?: string;
+  kategoriId?: string;
+}
+
+export function canManagePelanggan(role: string): boolean {
+  return hasPermission(role as UserRole, Permission.PELANGGAN_UBAH);
+}
+
+export async function listPelanggan(params: PelangganListParams = {}): Promise<{
+  rows: PelangganRow[];
+  total: number;
+}> {
+  const { page = 1, pageSize = 25, search, status, wilayahId, kategoriId } = params;
+  const offset = (page - 1) * pageSize;
+
+  const conditions = [];
+  if (search) {
+    conditions.push(
+      or(
+        ilike(pelanggan.nama, `%${search}%`),
+        ilike(pelanggan.nomorPelanggan, `%${search}%`),
+        ilike(pelanggan.alamat, `%${search}%`),
+        ilike(pelanggan.noTelp, `%${search}%`),
+        ilike(pelanggan.email, `%${search}%`)
+      )
+    );
+  }
+  if (status) {
+    conditions.push(eq(pelanggan.status, status));
+  }
+  if (wilayahId) {
+    conditions.push(eq(pelanggan.wilayahId, wilayahId));
+  }
+  if (kategoriId) {
+    conditions.push(eq(pelanggan.kategoriId, kategoriId));
+  }
+
+  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+  const [rows, totalResult] = await Promise.all([
+    db
+      .select({
+        id: pelanggan.id,
+        nomorPelanggan: pelanggan.nomorPelanggan,
+        nama: pelanggan.nama,
+        nikEncrypted: pelanggan.nikEncrypted,
+        nikIv: pelanggan.nikIv,
+        nikAuthTag: pelanggan.nikAuthTag,
+        nikKeyVersion: pelanggan.nikKeyVersion,
+        alamat: pelanggan.alamat,
+        rt: pelanggan.rt,
+        rw: pelanggan.rw,
+        wilayahId: pelanggan.wilayahId,
+        kategoriId: pelanggan.kategoriId,
+        status: pelanggan.status,
+        noTelp: pelanggan.noTelp,
+        email: pelanggan.email,
+        createdAt: pelanggan.createdAt,
+        updatedAt: pelanggan.updatedAt,
+        wilayahNama: wilayah.nama,
+        wilayahKode: wilayah.kode,
+        kategoriNama: kategori.nama,
+      })
+      .from(pelanggan)
+      .leftJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
+      .leftJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
+      .where(whereClause)
+      .orderBy(desc(pelanggan.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+    db.select({ count: count() }).from(pelanggan).where(whereClause),
+  ]);
+
+  return {
+    rows: rows as unknown as PelangganRow[],
+    total: totalResult[0]?.count ?? 0,
+  };
+}
+
+export async function getPelangganById(id: string): Promise<PelangganRow | null> {
+  const [row] = await db
+    .select({
+      id: pelanggan.id,
+      nomorPelanggan: pelanggan.nomorPelanggan,
+      nama: pelanggan.nama,
+      nikEncrypted: pelanggan.nikEncrypted,
+      nikIv: pelanggan.nikIv,
+      nikAuthTag: pelanggan.nikAuthTag,
+      nikKeyVersion: pelanggan.nikKeyVersion,
+      alamat: pelanggan.alamat,
+      rt: pelanggan.rt,
+      rw: pelanggan.rw,
+      wilayahId: pelanggan.wilayahId,
+      kategoriId: pelanggan.kategoriId,
+      status: pelanggan.status,
+      noTelp: pelanggan.noTelp,
+      email: pelanggan.email,
+      createdAt: pelanggan.createdAt,
+      updatedAt: pelanggan.updatedAt,
+      wilayahNama: wilayah.nama,
+      wilayahKode: wilayah.kode,
+      kategoriNama: kategori.nama,
+    })
+    .from(pelanggan)
+    .leftJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
+    .leftJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
+    .where(eq(pelanggan.id, id))
+    .limit(1);
+
+  if (!row) return null;
+  return row as unknown as PelangganRow;
+}
+
+export async function getPelangganByNomor(nomorPelanggan: string): Promise<PelangganRow | null> {
+  const [row] = await db
+    .select({
+      id: pelanggan.id,
+      nomorPelanggan: pelanggan.nomorPelanggan,
+      nama: pelanggan.nama,
+      nikEncrypted: pelanggan.nikEncrypted,
+      nikIv: pelanggan.nikIv,
+      nikAuthTag: pelanggan.nikAuthTag,
+      nikKeyVersion: pelanggan.nikKeyVersion,
+      alamat: pelanggan.alamat,
+      rt: pelanggan.rt,
+      rw: pelanggan.rw,
+      wilayahId: pelanggan.wilayahId,
+      kategoriId: pelanggan.kategoriId,
+      status: pelanggan.status,
+      noTelp: pelanggan.noTelp,
+      email: pelanggan.email,
+      createdAt: pelanggan.createdAt,
+      updatedAt: pelanggan.updatedAt,
+    })
+    .from(pelanggan)
+    .where(eq(pelanggan.nomorPelanggan, nomorPelanggan))
+    .limit(1);
+
+  if (!row) return null;
+  return row as unknown as PelangganRow;
+}
+
+export async function createPelanggan(
+  input: PelangganInput,
+  actorId: string
+): Promise<PelangganRow> {
+  const existingNomor = await getPelangganByNomor(input.nomorPelanggan);
+  if (existingNomor) {
+    throw new Error('Nomor pelanggan sudah digunakan');
+  }
+
+  const encrypted = encryptNIK(input.nik);
+
+  const row = await db.transaction(async (tx) => {
+    const [inserted] = await tx
+      .insert(pelanggan)
+      .values({
+        nomorPelanggan: input.nomorPelanggan,
+        nama: input.nama,
+        nikEncrypted: encrypted.ciphertext,
+        nikIv: encrypted.iv,
+        nikAuthTag: encrypted.authTag,
+        nikKeyVersion: encrypted.keyVersion,
+        alamat: input.alamat,
+        rt: input.rt,
+        rw: input.rw,
+        wilayahId: input.wilayahId,
+        kategoriId: input.kategoriId,
+        status: input.status,
+        noTelp: input.noTelp,
+        email: input.email,
+      })
+      .returning();
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'PELANGGAN_CREATE',
+      entitas: 'pelanggan',
+      entitasId: inserted.id,
+      dataBaru: {
+        nomorPelanggan: input.nomorPelanggan,
+        nama: input.nama,
+        nikLast4: encrypted.ciphertext.slice(-4),
+        wilayahId: input.wilayahId,
+        kategoriId: input.kategoriId,
+        status: input.status,
+      },
+    });
+
+    return inserted;
+  });
+
+  return row as unknown as PelangganRow;
+}
+
+export async function updatePelanggan(
+  id: string,
+  input: Partial<PelangganInput>,
+  actorId: string
+): Promise<PelangganRow> {
+  const current = await getPelangganById(id);
+  if (!current) {
+    throw new Error('Pelanggan tidak ditemukan');
+  }
+
+  if (input.nomorPelanggan && input.nomorPelanggan !== current.nomorPelanggan) {
+    const existing = await getPelangganByNomor(input.nomorPelanggan);
+    if (existing) {
+      throw new Error('Nomor pelanggan sudah digunakan');
+    }
+  }
+
+  const row = await db.transaction(async (tx) => {
+    const updateData: Record<string, unknown> = {};
+    if (input.nomorPelanggan !== undefined) updateData.nomorPelanggan = input.nomorPelanggan;
+    if (input.nama !== undefined) updateData.nama = input.nama;
+    if (input.nik !== undefined) {
+      const encrypted = encryptNIK(input.nik);
+      updateData.nikEncrypted = encrypted.ciphertext;
+      updateData.nikIv = encrypted.iv;
+      updateData.nikAuthTag = encrypted.authTag;
+      updateData.nikKeyVersion = encrypted.keyVersion;
+    }
+    if (input.alamat !== undefined) updateData.alamat = input.alamat;
+    if (input.rt !== undefined) updateData.rt = input.rt;
+    if (input.rw !== undefined) updateData.rw = input.rw;
+    if (input.wilayahId !== undefined) updateData.wilayahId = input.wilayahId;
+    if (input.kategoriId !== undefined) updateData.kategoriId = input.kategoriId;
+    if (input.status !== undefined) updateData.status = input.status;
+    if (input.noTelp !== undefined) updateData.noTelp = input.noTelp;
+    if (input.email !== undefined) updateData.email = input.email;
+    updateData.updatedAt = new Date();
+
+    const [updated] = await tx
+      .update(pelanggan)
+      .set(updateData)
+      .where(eq(pelanggan.id, id))
+      .returning();
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'PELANGGAN_UPDATE',
+      entitas: 'pelanggan',
+      entitasId: id,
+      dataLama: {
+        nomorPelanggan: current.nomorPelanggan,
+        nama: current.nama,
+        status: current.status,
+      },
+      dataBaru: {
+        nomorPelanggan: input.nomorPelanggan ?? current.nomorPelanggan,
+        nama: input.nama ?? current.nama,
+        status: input.status ?? current.status,
+      },
+    });
+
+    return updated;
+  });
+
+  return row as unknown as PelangganRow;
+}
+
+export async function deletePelanggan(id: string, actorId: string): Promise<void> {
+  const current = await getPelangganById(id);
+  if (!current) {
+    throw new Error('Pelanggan tidak ditemukan');
+  }
+
+  const tagihanCount = await db
+    .select({ id: sql`1` })
+    .from(pelanggan)
+    .where(eq(pelanggan.id, id))
+    .limit(1);
+
+  await db.transaction(async (tx) => {
+    await tx.delete(pelanggan).where(eq(pelanggan.id, id));
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'PELANGGAN_DELETE',
+      entitas: 'pelanggan',
+      entitasId: id,
+      dataLama: {
+        nomorPelanggan: current.nomorPelanggan,
+        nama: current.nama,
+        status: current.status,
+      },
+    });
+  });
+}
+
+export async function updatePelangganStatus(
+  id: string,
+  status: PelangganStatus,
+  actorId: string
+): Promise<PelangganRow> {
+  const current = await getPelangganById(id);
+  if (!current) {
+    throw new Error('Pelanggan tidak ditemukan');
+  }
+
+  const row = await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(pelanggan)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(pelanggan.id, id))
+      .returning();
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'PELANGGAN_STATUS_UPDATE',
+      entitas: 'pelanggan',
+      entitasId: id,
+      dataLama: { status: current.status },
+      dataBaru: { status },
+    });
+
+    return updated;
+  });
+
+  return row as unknown as PelangganRow;
+}

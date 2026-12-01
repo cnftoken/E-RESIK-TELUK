@@ -1,0 +1,46 @@
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+import type { StorageAdapter } from './types';
+
+const ROOT = path.resolve(process.cwd(), '.local-storage');
+const PUBLIC_PREFIX = '/api/files/';
+
+function toDiskPath(key: string): string {
+  const normalized = path.normalize(key).replace(/^(\.\.(\/|\\|$))+/, '');
+  return path.join(ROOT, normalized);
+}
+
+function keyFromUrl(url: string): string | null {
+  if (!url.startsWith(PUBLIC_PREFIX)) return null;
+  return url.slice(PUBLIC_PREFIX.length);
+}
+
+export function createLocalStorage(): StorageAdapter {
+  return {
+    async put(key, data) {
+      const target = toDiskPath(key);
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, data);
+      return `${PUBLIC_PREFIX}${key}`;
+    },
+    async delete(url) {
+      const key = keyFromUrl(url);
+      if (!key) return;
+      try {
+        await unlink(toDiskPath(key));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      }
+    },
+  };
+}
+
+export async function readLocalFile(key: string): Promise<Uint8Array | null> {
+  try {
+    return new Uint8Array(await readFile(toDiskPath(key)));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw error;
+  }
+}

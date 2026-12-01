@@ -1,4 +1,4 @@
-import { eq, and, gte, lt, sql, count } from 'drizzle-orm';
+import { eq, and, gte, lt, sql, count, desc } from 'drizzle-orm';
 import { Users, CreditCard, TrendingUp, AlertTriangle } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,9 +35,27 @@ function SummaryCard({ title, value, icon, trend, href }: SummaryCardProps) {
   );
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage(
+  _props: {},
+  { searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }
+) {
+  const params = await searchParams;
   const currentPeriod = getCurrentPeriod();
-  const [year, month] = currentPeriod.split('-').map(Number);
+  const selectedPeriode = typeof params.periode === 'string' ? params.periode : currentPeriod;
+  const selectedWilayah = typeof params.wilayahId === 'string' ? params.wilayahId : undefined;
+
+  const [year, month] = selectedPeriode.split('-').map(Number);
+
+  const wilayahList = await db
+    .select({ id: wilayah.id, nama: wilayah.nama, kode: wilayah.kode })
+    .from(wilayah)
+    .orderBy(wilayah.nama);
+
+  const wilayahFilter = selectedWilayah ? eq(pelanggan.wilayahId, selectedWilayah) : undefined;
+  const periodeFilter = eq(tagihan.periode, selectedPeriode);
+
+  const todayStart = new Date(nowWIB().setHours(0, 0, 0, 0));
+  const todayEnd = new Date(nowWIB().setHours(23, 59, 59, 999));
 
   // Fetch all stats in parallel
   const [
@@ -50,7 +68,10 @@ export default async function DashboardPage() {
     topArrearsByWilayahResult,
   ] = await Promise.all([
     // Active customers count
-    db.select({ count: count() }).from(pelanggan).where(eq(pelanggan.status, 'AKTIF')),
+    db
+      .select({ count: count() })
+      .from(pelanggan)
+      .where(wilayahFilter ? and(eq(pelanggan.status, 'AKTIF'), wilayahFilter) : eq(pelanggan.status, 'AKTIF')),
 
     // Current period bills
     db
@@ -60,7 +81,12 @@ export default async function DashboardPage() {
         count: count(),
       })
       .from(tagihan)
-      .where(eq(tagihan.periode, currentPeriod)),
+      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+      .where(
+        wilayahFilter
+          ? and(periodeFilter, wilayahFilter)
+          : and(periodeFilter)
+      ),
 
     // Today's payments
     db
@@ -69,11 +95,18 @@ export default async function DashboardPage() {
         count: count(),
       })
       .from(pembayaran)
+      .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
       .where(
-        and(
-          gte(pembayaran.dicatatPada, new Date(nowWIB().setHours(0, 0, 0, 0))),
-          lt(pembayaran.dicatatPada, new Date(nowWIB().setHours(23, 59, 59, 999)))
-        )
+        wilayahFilter
+          ? and(
+              gte(pembayaran.dicatatPada, todayStart),
+              lt(pembayaran.dicatatPada, todayEnd),
+              wilayahFilter
+            )
+          : and(
+              gte(pembayaran.dicatatPada, todayStart),
+              lt(pembayaran.dicatatPada, todayEnd)
+            )
       ),
 
     // Total arrears (unpaid bills)
@@ -83,7 +116,12 @@ export default async function DashboardPage() {
         count: count(),
       })
       .from(tagihan)
-      .where(and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()))),
+      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+      .where(
+        wilayahFilter
+          ? and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()), wilayahFilter)
+          : and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()))
+      ),
 
     // Revenue for last 12 months
     db
@@ -92,7 +130,12 @@ export default async function DashboardPage() {
         total: sql<number>`coalesce(sum(${tagihan.dibayar}), 0)`,
       })
       .from(tagihan)
-      .where(gte(tagihan.periode, `${year - 1}-${String(month).padStart(2, '0')}`))
+      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+      .where(
+        wilayahFilter
+          ? and(gte(tagihan.periode, `${year - 1}-${String(month).padStart(2, '0')}`), wilayahFilter)
+          : gte(tagihan.periode, `${year - 1}-${String(month).padStart(2, '0')}`)
+      )
       .groupBy(tagihan.periode)
       .orderBy(tagihan.periode),
 
@@ -108,7 +151,8 @@ export default async function DashboardPage() {
       })
       .from(pembayaran)
       .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-      .orderBy(sql`${pembayaran.dicatatPada} DESC`)
+      .where(wilayahFilter ? wilayahFilter : undefined)
+      .orderBy(desc(pembayaran.dicatatPada))
       .limit(20),
 
     // Top arrears by wilayah
@@ -122,7 +166,11 @@ export default async function DashboardPage() {
       .from(tagihan)
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
       .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .where(and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date())))
+      .where(
+        wilayahFilter
+          ? and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()), wilayahFilter)
+          : and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()))
+      )
       .groupBy(wilayah.id, wilayah.nama, wilayah.kode)
       .orderBy(sql`total_arrears DESC`)
       .limit(10),
@@ -137,17 +185,56 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page header */}
+      {/* Page header with filters */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
-            Ringkasan performa retribusi sampah periode {currentPeriod}
+            Ringkasan performa retribusi sampah periode {selectedPeriode}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Periode:</span>
-          <span className="text-sm font-medium">{currentPeriod}</span>
+        <div className="flex flex-col sm:flex-row gap-3 items-end sm:items-center">
+          <div className="flex items-center gap-2">
+            <label className="text-sm text-muted-foreground">Wilayah:</label>
+            <select
+              className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              onChange={(e) => {
+                const target = e.target as HTMLSelectElement;
+                const url = new URL(window.location.href);
+                if (target.value) url.searchParams.set('wilayahId', target.value);
+                else url.searchParams.delete('wilayahId');
+                window.location.href = url.toString();
+              }}
+              defaultValue={selectedWilayah ?? ''}
+            >
+              <option value="">Semua Wilayah</option>
+              {wilayahList.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.kode} - {w.nama}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-sm text-muted-foreground">Periode:</label>
+            <select
+              className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              onChange={(e) => {
+                const target = e.target as HTMLSelectElement;
+                const url = new URL(window.location.href);
+                url.searchParams.set('periode', target.value);
+                url.searchParams.delete('wilayahId');
+                window.location.href = url.toString();
+              }}
+              defaultValue={selectedPeriode}
+            >
+              <option value={currentPeriod}>{currentPeriod} (saat ini)</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Periode:</span>
+            <span className="text-sm font-medium">{selectedPeriode}</span>
+          </div>
         </div>
       </div>
 

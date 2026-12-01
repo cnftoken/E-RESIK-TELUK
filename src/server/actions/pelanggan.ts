@@ -1,0 +1,186 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+
+import { getServerSession } from '@/lib/auth-server';
+import { PelangganStatus, Permission } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
+import {
+  createPelanggan,
+  deletePelanggan,
+  listPelanggan,
+  updatePelanggan,
+  getPelangganById,
+  updatePelangganStatus,
+} from '@/server/services/pelanggan';
+
+const pelangganSchema = z.object({
+  nomorPelanggan: z.string().trim().min(1, 'Nomor pelanggan wajib diisi').max(20),
+  nama: z.string().trim().min(1, 'Nama wajib diisi').max(255),
+  nik: z.string().trim().regex(/^\d{16}$/, 'NIK harus 16 digit'),
+  alamat: z.string().trim().min(1, 'Alamat wajib diisi'),
+  rt: z.string().trim().min(1, 'RT wajib diisi').max(10),
+  rw: z.string().trim().min(1, 'RW wajib diisi').max(10),
+  wilayahId: z.string().uuid('Wilayah wajib dipilih'),
+  kategoriId: z.string().uuid('Kategori wajib dipilih'),
+  noTelp: z.string().trim().max(20).optional().nullable(),
+  email: z.string().email('Email tidak valid').max(255).optional().nullable(),
+  status: z.enum(['AKTIF', 'NONAKTIF', 'PINDAH']),
+});
+
+function isAuthorized(sessionUser: { role: string }): boolean {
+  return userHasPermission(sessionUser, Permission.PELANGGAN_UBAH);
+}
+
+export async function createPelangganAction(formData: FormData) {
+  const session = await getServerSession();
+  if (!session?.user || !isAuthorized(session.user)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  const parsed = pelangganSchema.safeParse({
+    nomorPelanggan: formData.get('nomorPelanggan'),
+    nama: formData.get('nama'),
+    nik: formData.get('nik'),
+    alamat: formData.get('alamat'),
+    rt: formData.get('rt'),
+    rw: formData.get('rw'),
+    wilayahId: formData.get('wilayahId'),
+    kategoriId: formData.get('kategoriId'),
+    noTelp: formData.get('noTelp') || null,
+    email: formData.get('email') || null,
+    status: formData.get('status'),
+  });
+
+  if (!parsed.success) {
+    return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
+  }
+
+  try {
+    await createPelanggan(
+      {
+        ...parsed.data,
+        status: parsed.data.status as PelangganStatus,
+        noTelp: parsed.data.noTelp ?? null,
+        email: parsed.data.email ?? null,
+      },
+      session.user.id
+    );
+    revalidatePath('/pelanggan');
+    return { success: true };
+  } catch (error) {
+    if (error instanceof Error) {
+      return { error: error.message };
+    }
+    return { error: 'Gagal membuat pelanggan' };
+  }
+}
+
+export async function updatePelangganAction(id: string, formData: FormData) {
+  const session = await getServerSession();
+  if (!session?.user || !isAuthorized(session.user)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  const parsed = pelangganSchema.safeParse({
+    nomorPelanggan: formData.get('nomorPelanggan'),
+    nama: formData.get('nama'),
+    nik: formData.get('nik'),
+    alamat: formData.get('alamat'),
+    rt: formData.get('rt'),
+    rw: formData.get('rw'),
+    wilayahId: formData.get('wilayahId'),
+    kategoriId: formData.get('kategoriId'),
+    noTelp: formData.get('noTelp') || null,
+    email: formData.get('email') || null,
+    status: formData.get('status'),
+  });
+
+  if (!parsed.success) {
+    return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
+  }
+
+  try {
+    await updatePelanggan(id, {
+      ...parsed.data,
+      status: parsed.data.status as PelangganStatus,
+    }, session.user.id);
+    revalidatePath('/pelanggan');
+    revalidatePath(`/pelanggan/${id}`);
+    return { success: true };
+  } catch (error) {
+    if (error instanceof Error) {
+      return { error: error.message };
+    }
+    return { error: 'Gagal memperbarui pelanggan' };
+  }
+}
+
+export async function deletePelangganAction(id: string) {
+  const session = await getServerSession();
+  if (!session?.user || !isAuthorized(session.user)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  try {
+    await deletePelanggan(id, session.user.id);
+    revalidatePath('/pelanggan');
+    return { success: true };
+  } catch (error) {
+    if (error instanceof Error) {
+      return { error: error.message };
+    }
+    return { error: 'Gagal menghapus pelanggan' };
+  }
+}
+
+export async function updatePelangganStatusAction(id: string, status: string) {
+  const session = await getServerSession();
+  if (!session?.user || !isAuthorized(session.user)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  try {
+    await updatePelangganStatus(id, status as PelangganStatus, session.user.id);
+    revalidatePath('/pelanggan');
+    return { success: true };
+  } catch (error) {
+    if (error instanceof Error) {
+      return { error: error.message };
+    }
+    return { error: 'Gagal memperbarui status pelanggan' };
+  }
+}
+
+export async function getPelangganListAction(params: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: string;
+  wilayahId?: string;
+  kategoriId?: string;
+}) {
+  const session = await getServerSession();
+  if (!session?.user || !isAuthorized(session.user)) {
+    return { rows: [], total: 0 };
+  }
+
+  return listPelanggan({
+    page: params.page,
+    pageSize: params.pageSize,
+    search: params.search,
+    status: params.status as PelangganStatus | undefined,
+    wilayahId: params.wilayahId,
+    kategoriId: params.kategoriId,
+  });
+}
+
+export async function getPelangganDetailAction(id: string) {
+  const session = await getServerSession();
+  if (!session?.user || !isAuthorized(session.user)) {
+    return null;
+  }
+
+  return getPelangganById(id);
+}
