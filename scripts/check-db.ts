@@ -572,7 +572,8 @@ async function verifyMigration(connectionString: string): Promise<void> {
          'public.setoran_pembayaran'::regclass,
          'public.pembayaran_rekonsiliasi'::regclass,
          'public.tagihan_saldo_historis'::regclass,
-         'public.pembayaran_alokasi_reversal'::regclass
+         'public.pembayaran_alokasi_reversal'::regclass,
+         'public.report_export_rate_limit'::regclass
        )`
     );
     const actualConstraints = new Set(constraintResult.rows.map((row) => row.conname));
