@@ -38,7 +38,6 @@ function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
 
 function exportResponse(
   bytes: Uint8Array,
-  format: ExportFormat,
   contentType: string,
   filename: string
 ) {
@@ -106,7 +105,6 @@ export async function GET(request: Request) {
   });
   return exportResponse(
     generated.bytes,
-    parsed.data.format,
     generated.contentType,
     `laporan-${filters.periode}.${generated.extension}`
   );
