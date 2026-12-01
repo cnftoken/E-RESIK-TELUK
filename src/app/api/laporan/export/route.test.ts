@@ -4,7 +4,6 @@ import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { createReportExportJob } from '@/server/services/laporan-export';
-import { createAuditLog } from '@/server/services/audit';
 
 import { GET, POST } from './route';
 
@@ -61,7 +60,6 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     expect(reportsMock).not.toHaveBeenCalled();
   });
 
-
   it('FR-LAP-07: mengantrekan ekspor lebih dari 10.000 baris', async () => {
     sessionMock.mockResolvedValue({
       user: { id: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01', role: UserRole.KETUA },
@@ -113,7 +111,7 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     const response = await POST(
       new Request('http://localhost/api/laporan/export', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
         body: JSON.stringify({
           format: 'csv',
           periode: '2026-11',
