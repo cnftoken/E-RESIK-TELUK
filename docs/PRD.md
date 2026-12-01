@@ -1034,7 +1034,7 @@ retribusi-teluk/
 │   ├── lib/                wib.ts, rupiah.ts, crypto.ts, validators/
 │   └── tests/
 ├── drizzle/                migrasi SQL
-├── scripts/                seed.ts, anonymize.ts
+├── scripts/                anonymize.ts
 ├── e2e/                    skenario Playwright
 ├── drizzle.config.ts
 ├── vercel.json
