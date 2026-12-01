@@ -1,6 +1,6 @@
 'use client';
 
-export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
+export default function GlobalError({ _error }: { _error: Error & { digest?: string } }) {
   return (
     <html lang="id">
       <body style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem' }}>

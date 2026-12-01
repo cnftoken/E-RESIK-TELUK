@@ -256,7 +256,7 @@ function RevenueChart({ data }: { data: Array<{ periode: string; total: number }
             }}
             title={`${item.periode}: ${formatRupiah(BigInt(item.total))}`}
           />
-          <span className="rotate-0 whitespace-nowrap text-xs text-muted-foreground">
+          <span className="rotate-0 text-xs whitespace-nowrap text-muted-foreground">
             {item.periode.slice(5)}
           </span>
         </div>

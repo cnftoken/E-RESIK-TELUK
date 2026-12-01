@@ -4,9 +4,11 @@ Sistem Manajemen Retribusi Sampah Kelurahan Teluk
 
 ## 📋 Prasyarat
 
-- Node.js >= 22.0.0
-- pnpm >= 9.0.0
+- Node.js 22 (dipin melalui `.nvmrc`, `.node-version`, dan `engines.node`)
+- pnpm 9.12.0 (dipin melalui `packageManager` dan `engines.pnpm`)
 - Docker & Docker Compose (untuk PostgreSQL lokal)
+
+Versi runtime dan alat bangun (Next.js, React, TypeScript, ESLint, Prettier, Vitest, Playwright, Drizzle Kit, tsx) dipin persis di `package.json` dan `pnpm-lock.yaml`. `.npmrc` menegakkan `engine-strict=true` sehingga instalasi gagal bila versi Node/pnpm tidak sesuai. Gunakan `nvm use` (atau `fnm`/`volta`) agar Node 22 aktif sebelum menjalankan perintah apa pun.
 
 ## 🚀 Menjalankan Secara Lokal
 

@@ -39,6 +39,8 @@ Sebuah pekerjaan dianggap selesai hanya jika **semua** poin berikut terpenuhi:
 
 Agen tidak boleh menyatakan sebuah pekerjaan selesai jika salah satu poin di atas belum dijalankan dan dibuktikan.
 
+Selain itu, sebuah pekerjaan baru dianggap selesai bila **lulus CI** (Bagian 17) dan tidak menurunkan kesiapan produksi (Bagian 16). Klaim "lulus" hanya sah jika didukung keluaran CI yang hijau, bukan hanya eksekusi lokal.
+
 ---
 
 ## 3. Larangan mutlak
@@ -421,6 +423,7 @@ Aturan gate:
 - Gate dijalankan dan keluarannya dilaporkan. Agen tidak boleh mengklaim gate hijau tanpa menjalankannya.
 - Jika suatu gate tidak bisa dijalankan karena keterbatasan lingkungan, laporkan apa yang tidak bisa dijalankan dan mengapa. Gate tersebut tidak boleh dilewati secara diam-diam.
 - CI lokal (skrip `ci:local`) menjalankan urutan gate yang sama dengan CI yang akan dipasang nanti.
+- CI (Bagian 17) adalah bukti otoritatif. Bila gate tidak dapat dijalankan lokal (mis. Docker/Postgres tidak tersedia), gate ditandai pending dan wajib dibuktikan hijau di CI sebelum merge. Gerbang yang pending tidak boleh dilaporkan sebagai lulus.
 
 ---
 
@@ -486,6 +489,7 @@ Laporan tidak boleh berisi kalimat seperti "seharusnya bekerja", "kemungkinan su
 - [ ] Laporan dan kuitansi dapat dicetak dengan benar.
 - [ ] Invariant I-1 sampai I-7 lulus pada data uji dan pada skrip pemeriksaan harian.
 - [ ] `check:readiness` hijau.
+- [ ] Seluruh PR hijau penuh di CI (Bagian 17) dan tidak ada gate yang merah atau pending.
 - [ ] Runbook deploy dan setup Neon sudah lengkap.
 - [ ] Pemilik produk telah menyetujui hasil UAT.
 
@@ -511,3 +515,68 @@ docs/
     ├── restore-data.md
     └── rotasi-kunci.md
 ```
+
+---
+
+## 16. Kesiapan produksi dan deployment
+
+Tujuan akhir setiap agen adalah membawa proyek ini **siap produksi (production-ready) dan siap deployment**, bukan prototipe atau pekerjaan setengah jadi. Aturan berikut mengikat.
+
+### 16.1 Prinsip penyelesaian
+
+- Setiap irisan (Bagian 4.2) wajib dibawa tuntas sampai definisi selesai (Bagian 2) dan mendekatkan proyek ke kesiapan produksi. Agen tidak boleh berhenti pada keadaan "parsial" tanpa alasan teknis yang dilaporkan.
+- Agen mengerjakan irisan secara berurutan mengikuti Fase 0 → 1 → 2 → 3 (Bagian 4.3). Fase tidak boleh dilompati.
+- Agen tidak menyatakan sebuah irisan atau fase selesai jika masih ada item "belum selesai" pada irisan tersebut. Item yang benar-benar menunggu keputusan pemilik dicatat sebagai pertanyaan (Bagian 14), bukan sebagai pekerjaan yang diklaim selesai.
+- Backlog yang tersisa dikerjakan sampai tuntas. Jika ada blocker nyata (keputusan produk, izin koneksi, keterbatasan lingkungan), laporkan blocker tersebut secara eksplisit dan lanjutkan irisan lain yang tidak bergantung padanya.
+
+### 16.2 Kriteria siap produksi
+
+Proyek dinyatakan siap produksi hanya jika seluruh poin berikut terbukti:
+
+1. Seluruh FR prioritas M lulus kriteria penerimaannya (AC) melalui test otomatis.
+2. Seluruh alur kritis TC-01 sampai TC-14 (PRD Bagian 13.2) lulus sebagai test E2E.
+3. Invariant I-1 sampai I-7 (PRD Bagian 9.6) lulus pada data uji dan pada skrip pemeriksaan.
+4. `pnpm check:readiness` hijau dan keluarannya dilaporkan.
+5. Suite integrasi lulus dengan `DB_DRIVER=pg` dan `STORAGE_DRIVER=local`.
+6. Tidak ada satu pun pelanggaran Bagian 3 yang tersisa di kode.
+7. Setiap halaman memiliki empat keadaan (memuat, kosong, galat, sukses) dan lulus pemeriksaan aksesibilitas.
+8. Runbook `setup-neon.md`, `deploy-vercel.md`, `restore-data.md`, dan `rotasi-kunci.md` lengkap dan sudah ditelaah ulang.
+9. Pemilik produk telah menyetujui hasil UAT.
+
+### 16.3 Deployment
+
+- Agen **tidak** menjalankan `vercel link`, `vercel deploy`, `vercel env add`, membuat proyek/branch Neon, atau menghubungkan layanan eksternal apa pun tanpa izin eksplisit pemilik produk (Bagian 5.6).
+- Selama izin koneksi belum diberikan, kesiapan deployment dibuktikan secara lokal dan statis (adapter lokal, `check:vercel`, `check:db`, `check:readiness`) serta melalui CI.
+- Ketika izin diberikan, ikuti urutan Bagian 5.7 secara berurutan dan catat hasil tiap langkah. Promosi ke production wajib persetujuan pemilik produk.
+- Setiap perubahan yang di-merge ke `main` wajib tetap production-ready; dilarang meng-commit kode yang menurunkan kesiapan produksi atau menonaktifkan gate.
+
+---
+
+## 17. Pengujian melalui CI
+
+CI adalah bukti otoritatif bahwa pekerjaan selesai dan siap produksi. Agen wajib memastikan setiap perubahan diuji lewat CI, bukan hanya secara lokal.
+
+### 17.1 Alur kerja
+
+- Setiap perubahan dikerjakan pada branch dan diserahkan melalui Pull Request. Agen tidak push langsung ke `main` kecuali pemilik produk meminta secara eksplisit.
+- Setiap PR wajib berisi deskripsi yang merujuk ID PRD (FR-, BR-, NFR-, AC-, TC-) dan laporan format Bagian 13.
+- Setiap PR wajib **hijau penuh di CI** sebelum di-merge. Merge dengan CI merah atau pending dilarang.
+- Setelah push, agen memantau run CI. Jika gagal, agen memperbaiki akar masalah lalu push ulang; dilarang mengabaikan kegagalan.
+
+### 17.2 Isi CI
+
+- CI (`.github/workflows/ci.yml`) menjalankan urutan gate yang sama dengan Bagian 11 menggunakan PostgreSQL 16 disposable dan `STORAGE_DRIVER=local`.
+- Test integrasi, `check:db`, dan E2E dijalankan di CI terhadap Postgres service. Eksekusi lokal bersifat opsional dan tidak menggantikan CI.
+- CI menjalankan lint, typecheck, format, unit/layanan/RBAC, `check:env`, `check:vercel`, `check:consistency`, `check:db`, Playwright, `build`, `check:bundle`, dan `audit`.
+
+### 17.3 Larangan
+
+- Dilarang menonaktifkan, melewati, atau me-`skip` test, lint, typecheck, atau gate apa pun untuk meloloskan CI.
+- Dilarang menambah retry atau `continue-on-error` untuk menyembunyikan test yang flaky; perbaiki penyebabnya (Bagian 10).
+- Dilarang mengklaim lulus berdasarkan eksekusi lokal ketika CI merah atau belum dijalankan.
+- Dilarang menghapus atau melemahkan workflow CI, branch protection, atau quality gate tanpa persetujuan pemilik produk.
+
+### 17.4 Gate pending karena keterbatasan lingkungan
+
+- Jika lingkungan eksekusi tidak menyediakan Docker/Postgres sehingga `check:db`, `test:integration`, `test:e2e`, atau `build` tidak dapat dijalankan, gate tersebut ditandai **pending** dan wajib dibuktikan hijau di CI sebelum merge.
+- Agen melaporkan gate pending apa adanya (Bagian 11 dan 13) dan tidak menyatakannya lulus.

@@ -71,7 +71,7 @@ export default async function WilayahPage(
           )}
           <MapPin className="size-4" />
           <span className="font-medium">{row.nama}</span>
-          <span className="text-xs capitalize text-muted-foreground">
+          <span className="text-xs text-muted-foreground capitalize">
             {row.level === 1 ? 'RW' : row.level === 2 ? 'RT' : 'Blok'}
           </span>
         </div>

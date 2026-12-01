@@ -41,14 +41,14 @@ function isProtectedPath(path: string): boolean {
   return protectedPaths.some((p) => path === p || path.startsWith(p + '/'));
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (isPublicPath(pathname) || !isProtectedPath(pathname)) {
     return NextResponse.next();
   }
 
-  // Edge middleware must not import Better Auth or Node.js modules.
+  // Edge proxy must not import Better Auth or Node.js modules.
   // This cookie-presence check is only an early redirect; the actual
   // session is verified in the server-side layouts and route handlers.
   const hasSessionCookie =

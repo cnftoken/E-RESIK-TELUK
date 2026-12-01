@@ -44,7 +44,10 @@ export default [
     },
     settings: {
       react: {
-        version: '18.3',
+        version: '19.3',
+      },
+      tailwindcss: {
+        cssConfigPath: './src/app/globals.css',
       },
     },
     plugins: {
@@ -121,6 +124,20 @@ export default [
             'btn-sm',
             'btn-lg',
             'btn-xs',
+            'animate-in',
+            'animate-out',
+            'fade-in-0',
+            'fade-out-0',
+            'zoom-in-95',
+            'zoom-out-95',
+            'slide-in-from-top-2',
+            'slide-in-from-bottom-2',
+            'slide-in-from-left-2',
+            'slide-in-from-right-2',
+            'classValues',
+            'no-print',
+            'print-only',
+            'scrollbar-hide',
           ],
         },
       ],

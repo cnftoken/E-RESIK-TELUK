@@ -26,7 +26,7 @@ export default async function HomePage() {
               <span className="block text-[15px] font-semibold tracking-[-0.03em]">
                 E-RESIK-TELUK
               </span>
-              <span className="block text-[10px] font-medium uppercase tracking-[0.19em] text-slate-500">
+              <span className="block text-[10px] font-medium tracking-[0.19em] text-slate-500 uppercase">
                 Kelurahan Teluk
               </span>
             </span>
@@ -41,7 +41,7 @@ export default async function HomePage() {
             </Link>
             <Link
               href="/register"
-              className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               Daftar
             </Link>
@@ -51,14 +51,14 @@ export default async function HomePage() {
 
       <section className="relative isolate">
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(16,185,129,0.11),transparent_68%)]" />
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-20 sm:px-8 sm:pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-32">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pt-20 pb-24 sm:px-8 sm:pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-32">
           <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-2 text-xs font-semibold tracking-wide text-emerald-800">
               <span className="size-1.5 rounded-full bg-emerald-600" />
               PORTAL LAYANAN WARGA KELURAHAN TELUK
             </div>
 
-            <h1 className="text-[2.75rem] font-semibold leading-[1.08] tracking-[-0.065em] text-slate-950 sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="text-[2.75rem] leading-[1.08] font-semibold tracking-[-0.065em] text-slate-950 sm:text-6xl lg:text-[4.25rem]">
               Lingkungan bersih,
               <span className="block text-emerald-700">layanan lebih tertata.</span>
             </h1>
@@ -71,14 +71,14 @@ export default async function HomePage() {
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
               <Link
                 href="/login"
-                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-emerald-700 px-7 text-sm font-semibold text-white shadow-lg shadow-emerald-900/15 transition-all hover:-translate-y-0.5 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-emerald-700 px-7 text-sm font-semibold text-white shadow-lg shadow-emerald-900/15 transition-all hover:-translate-y-0.5 hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 Masuk ke layanan
                 <ArrowRightIcon />
               </Link>
               <Link
                 href="/register"
-                className="inline-flex min-h-14 items-center justify-center rounded-full border border-slate-300 bg-white px-7 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                className="inline-flex min-h-14 items-center justify-center rounded-full border border-slate-300 bg-white px-7 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 Daftar sebagai warga
               </Link>
@@ -115,7 +115,7 @@ export default async function HomePage() {
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-medium text-emerald-100">Sistem terpadu</p>
-                      <p className="mt-2 max-w-xs text-2xl font-semibold leading-tight tracking-tight">
+                      <p className="mt-2 max-w-xs text-2xl leading-tight font-semibold tracking-tight">
                         Urus layanan persampahan dengan praktis.
                       </p>
                     </div>
@@ -171,7 +171,7 @@ export default async function HomePage() {
       <section className="border-y border-slate-200/70 bg-slate-50/70">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">
+            <p className="text-xs font-bold tracking-[0.2em] text-emerald-700 uppercase">
               Fitur layanan
             </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-4xl">
@@ -208,10 +208,10 @@ export default async function HomePage() {
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
         <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 px-7 py-12 text-center sm:px-12 sm:py-16">
-          <div className="pointer-events-none absolute -right-24 -top-36 size-96 rounded-full bg-emerald-500/20 blur-3xl" />
+          <div className="pointer-events-none absolute -top-36 -right-24 size-96 rounded-full bg-emerald-500/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-40 -left-24 size-96 rounded-full bg-teal-500/15 blur-3xl" />
           <div className="relative mx-auto max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
+            <p className="text-xs font-bold tracking-[0.2em] text-emerald-300 uppercase">
               Mulai dari sini
             </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-white sm:text-4xl">

@@ -209,7 +209,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
                   </div>
                   <div className="text-right">
                     <p className="font-mono font-medium">{formatRupiah(detail.nominal)}</p>
-                    <p className="text-xs capitalize text-muted-foreground">
+                    <p className="text-xs text-muted-foreground capitalize">
                       {detail.pembayaranMetode?.toLowerCase() || '-'}
                     </p>
                   </div>
@@ -248,7 +248,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
                   name="alasan"
                   placeholder="Alasan penolakan (wajib)"
                   required
-                  className="flex h-10 w-64 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-10 w-64 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <Button type="submit" variant="destructive">
                   <XCircle className="mr-2 size-4" />

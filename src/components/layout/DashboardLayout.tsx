@@ -150,7 +150,7 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 h-screen w-64 border-r bg-card transition-transform duration-200 lg:translate-x-0',
+          'fixed top-0 left-0 z-50 h-screen w-64 border-r bg-card transition-transform duration-200 lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
         aria-label="Navigasi utama"
@@ -224,7 +224,7 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
                   </Avatar>
                   <div className="flex-1 truncate text-left">
                     <p className="truncate text-sm font-medium">{user.name}</p>
-                    <p className="truncate text-xs capitalize text-muted-foreground">
+                    <p className="truncate text-xs text-muted-foreground capitalize">
                       {user.role.toLowerCase()}
                     </p>
                   </div>

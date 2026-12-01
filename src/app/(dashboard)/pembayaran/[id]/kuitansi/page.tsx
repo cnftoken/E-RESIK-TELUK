@@ -145,10 +145,10 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
         </div>
 
         <div className="border-b-2 border-gray-800 pb-6 text-center">
-          <pre className="whitespace-pre-wrap text-center font-mono text-sm leading-relaxed">
+          <pre className="text-center font-mono text-sm leading-relaxed whitespace-pre-wrap">
             {kopSurat}
           </pre>
-          <h1 className="mb-1 mt-4 text-2xl font-bold">KUITANSI PEMBAYARAN</h1>
+          <h1 className="mt-4 mb-1 text-2xl font-bold">KUITANSI PEMBAYARAN</h1>
           <p className="text-lg font-medium">Retribusi Pengelolaan Sampah</p>
           <p className="mt-2 font-mono text-xl">{p.nomorPembayaran}</p>
           {p.status === 'dibatalkan' && (
