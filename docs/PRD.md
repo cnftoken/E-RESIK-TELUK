@@ -1223,6 +1223,7 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | 1.0   | 1 Desember 2026  | Mengubah frekuensi pemrosesan outbox dari setiap 5 menit menjadi setiap jam (menit ke-0) atas permintaan pemilik produk. | Pemilik produk |
 | 1.0   | 1 Desember 2026  | Memperbaiki login agar meneruskan cookie Better Auth dan menambahkan lockout; menghubungkan Vercel ke Neon melalui koneksi pooled runtime dan direct migration. | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Menyelaraskan dokumentasi bootstrap akun Ketua pertama: dipisahkan dari seed data domain dan hanya berjalan dengan flag eksplisit. Tidak mengubah aturan bisnis. | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Mencatat ADR-10: `pembayaran.catat` diberikan kepada SI dan BD untuk menyelaraskan matriks modul dengan kebutuhan tugas Bendahara. Lampiran B diperbarui agar keputusan ini menjadi bagian PRD; tidak mengubah BR-11 atau alur maker-checker. | Tim pengembang |
 
 ### E. Sumber teknis yang diverifikasi
 
