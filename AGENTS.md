@@ -170,7 +170,7 @@ Pemeriksaan yang wajib dibuat sebagai skrip `pnpm check:vercel`:
 
 1. `vercel.json` valid sebagai JSON dan hanya memakai kunci yang dikenal. Region harus `sin1`.
 2. Setiap path di `crons` memiliki route handler yang nyata di `src/app/api/cron/`. Tidak boleh ada cron yang mengarah ke route yang belum ada.
-3. Setiap ekspresi `schedule` valid sebagai cron lima field dalam UTC. Jadwal yang dijelaskan di PRD (17.05, 17.15, dan setiap 5 menit) harus sama persis dengan file.
+3. Setiap ekspresi `schedule` valid sebagai cron lima field dalam UTC. Jadwal yang dijelaskan di PRD (17.05, 17.15, dan setiap jam pada menit ke-0 UTC) harus sama persis dengan file.
 4. Build command di konfigurasi memanggil migrasi sebelum `next build`. Urutan ini diperiksa.
 5. Setiap route cron menolak permintaan tanpa header `Authorization: Bearer <CRON_SECRET>` dan mengembalikan 401. Test dijalankan terhadap route secara lokal.
 6. Setiap route cron bersifat idempoten. Test memanggil route dua kali dan memastikan hasilnya sama.
