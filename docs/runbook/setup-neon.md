@@ -4,9 +4,7 @@ Dokumen ini menyiapkan koneksi Neon sesuai PRD 11.1–11.7 dan AGENTS.md 5.6–5
 
 ## Status kesiapan saat ini
 
-**Jangan jalankan migrasi pada Neon dulu.** Integrasi Neon Marketplace sudah terpasang pada team Vercel, tetapi belum memiliki resource/project yang terhubung ke project aplikasi (daftar resource masih kosong). Variabel `DATABASE_URL` dan `DATABASE_URL_UNPOOLED` yang tampak pada Vercel masih berupa placeholder integrasi; keduanya belum menjadi koneksi database yang dapat dipakai. Belum ada database/branch Neon yang dipilih atau dibuat melalui sesi ini, dan tidak ada migrasi yang dijalankan.
-
-Vercel project `e-resik-teluk` sudah terhubung ke repository GitHub. Private Blob store `e-resik-teluk-private` telah dibuat di region `sin1` dan tokennya tersedia di environment. Secret autentikasi, enkripsi, dan cron sudah dibuat terpisah untuk Preview dan Production.
+**Jangan jalankan migrasi pada Neon dulu.** Proyek Neon `E-RESIK-TELUK` sudah tersedia pada organisasi Vercel, region `aws-ap-southeast-1`, PostgreSQL 18. Proyek Vercel `e-resik-teluk` sudah terhubung ke repository GitHub `cnftoken/E-RESIK-TELUK`, dan domain `e-resik-teluk-app.vercel.app` terverifikasi. Integrasi Neon menampilkan variabel `DATABASE_URL` dan `DATABASE_URL_UNPOOLED`, tetapi nilainya masih kosong pada Vercel sehingga koneksi aplikasi belum aktif. Branch `main` dan dua branch Preview yang ada hanya memiliki tabel internal `neon_auth`; skema aplikasi E-RESIK belum dimigrasikan. Enam secret `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, dan `CRON_SECRET` telah disimpan terpisah untuk Preview dan Production melalui Vercel Environment Variables. Tidak ada connection string atau nilai secret yang dicatat di repository. Belum ada migrasi aplikasi yang dijalankan.
 
 ## Prasyarat
 
