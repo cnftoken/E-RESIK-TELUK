@@ -1,4 +1,4 @@
-import { Users, Plus, Search, Edit, Eye, Shield, MapPin } from 'lucide-react';
+import { Users, Plus, Search, Edit, Eye, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -11,6 +11,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
+import { PenggunaStatusButton } from './PenggunaStatusButton';
 import { canManageUsers } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
@@ -106,12 +107,7 @@ export default async function PenggunaPage(
             <Edit className="size-4" />
           </Link>
           {row.id !== session.user.id && (
-            <button
-              className="btn btn-sm btn-ghost hover:text-destructive"
-              title={row.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-            >
-              <Shield className={`size-4 ${!row.isActive ? 'text-muted-foreground' : ''}`} />
-            </button>
+            <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
           )}
         </div>
       ),
