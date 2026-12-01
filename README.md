@@ -41,7 +41,7 @@ Isi variabel pada `.env.local` sesuai lingkungan lokal. Gunakan nilai berikut un
 - `CRON_SECRET`: Generate dengan `openssl rand -base64 32` untuk Vercel Preview dan Production; tidak wajib di lokal
 - Untuk lokal, `STORAGE_DRIVER=local` dan `NOTIF_DRIVER=dry-run`; token Blob dan key provider boleh kosong.
 - Untuk Vercel Preview, gunakan `STORAGE_DRIVER=blob`, `BLOB_READ_WRITE_TOKEN`, `CRON_SECRET`, dan `NOTIF_DRIVER=dry-run`; jangan isi `EMAIL_API_KEY` atau `WA_API_KEY`.
-- Untuk Vercel Production, gunakan `STORAGE_DRIVER=blob`, `BLOB_READ_WRITE_TOKEN`, `CRON_SECRET`, `NOTIF_DRIVER=provider`, dan `EMAIL_API_KEY`.
+- Untuk Vercel Production saat ini, pertahankan `NOTIF_DRIVER=dry-run`. Adapter pengiriman provider belum siap untuk pengiriman operasional; jangan mengatur `provider` atau menganggap notifikasi eksternal terkirim sebelum implementasi dan pengujiannya tersedia.
 - `SENTRY_DSN` opsional.
 
 ### 3. Jalankan Database Lokal
@@ -170,7 +170,6 @@ src/
 ├── app/                    # Next.js App Router
 │   ├── (auth)/            # Route group untuk auth
 │   ├── (dashboard)/       # Route group untuk dashboard
-│   ├── (portal)/          # Route group untuk portal warga
 │   ├── api/               # API Routes
 │   │   ├── auth/          # Better Auth endpoints
 │   │   └── health/        # Health check
@@ -194,7 +193,7 @@ src/
 │   ├── rupiah.ts          # Rupiah formatting
 │   ├── utils.ts           # General utilities
 │   └── wib.ts             # WIB timezone utilities
-├── middleware.ts          # Next.js middleware
+├── proxy.ts               # Next.js request proxy
 └── server/                # Server-side code
     └── services/          # Business logic services
 ```
@@ -242,9 +241,9 @@ Preview wajib memakai `NOTIF_DRIVER=dry-run` dan tidak boleh memiliki `EMAIL_API
 ## 📚 Dokumentasi
 
 - [PRD](docs/PRD.md) - Product Requirements Document
-- [Analisis kesenjangan Fase 0](docs/phase-0-gap-analysis.md)
 - [ADR-08: PostgreSQL lokal](docs/adr/ADR-08-driver-lokal-pg.md)
 - [ADR-09: SQL migration runner](docs/adr/ADR-09-custom-sql-migration-runner.md)
+- [ADR-10: izin pencatatan pembayaran Bendahara](docs/adr/ADR-10-pembayaran-catat-bendahara.md)
 - [ADR](docs/adr/) - Architecture Decision Records
 - [Runbook setup Neon](docs/runbook/setup-neon.md)
 - [Runbook deploy Vercel](docs/runbook/deploy-vercel.md)
@@ -256,7 +255,7 @@ Preview wajib memakai `NOTIF_DRIVER=dry-run` dan tidak boleh memiliki `EMAIL_API
 - Semua secret divalidasi di `src/env.ts`
 - NIK dienkripsi dengan AES-256-GCM
 - Rate limiting pada endpoint sensitif
-- Model role aplikasi saat ini masih generik dan belum memenuhi delapan peran PRD; jangan gunakan untuk operasional Production sebelum matriks RBAC diselaraskan dan diuji.
+- Model peran domain mengacu pada delapan peran PRD: Pelindung (PL), Ketua (KT), Sekretaris (SK), Bendahara (BD), Seksi Iuran (SI), Seksi Operasional (SO), Seksi Penyuluhan (SP), dan Warga. Implementasi RBAC masih perlu diselaraskan dan diuji terhadap seluruh matriks PRD sebelum operasional Production.
 - Audit log untuk perubahan keuangan; kesesuaian cakupan audit dengan seluruh BR-17 masih dalam validasi
 
 ## 📝 Lisensi
