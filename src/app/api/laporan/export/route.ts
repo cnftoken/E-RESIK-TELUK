@@ -293,7 +293,10 @@ export async function GET(request: Request) {
   }
 
   if (format === 'xlsx') {
-    return new NextResponse(buildXlsx(sections), {
+    const bytes = buildXlsx(sections);
+    const body = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(body).set(bytes);
+    return new NextResponse(body, {
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'Content-Disposition': `attachment; filename="${baseName}.xlsx"`,
