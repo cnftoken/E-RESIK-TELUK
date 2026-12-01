@@ -1,10 +1,9 @@
+import { fromZonedTime } from 'date-fns-tz';
 import { and, count, desc, eq, gte, ilike, lte, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { auditLog, users } from '@/db/schema';
 import { WIB_TIMEZONE } from '@/lib/wib';
-import { fromZonedTime } from 'date-fns-tz';
-
 export interface AuditData {
   userId: string;
   aksi: string;
