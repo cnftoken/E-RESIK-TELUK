@@ -55,8 +55,14 @@ export const DEFAULT_PENGATURAN: PengaturanUmum = {
 export function parsePengaturan(value: string | null | undefined): PengaturanUmum {
   if (!value) return DEFAULT_PENGATURAN;
   try {
-    const parsed = JSON.parse(value) as unknown;
-    const result = pengaturanSchema.safeParse({ ...DEFAULT_PENGATURAN, ...parsed });
+    const parsed: unknown = JSON.parse(value);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return DEFAULT_PENGATURAN;
+    }
+    const result = pengaturanSchema.safeParse({
+      ...DEFAULT_PENGATURAN,
+      ...(parsed as Record<string, unknown>),
+    });
     return result.success ? result.data : DEFAULT_PENGATURAN;
   } catch {
     return DEFAULT_PENGATURAN;
