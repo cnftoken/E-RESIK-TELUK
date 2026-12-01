@@ -1,11 +1,11 @@
-import { eq, and, gte, lt, sql, count, desc } from 'drizzle-orm';
 import { Users, CreditCard, TrendingUp, AlertTriangle } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { db } from '@/db';
-import { pelanggan, tagihan, pembayaran, wilayah } from '@/db/schema';
+import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { nowWIB, getCurrentPeriod } from '@/lib/wib';
+import { canAccessDashboard } from '@/server/auth/page-access';
+import { getDashboardAction } from '@/server/actions/dashboard';
 
 interface SummaryCardProps {
   title: string;
@@ -39,147 +39,28 @@ export default async function DashboardPage(
   _props: {},
   { searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }
 ) {
+  const session = await getServerSession();
+  if (!session?.user || !canAccessDashboard(session.user)) {
+    return null;
+  }
+
   const params = await searchParams;
   const currentPeriod = getCurrentPeriod();
   const selectedPeriode = typeof params.periode === 'string' ? params.periode : currentPeriod;
   const selectedWilayah = typeof params.wilayahId === 'string' ? params.wilayahId : undefined;
 
-  const [year, month] = selectedPeriode.split('-').map(Number);
+  const result = await getDashboardAction({
+    periode: selectedPeriode,
+    wilayahId: selectedWilayah,
+  });
 
-  const wilayahList = await db
-    .select({ id: wilayah.id, nama: wilayah.nama, kode: wilayah.kode })
-    .from(wilayah)
-    .orderBy(wilayah.nama);
+  if ('error' in result) {
+    return null;
+  }
 
-  const wilayahFilter = selectedWilayah ? eq(pelanggan.wilayahId, selectedWilayah) : undefined;
-  const periodeFilter = eq(tagihan.periode, selectedPeriode);
+  const { wilayahList, stats } = result;
+  const { activeCustomers, currentBills, todayPayments, totalArrears, revenueByPeriode, recentActivity, topArrearsByWilayah } = stats;
 
-  const todayStart = new Date(nowWIB().setHours(0, 0, 0, 0));
-  const todayEnd = new Date(nowWIB().setHours(23, 59, 59, 999));
-
-  // Fetch all stats in parallel
-  const [
-    activeCustomersResult,
-    currentPeriodBillsResult,
-    todayPaymentsResult,
-    totalArrearsResult,
-    revenueDataResult,
-    recentActivityResult,
-    topArrearsByWilayahResult,
-  ] = await Promise.all([
-    // Active customers count
-    db
-      .select({ count: count() })
-      .from(pelanggan)
-      .where(wilayahFilter ? and(eq(pelanggan.status, 'AKTIF'), wilayahFilter) : eq(pelanggan.status, 'AKTIF')),
-
-    // Current period bills
-    db
-      .select({
-        total: sql<number>`coalesce(sum(${tagihan.nominal}), 0)`,
-        paid: sql<number>`coalesce(sum(${tagihan.dibayar}), 0)`,
-        count: count(),
-      })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(
-        wilayahFilter
-          ? and(periodeFilter, wilayahFilter)
-          : and(periodeFilter)
-      ),
-
-    // Today's payments
-    db
-      .select({
-        total: sql<number>`coalesce(sum(${pembayaran.nominal}), 0)`,
-        count: count(),
-      })
-      .from(pembayaran)
-      .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-      .where(
-        wilayahFilter
-          ? and(
-              gte(pembayaran.dicatatPada, todayStart),
-              lt(pembayaran.dicatatPada, todayEnd),
-              wilayahFilter
-            )
-          : and(
-              gte(pembayaran.dicatatPada, todayStart),
-              lt(pembayaran.dicatatPada, todayEnd)
-            )
-      ),
-
-    // Total arrears (unpaid bills)
-    db
-      .select({
-        total: sql<number>`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)`,
-        count: count(),
-      })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(
-        wilayahFilter
-          ? and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()), wilayahFilter)
-          : and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()))
-      ),
-
-    // Revenue for last 12 months
-    db
-      .select({
-        periode: tagihan.periode,
-        total: sql<number>`coalesce(sum(${tagihan.dibayar}), 0)`,
-      })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(
-        wilayahFilter
-          ? and(gte(tagihan.periode, `${year - 1}-${String(month).padStart(2, '0')}`), wilayahFilter)
-          : gte(tagihan.periode, `${year - 1}-${String(month).padStart(2, '0')}`)
-      )
-      .groupBy(tagihan.periode)
-      .orderBy(tagihan.periode),
-
-    // Recent activity (last 20)
-    db
-      .select({
-        id: pembayaran.id,
-        nominal: pembayaran.nominal,
-        metode: pembayaran.metode,
-        dicatatPada: pembayaran.dicatatPada,
-        pelangganNama: pelanggan.nama,
-        pelangganNomor: pelanggan.nomorPelanggan,
-      })
-      .from(pembayaran)
-      .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-      .where(wilayahFilter ? wilayahFilter : undefined)
-      .orderBy(desc(pembayaran.dicatatPada))
-      .limit(20),
-
-    // Top arrears by wilayah
-    db
-      .select({
-        wilayahNama: wilayah.nama,
-        wilayahKode: wilayah.kode,
-        totalArrears: sql<number>`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)`,
-        count: count(),
-      })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .where(
-        wilayahFilter
-          ? and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()), wilayahFilter)
-          : and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()))
-      )
-      .groupBy(wilayah.id, wilayah.nama, wilayah.kode)
-      .orderBy(sql`total_arrears DESC`)
-      .limit(10),
-  ]);
-
-  const activeCustomers = activeCustomersResult[0]?.count ?? 0;
-  const currentBills = currentPeriodBillsResult[0] ?? { total: 0, paid: 0, count: 0 };
-  const todayPayments = todayPaymentsResult[0] ?? { total: 0, count: 0 };
-  const totalArrears = totalArrearsResult[0] ?? { total: 0, count: 0 };
   const realizationPct =
     currentBills.total > 0 ? ((currentBills.paid / currentBills.total) * 100).toFixed(1) : '0.0';
 
@@ -282,27 +163,24 @@ export default async function DashboardPage(
 
       {/* Charts and tables */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        {/* Revenue chart - spans 4 columns */}
         <Card className="md:col-span-4 lg:col-span-4">
           <CardHeader>
             <CardTitle className="text-lg">Pendapatan 12 Bulan Terakhir</CardTitle>
           </CardHeader>
           <CardContent>
-            <RevenueChart data={revenueDataResult} />
+            <RevenueChart data={revenueByPeriode} />
           </CardContent>
         </Card>
 
-        {/* Top arrears by wilayah - spans 3 columns */}
         <Card className="md:col-span-2 lg:col-span-3">
           <CardHeader>
             <CardTitle className="text-lg">Tunggakan Terbanyak per Wilayah</CardTitle>
           </CardHeader>
           <CardContent>
-            <TopArrearsTable data={topArrearsByWilayahResult} />
+            <TopArrearsTable data={topArrearsByWilayah} />
           </CardContent>
         </Card>
 
-        {/* Recent activity - spans 4 columns */}
         <Card className="md:col-span-4 lg:col-span-4">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg">Aktivitas Terbaru</CardTitle>
@@ -311,7 +189,7 @@ export default async function DashboardPage(
             </a>
           </CardHeader>
           <CardContent>
-            <RecentActivityTable data={recentActivityResult} />
+            <RecentActivityTable data={recentActivity} />
           </CardContent>
         </Card>
       </div>
@@ -423,7 +301,7 @@ function RecentActivityTable({
             </div>
           </div>
           <div className="text-right">
-            <p className="font-semibold">{formatRupiah(BigInt(item.nominal))}</p>
+            <p className="font-semibold">{formatRupiah(item.nominal)}</p>
             <p className="text-xs text-muted-foreground">
               {new Date(item.dicatatPada).toLocaleString('id-ID', {
                 day: '2-digit',
