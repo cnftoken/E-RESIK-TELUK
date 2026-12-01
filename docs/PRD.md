@@ -964,7 +964,10 @@ File vercel.json:
 
 ```json
 {
+  "framework": "nextjs",
   "regions": ["sin1"],
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm db:migrate && pnpm build"
 }
 ```
 
@@ -973,7 +976,7 @@ Catatan penting:
 - Jadwal cron memakai UTC. Pukul 17.05 UTC sama dengan 00.05 WIB.
 - Region sin1 adalah Singapura, sejalan dengan region database Neon. Fungsi dan database di region yang sama mengurangi latensi setiap query.
 - Vercel mengirim header Authorization dengan nilai CRON\_SECRET. Setiap route cron wajib menolak permintaan tanpa header yang benar.
-- Paket Hobby hanya mendukung cron harian. Proses outbox setiap jam memerlukan paket Pro atau scheduler eksternal seperti QStash.
+- Paket Hobby hanya mendukung cron harian. Jadwal job yang lebih sering dijalankan melalui scheduler eksternal QStash; QStash harus mengirim header Authorization berisi CRON_SECRET dan belum dianggap aktif sebelum diuji.
 - Pastikan jadwal dan nama path di atas sesuai dokumentasi Vercel saat setup, karena fitur ini dapat berubah.
 
 ### 11.10 Batasan platform yang memengaruhi desain
