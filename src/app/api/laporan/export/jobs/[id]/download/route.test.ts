@@ -1,3 +1,5 @@
+import { ReadableStream } from 'node:stream/web';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
@@ -66,7 +68,14 @@ describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
     } as Awaited<ReturnType<typeof getReportExportJob>>);
     storageMock.mockResolvedValue({
       put: vi.fn(),
-      get: vi.fn().mockResolvedValue(new Blob(['laporan aman']).stream()),
+      get: vi.fn().mockResolvedValue(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('laporan aman'));
+            controller.close();
+          },
+        })
+      ),
       delete: vi.fn(),
     });
 
