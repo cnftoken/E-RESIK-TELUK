@@ -3,7 +3,9 @@
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install --frozen-lockfile",
   "framework": "nextjs",
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "functions": {
     "src/app/api/cron/generate-tagihan/route.ts": {
       "maxDuration": 60
@@ -15,6 +17,9 @@
       "maxDuration": 60
     },
     "src/app/api/cron/periksa-invariant/route.ts": {
+      "maxDuration": 60
+    },
+    "src/app/api/cron/proses-ekspor-laporan/route.ts": {
       "maxDuration": 60
     }
   },
