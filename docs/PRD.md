@@ -766,7 +766,7 @@ where t.status in ('terbit', 'sebagian')
 - Header keamanan: Strict-Transport-Security, X-Content-Type-Options nosniff, Content-Security-Policy, Referrer-Policy strict-origin-when-cross-origin, dan X-Frame-Options DENY.
 - Server Actions memakai perlindungan CSRF bawaan Next.js. Route handler yang mengubah data wajib memeriksa origin dan sesi.
 - Semua input divalidasi dengan Zod. Query memakai parameter binding melalui Drizzle, bukan penyambungan string.
-- Rate limit diterapkan pada login, reset kata sandi, ekspor, dan unduhan kuitansi.
+- Rate limit diterapkan pada login, reset kata sandi, ekspor, dan unduhan kuitansi. Permintaan ekspor dibatasi satu permintaan baru per pengguna dalam setiap jendela 15 menit; pembatasan disimpan di database dan berlaku lintas instance aplikasi.
 
 ### 9.10 Notifikasi melalui outbox
 
@@ -1224,6 +1224,7 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | 1.0   | 1 Desember 2026  | Memperbaiki login agar meneruskan cookie Better Auth dan menambahkan lockout; menghubungkan Vercel ke Neon melalui koneksi pooled runtime dan direct migration.                                                                                                       | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Menyelaraskan dokumentasi bootstrap akun Ketua pertama: dipisahkan dari seed data domain dan hanya berjalan dengan flag eksplisit. Tidak mengubah aturan bisnis.                                                                                                      | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Mencatat ADR-10: `pembayaran.catat` diberikan kepada SI dan BD untuk menyelaraskan matriks modul dengan kebutuhan tugas Bendahara. Lampiran B diperbarui agar keputusan ini menjadi bagian PRD; tidak mengubah BR-11 atau alur maker-checker.                         | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Menetapkan batas satu permintaan ekspor per pengguna setiap 15 menit, dengan pencatatan jendela limit yang persisten dan atomik di PostgreSQL (ADR-13). | Pemilik produk |
 | 1.0   | 1 Desember 2026  | Mencatat ADR-11: seluruh penjadwalan cron otomatis dinonaktifkan atas instruksi pemilik produk. Handler tetap tersedia, tetapi tidak dijalankan sampai ada instruksi aktivasi baru. Jadwal target pada Lampiran C tetap menjadi spesifikasi, bukan konfigurasi aktif. | Pemilik produk |
 
 ### E. Sumber teknis yang diverifikasi
