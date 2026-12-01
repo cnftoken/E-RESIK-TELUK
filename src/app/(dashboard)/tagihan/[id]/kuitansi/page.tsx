@@ -156,7 +156,9 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
           <pre className="text-center font-mono text-sm leading-relaxed whitespace-pre-wrap">
             {kopSurat}
           </pre>
-          {snapshot.namaKelurahan ? <p className="mt-1 font-medium">{snapshot.namaKelurahan}</p> : null}
+          {snapshot.namaKelurahan ? (
+            <p className="mt-1 font-medium">{snapshot.namaKelurahan}</p>
+          ) : null}
           {snapshot.alamat ? <p className="text-sm">{snapshot.alamat}</p> : null}
           {snapshot.kontak ? <p className="text-sm">Kontak: {snapshot.kontak}</p> : null}
           <h1 className="mt-4 mb-1 text-2xl font-bold">KUITANSI PEMBAYARAN</h1>
@@ -278,7 +280,9 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
         {snapshot.namaBank && snapshot.nomorRekening ? (
           <div className="rounded-md border p-3 text-sm">
             <p className="font-medium">Informasi Rekening</p>
-            <p>{snapshot.namaBank} · {snapshot.nomorRekening}</p>
+            <p>
+              {snapshot.namaBank} · {snapshot.nomorRekening}
+            </p>
             {snapshot.namaPemilikRekening ? <p>Atas nama {snapshot.namaPemilikRekening}</p> : null}
           </div>
         ) : null}
