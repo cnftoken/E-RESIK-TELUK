@@ -28,6 +28,14 @@ interface ExportJobSummary {
   downloadUrl: string | null;
 }
 
+const STATUS_LABELS: Record<string, string> = {
+  queued: 'Menunggu',
+  processing: 'Diproses',
+  completed: 'Selesai',
+  failed: 'Gagal',
+  expired: 'Kedaluwarsa',
+};
+
 function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -197,7 +205,7 @@ export function LaporanExportActions({ periode, tanggalMulai, tanggalSelesai }: 
               >
                 <span>
                   {job.format.toUpperCase()} · {job.rowCount} baris ·{' '}
-                  {job.status}
+                  {STATUS_LABELS[job.status] ?? job.status}
                 </span>
                 {job.status === 'completed' && job.downloadUrl ? (
                   <a
