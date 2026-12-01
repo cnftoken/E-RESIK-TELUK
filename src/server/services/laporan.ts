@@ -25,17 +25,7 @@ export interface ReportFilters {
 
 function dateBoundary(value: string, end = false): Date {
   const [year, month, day] = value.split('-').map(Number);
-  return toUTC(
-    new Date(
-      year,
-      month - 1,
-      day,
-      end ? 23 : 0,
-      end ? 59 : 0,
-      end ? 59 : 0,
-      end ? 999 : 0
-    )
-  );
+  return toUTC(new Date(year, month - 1, day, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0));
 }
 
 export async function getReports(filters: ReportFilters) {
@@ -61,11 +51,8 @@ export async function getReports(filters: ReportFilters) {
     })
     .from(setoranPembayaran)
     .innerJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
-    .where(and(
-      eq(pembayaran.status, StatusPembayaran.AKTIF),
-      eq(pembayaran.metode, 'tunai')
-    ))
-    .groupBy(setoranDetail.setoranId)
+    .where(and(eq(pembayaran.status, StatusPembayaran.AKTIF), eq(pembayaran.metode, 'tunai')))
+    .groupBy(setoranPembayaran.setoranId)
     .as('deposit_payment_totals');
 
   const [
@@ -167,11 +154,13 @@ export async function getReports(filters: ReportFilters) {
         total: sql<string>`coalesce(sum(${pembayaran.nominal}), 0)::text`,
       })
       .from(pembayaran)
-      .where(and(
-        eq(pembayaran.status, StatusPembayaran.AKTIF),
-        gte(pembayaran.dicatatPada, paymentStart),
-        lt(pembayaran.dicatatPada, paymentEnd)
-      ))
+      .where(
+        and(
+          eq(pembayaran.status, StatusPembayaran.AKTIF),
+          gte(pembayaran.dicatatPada, paymentStart),
+          lt(pembayaran.dicatatPada, paymentEnd)
+        )
+      )
       .groupBy(sql`1`, pembayaran.metode)
       .orderBy(sql`1`, pembayaran.metode),
 
@@ -194,16 +183,13 @@ export async function getReports(filters: ReportFilters) {
         petugas: users.name,
         periode: setoran.periode,
         jumlahSetoran: sql<number>`count(distinct ${setoran.id})::int`,
-        nominalSetoran: sql<string>`coalesce(sum(${setoranDetail.nominal}), 0)::text`,
+        nominalSetoran: sql<string>`coalesce(sum(${depositPaymentTotals.nominal}), 0)::text`,
         nominalDisetor: sql<string>`coalesce(sum(${setoran.totalDisetor}), 0)::text`,
       })
       .from(setoran)
       .leftJoin(users, eq(setoran.petugasId, users.id))
       .leftJoin(depositPaymentTotals, eq(depositPaymentTotals.setoranId, setoran.id))
-      .where(and(
-        gte(setoran.disetorPada, paymentStart),
-        lt(setoran.disetorPada, paymentEnd)
-      ))
+      .where(and(gte(setoran.disetorPada, paymentStart), lt(setoran.disetorPada, paymentEnd)))
       .groupBy(setoran.petugasId, users.name, setoran.periode)
       .orderBy(users.name, setoran.periode),
 
@@ -238,9 +224,8 @@ export async function getReports(filters: ReportFilters) {
   return {
     revenue: revenueBills.map((row) => {
       const totalTagihan = String(row.totalTagihan ?? '0');
-      const realisasi = allocationByKey.get(
-        [row.periode, row.wilayah, row.kategori].join('|')
-      ) ?? '0';
+      const realisasi =
+        allocationByKey.get([row.periode, row.wilayah, row.kategori].join('|')) ?? '0';
       return {
         ...row,
         totalTagihan,
