@@ -85,15 +85,30 @@ export default async function AuditPage(searchParams: Promise<AuditSearchParams>
           <form method="GET" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <Label htmlFor="actor">Aktor</Label>
-              <Input id="actor" name="actor" defaultValue={filters.actor} placeholder="Nama pengguna" />
+              <Input
+                id="actor"
+                name="actor"
+                defaultValue={filters.actor}
+                placeholder="Nama pengguna"
+              />
             </div>
             <div>
               <Label htmlFor="action">Aksi</Label>
-              <Input id="action" name="action" defaultValue={filters.action} placeholder="Jenis aksi" />
+              <Input
+                id="action"
+                name="action"
+                defaultValue={filters.action}
+                placeholder="Jenis aksi"
+              />
             </div>
             <div>
               <Label htmlFor="entity">Entitas</Label>
-              <Input id="entity" name="entity" defaultValue={filters.entity} placeholder="Jenis entitas" />
+              <Input
+                id="entity"
+                name="entity"
+                defaultValue={filters.entity}
+                placeholder="Jenis entitas"
+              />
             </div>
             <div>
               <Label htmlFor="from">Dari tanggal (WIB)</Label>
@@ -105,14 +120,21 @@ export default async function AuditPage(searchParams: Promise<AuditSearchParams>
             </div>
             <div>
               <Label htmlFor="search">Pencarian aksi atau entitas</Label>
-              <Input id="search" name="search" defaultValue={filters.search} placeholder="Kata kunci" />
+              <Input
+                id="search"
+                name="search"
+                defaultValue={filters.search}
+                placeholder="Kata kunci"
+              />
             </div>
             <div className="flex items-end gap-2">
               <Button type="submit" className="btn btn-primary">
                 <Search className="mr-2 size-4" />
                 Terapkan filter
               </Button>
-              <Link href="/audit" className="btn btn-outline">Reset</Link>
+              <Link href="/audit" className="btn btn-outline">
+                Reset
+              </Link>
             </div>
           </form>
         </CardContent>
