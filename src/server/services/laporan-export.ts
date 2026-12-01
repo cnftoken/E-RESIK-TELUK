@@ -253,6 +253,8 @@ export async function cleanupExpiredReportExports() {
     .where(and(lte(reportExportJob.expiresAt, now), isNotNull(reportExportJob.storageKey)))
     .limit(100);
 
+  if (expired.length === 0) return 0;
+
   const storage = await getStorage();
   let removed = 0;
   for (const job of expired) {
