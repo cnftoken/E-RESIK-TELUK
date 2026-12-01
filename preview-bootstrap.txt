@@ -1,0 +1,1 @@
+Temporary branch-only marker to trigger an isolated Vercel Preview deployment for Neon connectivity and Better Auth verification. Do not merge this branch into main.
