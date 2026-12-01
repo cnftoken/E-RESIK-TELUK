@@ -146,6 +146,19 @@ pnpm check:bundle
 pnpm check:readiness
 ```
 
+## 📊 Ekspor Laporan
+
+Ekspor CSV, XLSX, dan PDF sampai 10.000 baris dikirim langsung sebagai unduhan. Ekspor yang lebih besar disimpan sebagai pekerjaan persisten di database, diproses terpisah, dan tersedia melalui tautan privat selama 24 jam. Akses unduhan memerlukan sesi pemilik pekerjaan, permission laporan, dan tanda tangan tautan yang belum kedaluwarsa. Berkas lokal dibersihkan oleh worker; Blob memakai private store dan TTL satu hari.
+
+Untuk lingkungan lokal, gunakan `STORAGE_DRIVER=local`. Worker juga dapat dipanggil manual dengan secret cron:
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" \
+  http://localhost:3000/api/cron/proses-ekspor-laporan
+```
+
+Endpoint worker dilindungi `CRON_SECRET`. Sesuai ADR-11, scheduler otomatis tetap dinonaktifkan; permintaan ekspor dari halaman laporan memicu pemrosesan job secara langsung. Untuk Blob, `STORAGE_DRIVER=blob` harus menunjuk ke Vercel Blob store bertipe **Private** dan memakai `BLOB_READ_WRITE_TOKEN`.
+
 ## 📦 Build Production
 
 ```bash
@@ -245,6 +258,7 @@ Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter pr
 - [ADR-09: SQL migration runner](docs/adr/ADR-09-custom-sql-migration-runner.md)
 - [ADR-10: izin pencatatan pembayaran Bendahara](docs/adr/ADR-10-pembayaran-catat-bendahara.md)
 - [ADR-11: penjadwalan cron dinonaktifkan](docs/adr/ADR-11-cron-scheduling-disabled.md)
+- [ADR-12: pemrosesan ekspor laporan](docs/adr/ADR-12-report-export-jobs.md)
 - [ADR](docs/adr/) - Architecture Decision Records
 - [Runbook setup Neon](docs/runbook/setup-neon.md)
 - [Runbook deploy Vercel](docs/runbook/deploy-vercel.md)
