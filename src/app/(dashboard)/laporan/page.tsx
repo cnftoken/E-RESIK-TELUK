@@ -17,7 +17,11 @@ function isValidDate(value: string): boolean {
   if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
 }
 
 function ReportTable({
@@ -239,10 +243,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
         title="FR-LAP-06 · Operasional pengangkutan"
         headers={['Tanggal (WIB)', 'Status', 'Jadwal', 'Selesai']}
         rows={reports.operations.map((r) => [
-          r.tanggal,
-          r.status,
-          r.jumlahJadwal,
-          r.jumlahSelesai,
+          r.tanggal, r.status, r.jumlahJadwal, r.jumlahSelesai,
         ])}
       />
 
