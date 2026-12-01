@@ -1,6 +1,5 @@
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { ReadableStream } from 'node:stream/web';
 
 import type { StorageAdapter } from './types';
 
@@ -33,7 +32,7 @@ export function createLocalStorage(): StorageAdapter {
       if (!key) return null;
       const data = await readLocalFile(key);
       if (!data) return null;
-      return new ReadableStream<Uint8Array>({
+      return new globalThis.ReadableStream<Uint8Array>({
         start(controller) {
           controller.enqueue(data);
           controller.close();
