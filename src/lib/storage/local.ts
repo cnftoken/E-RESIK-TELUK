@@ -7,8 +7,11 @@ const ROOT = path.resolve(process.cwd(), '.local-storage');
 const PUBLIC_PREFIX = '/api/files/';
 
 function toDiskPath(key: string): string {
-  const normalized = path.normalize(key).replace(/^(\.\.(\/|\\|$))+/, '');
-  return path.join(ROOT, normalized);
+  const target = path.resolve(ROOT, key);
+  if (target !== ROOT && !target.startsWith(`${ROOT}${path.sep}`)) {
+    throw new Error('Storage key berada di luar direktori penyimpanan.');
+  }
+  return target;
 }
 
 function keyFromUrl(url: string): string | null {
