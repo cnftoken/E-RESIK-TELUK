@@ -1,4 +1,3 @@
-import { eq, ilike, or, desc, count, sql } from 'drizzle-orm';
 import { Plus, Download } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -15,12 +14,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { db } from '@/db';
-import { setoran, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
+import { SetoranStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
+import { canAccessDashboard } from '@/server/auth/page-access';
+import { listSetoranAction } from '@/server/actions/setoran-list';
 
 const PAGE_SIZE = 25;
 
@@ -28,56 +27,26 @@ export default async function SetoranPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
+  if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 
   const { page = '1', search = '', status = '', periode = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
-  const conditions = [];
-  if (search) {
-    conditions.push(
-      or(ilike(setoran.nomorSetoran, `%${search}%`), ilike(users.name, `%${search}%`))
-    );
-  }
-  if (status) {
-    conditions.push(eq(setoran.status, status as SetoranStatus));
-  }
-  if (periode) {
-    conditions.push(eq(setoran.periode, periode));
-  }
-  if (session.user.role === UserRole.SEKSI_IURAN) {
-    conditions.push(eq(setoran.petugasId, session.user.id));
+  const result = await listSetoranAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+    status: status || undefined,
+    periode: periode || undefined,
+  });
+
+  if ('error' in result) {
+    redirect('/dashboard');
   }
 
-  const whereClause =
-    conditions.length > 0
-      ? conditions.reduce((acc, c) => (acc ? sql`${acc} AND ${c}` : c))
-      : undefined;
-
-  const [setoranResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: setoran.id,
-        nomorSetoran: setoran.nomorSetoran,
-        periode: setoran.periode,
-        totalNominal: setoran.totalNominal,
-        totalDisetor: setoran.totalDisetor,
-        status: setoran.status,
-        disetorPada: setoran.disetorPada,
-        diverifikasiPada: setoran.diverifikasiPada,
-        petugasNama: users.name,
-      })
-      .from(setoran)
-      .leftJoin(users, eq(setoran.petugasId, users.id))
-      .where(whereClause)
-      .orderBy(desc(setoran.disetorPada))
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(setoran).where(whereClause),
-  ]);
+  const { rows: setoranResult, total, periodeOptions } = result;
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
@@ -86,11 +55,6 @@ export default async function SetoranPage(
     { value: SetoranStatus.SELISIH, label: 'Selisih' },
     { value: SetoranStatus.SELISIH, label: 'Ditolak' },
   ];
-
-  const periodeOptions = await db
-    .selectDistinct({ periode: setoran.periode })
-    .from(setoran)
-    .orderBy(desc(setoran.periode));
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -252,7 +216,7 @@ export default async function SetoranPage(
               {
                 key: 'disetorPada',
                 header: 'Disetor Pada',
-                render: (row) => formatWIB(row.disetorPada),
+                render: (row) => (row.disetorPada ? formatWIB(row.disetorPada) : '-'),
               },
               {
                 key: 'diverifikasiPada',
@@ -265,7 +229,7 @@ export default async function SetoranPage(
             pagination={{
               page: currentPage,
               pageSize: PAGE_SIZE,
-              total: totalResult[0]?.count ?? 0,
+              total,
               onPageChange: (page) => {
                 const params = new URLSearchParams({ page: page.toString() });
                 if (search) params.set('search', search);
