@@ -829,7 +829,7 @@ Bagian ini adalah panduan wajib untuk menjalankan aplikasi di Vercel dengan data
 ### 11.1 Prasyarat
 
 - Akun Vercel berbentuk tim organisasi, bukan akun pribadi (Pertanyaan Terbuka nomor 11).
-- Paket Vercel Pro direkomendasikan (Pertanyaan Terbuka nomor 12). Paket Pro mendukung cron per jam dan batas fungsi yang lebih longgar. Sebelum memakai paket Hobby untuk layanan instansi, pastikan ketentuan penggunaannya sesuai.
+- Paket Vercel Pro direkomendasikan (Pertanyaan Terbuka nomor 12). Paket Pro mendukung cron per jam dan batas fungsi yang lebih longgar; pada paket Hobby gunakan scheduler eksternal. Sebelum memakai paket Hobby untuk layanan instansi, pastikan ketentuan penggunaannya sesuai.
 - Repositori GitHub privat.
 - Node.js 22 LTS di komputer pengembang, pnpm, dan Vercel CLI.
 
@@ -965,11 +965,6 @@ File vercel.json:
 ```json
 {
   "regions": ["sin1"],
-  "crons": [
-    { "path": "/api/cron/generate-tagihan", "schedule": "5 17 * * *" },
-    { "path": "/api/cron/tandai-tunggakan", "schedule": "15 17 * * *" },
-    { "path": "/api/cron/proses-outbox", "schedule": "0 * * * *" }
-  ]
 }
 ```
 
@@ -978,7 +973,7 @@ Catatan penting:
 - Jadwal cron memakai UTC. Pukul 17.05 UTC sama dengan 00.05 WIB.
 - Region sin1 adalah Singapura, sejalan dengan region database Neon. Fungsi dan database di region yang sama mengurangi latensi setiap query.
 - Vercel mengirim header Authorization dengan nilai CRON\_SECRET. Setiap route cron wajib menolak permintaan tanpa header yang benar.
-- Paket Hobby hanya mendukung cron harian. Proses outbox setiap jam memerlukan paket Pro atau scheduler eksternal seperti QStash yang sudah terhubung.
+- Paket Hobby hanya mendukung cron harian. Proses outbox setiap jam memerlukan paket Pro atau scheduler eksternal seperti QStash.
 - Pastikan jadwal dan nama path di atas sesuai dokumentasi Vercel saat setup, karena fitur ini dapat berubah.
 
 ### 11.10 Batasan platform yang memengaruhi desain
@@ -1211,7 +1206,7 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | ----------------- | ----------------------------------- | ----------------- | --------------------------------------------------------- |
 | generate-tagihan  | 17:05 setiap hari                   | 00:05 setiap hari | Membuat tagihan hanya pada tanggal 1 WIB. Idempotent.     |
 | tandai-tunggakan  | 17:15 setiap hari                   | 00:15 setiap hari | Memperbarui snapshot tunggakan dan mengirim pengingat.    |
-| proses-outbox     | Menit ke-0 setiap jam (UTC)          | Menit ke-0 setiap jam (WIB) | Membutuhkan paket yang mendukung jadwal per jam atau scheduler eksternal. |
+| proses-outbox     | Menit ke-0 setiap jam (UTC)          | Menit ke-0 setiap jam (WIB) | Scheduler eksternal; belum aktif sampai QStash ditautkan dan dikonfigurasi. |
 | backup-logis      | Mingguan, dijalankan GitHub Actions | Mingguan          | pg\_dump ke penyimpanan di luar Vercel dan Neon (NFR-07). |
 | periksa-invariant | 17:30 setiap hari                   | 00:30 setiap hari | Memeriksa invariant I-1 sampai I-7 (Bagian 9.6).          |
 
