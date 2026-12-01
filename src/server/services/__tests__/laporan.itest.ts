@@ -1,0 +1,172 @@
+import { randomUUID } from 'node:crypto';
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { db } from '@/db';
+import * as schema from '@/db/schema';
+import { PembayaranMetode, StatusPembayaran, TagihanStatus } from '@/lib/domain';
+import { countReportRows, getReports } from '@/server/services/laporan';
+
+import { Pool } from 'pg';
+
+const connectionString = process.env.CHECK_DATABASE_URL;
+if (!connectionString) {
+  throw new Error('CHECK_DATABASE_URL wajib diisi untuk test integrasi laporan.');
+}
+
+const pool = new Pool({ connectionString, max: 2 });
+const ids = {
+  wilayah: randomUUID(),
+  kategori: randomUUID(),
+  user: randomUUID(),
+  pelanggan: randomUUID(),
+  tarif: randomUUID(),
+  tagihan: randomUUID(),
+  pembayaran: randomUUID(),
+};
+
+const truncateTables = [
+  'report_export_job',
+  'pembayaran_alokasi_reversal',
+  'setoran_pembayaran',
+  'setoran_detail',
+  'setoran',
+  'pembayaran_alokasi',
+  'kredit_ledger',
+  'pembayaran',
+  'tagihan',
+  'tarif',
+  'pelanggan',
+  'users',
+  'kategori',
+  'wilayah',
+  'audit_log',
+  'nomor_urut',
+  'outbox_notifikasi',
+  'tunggakan',
+  'job_run',
+];
+
+async function resetDatabase() {
+  const tables = truncateTables.map((table) => `public."${table}"`).join(', ');
+  await pool.query(`TRUNCATE ${tables} RESTART IDENTITY CASCADE`);
+}
+
+async function seedReportFixture() {
+  await db.transaction(async (tx) => {
+    await tx.insert(schema.wilayah).values({
+      id: ids.wilayah,
+      kode: 'LAP-IT-W',
+      nama: 'Wilayah Laporan IT',
+    });
+    await tx.insert(schema.kategori).values({
+      id: ids.kategori,
+      kode: 'LAP-IT-K',
+      nama: 'Kategori Laporan IT',
+    });
+    await tx.insert(schema.users).values({
+      id: ids.user,
+      email: `laporan-${ids.user}@example.test`,
+      name: 'Petugas Laporan IT',
+      role: 'bendahara',
+    });
+    await tx.insert(schema.pelanggan).values({
+      id: ids.pelanggan,
+      nomorPelanggan: `LAP-${ids.pelanggan.slice(0, 8)}`,
+      nama: 'Pelanggan Laporan IT',
+      nikEncrypted: 'encrypted',
+      nikIv: 'iv',
+      nikAuthTag: 'tag',
+      alamat: 'Alamat Laporan IT',
+      rt: '01',
+      rw: '01',
+      wilayahId: ids.wilayah,
+      kategoriId: ids.kategori,
+    });
+    await tx.insert(schema.tarif).values({
+      id: ids.tarif,
+      kode: `LAP-TRF-${ids.tarif.slice(0, 6)}`,
+      nama: 'Tarif Laporan IT',
+      kategoriId: ids.kategori,
+      nominal: 100_000n,
+      status: 'disetujui',
+      berlakuMulai: new Date('2099-01-01T00:00:00.000Z'),
+    });
+    await tx.insert(schema.tagihan).values({
+      id: ids.tagihan,
+      nomorTagihan: `LAP-TAG-${ids.tagihan.slice(0, 8)}`,
+      pelangganId: ids.pelanggan,
+      tarifId: ids.tarif,
+      periode: '2099-12',
+      nominal: 100_000n,
+      dibayar: 0n,
+      jatuhTempo: new Date('2099-12-31T17:00:00.000Z'),
+      status: TagihanStatus.TERBIT,
+    });
+    await tx.insert(schema.pembayaran).values({
+      id: ids.pembayaran,
+      nomorPembayaran: `LAP-PAY-${ids.pembayaran.slice(0, 8)}`,
+      pelangganId: ids.pelanggan,
+      nominal: 5_000n,
+      metode: PembayaranMetode.TRANSFER,
+      status: StatusPembayaran.AKTIF,
+      idempotencyKey: `laporan-${ids.pembayaran}`,
+      dicatatOleh: ids.user,
+      dicatatPada: new Date('2099-11-30T17:30:00.000Z'),
+    });
+  });
+}
+
+beforeAll(async () => {
+  await resetDatabase();
+  await seedReportFixture();
+});
+
+afterAll(async () => {
+  await resetDatabase();
+  await pool.end();
+});
+
+describe('FR-LAP-01 sampai FR-LAP-06 report queries', () => {
+  it('mengelompokkan pembayaran berdasarkan tanggal WIB dan menghitung baris ekspor secara akurat', async () => {
+    const filters = {
+      periode: '2099-12',
+      tanggalMulai: '2099-12-01',
+      tanggalSelesai: '2099-12-01',
+    };
+
+    const reports = await getReports(filters);
+    const rowCount = await countReportRows(filters);
+    const actualRows =
+      reports.revenue.length +
+      reports.arrears.length +
+      reports.payments.length +
+      reports.monthlyPayments.length +
+      reports.customers.length +
+      reports.deposits.length +
+      reports.collections.length +
+      reports.operations.length +
+      reports.education.length;
+
+    expect(reports.revenue).toHaveLength(1);
+    expect(reports.revenue[0]).toMatchObject({
+      periode: '2099-12',
+      wilayah: 'Wilayah Laporan IT',
+      kategori: 'Kategori Laporan IT',
+      totalTagihan: '100000',
+      realisasi: '0',
+      persentase: 0,
+    });
+    expect(reports.payments).toHaveLength(1);
+    expect(reports.payments[0]).toMatchObject({
+      tanggal: '2099-12-01',
+      metode: PembayaranMetode.TRANSFER,
+      total: '5000',
+    });
+    expect(reports.monthlyPayments).toHaveLength(1);
+    expect(reports.monthlyPayments[0].bulan).toBe('2099-12');
+    expect(reports.customers).toHaveLength(1);
+    expect(rowCount).toBe(actualRows);
+    expect(rowCount).toBe(4);
+  });
+});
