@@ -59,6 +59,7 @@ const expectedTables = [
   'permintaan_persetujuan',
   'login_attempt',
   'report_export_job',
+  'report_export_rate_limit',
 ];
 
 const expectedMigrations = [
@@ -79,6 +80,7 @@ const expectedMigrations = [
   '0014_pengaturan_snapshot_tagihan.sql',
   '0015_pengaturan_defaults_backfill.sql',
   '0016_report_export_jobs.sql',
+  '0017_report_export_rate_limit.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -119,6 +121,7 @@ const expectedConstraints = [
   'report_export_job_status_check',
   'report_export_job_row_count_check',
   'report_export_job_attempts_check',
+  'report_export_rate_limit_count_check',
 ];
 
 const expectedIndexes = [
