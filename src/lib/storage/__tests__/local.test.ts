@@ -9,6 +9,16 @@ afterAll(async () => {
 });
 
 describe('local storage adapter', () => {
+  it('menolak key yang mencoba keluar dari direktori penyimpanan', async () => {
+    const adapter = createLocalStorage();
+    await expect(adapter.put('../outside.txt', new Uint8Array([1]), 'text/plain')).rejects.toThrow(
+      'Storage key berada di luar direktori penyimpanan.'
+    );
+    await expect(adapter.get('/api/files/../../outside.txt')).rejects.toThrow(
+      'Storage key berada di luar direktori penyimpanan.'
+    );
+  });
+
   it('menyimpan dan membaca berkas lalu menghapusnya', async () => {
     const adapter = createLocalStorage();
     const data = new TextEncoder().encode('isi berkas');
