@@ -967,7 +967,7 @@ File vercel.json:
   "framework": "nextjs",
   "regions": ["sin1"],
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm db:migrate && pnpm build"
+  "buildCommand": "pnpm db:migrate && pnpm db:bootstrap-admin && pnpm build"
 }
 ```
 
@@ -1221,6 +1221,7 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | 1.0   | 30 November 2026 | Mencatat ADR-08: PostgreSQL lokal untuk pengembangan dan test; Neon tetap menjadi database deploy. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                            | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis. | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Mengubah frekuensi pemrosesan outbox dari setiap 5 menit menjadi setiap jam (menit ke-0) atas permintaan pemilik produk. | Pemilik produk |
+| 1.0   | 1 Desember 2026  | Memperbaiki login agar meneruskan cookie Better Auth dan menambahkan lockout; menghubungkan Vercel ke Neon melalui koneksi pooled runtime dan direct migration. | Tim pengembang |
 
 ### E. Sumber teknis yang diverifikasi
 
