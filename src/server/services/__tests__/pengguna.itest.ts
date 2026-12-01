@@ -49,10 +49,7 @@ describe('setPenggunaActive (FR-AUT-05)', () => {
 
     const [updated] = await db.select().from(users).where(eq(users.id, targetId));
     const activeSessions = await db.select().from(sessions).where(eq(sessions.userId, targetId));
-    const auditRows = await db
-      .select()
-      .from(auditLog)
-      .where(eq(auditLog.entityId, targetId));
+    const auditRows = await db.select().from(auditLog).where(eq(auditLog.entityId, targetId));
 
     expect(updated.isActive).toBe(false);
     expect(activeSessions).toHaveLength(0);
