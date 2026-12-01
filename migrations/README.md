@@ -19,7 +19,7 @@ The migration runner:
 - refuses to apply the baseline if application tables or application enum types
   already exist without migration history.
 
-That refusal is intentional. The legacy bootstrap schema differed from the current Drizzle schema (enum values, table columns, and Better Auth accounts/verifications), so the obsolete bootstrap script has been removed. No seed command is exposed until a reviewed, non-destructive seed satisfies PRD invariants I-1 through I-7. Existing Neon databases must be inspected and assigned
+That refusal is intentional. The legacy schema-creation bootstrap differed from the current Drizzle schema (enum values, table columns, and Better Auth accounts/verifications), so that obsolete schema bootstrap has been removed. It is distinct from `pnpm db:bootstrap-admin`, which only creates the first explicitly configured Ketua login after migrations; it does not seed domain data or alter an existing account. No domain seed command is exposed until a reviewed, non-destructive seed satisfies PRD invariants I-1 through I-7. Existing Neon databases must be inspected and assigned
 a reviewed baseline/upgrade plan before running migrations. Do not drop tables
 or use `db:push` to force a schema change on production data.
 
