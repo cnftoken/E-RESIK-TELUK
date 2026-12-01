@@ -100,7 +100,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
 
       <ReportTable title="FR-LAP-04 · Pelanggan per wilayah, kategori, dan status" headers={['Wilayah', 'Kategori', 'Status', 'Jumlah pelanggan']} rows={reports.customers.map((r) => [r.wilayah, r.kategori, r.status, r.jumlah])} />
 
-      <ReportTable title="FR-LAP-05 · Setoran dan penagihan per petugas" headers={['Petugas', 'Periode', 'Jumlah setoran', 'Nominal tercatat', 'Nominal disetor']} rows={reports.deposits.map((r) => [r.petugas ?? 'Tidak diketahui', r.periode, r.jumlahSetoran, formatRupiah(BigInt(r.nominalSetoran)), formatRupiah(BigInt(r.nominalTerverifikasi))])} />
+      <ReportTable title="FR-LAP-05 · Setoran dan penagihan per petugas" headers={['Petugas', 'Periode', 'Jumlah setoran', 'Nominal tercatat', 'Nominal disetor']} rows={reports.deposits.map((r) => [r.petugas ?? 'Tidak diketahui', r.periode, r.jumlahSetoran, formatRupiah(BigInt(r.nominalSetoran)), formatRupiah(BigInt(r.nominalDisetor))])} />
       <ReportTable title="FR-LAP-05 · Tunggakan dalam penagihan per petugas" headers={['Petugas', 'Kasus aktif', 'Total nominal tunggakan']} rows={reports.collections.map((r) => [r.petugas ?? 'Belum ditugaskan', r.jumlahKasus, formatRupiah(BigInt(r.totalTertagih))])} />
 
       <p className="text-xs text-muted-foreground">Realisasi dihitung dari alokasi pembayaran aktif tanpa alokasi yang telah dibalik. Pendapatan kas dihitung berdasarkan waktu pembayaran dalam WIB. Tunggakan hanya mencakup tagihan terbit/sebagian yang telah melewati jatuh tempo.</p>
