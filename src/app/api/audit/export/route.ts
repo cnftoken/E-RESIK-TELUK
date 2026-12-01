@@ -42,14 +42,7 @@ export async function GET(request: Request) {
 
   const header = ['Waktu (UTC)', 'Aktor', 'Aksi', 'Entitas', 'ID Entitas', 'Alamat IP'];
   const records = rows.map((row) =>
-    [
-      row.createdAt,
-      row.userName,
-      row.action,
-      row.entity,
-      row.entityId,
-      row.ipAddress,
-    ]
+    [row.createdAt, row.userName, row.action, row.entity, row.entityId, row.ipAddress]
       .map(csvCell)
       .join(',')
   );
