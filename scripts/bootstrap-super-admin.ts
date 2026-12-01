@@ -20,7 +20,7 @@ async function main(): Promise<void> {
     throw new Error('SUPER_ADMIN_PASSWORD harus 12–128 karakter.');
   }
 
-  const [{ eq }, { createPgAdapter }, { createAuth }, { UserRole }, { users }] =
+  const [{ and, eq }, { createPgAdapter }, { createAuth }, { UserRole }, { accounts, sessions, users }] =
     await Promise.all([
       import('drizzle-orm'),
       import('../src/db/adapters/pg'),
@@ -48,7 +48,38 @@ async function main(): Promise<void> {
           'Email sudah terdaftar dengan peran berbeda. Bootstrap dihentikan tanpa mengubah akun yang ada.'
         );
       }
-      console.log('Akun Ketua sudah ada; tidak ada perubahan.');
+
+      if (process.env.SUPER_ADMIN_RESET_PASSWORD !== 'true') {
+        console.log('Akun Ketua sudah ada; tidak ada perubahan.');
+        return;
+      }
+
+      const { hashPassword } = await import('better-auth/crypto');
+      const [credential] = await db
+        .select({ id: accounts.id })
+        .from(accounts)
+        .where(
+          and(
+            eq(accounts.userId, existing.id),
+            eq(accounts.providerId, 'credential')
+          )
+        )
+        .limit(1);
+
+      if (!credential) {
+        throw new Error('Akun Ketua tidak memiliki kredensial password Better Auth.');
+      }
+
+      const passwordHash = await hashPassword(password);
+      await db.transaction(async (tx) => {
+        await tx
+          .update(accounts)
+          .set({ password: passwordHash })
+          .where(eq(accounts.id, credential.id));
+        await tx.delete(sessions).where(eq(sessions.userId, existing.id));
+      });
+
+      console.log('Password akun Ketua berhasil dirotasi dan seluruh sesi lama dicabut.');
       return;
     }
 
