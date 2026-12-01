@@ -1,4 +1,3 @@
-import { ilike, or, count } from 'drizzle-orm';
 import { MapPin, Plus, Search, Edit, Eye, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -8,11 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { db } from '@/db';
-import { wilayah } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { listWilayahAction } from '@/server/actions/wilayah-list';
 
 const PAGE_SIZE = 25;
 
@@ -26,32 +24,18 @@ export default async function WilayahPage(
 
   const { page = '1', search = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
-  const whereClause = search
-    ? or(ilike(wilayah.nama, `%${search}%`), ilike(wilayah.kode, `%${search}%`))
-    : undefined;
+  const result = await listWilayahAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+  });
 
-  const [wilayahResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: wilayah.id,
-        kode: wilayah.kode,
-        nama: wilayah.nama,
-        level: wilayah.level,
-        parentId: wilayah.parentId,
-        isActive: wilayah.isActive,
-        createdAt: wilayah.createdAt,
-      })
-      .from(wilayah)
-      .where(whereClause)
-      .orderBy(wilayah.level, wilayah.kode)
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(wilayah).where(whereClause),
-  ]);
+  if ('error' in result) {
+    redirect('/dashboard');
+  }
 
-  const total = totalResult[0]?.count ?? 0;
+  const { rows: wilayahResult, total } = result;
 
   const columns = [
     {
