@@ -2,6 +2,8 @@
 
 import { z } from 'zod';
 
+import { auth } from '@/lib/auth';
+
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
