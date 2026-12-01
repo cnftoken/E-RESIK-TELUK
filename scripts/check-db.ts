@@ -74,6 +74,9 @@ const expectedMigrations = [
   '0010_prd_role_and_foundation_alignment.sql',
   '0011_login_attempt.sql',
   '0012_pengumuman_target_archive.sql',
+  '0013_user_invitation.sql',
+  '0014_pengaturan_snapshot_tagihan.sql',
+  '0015_pengaturan_defaults_backfill.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -498,6 +501,31 @@ async function verifyMigration(connectionString: string): Promise<void> {
       throw new Error(`Catatan migrasi tidak lengkap: ${missingMigrations.join(', ')}`);
     }
 
+    const snapshotColumn = await pool.query(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public'
+         AND table_name = 'tagihan'
+         AND column_name = 'pengaturan_snapshot'`
+    );
+    if (snapshotColumn.rowCount !== 1) {
+      throw new Error('Kolom tagihan.pengaturan_snapshot tidak ditemukan.');
+    }
+
+    const settingsResult = await pool.query<{ value: string }>(
+      "SELECT value FROM public.settings WHERE key = 'umum'"
+    );
+    if (settingsResult.rowCount !== 1) {
+      throw new Error('Pengaturan umum default tidak dibuat oleh migrasi.');
+    }
+    const defaultSettings = JSON.parse(settingsResult.rows[0].value) as Record<string, unknown>;
+    if (
+      defaultSettings.tanggalJatuhTempo !== 10 ||
+      defaultSettings.dendaAktif !== false ||
+      defaultSettings.ambangPersetujuanPembatalan !== '500000'
+    ) {
+      throw new Error('Nilai default pengaturan umum tidak sesuai PRD BR-05, BR-06, dan BR-11.');
+    }
+
     const enumResult = await pool.query<{ typname: string; labels: string[] }>(
       `SELECT t.typname, array_agg(e.enumlabel::text ORDER BY e.enumsortorder) AS labels
        FROM pg_type t
@@ -613,6 +641,7 @@ async function verifyMigration(connectionString: string): Promise<void> {
 
     console.log(`✓ ${actualTables.length} tabel ditemukan`);
     console.log(`✓ ${applied.length} migrasi tercatat`);
+    console.log('✓ Snapshot tagihan dan default pengaturan umum sesuai PRD');
     console.log(`✓ ${actualEnums.size} enum cocok dengan domain`);
     console.log(`✓ ${expectedConstraints.length} constraint utama ditemukan`);
     console.log(`✓ ${expectedIndexes.length} indeks PRD ditemukan`);
