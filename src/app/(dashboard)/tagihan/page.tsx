@@ -1,4 +1,3 @@
-import { eq, ilike, or, desc, count, sql } from 'drizzle-orm';
 import { FileText, Plus, Search, Eye, Download } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -15,13 +14,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { db } from '@/db';
-import { tagihan, pelanggan, tarif, wilayah } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
+import { listTagihanAction } from '@/server/actions/tagihan-list';
 
 const PAGE_SIZE = 25;
 
@@ -35,77 +33,20 @@ export default async function TagihanPage(
 
   const { page = '1', search = '', status = '', periode = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
-  const conditions = [];
-  if (search) {
-    conditions.push(
-      or(
-        ilike(tagihan.nomorTagihan, `%${search}%`),
-        ilike(pelanggan.nama, `%${search}%`),
-        ilike(pelanggan.nomorPelanggan, `%${search}%`)
-      )
-    );
-  }
-  if (status) {
-    conditions.push(eq(tagihan.status, status as TagihanStatus));
-  }
-  if (periode) {
-    conditions.push(eq(tagihan.periode, periode));
+  const result = await listTagihanAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+    status: status || undefined,
+    periode: periode || undefined,
+  });
+
+  if ('error' in result) {
+    redirect('/dashboard');
   }
 
-  if (isFieldOfficer(session.user)) {
-    const petugasWilayah = await db
-      .select({ wilayahId: pelanggan.wilayahId })
-      .from(pelanggan)
-      .where(eq(pelanggan.id, session.user.id))
-      .limit(1);
-    if (petugasWilayah.length > 0) {
-      conditions.push(eq(pelanggan.wilayahId, petugasWilayah[0].wilayahId));
-    }
-  }
-
-  const whereClause =
-    conditions.length > 0
-      ? conditions.reduce((acc, c) => (acc ? sql`${acc} AND ${c}` : c))
-      : undefined;
-
-  const [tagihanResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: tagihan.id,
-        nomorTagihan: tagihan.nomorTagihan,
-        pelangganId: tagihan.pelangganId,
-        tarifId: tagihan.tarifId,
-        periode: tagihan.periode,
-        nominal: tagihan.nominal,
-        dibayar: tagihan.dibayar,
-        status: tagihan.status,
-        jatuhTempo: tagihan.jatuhTempo,
-        diterbitkanPada: tagihan.diterbitkanPada,
-        pelangganNama: pelanggan.nama,
-        pelangganKode: pelanggan.nomorPelanggan,
-        tarifNama: tarif.nama,
-        wilayahNama: wilayah.nama,
-      })
-      .from(tagihan)
-      .leftJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .leftJoin(tarif, eq(tagihan.tarifId, tarif.id))
-      .leftJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .where(whereClause)
-      .orderBy(desc(tagihan.diterbitkanPada))
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(tagihan).where(whereClause),
-  ]);
-
-  const total = totalResult[0]?.count ?? 0;
-
-  const allPeriodes = await db
-    .selectDistinct({ periode: tagihan.periode })
-    .from(tagihan)
-    .orderBy(desc(tagihan.periode))
-    .limit(24);
+  const { rows: tagihanResult, total, allPeriodes } = result;
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
