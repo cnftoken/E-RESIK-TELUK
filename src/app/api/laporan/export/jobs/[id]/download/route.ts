@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
 import { getStorage } from '@/lib/storage';
@@ -18,6 +19,9 @@ export async function GET(
   }
 
   const { id } = await context.params;
+  if (!z.string().uuid().safeParse(id).success) {
+    return NextResponse.json({ error: 'ID pekerjaan ekspor tidak valid' }, { status: 400 });
+  }
   const token = new URL(request.url).searchParams.get('token') ?? '';
   if (!verifyReportExportDownloadToken(id, session.user.id, token)) {
     return NextResponse.json({ error: 'Tautan unduhan tidak valid atau kedaluwarsa' }, { status: 403 });
