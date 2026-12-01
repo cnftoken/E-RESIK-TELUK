@@ -861,6 +861,24 @@ export const reportExportJob = pgTable(
   })
 );
 
+export const reportExportRateLimit = pgTable(
+  'report_export_rate_limit',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    windowStartedAt: timestamp('window_started_at', { withTimezone: true }).notNull(),
+    requestCount: integer('request_count').notNull().default(1),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    requestCountCheck: check(
+      'report_export_rate_limit_count_check',
+      sql`${table.requestCount} >= 1`
+    ),
+  })
+);
+
 export const permintaanPersetujuan = pgTable(
   'permintaan_persetujuan',
   {
