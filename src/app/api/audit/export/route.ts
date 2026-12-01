@@ -7,8 +7,8 @@ import { listAuditLogs } from '@/server/services/audit';
 function csvCell(value: string | number | Date | null): string {
   if (value === null) return '';
   const raw = value instanceof Date ? value.toISOString() : String(value);
-  const safe = /^[=+@\\-\\t\\r]/.test(raw) ? `'${raw}` : raw;
-  return `"${safe.replace(/"/g, '""')}"`;
+  const safe = /^[=+\-@\t\r]/.test(raw) ? \`'\${raw}\` : raw;
+  return \`"\${safe.replace(/"/g, '""')}"\`;
 }
 
 export async function GET(request: Request) {
@@ -53,7 +53,7 @@ export async function GET(request: Request) {
       .map(csvCell)
       .join(',')
   );
-  const csv = ['\\uFEFF' + header.map(csvCell).join(','), ...records].join('\\r\\n');
+  const csv = ['\uFEFF' + header.map(csvCell).join(','), ...records].join('\r\n');
 
   return new NextResponse(csv, {
     headers: {
