@@ -272,7 +272,7 @@ Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter pr
 - NIK dienkripsi dengan AES-256-GCM
 - Rate limiting pada endpoint sensitif
 - Model peran domain mengacu pada delapan peran PRD: Pelindung (PL), Ketua (KT), Sekretaris (SK), Bendahara (BD), Seksi Iuran (SI), Seksi Operasional (SO), Seksi Penyuluhan dan Kesehatan (SP), dan Warga (WG). Implementasi RBAC masih perlu diselaraskan dan diuji terhadap seluruh matriks PRD sebelum operasional Production.
-- Audit log untuk perubahan keuangan; kesesuaian cakupan audit dengan seluruh BR-17 masih dalam validasi
+- Audit log bersifat append-only sesuai BR-17; identitas entitas disimpan sebagai teks agar mendukung UUID maupun kunci natural seperti `settings.umum`.
 
 ## 📝 Lisensi
 

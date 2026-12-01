@@ -116,9 +116,9 @@ export async function getReports(filters: ReportFilters) {
       .select({
         wilayah: wilayah.nama,
         bucket: sql<string>`case
-          when ${tagihan.jatuhTempo} >= ${today} - interval '30 days' then '1-30'
-          when ${tagihan.jatuhTempo} >= ${today} - interval '60 days' then '31-60'
-          when ${tagihan.jatuhTempo} >= ${today} - interval '90 days' then '61-90'
+          when ${tagihan.jatuhTempo} >= ${today}::timestamptz - interval '30 days' then '1-30'
+          when ${tagihan.jatuhTempo} >= ${today}::timestamptz - interval '60 days' then '31-60'
+          when ${tagihan.jatuhTempo} >= ${today}::timestamptz - interval '90 days' then '61-90'
           else '>90'
         end`,
         jumlah: sql<number>`count(*)::int`,
@@ -330,9 +330,9 @@ export async function countReportRows(filters: ReportFilters): Promise<number> {
       .groupBy(
         wilayah.nama,
         sql`case
-          when ${tagihan.jatuhTempo} >= ${today} - interval '30 days' then '1-30'
-          when ${tagihan.jatuhTempo} >= ${today} - interval '60 days' then '31-60'
-          when ${tagihan.jatuhTempo} >= ${today} - interval '90 days' then '61-90'
+          when ${tagihan.jatuhTempo} >= ${today}::timestamptz - interval '30 days' then '1-30'
+          when ${tagihan.jatuhTempo} >= ${today}::timestamptz - interval '60 days' then '31-60'
+          when ${tagihan.jatuhTempo} >= ${today}::timestamptz - interval '90 days' then '61-90'
           else '>90'
         end`
       ),

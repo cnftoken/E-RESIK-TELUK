@@ -30,7 +30,6 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await db.delete(auditLog).where(eq(auditLog.userId, actorId));
   if (originalValue === null) {
     await db.delete(settings).where(eq(settings.key, 'umum'));
   } else {
@@ -52,7 +51,7 @@ describe('FR-SYS-01 pengaturan umum', () => {
     expect(value.tanggalJatuhTempo).toBeLessThanOrEqual(31);
   });
 
-  it('menyimpan perubahan secara atomik dan mencatat nilai lama serta baru', async () => {
+  it('FR-SYS-01, BR-17: menyimpan perubahan dan mencatat nilai lama serta baru', async () => {
     const next = {
       ...DEFAULT_PENGATURAN,
       namaKelurahan: 'Kelurahan Teluk Uji',

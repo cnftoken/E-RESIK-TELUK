@@ -124,13 +124,14 @@ async function seedReportFixture() {
       tarifId: ids.tarif,
       periode: '2099-12',
       nominal: 100_000n,
-      dibayar: 0n,
+      dibayar: 5_000n,
       jatuhTempo: new Date('2099-12-31T17:00:00.000Z'),
-      status: TagihanStatus.TERBIT,
+      status: TagihanStatus.SEBAGIAN,
     });
     await tx.insert(schema.pembayaran).values({
       id: ids.pembayaran,
       nomorPembayaran: `LAP-PAY-${ids.pembayaran.slice(0, 8)}`,
+      tagihanId: ids.tagihan,
       pelangganId: ids.pelanggan,
       nominal: 5_000n,
       metode: PembayaranMetode.TRANSFER,
@@ -138,6 +139,11 @@ async function seedReportFixture() {
       idempotencyKey: `laporan-${ids.pembayaran}`,
       dicatatOleh: ids.user,
       dicatatPada: new Date('2099-11-30T17:30:00.000Z'),
+    });
+    await tx.insert(schema.pembayaranAlokasi).values({
+      pembayaranId: ids.pembayaran,
+      tagihanId: ids.tagihan,
+      nominal: 5_000n,
     });
   });
 }
@@ -200,8 +206,8 @@ describe('FR-LAP-01 sampai FR-LAP-06 report queries', () => {
       wilayah: 'Wilayah Laporan IT',
       kategori: 'Kategori Laporan IT',
       totalTagihan: '100000',
-      realisasi: '0',
-      persentase: 0,
+      realisasi: '5000',
+      persentase: 5,
     });
     expect(reports.payments).toHaveLength(1);
     expect(reports.payments[0]).toMatchObject({

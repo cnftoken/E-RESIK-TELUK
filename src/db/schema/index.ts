@@ -719,7 +719,7 @@ export const auditLog = pgTable(
     userId: uuid('user_id'),
     action: varchar('action', { length: 100 }).notNull(),
     entity: varchar('entity', { length: 50 }).notNull(),
-    entityId: uuid('entity_id'),
+    entityId: text('entity_id'),
     oldData: text('old_data'),
     newData: text('new_data'),
     ipAddress: varchar('ip_address', { length: 45 }),

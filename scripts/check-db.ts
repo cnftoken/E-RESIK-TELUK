@@ -81,6 +81,7 @@ const expectedMigrations = [
   '0015_pengaturan_defaults_backfill.sql',
   '0016_report_export_jobs.sql',
   '0017_report_export_rate_limit.sql',
+  '0018_audit_log_entity_id_text.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -523,6 +524,16 @@ async function verifyMigration(connectionString: string): Promise<void> {
       throw new Error('Kolom tagihan.pengaturan_snapshot tidak ditemukan.');
     }
 
+    const auditEntityIdColumn = await pool.query<{ data_type: string }>(
+      `SELECT data_type FROM information_schema.columns
+       WHERE table_schema = 'public'
+         AND table_name = 'audit_log'
+         AND column_name = 'entity_id'`
+    );
+    if (auditEntityIdColumn.rows[0]?.data_type !== 'text') {
+      throw new Error('Kolom audit_log.entity_id harus bertipe text.');
+    }
+
     const settingsResult = await pool.query<{ value: string }>(
       "SELECT value FROM public.settings WHERE key = 'umum'"
     );
@@ -573,6 +584,7 @@ async function verifyMigration(connectionString: string): Promise<void> {
          'public.pembayaran_rekonsiliasi'::regclass,
          'public.tagihan_saldo_historis'::regclass,
          'public.pembayaran_alokasi_reversal'::regclass,
+         'public.report_export_job'::regclass,
          'public.report_export_rate_limit'::regclass
        )`
     );

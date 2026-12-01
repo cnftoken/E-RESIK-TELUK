@@ -37,7 +37,6 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await db.delete(auditLog).where(eq(auditLog.userId, actorId));
   await db.delete(sessions).where(eq(sessions.userId, targetId));
   await db.delete(users).where(eq(users.id, targetId));
   await db.delete(users).where(eq(users.id, actorId));
