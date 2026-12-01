@@ -11,7 +11,7 @@ import { createTagihanDraft, publishTagihan, cancelTagihan } from '@/server/serv
 
 const generateTagihanSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
-  jatuhTempo: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+  jatuhTempo: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional(),
   wilayahId: z.string().uuid().optional().nullable(),
   kategoriId: z.string().uuid().optional().nullable(),
 });
@@ -24,7 +24,7 @@ export async function generateTagihan(formData: FormData) {
 
   const parsed = generateTagihanSchema.safeParse({
     periode: formData.get('periode'),
-    jatuhTempo: formData.get('jatuhTempo'),
+    jatuhTempo: formData.get('jatuhTempo') || undefined,
     wilayahId: formData.get('wilayahId') || null,
     kategoriId: formData.get('kategoriId') || null,
   });
