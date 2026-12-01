@@ -9,8 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getServerSession } from '@/lib/auth-server';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
 import { listKategoriAction } from '@/server/actions/kategori-list';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 

@@ -13,7 +13,15 @@ import {
   tagihan,
   users,
 } from '@/db/schema';
-import { PembayaranMetode, PelangganStatus, Permission, SetoranStatus, TagihanStatus, UserRole, hasPermission } from '@/lib/domain';
+import {
+  PembayaranMetode,
+  PelangganStatus,
+  Permission,
+  SetoranStatus,
+  TagihanStatus,
+  UserRole,
+  hasPermission,
+} from '@/lib/domain';
 import { periodeWib, tanggalWib } from '@/lib/wib';
 
 import { withAudit } from './audit';
@@ -458,7 +466,10 @@ export async function getPembayaranDetail(id: string): Promise<PembayaranDetail 
     .limit(1);
 
   return {
-    ...(row as unknown as Omit<PembayaranDetail, 'allocations' | 'creditBalance' | 'requiresReconciliation'>),
+    ...(row as unknown as Omit<
+      PembayaranDetail,
+      'allocations' | 'creditBalance' | 'requiresReconciliation'
+    >),
     allocations: allocations as unknown as Array<{
       tagihanId: string;
       nomorTagihan: string;

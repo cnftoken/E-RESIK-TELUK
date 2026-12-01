@@ -8,8 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
 import { getPembayaranDetailAction } from '@/server/actions/pembayaran';
+import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
 
 interface PembayaranDetailPageProps {
   params: Promise<{ id: string }>;

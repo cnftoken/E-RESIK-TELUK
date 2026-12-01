@@ -82,11 +82,7 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       })
       .from(tagihan)
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(
-        wilayahFilter
-          ? and(periodeFilter, wilayahFilter)
-          : and(periodeFilter)
-      ),
+      .where(wilayahFilter ? and(periodeFilter, wilayahFilter) : and(periodeFilter)),
 
     db
       .select({
@@ -102,10 +98,7 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
               lt(pembayaran.dicatatPada, todayEnd),
               wilayahFilter
             )
-          : and(
-              gte(pembayaran.dicatatPada, todayStart),
-              lt(pembayaran.dicatatPada, todayEnd)
-            )
+          : and(gte(pembayaran.dicatatPada, todayStart), lt(pembayaran.dicatatPada, todayEnd))
       ),
 
     db

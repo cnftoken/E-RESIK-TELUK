@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { pelanggan, tagihan, tarif, wilayah } from '@/db/schema';
@@ -83,7 +83,8 @@ export async function listTagihan(params: TagihanListParams = {}): Promise<Tagih
     }
   }
 
-  const whereClause = conditions.length > 0 ? conditions.reduce((acc, c) => sql`${acc} AND ${c}`) : undefined;
+  const whereClause =
+    conditions.length > 0 ? conditions.reduce((acc, c) => sql`${acc} AND ${c}`) : undefined;
 
   const [rows, totalResult] = await Promise.all([
     db

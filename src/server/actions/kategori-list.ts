@@ -30,7 +30,9 @@ export async function listKategoriAction(params: {
   });
 }
 
-export async function listKategoriDropdownAction(): Promise<KategoriDropdownActionResult | { error: string }> {
+export async function listKategoriDropdownAction(): Promise<
+  KategoriDropdownActionResult | { error: string }
+> {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) {
     return { error: 'Tidak berhak mengakses' };

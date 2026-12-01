@@ -3,9 +3,9 @@ import { Users, CreditCard, TrendingUp, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
-import { nowWIB, getCurrentPeriod } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { getCurrentPeriod } from '@/lib/wib';
 import { getDashboardAction } from '@/server/actions/dashboard';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 interface SummaryCardProps {
   title: string;
@@ -36,7 +36,7 @@ function SummaryCard({ title, value, icon, trend, href }: SummaryCardProps) {
 }
 
 export default async function DashboardPage(
-  _props: {},
+  _props: object,
   { searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }
 ) {
   const session = await getServerSession();
@@ -59,7 +59,15 @@ export default async function DashboardPage(
   }
 
   const { wilayahList, stats } = result;
-  const { activeCustomers, currentBills, todayPayments, totalArrears, revenueByPeriode, recentActivity, topArrearsByWilayah } = stats;
+  const {
+    activeCustomers,
+    currentBills,
+    todayPayments,
+    totalArrears,
+    revenueByPeriode,
+    recentActivity,
+    topArrearsByWilayah,
+  } = stats;
 
   const realizationPct =
     currentBills.total > 0 ? ((currentBills.paid / currentBills.total) * 100).toFixed(1) : '0.0';
@@ -74,11 +82,11 @@ export default async function DashboardPage(
             Ringkasan performa retribusi sampah periode {selectedPeriode}
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3 items-end sm:items-center">
+        <div className="flex flex-col items-end gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
             <label className="text-sm text-muted-foreground">Wilayah:</label>
             <select
-              className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
               onChange={(e) => {
                 const target = e.target as HTMLSelectElement;
                 const url = new URL(window.location.href);
@@ -99,7 +107,7 @@ export default async function DashboardPage(
           <div className="flex items-center gap-2">
             <label className="text-sm text-muted-foreground">Periode:</label>
             <select
-              className="border border-input bg-background rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
               onChange={(e) => {
                 const target = e.target as HTMLSelectElement;
                 const url = new URL(window.location.href);

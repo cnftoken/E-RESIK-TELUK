@@ -16,8 +16,8 @@ import { getServerSession } from '@/lib/auth-server';
 import { TunggakanStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
 import { listTunggakanAction } from '@/server/actions/tunggakan-list';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 

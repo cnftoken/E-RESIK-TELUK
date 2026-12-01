@@ -985,7 +985,7 @@ Catatan penting:
 | --------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Durasi maksimum fungsi bergantung paket | Generate dan ekspor besar dapat melewati batas | Generate memakai SQL set-based. Ekspor besar dijalankan sebagai job (Bagian 9.11). |
 | Ukuran body request sekitar 4,5 MB      | Unggah foto dan bukti tidak bisa lewat fungsi  | Unggahan langsung ke Vercel Blob memakai token sementara.                          |
-| Cron harian pada paket Hobby            | Outbox tidak bisa berjalan setiap jam         | Paket Pro atau scheduler eksternal.                                                |
+| Cron harian pada paket Hobby            | Outbox tidak bisa berjalan setiap jam          | Paket Pro atau scheduler eksternal.                                                |
 | Koneksi database per instance           | Lonjakan koneksi saat trafik tinggi            | Pool singleton dengan max 5 dan host pooler.                                       |
 | Cold start                              | Respons pertama bisa lebih lambat              | Ukur p95, bukan rata-rata.                                                         |
 | Ukuran bundle fungsi                    | Library PDF dapat memperbesar bundle           | Route PDF dipisahkan dan memakai Node.js runtime.                                  |
@@ -1205,24 +1205,24 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 
 ### C. Jadwal job
 
-| Job               | Jadwal UTC                          | Jadwal WIB        | Catatan                                                   |
-| ----------------- | ----------------------------------- | ----------------- | --------------------------------------------------------- |
-| generate-tagihan  | 17:05 setiap hari                   | 00:05 setiap hari | Membuat tagihan hanya pada tanggal 1 WIB. Idempotent.     |
-| tandai-tunggakan  | 17:15 setiap hari                   | 00:15 setiap hari | Memperbarui snapshot tunggakan dan mengirim pengingat.    |
-| proses-outbox     | Menit ke-0 setiap jam (UTC)          | Menit ke-0 setiap jam (WIB) | Scheduler eksternal; belum aktif sampai QStash ditautkan dan dikonfigurasi. |
-| backup-logis      | Mingguan, dijalankan GitHub Actions | Mingguan          | pg\_dump ke penyimpanan di luar Vercel dan Neon (NFR-07). |
-| periksa-invariant | 17:30 setiap hari                   | 00:30 setiap hari | Memeriksa invariant I-1 sampai I-7 (Bagian 9.6).          |
+| Job               | Jadwal UTC                          | Jadwal WIB                  | Catatan                                                                     |
+| ----------------- | ----------------------------------- | --------------------------- | --------------------------------------------------------------------------- |
+| generate-tagihan  | 17:05 setiap hari                   | 00:05 setiap hari           | Membuat tagihan hanya pada tanggal 1 WIB. Idempotent.                       |
+| tandai-tunggakan  | 17:15 setiap hari                   | 00:15 setiap hari           | Memperbarui snapshot tunggakan dan mengirim pengingat.                      |
+| proses-outbox     | Menit ke-0 setiap jam (UTC)         | Menit ke-0 setiap jam (WIB) | Scheduler eksternal; belum aktif sampai QStash ditautkan dan dikonfigurasi. |
+| backup-logis      | Mingguan, dijalankan GitHub Actions | Mingguan                    | pg\_dump ke penyimpanan di luar Vercel dan Neon (NFR-07).                   |
+| periksa-invariant | 17:30 setiap hari                   | 00:30 setiap hari           | Memeriksa invariant I-1 sampai I-7 (Bagian 9.6).                            |
 
 ### D. Changelog
 
-| Versi | Tanggal          | Perubahan                                                                                                                                                                           | Pemohon        |
-| ----- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| 1.0   | 30 November 2026 | Draf awal PRD sebagai sumber kebenaran pengembangan                                                                                                                                 | Tim pengembang |
-| 1.0   | 30 November 2026 | Mencatat ADR-08: PostgreSQL lokal untuk pengembangan dan test; Neon tetap menjadi database deploy. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                            | Tim pengembang |
-| 1.0   | 1 Desember 2026  | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis. | Tim pengembang |
-| 1.0   | 1 Desember 2026  | Mengubah frekuensi pemrosesan outbox dari setiap 5 menit menjadi setiap jam (menit ke-0) atas permintaan pemilik produk. | Pemilik produk |
-| 1.0   | 1 Desember 2026  | Memperbaiki login agar meneruskan cookie Better Auth dan menambahkan lockout; menghubungkan Vercel ke Neon melalui koneksi pooled runtime dan direct migration. | Tim pengembang |
-| 1.0   | 1 Desember 2026  | Menyelaraskan dokumentasi bootstrap akun Ketua pertama: dipisahkan dari seed data domain dan hanya berjalan dengan flag eksplisit. Tidak mengubah aturan bisnis. | Tim pengembang |
+| Versi | Tanggal          | Perubahan                                                                                                                                                                                                                                     | Pemohon        |
+| ----- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| 1.0   | 30 November 2026 | Draf awal PRD sebagai sumber kebenaran pengembangan                                                                                                                                                                                           | Tim pengembang |
+| 1.0   | 30 November 2026 | Mencatat ADR-08: PostgreSQL lokal untuk pengembangan dan test; Neon tetap menjadi database deploy. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                                                                                      | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                                                           | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Mengubah frekuensi pemrosesan outbox dari setiap 5 menit menjadi setiap jam (menit ke-0) atas permintaan pemilik produk.                                                                                                                      | Pemilik produk |
+| 1.0   | 1 Desember 2026  | Memperbaiki login agar meneruskan cookie Better Auth dan menambahkan lockout; menghubungkan Vercel ke Neon melalui koneksi pooled runtime dan direct migration.                                                                               | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Menyelaraskan dokumentasi bootstrap akun Ketua pertama: dipisahkan dari seed data domain dan hanya berjalan dengan flag eksplisit. Tidak mengubah aturan bisnis.                                                                              | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Mencatat ADR-10: `pembayaran.catat` diberikan kepada SI dan BD untuk menyelaraskan matriks modul dengan kebutuhan tugas Bendahara. Lampiran B diperbarui agar keputusan ini menjadi bagian PRD; tidak mengubah BR-11 atau alur maker-checker. | Tim pengembang |
 
 ### E. Sumber teknis yang diverifikasi

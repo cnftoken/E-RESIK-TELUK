@@ -376,15 +376,15 @@ Setiap halaman dan komponen data memiliki empat keadaan yang dirancang dan diuji
 
 ## 10. Standar pengujian
 
-| Jenis              | Alat                         | Wajib untuk                                                      |
-| ------------------ | ---------------------------- | ---------------------------------------------------------------- |
-| Unit               | Vitest                       | Utilitas WIB, Rupiah, NIK, enkripsi, alokasi FIFO, rumus laporan |
-| Layanan            | Vitest dengan Postgres lokal | Setiap layanan yang menulis data                                 |
+| Jenis              | Alat                         | Wajib untuk                                                               |
+| ------------------ | ---------------------------- | ------------------------------------------------------------------------- |
+| Unit               | Vitest                       | Utilitas WIB, Rupiah, NIK, enkripsi, alokasi FIFO, rumus laporan          |
+| Layanan            | Vitest dengan Postgres lokal | Setiap layanan yang menulis data                                          |
 | Integrasi database | Vitest dengan Postgres lokal | Constraint, invariant, dan migrasi; seed hanya jika tersedia dan ditinjau |
-| RBAC               | Vitest                       | Matriks PRD Bagian 4.2, setiap sel diuji, termasuk penolakan     |
-| Komponen           | Testing Library              | Form dengan validasi dan keadaan galat                           |
-| E2E                | Playwright                   | Alur kritis TC-01 sampai TC-14                                   |
-| Konsistensi        | Skrip khusus                 | Enum, label, env, Vercel, placeholder                            |
+| RBAC               | Vitest                       | Matriks PRD Bagian 4.2, setiap sel diuji, termasuk penolakan              |
+| Komponen           | Testing Library              | Form dengan validasi dan keadaan galat                                    |
+| E2E                | Playwright                   | Alur kritis TC-01 sampai TC-14                                            |
+| Konsistensi        | Skrip khusus                 | Enum, label, env, Vercel, placeholder                                     |
 
 Aturan test:
 
@@ -401,22 +401,22 @@ Aturan test:
 
 Skrip wajib di `package.json`. Setiap skrip harus berjalan tanpa koneksi ke layanan.
 
-| Perintah                 | Isi                                                               | Harus hijau sebelum |
-| ------------------------ | ----------------------------------------------------------------- | ------------------- |
-| `pnpm lint`              | ESLint dengan aturan ketat                                        | Commit              |
-| `pnpm typecheck`         | `tsc --noEmit` dengan strict                                      | Commit              |
-| `pnpm format:check`      | Prettier                                                          | Commit              |
-| `pnpm test`              | Unit, layanan, RBAC, komponen                                     | Merge               |
-| `pnpm db:up`             | Menjalankan Postgres lokal dengan Docker Compose                  | Test integrasi      |
+| Perintah                 | Isi                                                                                        | Harus hijau sebelum |
+| ------------------------ | ------------------------------------------------------------------------------------------ | ------------------- |
+| `pnpm lint`              | ESLint dengan aturan ketat                                                                 | Commit              |
+| `pnpm typecheck`         | `tsc --noEmit` dengan strict                                                               | Commit              |
+| `pnpm format:check`      | Prettier                                                                                   | Commit              |
+| `pnpm test`              | Unit, layanan, RBAC, komponen                                                              | Merge               |
+| `pnpm db:up`             | Menjalankan Postgres lokal dengan Docker Compose                                           | Test integrasi      |
 | `pnpm check:db`          | Migrasi dari nol, idempoten, enum, constraint, indeks, trigger, dan invariant (tanpa seed) | Merge               |
-| `pnpm check:env`         | Konsistensi `src/env.ts` dan `.env.example`                       | Merge               |
-| `pnpm check:vercel`      | Validasi statis `vercel.json`, cron, dan build command            | Merge               |
-| `pnpm check:consistency` | Tanpa TODO, stub, placeholder, console.log, any tak dijustifikasi | Merge               |
-| `pnpm test:e2e`          | Playwright terhadap Postgres lokal                                | Rilis               |
-| `pnpm build`             | `next build` dengan env contoh untuk build                        | Rilis               |
-| `pnpm check:bundle`      | Memindai bundle klien dari secret                                 | Rilis               |
-| `pnpm audit`             | Audit dependensi                                                  | Rilis               |
-| `pnpm check:readiness`   | Menjalankan seluruh gate di atas secara berurutan                 | Deploy              |
+| `pnpm check:env`         | Konsistensi `src/env.ts` dan `.env.example`                                                | Merge               |
+| `pnpm check:vercel`      | Validasi statis `vercel.json`, cron, dan build command                                     | Merge               |
+| `pnpm check:consistency` | Tanpa TODO, stub, placeholder, console.log, any tak dijustifikasi                          | Merge               |
+| `pnpm test:e2e`          | Playwright terhadap Postgres lokal                                                         | Rilis               |
+| `pnpm build`             | `next build` dengan env contoh untuk build                                                 | Rilis               |
+| `pnpm check:bundle`      | Memindai bundle klien dari secret                                                          | Rilis               |
+| `pnpm audit`             | Audit dependensi                                                                           | Rilis               |
+| `pnpm check:readiness`   | Menjalankan seluruh gate di atas secara berurutan                                          | Deploy              |
 
 Aturan gate:
 

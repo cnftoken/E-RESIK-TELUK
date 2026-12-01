@@ -31,7 +31,9 @@ export interface PelangganListResult {
   total: number;
 }
 
-export async function listPelanggan(params: PelangganListParams = {}): Promise<PelangganListResult> {
+export async function listPelanggan(
+  params: PelangganListParams = {}
+): Promise<PelangganListResult> {
   const { page = 1, pageSize = 25, search, status } = params;
   const offset = (page - 1) * pageSize;
 

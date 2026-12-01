@@ -1,7 +1,7 @@
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import pluginPrettier from 'eslint-plugin-prettier';
-import pluginImport from 'eslint-plugin-import';
+import pluginImport from 'eslint-plugin-import-x';
 import pluginJsxA11y from 'eslint-plugin-jsx-a11y';
 import pluginReact from 'eslint-plugin-react';
 import pluginReactHooks from 'eslint-plugin-react-hooks';
@@ -136,7 +136,9 @@ export default [
             'slide-in-from-right-2',
             'classValues',
             'no-print',
-            'print-only',
+            'bg-warning',
+            'bg-warning/10',
+            'text-warning',
             'scrollbar-hide',
           ],
         },

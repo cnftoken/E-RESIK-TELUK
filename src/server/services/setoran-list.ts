@@ -74,10 +74,7 @@ export async function listSetoran(params: SetoranListParams = {}): Promise<Setor
       .limit(pageSize)
       .offset(offset),
     db.select({ count: count() }).from(setoran).where(whereClause),
-    db
-      .selectDistinct({ periode: setoran.periode })
-      .from(setoran)
-      .orderBy(desc(setoran.periode)),
+    db.selectDistinct({ periode: setoran.periode }).from(setoran).orderBy(desc(setoran.periode)),
   ]);
 
   return {

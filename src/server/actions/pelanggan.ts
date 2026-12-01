@@ -18,7 +18,10 @@ import {
 const pelangganSchema = z.object({
   nomorPelanggan: z.string().trim().min(1, 'Nomor pelanggan wajib diisi').max(20),
   nama: z.string().trim().min(1, 'Nama wajib diisi').max(255),
-  nik: z.string().trim().regex(/^\d{16}$/, 'NIK harus 16 digit'),
+  nik: z
+    .string()
+    .trim()
+    .regex(/^\d{16}$/, 'NIK harus 16 digit'),
   alamat: z.string().trim().min(1, 'Alamat wajib diisi'),
   rt: z.string().trim().min(1, 'RT wajib diisi').max(10),
   rw: z.string().trim().min(1, 'RW wajib diisi').max(10),
@@ -102,10 +105,14 @@ export async function updatePelangganAction(id: string, formData: FormData) {
   }
 
   try {
-    await updatePelanggan(id, {
-      ...parsed.data,
-      status: parsed.data.status as PelangganStatus,
-    }, session.user.id);
+    await updatePelanggan(
+      id,
+      {
+        ...parsed.data,
+        status: parsed.data.status as PelangganStatus,
+      },
+      session.user.id
+    );
     revalidatePath('/pelanggan');
     revalidatePath(`/pelanggan/${id}`);
     return { success: true };

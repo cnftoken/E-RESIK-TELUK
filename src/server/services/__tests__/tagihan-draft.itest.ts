@@ -200,15 +200,13 @@ describe('publishTagihan', () => {
     });
     await publishTagihan({ id: draft.id, actorId: ids.user });
 
-    await expect(
-      publishTagihan({ id: draft.id, actorId: ids.user })
-    ).rejects.toThrow('Hanya tagihan draf yang dapat diterbitkan.');
+    await expect(publishTagihan({ id: draft.id, actorId: ids.user })).rejects.toThrow(
+      'Hanya tagihan draf yang dapat diterbitkan.'
+    );
   });
 
   it('menolak menerbitkan tagihan yang tidak ada', async () => {
-    await expect(
-      publishTagihan({ id: randomUUID(), actorId: ids.user })
-    ).rejects.toThrow();
+    await expect(publishTagihan({ id: randomUUID(), actorId: ids.user })).rejects.toThrow();
   });
 
   it('mencatat audit log TAGIHAN_PUBLISH', async () => {

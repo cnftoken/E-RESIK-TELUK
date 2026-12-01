@@ -30,7 +30,9 @@ export async function listWilayahAction(params: {
   });
 }
 
-export async function listWilayahDropdownAction(): Promise<WilayahDropdownActionResult | { error: string }> {
+export async function listWilayahDropdownAction(): Promise<
+  WilayahDropdownActionResult | { error: string }
+> {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) {
     return { error: 'Tidak berhak mengakses' };

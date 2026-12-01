@@ -2,7 +2,6 @@ import { count, desc, eq, ilike, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { users, wilayah } from '@/db/schema';
-import { UserRole } from '@/lib/domain';
 
 export interface PenggunaRow {
   id: string;

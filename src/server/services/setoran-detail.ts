@@ -1,4 +1,5 @@
-import { alias, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { count, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 
 import { db } from '@/db';
 import { setoran, setoranPembayaran, pembayaran, pelanggan, users } from '@/db/schema';
@@ -133,7 +134,7 @@ export async function listSetoranForDetail(params: {
         totalDisetor: setoran.totalDisetor,
         alasanSelisih: setoran.alasanSelisih,
         status: setoran.status,
-        disetorPada: setoran.disetor Pada,
+        disetorPada: setoran.disetorPada,
         diverifikasiPada: setoran.diverifikasiPada,
         diverifikasiOleh: setoran.diverifikasiOleh,
         catatan: setoran.catatan,
@@ -145,7 +146,7 @@ export async function listSetoranForDetail(params: {
       .leftJoin(verifikatorUser, eq(setoran.diverifikasiOleh, verifikatorUser.id))
       .leftJoin(users, eq(setoran.petugasId, users.id))
       .where(whereClause)
-      .orderBy(desc(setoran.disetor Pada))
+      .orderBy(desc(setoran.disetorPada))
       .limit(pageSize)
       .offset(offset),
     db.select({ count: count() }).from(setoran).where(whereClause),

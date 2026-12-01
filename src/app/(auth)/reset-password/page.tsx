@@ -8,11 +8,14 @@ export const metadata = {
   robots: 'noindex, nofollow',
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function ResetPasswordPage(
-  _props: {},
-  { searchParams }: { searchParams: Promise<{ token?: string }> }
+  _props: object,
+  context: { searchParams?: Promise<{ token?: string }> }
 ) {
-  const params = await searchParams;
+  const searchParams = context.searchParams;
+  const params = searchParams ? await searchParams : { token: undefined };
   const token = params.token ?? '';
 
   return (

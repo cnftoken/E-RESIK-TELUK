@@ -16,17 +16,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { getServerSession } from '@/lib/auth-server';
-import { PembayaranMetode } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
 import { listPembayaranAction } from '@/server/actions/pembayaran';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
-export default async function PembayaranPage(
-  searchParams: { page?: string; search?: string; metode?: string }
-) {
+export default async function PembayaranPage(searchParams: {
+  page?: string;
+  search?: string;
+  metode?: string;
+}) {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');

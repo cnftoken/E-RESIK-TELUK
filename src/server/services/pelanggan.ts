@@ -1,9 +1,9 @@
-import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { kategori, pelanggan, wilayah } from '@/db/schema';
-import { PelangganStatus, UserRole, Permission, hasPermission } from '@/lib/domain';
 import { encryptNIK } from '@/lib/crypto';
+import { PelangganStatus, UserRole, Permission, hasPermission } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
 export interface PelangganInput {
@@ -315,12 +315,6 @@ export async function deletePelanggan(id: string, actorId: string): Promise<void
   if (!current) {
     throw new Error('Pelanggan tidak ditemukan');
   }
-
-  const tagihanCount = await db
-    .select({ id: sql`1` })
-    .from(pelanggan)
-    .where(eq(pelanggan.id, id))
-    .limit(1);
 
   await db.transaction(async (tx) => {
     await tx.delete(pelanggan).where(eq(pelanggan.id, id));

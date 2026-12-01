@@ -32,7 +32,9 @@ export async function listPelangganAction(params: {
   });
 }
 
-export async function listPelangganDropdownAction(): Promise<PelangganDropdownActionResult | { error: string }> {
+export async function listPelangganDropdownAction(): Promise<
+  PelangganDropdownActionResult | { error: string }
+> {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) {
     return { error: 'Tidak berhak mengakses' };

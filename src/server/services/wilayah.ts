@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, isNull, or } from 'drizzle-orm';
+import { and, count, eq, ilike, isNull, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { wilayah } from '@/db/schema';
@@ -46,9 +46,7 @@ export async function listWilayah(params: WilayahListParams = {}): Promise<{
 
   const conditions = [];
   if (search) {
-    conditions.push(
-      or(ilike(wilayah.kode, `%${search}%`), ilike(wilayah.nama, `%${search}%`))
-    );
+    conditions.push(or(ilike(wilayah.kode, `%${search}%`), ilike(wilayah.nama, `%${search}%`)));
   }
   if (level !== undefined) {
     conditions.push(eq(wilayah.level, level));
@@ -128,10 +126,7 @@ export async function getWilayahByKode(kode: string): Promise<WilayahRow | null>
   return row as unknown as WilayahRow;
 }
 
-export async function createWilayah(
-  input: WilayahInput,
-  actorId: string
-): Promise<WilayahRow> {
+export async function createWilayah(input: WilayahInput, actorId: string): Promise<WilayahRow> {
   const existing = await getWilayahByKode(input.kode);
   if (existing) {
     throw new Error('Kode wilayah sudah digunakan');

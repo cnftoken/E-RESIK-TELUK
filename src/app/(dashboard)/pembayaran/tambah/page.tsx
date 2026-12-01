@@ -14,11 +14,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { getServerSession } from '@/lib/auth-server';
-import { TagihanStatus, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
 import { listActivePelangganAction, listOpenTagihanAction } from '@/server/actions/pembayaran';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 import { PaymentPreviewEnhancer } from './payment-preview-enhancer';
 import { PelangganSelector } from './pelanggan-selector';
@@ -32,8 +31,6 @@ type TagihanRow = {
   jatuhTempo: Date | string;
   status: string;
 };
-
-let openTagihan: TagihanRow[] = [];
 
 export default async function PembayaranTambahPage(
   searchParams: Promise<{ tagihan?: string; pelanggan?: string }>
@@ -93,7 +90,12 @@ export default async function PembayaranTambahPage(
           </CardHeader>
           <CardContent>
             <form action="/api/pembayaran" method="POST" className="space-y-4" id="pembayaranForm">
-              <input type="hidden" name="idempotencyKey" id="idempotencyKey" value={crypto.randomUUID()} />
+              <input
+                type="hidden"
+                name="idempotencyKey"
+                id="idempotencyKey"
+                value={crypto.randomUUID()}
+              />
 
               <div>
                 <Label htmlFor="pelangganId">Pelanggan *</Label>
@@ -230,8 +232,12 @@ export default async function PembayaranTambahPage(
                             <td className="p-3">{index + 1}</td>
                             <td className="p-3 font-mono">{t.nomorTagihan}</td>
                             <td className="p-3">{t.periode}</td>
-                            <td className="p-3 text-right font-mono">{formatRupiah(BigInt(t.nominal))}</td>
-                            <td className="p-3 text-right font-mono">{formatRupiah(BigInt(t.dibayar))}</td>
+                            <td className="p-3 text-right font-mono">
+                              {formatRupiah(BigInt(t.nominal))}
+                            </td>
+                            <td className="p-3 text-right font-mono">
+                              {formatRupiah(BigInt(t.dibayar))}
+                            </td>
                             <td
                               className="p-3 text-right font-mono font-medium text-red-600"
                               data-sisa={(BigInt(t.nominal) - BigInt(t.dibayar)).toString()}
@@ -269,13 +275,3 @@ export default async function PembayaranTambahPage(
     </div>
   );
 }
-
-type tagihanRows = {
-  id: string;
-  nomorTagihan: string;
-  periode: string;
-  nominal: string;
-  dibayar: string;
-  jatuhTempo: Date | string;
-  status: string;
-};

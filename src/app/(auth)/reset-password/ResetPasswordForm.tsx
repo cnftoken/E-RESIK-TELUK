@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+
 import { resetPasswordAction } from '@/server/actions/auth';
 
 interface ResetPasswordFormProps {
@@ -8,7 +9,7 @@ interface ResetPasswordFormProps {
 }
 
 export function ResetPasswordForm({ initialToken }: ResetPasswordFormProps) {
-  const [token, setToken] = useState(initialToken ?? '');
+  const [token, _setToken] = useState(initialToken ?? '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export function ResetPasswordForm({ initialToken }: ResetPasswordFormProps) {
       )}
 
       {!token && (
-        <div className="rounded-md bg-warning/10 p-3 text-sm text-warning" role="alert">
+        <div className="bg-warning/10 text-warning rounded-md p-3 text-sm" role="alert">
           Token reset tidak ditemukan. Silakan gunakan link dari email reset kata sandi.
         </div>
       )}
@@ -76,7 +77,7 @@ export function ResetPasswordForm({ initialToken }: ResetPasswordFormProps) {
           required
           autoComplete="new-password"
           minLength={8}
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           onChange={(e) => setPassword(e.target.value)}
           disabled={isLoading || !token}
         />
@@ -90,7 +91,7 @@ export function ResetPasswordForm({ initialToken }: ResetPasswordFormProps) {
           required
           autoComplete="new-password"
           minLength={8}
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           onChange={(e) => setConfirmPassword(e.target.value)}
           disabled={isLoading || !token}
         />
@@ -100,7 +101,7 @@ export function ResetPasswordForm({ initialToken }: ResetPasswordFormProps) {
         <button
           type="submit"
           disabled={isLoading || !token || password !== confirmPassword}
-          className="flex w-full justify-center rounded-md border border-transparent bg-primary px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+          className="flex w-full justify-center rounded-md border border-transparent bg-primary px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
         >
           {isLoading ? 'Mengubah...' : 'Ubah Kata Sandi'}
         </button>

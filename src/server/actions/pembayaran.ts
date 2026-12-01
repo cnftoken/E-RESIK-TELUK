@@ -26,11 +26,7 @@ import {
 import { tanggalWib } from '@/lib/wib';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
-import {
-  listPembayaran,
-  getPembayaranDetail,
-  recordPayment,
-} from '@/server/services/pembayaran';
+import { listPembayaran, getPembayaranDetail, recordPayment } from '@/server/services/pembayaran';
 
 const createPembayaranSchema = z.object({
   pelangganId: z.string().uuid(),
@@ -358,12 +354,7 @@ export async function listOpenTagihanAction(pelangganId: string) {
       status: tagihan.status,
     })
     .from(tagihan)
-    .where(
-      and(
-        eq(tagihan.pelangganId, pelangganId),
-        eq(tagihan.status, 'TERBIT')
-      )
-    )
+    .where(and(eq(tagihan.pelangganId, pelangganId), eq(tagihan.status, 'TERBIT')))
     .orderBy(tagihan.jatuhTempo);
 
   return result;

@@ -1,4 +1,4 @@
-import { and, count, ilike, or } from 'drizzle-orm';
+import { count, ilike, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { wilayah } from '@/db/schema';
@@ -63,8 +63,5 @@ export interface WilayahDropdown {
 }
 
 export async function listWilayahDropdown(): Promise<WilayahDropdown[]> {
-  return db
-    .select({ id: wilayah.id, nama: wilayah.nama })
-    .from(wilayah)
-    .orderBy(wilayah.nama);
+  return db.select({ id: wilayah.id, nama: wilayah.nama }).from(wilayah).orderBy(wilayah.nama);
 }

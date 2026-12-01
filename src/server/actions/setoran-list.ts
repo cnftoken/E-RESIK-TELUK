@@ -18,10 +18,7 @@ export async function listSetoranAction(params: {
   periode?: string;
 }): Promise<SetoranListActionResult | { error: string }> {
   const session = await getServerSession();
-  if (
-    !session?.user ||
-    !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)
-  ) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
     return { error: 'Tidak berhak mengakses setoran' };
   }
 

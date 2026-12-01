@@ -130,9 +130,7 @@ function checkCronJobs(config: VercelConfig): void {
       );
     }
 
-    const schedulerStatus = usesExternalScheduler
-      ? 'external scheduler required'
-      : job.schedule;
+    const schedulerStatus = usesExternalScheduler ? 'external scheduler required' : job.schedule;
     console.log(`✓ Cron route, authorization, and maxDuration: ${job.path} (${schedulerStatus})`);
   }
 }

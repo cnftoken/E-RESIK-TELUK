@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { pelanggan, tunggakan, users } from '@/db/schema';
@@ -33,7 +33,9 @@ export interface TunggakanListResult {
   total: number;
 }
 
-export async function listTunggakan(params: TunggakanListParams = {}): Promise<TunggakanListResult> {
+export async function listTunggakan(
+  params: TunggakanListParams = {}
+): Promise<TunggakanListResult> {
   const { page = 1, pageSize = 25, search, status, isFieldOfficer = false, userId } = params;
   const offset = (page - 1) * pageSize;
 

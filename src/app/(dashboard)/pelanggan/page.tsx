@@ -7,8 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getServerSession } from '@/lib/auth-server';
-import { canAccessDashboard } from '@/server/auth/page-access';
 import { listPelangganAction } from '@/server/actions/pelanggan-list';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 import { PelangganTable, type PelangganRow } from './PelangganTable';
 

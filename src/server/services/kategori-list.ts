@@ -65,8 +65,5 @@ export interface KategoriDropdown {
 }
 
 export async function listKategoriDropdown(): Promise<KategoriDropdown[]> {
-  return db
-    .select({ id: kategori.id, nama: kategori.nama })
-    .from(kategori)
-    .orderBy(kategori.nama);
+  return db.select({ id: kategori.id, nama: kategori.nama }).from(kategori).orderBy(kategori.nama);
 }

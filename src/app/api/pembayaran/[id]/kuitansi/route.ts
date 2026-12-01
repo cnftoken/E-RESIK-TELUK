@@ -24,10 +24,7 @@ function rupiah(value: bigint | null): string {
   return `Rp ${grouped}`;
 }
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
   if (
     !session?.user ||
@@ -88,7 +85,12 @@ export async function GET(
     startY: 40,
     theme: 'plain',
     body: [
-      ['Nomor Kuitansi', record.nomorPembayaran, 'Tanggal', record.dicatatPada.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })],
+      [
+        'Nomor Kuitansi',
+        record.nomorPembayaran,
+        'Tanggal',
+        record.dicatatPada.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }),
+      ],
       ['Pelanggan', record.pelangganNama ?? '-', 'Metode', methodLabel],
       ['Nominal', rupiah(record.nominal), 'Status', record.status.toUpperCase()],
     ],

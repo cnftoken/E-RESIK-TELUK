@@ -17,8 +17,8 @@ import { getServerSession } from '@/lib/auth-server';
 import { BukuKasStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
 import { listBukuKasAction } from '@/server/actions/buku-kas-list';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 

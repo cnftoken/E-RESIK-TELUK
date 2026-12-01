@@ -38,9 +38,7 @@ export function LoginForm() {
       });
 
       if (!response.ok) {
-        const result = (await response.json().catch(() => null)) as
-          | { message?: string }
-          | null;
+        const result = (await response.json().catch(() => null)) as { message?: string } | null;
         setFormError(result?.message ?? 'Email atau kata sandi salah');
       } else {
         router.replace(callbackUrl);

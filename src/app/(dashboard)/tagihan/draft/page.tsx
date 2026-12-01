@@ -1,5 +1,4 @@
-import { eq } from 'drizzle-orm';
-import { ArrowLeft, Calendar, Play } from 'lucide-react';
+import { ArrowLeft, Play } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -18,8 +17,8 @@ import { db } from '@/db';
 import { pelanggan, tarif } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
-import { canAccessDashboard } from '@/server/auth/page-access';
 import { createTagihanDraftAction } from '@/server/actions/tagihan';
+import { canAccessDashboard } from '@/server/auth/page-access';
 
 async function handleCreateDraft(formData: FormData): Promise<void> {
   await createTagihanDraftAction(formData);
@@ -75,12 +74,7 @@ export default async function TagihanDraftPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form
-            action={handleCreateDraft}
-            method="POST"
-            className="space-y-6"
-            id="draftForm"
-          >
+          <form action={handleCreateDraft} method="POST" className="space-y-6" id="draftForm">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
                 <Label htmlFor="pelangganId">Pelanggan *</Label>
@@ -118,13 +112,7 @@ export default async function TagihanDraftPage() {
 
               <div>
                 <Label htmlFor="periode">Periode *</Label>
-                <Input
-                  id="periode"
-                  name="periode"
-                  type="month"
-                  required
-                  value={currentPeriode}
-                />
+                <Input id="periode" name="periode" type="month" required value={currentPeriode} />
               </div>
 
               <div>
@@ -140,14 +128,7 @@ export default async function TagihanDraftPage() {
 
               <div>
                 <Label htmlFor="nominal">Nominal (Rp) *</Label>
-                <Input
-                  id="nominal"
-                  name="nominal"
-                  type="number"
-                  required
-                  min="0"
-                  placeholder="0"
-                />
+                <Input id="nominal" name="nominal" type="number" required min="0" placeholder="0" />
               </div>
 
               <div>

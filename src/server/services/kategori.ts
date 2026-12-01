@@ -119,10 +119,7 @@ export async function getKategoriByKode(kode: string): Promise<KategoriRow | nul
   return row as unknown as KategoriRow;
 }
 
-export async function createKategori(
-  input: KategoriInput,
-  actorId: string
-): Promise<KategoriRow> {
+export async function createKategori(input: KategoriInput, actorId: string): Promise<KategoriRow> {
   const existing = await getKategoriByKode(input.kode);
   if (existing) {
     throw new Error('Kode kategori sudah digunakan');

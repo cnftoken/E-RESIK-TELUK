@@ -10,8 +10,8 @@ import { Label } from '@/components/ui/label';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
-import { canManageUsers } from '@/server/auth/page-access';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
+import { canManageUsers } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 

@@ -1,10 +1,7 @@
 import { getServerSession } from '@/lib/auth-server';
 import { readLocalFile } from '@/lib/storage/local';
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ key: string[] }> }
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ key: string[] }> }) {
   const session = await getServerSession();
   if (!session?.user) {
     return new Response('Tidak diizinkan', { status: 401 });

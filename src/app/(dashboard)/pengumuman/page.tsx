@@ -5,10 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
-import { canWritePengumuman } from '@/server/auth/page-access';
+import { listKategoriDropdownAction } from '@/server/actions/kategori-list';
 import { listPengumumanAction } from '@/server/actions/pengumuman-list';
 import { listWilayahDropdownAction } from '@/server/actions/wilayah-list';
-import { listKategoriDropdownAction } from '@/server/actions/kategori-list';
+import { canWritePengumuman } from '@/server/auth/page-access';
 
 import { PengumumanForm } from './PengumumanForm';
 
@@ -28,11 +28,7 @@ export default async function PengumumanPage(searchParams: Promise<{ page?: stri
     listKategoriDropdownAction(),
   ]);
 
-  if (
-    'error' in pengumumanResult ||
-    'error' in wilayahResult ||
-    'error' in kategoriResult
-  ) {
+  if ('error' in pengumumanResult || 'error' in wilayahResult || 'error' in kategoriResult) {
     redirect('/dashboard');
   }
 
