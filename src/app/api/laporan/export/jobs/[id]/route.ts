@@ -50,6 +50,7 @@ export async function GET(
     id: job.id,
     status: job.status,
     format: job.format,
+    filename: job.filename,
     rowCount: job.rowCount,
     requestedAt: job.requestedAt,
     completedAt: job.completedAt,
