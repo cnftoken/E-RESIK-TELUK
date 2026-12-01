@@ -196,7 +196,7 @@ export function LaporanExportActions({ periode, tanggalMulai, tanggalSelesai }: 
                 className="flex flex-wrap items-center justify-between gap-2 text-sm"
               >
                 <span>
-                  {job.format.toUpperCase()} · {job.rowCount.toLocaleString('id-ID')} baris ·{' '}
+                  {job.format.toUpperCase()} · {job.rowCount} baris ·{' '}
                   {job.status}
                 </span>
                 {job.status === 'completed' && job.downloadUrl ? (
