@@ -57,15 +57,15 @@ describe('setPenggunaActive (FR-AUT-05)', () => {
   });
 
   it('menolak perubahan status tanpa permission pengelolaan pengguna', async () => {
-    await expect(
-      setPenggunaActive(targetId, true, actorId, UserRole.BENDAHARA)
-    ).rejects.toThrow('Tidak berhak mengelola pengguna');
+    await expect(setPenggunaActive(targetId, true, actorId, UserRole.BENDAHARA)).rejects.toThrow(
+      'Tidak berhak mengelola pengguna'
+    );
   });
 
   it('menolak pengguna menonaktifkan akunnya sendiri', async () => {
-    await expect(
-      setPenggunaActive(actorId, false, actorId, UserRole.SEKRETARIS)
-    ).rejects.toThrow('Akun sendiri tidak dapat dinonaktifkan');
+    await expect(setPenggunaActive(actorId, false, actorId, UserRole.SEKRETARIS)).rejects.toThrow(
+      'Akun sendiri tidak dapat dinonaktifkan'
+    );
   });
 
   it('mengaktifkan kembali akun tanpa membuat sesi baru', async () => {
