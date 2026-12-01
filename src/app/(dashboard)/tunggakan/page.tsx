@@ -1,4 +1,3 @@
-import { eq, ilike, or, desc, count, sql } from 'drizzle-orm';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -13,13 +12,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { db } from '@/db';
-import { tunggakan, pelanggan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { TunggakanStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
+import { canAccessDashboard } from '@/server/auth/page-access';
+import { listTunggakanAction } from '@/server/actions/tunggakan-list';
 
 const PAGE_SIZE = 25;
 
@@ -33,55 +31,19 @@ export default async function TunggakanPage(
 
   const { page = '1', search = '', status = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
-  const conditions = [];
-  if (search) {
-    conditions.push(
-      or(
-        ilike(tunggakan.nomorTunggakan, `%${search}%`),
-        ilike(pelanggan.nama, `%${search}%`),
-        ilike(pelanggan.nomorPelanggan, `%${search}%`)
-      )
-    );
-  }
-  if (status) {
-    conditions.push(eq(tunggakan.status, status as TunggakanStatus));
-  }
-  if (isFieldOfficer(session.user)) {
-    conditions.push(eq(tunggakan.ditagihOleh, session.user.id));
+  const result = await listTunggakanAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+    status: status || undefined,
+  });
+
+  if ('error' in result) {
+    redirect('/dashboard');
   }
 
-  const whereClause =
-    conditions.length > 0
-      ? conditions.reduce((acc, c) => (acc ? sql`${acc} AND ${c}` : c))
-      : undefined;
-
-  const [tunggakanResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: tunggakan.id,
-        nomorTunggakan: tunggakan.nomorTunggakan,
-        pelangganId: tunggakan.pelangganId,
-        totalNominal: tunggakan.totalNominal,
-        status: tunggakan.status,
-        ditagihPada: tunggakan.ditagihPada,
-        lunasPada: tunggakan.lunasPada,
-        pelangganNama: pelanggan.nama,
-        pelangganKode: pelanggan.nomorPelanggan,
-        pelangganRt: pelanggan.rt,
-        pelangganRw: pelanggan.rw,
-        petugasNama: users.name,
-      })
-      .from(tunggakan)
-      .leftJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
-      .leftJoin(users, eq(tunggakan.ditagihOleh, users.id))
-      .where(whereClause)
-      .orderBy(desc(tunggakan.createdAt))
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(tunggakan).where(whereClause),
-  ]);
+  const { rows: tunggakanResult, total } = result;
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
@@ -209,7 +171,7 @@ export default async function TunggakanPage(
             pagination={{
               page: currentPage,
               pageSize: PAGE_SIZE,
-              total: totalResult[0]?.count ?? 0,
+              total,
               onPageChange: (page) => {
                 const params = new URLSearchParams({ page: page.toString() });
                 if (search) params.set('search', search);
