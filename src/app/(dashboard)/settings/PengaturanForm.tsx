@@ -2,12 +2,12 @@
 
 import { useActionState } from 'react';
 
+import { updatePengaturanAction } from '@/server/actions/pengaturan';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { PengaturanUmum } from '@/server/services/pengaturan';
-import { updatePengaturanAction } from '@/server/actions/pengaturan';
 
 const initialState: { error?: string; success?: string } = {};
 
@@ -17,11 +17,19 @@ export function PengaturanForm({ value }: { value: PengaturanUmum }) {
   return (
     <form action={action} className="space-y-6">
       <Card>
-        <CardHeader><CardTitle>Identitas Kelurahan</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Identitas Kelurahan</CardTitle>
+        </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="namaKelurahan">Nama kelurahan</Label>
-            <Input id="namaKelurahan" name="namaKelurahan" required maxLength={150} defaultValue={value.namaKelurahan} />
+            <Input
+              id="namaKelurahan"
+              name="namaKelurahan"
+              required
+              maxLength={150}
+              defaultValue={value.namaKelurahan}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="kontak">Kontak</Label>
@@ -33,36 +41,79 @@ export function PengaturanForm({ value }: { value: PengaturanUmum }) {
           </div>
           <div className="space-y-2 md:col-span-2">
             <Label htmlFor="kopSurat">Kop surat kuitansi dan laporan</Label>
-            <textarea id="kopSurat" name="kopSurat" required maxLength={1000} rows={3} defaultValue={value.kopSurat} className="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+            <textarea
+              id="kopSurat"
+              name="kopSurat"
+              required
+              maxLength={1000}
+              rows={3}
+              defaultValue={value.kopSurat}
+              className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+            />
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Ketentuan Tagihan</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Ketentuan Tagihan</CardTitle>
+        </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="tanggalJatuhTempo">Tanggal jatuh tempo setiap bulan (1–31)</Label>
-            <Input id="tanggalJatuhTempo" name="tanggalJatuhTempo" type="number" min={1} max={31} required defaultValue={value.tanggalJatuhTempo} />
+            <Input
+              id="tanggalJatuhTempo"
+              name="tanggalJatuhTempo"
+              type="number"
+              min={1}
+              max={31}
+              required
+              defaultValue={value.tanggalJatuhTempo}
+            />
           </div>
           <div className="flex items-center gap-3 pt-6">
-            <input id="dendaAktif" name="dendaAktif" type="checkbox" defaultChecked={value.dendaAktif} className="size-4" />
+            <input
+              id="dendaAktif"
+              name="dendaAktif"
+              type="checkbox"
+              defaultChecked={value.dendaAktif}
+              className="size-4"
+            />
             <Label htmlFor="dendaAktif">Aktifkan denda keterlambatan</Label>
           </div>
           <div className="space-y-2">
             <Label htmlFor="dendaPerPeriode">Denda per periode keterlambatan (Rupiah)</Label>
-            <Input id="dendaPerPeriode" name="dendaPerPeriode" inputMode="numeric" pattern="[0-9]+" required defaultValue={value.dendaPerPeriode} />
+            <Input
+              id="dendaPerPeriode"
+              name="dendaPerPeriode"
+              inputMode="numeric"
+              pattern="[0-9]+"
+              required
+              defaultValue={value.dendaPerPeriode}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="dendaMaksimum">Batas maksimum total denda (Rupiah)</Label>
-            <Input id="dendaMaksimum" name="dendaMaksimum" inputMode="numeric" pattern="[0-9]+" required defaultValue={value.dendaMaksimum} />
+            <Input
+              id="dendaMaksimum"
+              name="dendaMaksimum"
+              inputMode="numeric"
+              pattern="[0-9]+"
+              required
+              defaultValue={value.dendaMaksimum}
+            />
           </div>
-          <p className="text-sm text-muted-foreground md:col-span-2">Sesuai BR-06, denda awalnya nonaktif. Pengaturan denda tersimpan sebagai kebijakan; perhitungan denda otomatis merupakan kebutuhan FR-TGH-03 berprioritas S.</p>
+          <p className="text-sm text-muted-foreground md:col-span-2">
+            Sesuai BR-06, denda awalnya nonaktif. Pengaturan denda tersimpan sebagai kebijakan;
+            perhitungan denda otomatis merupakan kebutuhan FR-TGH-03 berprioritas S.
+          </p>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Rekening dan Persetujuan</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Rekening dan Persetujuan</CardTitle>
+        </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="namaBank">Nama bank</Label>
@@ -70,37 +121,76 @@ export function PengaturanForm({ value }: { value: PengaturanUmum }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="nomorRekening">Nomor rekening</Label>
-            <Input id="nomorRekening" name="nomorRekening" maxLength={50} defaultValue={value.nomorRekening} />
+            <Input
+              id="nomorRekening"
+              name="nomorRekening"
+              maxLength={50}
+              defaultValue={value.nomorRekening}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="namaPemilikRekening">Nama pemilik rekening</Label>
-            <Input id="namaPemilikRekening" name="namaPemilikRekening" maxLength={150} defaultValue={value.namaPemilikRekening} />
+            <Input
+              id="namaPemilikRekening"
+              name="namaPemilikRekening"
+              maxLength={150}
+              defaultValue={value.namaPemilikRekening}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="ambangPersetujuanPembatalan">Ambang persetujuan Ketua (Rupiah)</Label>
-            <Input id="ambangPersetujuanPembatalan" name="ambangPersetujuanPembatalan" inputMode="numeric" pattern="[0-9]+" required defaultValue={value.ambangPersetujuanPembatalan} />
+            <Input
+              id="ambangPersetujuanPembatalan"
+              name="ambangPersetujuanPembatalan"
+              inputMode="numeric"
+              pattern="[0-9]+"
+              required
+              defaultValue={value.ambangPersetujuanPembatalan}
+            />
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Penanda Tangan Kuitansi</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Penanda Tangan Kuitansi</CardTitle>
+        </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="penandaTanganNama">Nama penanda tangan</Label>
-            <Input id="penandaTanganNama" name="penandaTanganNama" maxLength={150} defaultValue={value.penandaTanganNama} />
+            <Input
+              id="penandaTanganNama"
+              name="penandaTanganNama"
+              maxLength={150}
+              defaultValue={value.penandaTanganNama}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="penandaTanganJabatan">Jabatan penanda tangan</Label>
-            <Input id="penandaTanganJabatan" name="penandaTanganJabatan" maxLength={100} defaultValue={value.penandaTanganJabatan} />
+            <Input
+              id="penandaTanganJabatan"
+              name="penandaTanganJabatan"
+              maxLength={100}
+              defaultValue={value.penandaTanganJabatan}
+            />
           </div>
         </CardContent>
       </Card>
 
-      {state.error ? <p role="alert" className="text-sm text-destructive">{state.error}</p> : null}
-      {state.success ? <p role="status" className="text-sm text-green-700">{state.success}</p> : null}
+      {state.error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {state.error}
+        </p>
+      ) : null}
+      {state.success ? (
+        <p role="status" className="text-sm text-green-700">
+          {state.success}
+        </p>
+      ) : null}
       <div className="flex justify-end">
-        <Button type="submit" disabled={pending}>{pending ? 'Menyimpan…' : 'Simpan Pengaturan'}</Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Menyimpan…' : 'Simpan Pengaturan'}
+        </Button>
       </div>
     </form>
   );
