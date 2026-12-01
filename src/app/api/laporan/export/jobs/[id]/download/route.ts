@@ -14,10 +14,7 @@ export const maxDuration = 60;
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
   if (!session?.user) {
-    return NextResponse.json(
-      { error: 'Silakan masuk untuk mengunduh laporan' },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: 'Silakan masuk untuk mengunduh laporan' }, { status: 401 });
   }
   if (!hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
     return NextResponse.json({ error: 'Tidak berhak mengunduh laporan' }, { status: 403 });
