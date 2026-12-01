@@ -2,9 +2,18 @@ import { randomUUID } from 'node:crypto';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { eq } from 'drizzle-orm';
+
 import { db } from '@/db';
 import * as schema from '@/db/schema';
+import { getStorage } from '@/lib/storage';
 import { PembayaranMetode, StatusPembayaran, TagihanStatus } from '@/lib/domain';
+import {
+  cleanupExpiredReportExports,
+  createReportExportJob,
+  getReportExportJob,
+  processReportExportJob,
+} from '@/server/services/laporan-export';
 import { countReportRows, getReports } from '@/server/services/laporan';
 
 import { Pool } from 'pg';
@@ -15,6 +24,7 @@ if (!connectionString) {
 }
 
 const pool = new Pool({ connectionString, max: 2 });
+let storageLocation: string | null = null;
 const ids = {
   wilayah: randomUUID(),
   kategori: randomUUID(),
@@ -138,6 +148,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (storageLocation) await (await getStorage()).delete(storageLocation);
   await resetDatabase();
   await pool.end();
 });
@@ -184,4 +195,53 @@ describe('FR-LAP-01 sampai FR-LAP-06 report queries', () => {
     expect(rowCount).toBe(actualRows);
     expect(rowCount).toBe(4);
   });
+  it('memproses ekspor besar sebagai job persisten dan menghapus berkas setelah kedaluwarsa', async () => {
+    const filters = {
+      periode: '2099-12',
+      tanggalMulai: '2099-12-01',
+      tanggalSelesai: '2099-12-01',
+    };
+    const created = await createReportExportJob({
+      userId: ids.user,
+      format: 'csv',
+      filters,
+      rowCount: 10_001,
+    });
+
+    expect(created.status).toBe('queued');
+
+    const completed = await processReportExportJob(created.id, ids.user);
+    expect(completed).toMatchObject({
+      id: created.id,
+      status: 'completed',
+      rowCount: 4,
+    });
+
+    const job = await getReportExportJob(created.id, ids.user);
+    expect(job?.expiresAt?.getTime()).toBeGreaterThan(Date.now());
+    expect(job?.storageKey).toBeTruthy();
+    storageLocation = job?.storageKey ?? null;
+
+    const stream = storageLocation ? await (await getStorage()).get(storageLocation) : null;
+    expect(stream).not.toBeNull();
+    expect(await new Response(stream).text()).toContain('FR-LAP-06');
+
+    const repeated = await processReportExportJob(created.id, ids.user);
+    expect(repeated).toMatchObject({ id: created.id, status: 'completed' });
+
+    await db
+      .update(schema.reportExportJob)
+      .set({ expiresAt: new Date(Date.now() - 1) })
+      .where(eq(schema.reportExportJob.id, created.id));
+    expect(await cleanupExpiredReportExports()).toBe(1);
+
+    const expired = await getReportExportJob(created.id, ids.user);
+    expect(expired?.status).toBe('expired');
+    expect(expired?.storageKey).toBeNull();
+    if (storageLocation) {
+      await expect((await getStorage()).get(storageLocation)).resolves.toBeNull();
+    }
+    storageLocation = null;
+  });
+
 });
