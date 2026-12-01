@@ -4,6 +4,7 @@ import { and, count, desc, eq, gte, ilike, lte, or } from 'drizzle-orm';
 import { db } from '@/db';
 import { auditLog, users } from '@/db/schema';
 import { WIB_TIMEZONE } from '@/lib/wib';
+
 export interface AuditData {
   userId: string;
   aksi: string;
@@ -85,7 +86,7 @@ export async function listAuditLogs({
   if (actor) conditions.push(ilike(users.name, `%${actor}%`));
   if (action) conditions.push(ilike(auditLog.action, `%${action}%`));
   if (entity) conditions.push(ilike(auditLog.entity, `%${entity}%`));
-  if (from && /^\\d{4}-\\d{2}-\\d{2}$/.test(from)) {
+  if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) {
     conditions.push(gte(auditLog.createdAt, fromZonedTime(`${from}T00:00:00`, WIB_TIMEZONE)));
   }
   if (to && /^\\d{4}-\\d{2}-\\d{2}$/.test(to)) {
