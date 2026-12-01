@@ -296,7 +296,10 @@ export const tagihan = pgTable(
       .default(sql`0`),
     status: tagihanStatusEnum('status').notNull().default(TagihanStatus.TERBIT),
     jatuhTempo: timestamp('jatuh_tempo', { withTimezone: true }).notNull(),
-    pengaturanSnapshot: jsonb('pengaturan_snapshot').$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+    pengaturanSnapshot: jsonb('pengaturan_snapshot')
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     diterbitkanPada: timestamp('diterbitkan_pada', { withTimezone: true }).notNull().defaultNow(),
     dibatalkanPada: timestamp('dibatalkan_pada', { withTimezone: true }),
     dibatalkanOleh: uuid('dibatalkan_oleh'),
