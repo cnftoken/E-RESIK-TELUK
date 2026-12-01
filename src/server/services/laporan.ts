@@ -30,11 +30,9 @@ export interface ReportFilters {
   tanggalSelesai: string;
 }
 
-function dateBoundary(value: string, end = false): Date {
+function dateBoundary(value: string, endExclusive = false): Date {
   const [year, month, day] = value.split('-').map(Number);
-  return toUTC(
-    new Date(year, month - 1, day, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0)
-  );
+  return toUTC(new Date(year, month - 1, day + (endExclusive ? 1 : 0)));
 }
 
 export async function getReports(filters: ReportFilters) {
