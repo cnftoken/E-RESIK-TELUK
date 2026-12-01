@@ -10,10 +10,12 @@ import {
   pelanggan,
   tagihan,
   tarif,
+  settings,
 } from '@/db/schema';
 import { PelangganStatus, StatusPembayaran, TagihanStatus, TarifStatus } from '@/lib/domain';
 
 import { withAudit } from './audit';
+import { DEFAULT_PENGATURAN, parsePengaturan } from './pengaturan';
 import { allocateCustomerCreditFifo } from './credit-allocation';
 import { AppError } from './errors';
 
@@ -61,6 +63,20 @@ export async function generateTagihanForPeriod(
   const { periode, jatuhTempo, wilayahId, kategoriId, actorId } = input;
 
   const run = async (tx: TagihanExecutor): Promise<GenerateTagihanResult> => {
+    const [settingsRow] = await tx
+      .select({ value: settings.value })
+      .from(settings)
+      .where(eq(settings.key, 'umum'))
+      .limit(1);
+    const [legacyHeader] = settingsRow
+      ? []
+      : await tx.select({ value: settings.value }).from(settings).where(eq(settings.key, 'kop_surat')).limit(1);
+    const invoiceSettings = {
+      ...(settingsRow ? parsePengaturan(settingsRow.value) : DEFAULT_PENGATURAN),
+      kopSurat: settingsRow
+        ? parsePengaturan(settingsRow.value).kopSurat
+        : legacyHeader?.value ?? DEFAULT_PENGATURAN.kopSurat,
+    };
     const pelangganConditions = [eq(pelanggan.status, PelangganStatus.AKTIF)];
     if (wilayahId) pelangganConditions.push(eq(pelanggan.wilayahId, wilayahId));
     if (kategoriId) pelangganConditions.push(eq(tarif.kategoriId, kategoriId));
@@ -134,6 +150,7 @@ export async function generateTagihanForPeriod(
         dibayar: 0n,
         status: TagihanStatus.TERBIT,
         jatuhTempo: new Date(`${jatuhTempo}T23:59:59+07:00`),
+        pengaturanSnapshot: invoiceSettings,
         diterbitkanPada: new Date(),
       };
     });
@@ -252,6 +269,20 @@ export async function createTagihanDraft(
   const { pelangganId, tarifId, periode, nominal, jatuhTempo, sumber, actorId } = input;
 
   const run = async (tx: TagihanExecutor): Promise<typeof tagihan.$inferSelect> => {
+    const [settingsRow] = await tx
+      .select({ value: settings.value })
+      .from(settings)
+      .where(eq(settings.key, 'umum'))
+      .limit(1);
+    const [legacyHeader] = settingsRow
+      ? []
+      : await tx.select({ value: settings.value }).from(settings).where(eq(settings.key, 'kop_surat')).limit(1);
+    const invoiceSettings = {
+      ...(settingsRow ? parsePengaturan(settingsRow.value) : DEFAULT_PENGATURAN),
+      kopSurat: settingsRow
+        ? parsePengaturan(settingsRow.value).kopSurat
+        : legacyHeader?.value ?? DEFAULT_PENGATURAN.kopSurat,
+    };
     const [sequence] = await tx
       .insert(nomorUrut)
       .values({ prefix: 'TGN', periode, lastNumber: 1 })
@@ -276,6 +307,7 @@ export async function createTagihanDraft(
         dibayar: 0n,
         status: TagihanStatus.DRAFT,
         jatuhTempo,
+        pengaturanSnapshot: invoiceSettings,
       })
       .returning();
 
