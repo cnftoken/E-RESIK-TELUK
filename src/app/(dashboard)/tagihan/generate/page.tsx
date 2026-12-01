@@ -109,7 +109,8 @@ export default async function TagihanGeneratePage() {
               </div>
 
               <div className="flex items-center rounded-md border px-3 py-2 text-sm text-muted-foreground">
-                Jatuh tempo otomatis tanggal {pengaturan.tanggalJatuhTempo} setiap bulan. Untuk bulan yang lebih pendek, digunakan hari terakhir bulan tersebut.
+                Jatuh tempo otomatis tanggal {pengaturan.tanggalJatuhTempo} setiap bulan. Untuk bulan
+                yang lebih pendek, digunakan hari terakhir bulan tersebut.
               </div>
 
               <div>
