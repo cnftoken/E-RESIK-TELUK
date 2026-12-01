@@ -27,7 +27,7 @@
     "check:consistency": "tsx scripts/check-consistency.ts",
     "check:bundle": "tsx scripts/check-bundle.ts",
     "check:readiness": "pnpm run ci:local",
-    "ci:local": "pnpm run lint && pnpm run typecheck && pnpm run format:check && pnpm run test && pnpm run check:env && pnpm run check:vercel && pnpm run check:consistency && pnpm run check:db && pnpm run test:e2e:ci && pnpm audit --audit-level=high && pnpm run build && pnpm run check:bundle",
+    "ci:local": "pnpm run lint && pnpm run typecheck && pnpm run format:check && pnpm run test && pnpm run check:env && pnpm run check:vercel && pnpm run check:consistency && pnpm run check:db && pnpm run test:integration && pnpm run test:e2e:ci && pnpm audit --audit-level=high && pnpm run build && pnpm run check:bundle",
     "test:e2e:ci": "playwright test --project=chromium"
   },
   "dependencies": {
