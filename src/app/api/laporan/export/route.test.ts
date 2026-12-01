@@ -45,9 +45,7 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
       user: { role: UserRole.KETUA },
     } as Awaited<ReturnType<typeof getServerSession>>);
 
-    const response = await GET(
-    new Request('http://localhost/api/laporan/export?format=html')
-    );
+    const response = await GET(new Request('http://localhost/api/laporan/export?format=html'));
 
     expect(response.status).toBe(400);
     expect(reportsMock).not.toHaveBeenCalled();
@@ -82,9 +80,7 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     } as Awaited<ReturnType<typeof getServerSession>>);
     reportsMock.mockResolvedValue(emptyReports);
 
-    const response = await GET(
-    new Request('http://localhost/api/laporan/export?format=pdf')
-    );
+    const response = await GET(new Request('http://localhost/api/laporan/export?format=pdf'));
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('application/pdf');
@@ -98,9 +94,7 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     } as Awaited<ReturnType<typeof getServerSession>>);
     reportsMock.mockResolvedValue(emptyReports);
 
-    const response = await GET(
-    new Request('http://localhost/api/laporan/export?format=xlsx')
-    );
+    const response = await GET(new Request('http://localhost/api/laporan/export?format=xlsx'));
     const bytes = new Uint8Array(await response.arrayBuffer());
 
     expect(response.status).toBe(200);
