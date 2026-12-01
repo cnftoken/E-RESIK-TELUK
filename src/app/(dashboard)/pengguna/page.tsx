@@ -11,8 +11,9 @@ import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
-import { PenggunaStatusButton } from './PenggunaStatusButton';
 import { canManageUsers } from '@/server/auth/page-access';
+
+import { PenggunaStatusButton } from './PenggunaStatusButton';
 
 const PAGE_SIZE = 25;
 
