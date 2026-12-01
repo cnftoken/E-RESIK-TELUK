@@ -4,7 +4,10 @@ import { z } from 'zod';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { createReportExportDownloadToken } from '@/server/services/laporan-export-links';
-import { getReportExportJob } from '@/server/services/laporan-export';
+import {
+  cleanupExpiredReportExports,
+  getReportExportJob,
+} from '@/server/services/laporan-export';
 
 export async function GET(
   _request: Request,
@@ -22,8 +25,23 @@ export async function GET(
   const job = await getReportExportJob(id, session.user.id);
   if (!job) return NextResponse.json({ error: 'Pekerjaan ekspor tidak ditemukan' }, { status: 404 });
 
+  if (job.status === 'completed' && job.expiresAt && job.expiresAt.getTime() <= Date.now()) {
+    await cleanupExpiredReportExports();
+    return NextResponse.json({
+      id: job.id,
+      status: 'expired',
+      format: job.format,
+      rowCount: job.rowCount,
+      requestedAt: job.requestedAt,
+      completedAt: job.completedAt,
+      expiresAt: job.expiresAt,
+      error: 'Tautan unduhan ekspor sudah kedaluwarsa.',
+      downloadUrl: null,
+    });
+  }
+
   let downloadUrl: string | null = null;
-  if (job.status === 'completed' && job.expiresAt && job.expiresAt.getTime() > Date.now()) {
+  if (job.status === 'completed' && job.storageKey && job.expiresAt && job.expiresAt.getTime() > Date.now()) {
     const token = createReportExportDownloadToken(job.id, session.user.id, job.expiresAt);
     downloadUrl = `/api/laporan/export/jobs/${job.id}/download?token=${encodeURIComponent(token)}`;
   }
