@@ -121,6 +121,10 @@ describe('createTagihanDraft', () => {
     expect(result.pelangganId).toBe(ids.pelanggan);
     expect(result.tarifId).toBe(ids.tarif);
     expect(result.periode).toBe('2099-01');
+    expect(result.pengaturanSnapshot).toMatchObject({
+      tanggalJatuhTempo: expect.any(Number),
+      kopSurat: expect.any(String),
+    });
   });
 
   it('menghasilkan nomor tagihan yang unik untuk draft yang sama periode', async () => {
