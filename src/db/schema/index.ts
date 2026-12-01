@@ -845,7 +845,9 @@ export const reportExportJob = pgTable(
       table.status,
       table.requestedAt
     ),
-    expiresIdx: index('report_export_job_expires_idx').on(table.expiresAt),
+    expiresIdx: index('report_export_job_expires_idx')
+      .on(table.expiresAt)
+      .where(sql`${table.expiresAt} IS NOT NULL`),
     formatCheck: check('report_export_job_format_check', sql`${table.format} IN ('csv', 'pdf', 'xlsx')`),
     statusCheck: check(
       'report_export_job_status_check',
