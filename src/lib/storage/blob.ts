@@ -5,7 +5,9 @@ import type { StorageAdapter } from './types';
 export function createBlobStorage(): StorageAdapter {
   return {
     async put(key, data, contentType) {
-      const result = await put(key, new Blob([Uint8Array.from(data).buffer]), {
+      const buffer = new ArrayBuffer(data.byteLength);
+      new Uint8Array(buffer).set(data);
+      const result = await put(key, new Blob([buffer]), {
         access: 'private',
         contentType,
         ttlDays: 1,
