@@ -22,8 +22,6 @@ export async function setPenggunaActive(
     const [current] = await tx
       .select({
         id: users.id,
-        email: users.email,
-        name: users.name,
         role: users.role,
         isActive: users.isActive,
       })
