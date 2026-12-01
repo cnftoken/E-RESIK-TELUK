@@ -259,6 +259,7 @@ Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter pr
 - [ADR-10: izin pencatatan pembayaran Bendahara](docs/adr/ADR-10-pembayaran-catat-bendahara.md)
 - [ADR-11: penjadwalan cron dinonaktifkan](docs/adr/ADR-11-cron-scheduling-disabled.md)
 - [ADR-12: pemrosesan ekspor laporan](docs/adr/ADR-12-report-export-jobs.md)
+- [ADR-13: rate limit ekspor laporan](docs/adr/ADR-13-export-rate-limit.md)
 - [ADR](docs/adr/) - Architecture Decision Records
 - [Runbook setup Neon](docs/runbook/setup-neon.md)
 - [Runbook deploy Vercel](docs/runbook/deploy-vercel.md)
