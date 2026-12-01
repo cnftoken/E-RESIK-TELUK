@@ -77,6 +77,9 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
 
   const snapshot = t.pengaturanSnapshot as {
     kopSurat?: string;
+    namaKelurahan?: string;
+    alamat?: string;
+    kontak?: string;
     namaBank?: string;
     nomorRekening?: string;
     namaPemilikRekening?: string;
@@ -153,6 +156,9 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
           <pre className="text-center font-mono text-sm leading-relaxed whitespace-pre-wrap">
             {kopSurat}
           </pre>
+          {snapshot.namaKelurahan ? <p className="mt-1 font-medium">{snapshot.namaKelurahan}</p> : null}
+          {snapshot.alamat ? <p className="text-sm">{snapshot.alamat}</p> : null}
+          {snapshot.kontak ? <p className="text-sm">Kontak: {snapshot.kontak}</p> : null}
           <h1 className="mt-4 mb-1 text-2xl font-bold">KUITANSI PEMBAYARAN</h1>
           <p className="text-lg font-medium">Retribusi Pengelolaan Sampah</p>
           <p className="mt-2 font-mono text-xl">{t.nomorTagihan}</p>
