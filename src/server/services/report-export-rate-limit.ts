@@ -51,10 +51,7 @@ export async function consumeReportExportRateLimit(
     .limit(1);
 
   const retryAfterMs = current
-    ? Math.max(
-        1,
-        current.windowStartedAt.getTime() + EXPORT_LIMIT.windowMs - Date.now()
-      )
+    ? Math.max(1, current.windowStartedAt.getTime() + EXPORT_LIMIT.windowMs - Date.now())
     : EXPORT_LIMIT.windowMs;
 
   return { allowed: false, retryAfterMs };
