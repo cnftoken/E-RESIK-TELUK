@@ -860,7 +860,7 @@ Keputusan: gunakan Vercel-managed. Alasannya, penagihan terpusat, variabel konek
 9. Hubungkan Vercel Blob store ke proyek agar BLOB\_READ\_WRITE\_TOKEN otomatis tersedia.
 10. Di komputer lokal, jalankan vercel link, lalu vercel env pull .env.local.
 11. Susun SQL migration awal yang ditinjau di direktori migrations/, lalu jalankan pnpm db:migrate ke branch dev. Pembuatan migrasi mengikuti ADR-09 dan Bagian 11.6.
-12. Jalankan pnpm db:seed untuk data contoh. Perintah seed dilarang dijalankan terhadap database production.
+12. Tidak ada perintah seed data contoh sampai seed non-destruktif memenuhi invariant I-1 sampai I-7. Setelah migrasi, akun Ketua pertama dibuat terpisah melalui `pnpm db:bootstrap-admin` dengan kredensial sementara yang disediakan operator; perintah ini bukan seed data domain.
 13. Push ke branch fitur. Vercel membuat preview deployment dan Neon membuat branch preview/NAMA-BRANCH.
 14. Uji preview. Setelah disetujui, merge ke main. Deployment production menjalankan migrasi lebih dahulu, lalu build.
 
