@@ -58,6 +58,7 @@ const expectedTables = [
   'job_run',
   'permintaan_persetujuan',
   'login_attempt',
+  'report_export_job',
 ];
 
 const expectedMigrations = [
@@ -77,6 +78,7 @@ const expectedMigrations = [
   '0013_user_invitation.sql',
   '0014_pengaturan_snapshot_tagihan.sql',
   '0015_pengaturan_defaults_backfill.sql',
+  '0016_report_export_jobs.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -113,6 +115,10 @@ const expectedConstraints = [
   'pembayaran_alokasi_reversal_nominal_positive',
   'pembayaran_alokasi_reversal_pembayaran_alokasi_id_key',
   'pembayaran_alokasi_reversal_reason_check',
+  'report_export_job_format_check',
+  'report_export_job_status_check',
+  'report_export_job_row_count_check',
+  'report_export_job_attempts_check',
 ];
 
 const expectedIndexes = [
@@ -130,6 +136,9 @@ const expectedIndexes = [
   'pembayaran_status_tanggal_idx',
   'setoran_one_active_per_officer_day_idx',
   'pembayaran_alokasi_reversal_tagihan_idx',
+  'report_export_job_user_requested_idx',
+  'report_export_job_status_requested_idx',
+  'report_export_job_expires_idx',
 ];
 
 function requireDisposableLocalDatabase(): string {
