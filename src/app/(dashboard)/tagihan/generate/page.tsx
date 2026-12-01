@@ -60,12 +60,7 @@ export default async function TagihanGeneratePage() {
 
   const currentPeriode = formatWIB(new Date(), 'yyyy-MM');
   const pengaturan = await getPengaturanUmum();
-  const [year, month] = currentPeriode.split('-').map(Number);
-  const lastDay = new Date(year, month, 0).getDate();
-  const defaultDueDate = format(
-    new Date(year, month - 1, Math.min(pengaturan.tanggalJatuhTempo, lastDay)),
-    'yyyy-MM-dd'
-  );
+
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -113,16 +108,8 @@ export default async function TagihanGeneratePage() {
                 />
               </div>
 
-              <div>
-                <Label htmlFor="jatuhTempo">Jatuh Tempo *</Label>
-                <Input
-                  id="jatuhTempo"
-                  name="jatuhTempo"
-                  type="date"
-                  required
-                  min={undefined}
-                  defaultValue={defaultDueDate}
-                />
+              <div className="flex items-center rounded-md border px-3 py-2 text-sm text-muted-foreground">
+                Jatuh tempo otomatis tanggal {pengaturan.tanggalJatuhTempo} setiap bulan. Untuk bulan yang lebih pendek, digunakan hari terakhir bulan tersebut.
               </div>
 
               <div>
