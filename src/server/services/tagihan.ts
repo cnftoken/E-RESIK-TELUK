@@ -15,9 +15,9 @@ import {
 import { PelangganStatus, StatusPembayaran, TagihanStatus, TarifStatus } from '@/lib/domain';
 
 import { withAudit } from './audit';
-import { DEFAULT_PENGATURAN, parsePengaturan } from './pengaturan';
 import { allocateCustomerCreditFifo } from './credit-allocation';
 import { AppError } from './errors';
+import { DEFAULT_PENGATURAN, parsePengaturan } from './pengaturan';
 
 export interface GenerateTagihanInput {
   periode: string;
@@ -70,13 +70,17 @@ export async function generateTagihanForPeriod(
       .limit(1);
     const [legacyHeader] = settingsRow
       ? []
-      : await tx.select({ value: settings.value }).from(settings).where(eq(settings.key, 'kop_surat')).limit(1);
+      : await tx
+          .select({ value: settings.value })
+          .from(settings)
+          .where(eq(settings.key, 'kop_surat'))
+          .limit(1);
     const parsedSettings = settingsRow ? parsePengaturan(settingsRow.value) : DEFAULT_PENGATURAN;
     const invoiceSettings = {
       ...parsedSettings,
       kopSurat: settingsRow
         ? parsedSettings.kopSurat
-        : legacyHeader?.value ?? DEFAULT_PENGATURAN.kopSurat,
+        : (legacyHeader?.value ?? DEFAULT_PENGATURAN.kopSurat),
     };
     const [year, month] = periode.split('-').map(Number);
     const lastDay = new Date(year, month, 0).getDate();
@@ -285,7 +289,7 @@ export async function createTagihanDraft(
       ...(settingsRow ? parsePengaturan(settingsRow.value) : DEFAULT_PENGATURAN),
       kopSurat: settingsRow
         ? parsePengaturan(settingsRow.value).kopSurat
-        : legacyHeader?.value ?? DEFAULT_PENGATURAN.kopSurat,
+        : (legacyHeader?.value ?? DEFAULT_PENGATURAN.kopSurat),
     };
     const [sequence] = await tx
       .insert(nomorUrut)
