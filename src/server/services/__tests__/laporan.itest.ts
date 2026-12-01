@@ -8,6 +8,7 @@ import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { PembayaranMetode, StatusPembayaran, TagihanStatus } from '@/lib/domain';
 import { getStorage } from '@/lib/storage';
+import { consumeReportExportRateLimit } from '@/server/services/report-export-rate-limit';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import {
   cleanupExpiredReportExports,
@@ -68,6 +69,7 @@ const truncateTables = [
   'permintaan_persetujuan',
   'login_attempt',
   'report_export_job',
+  'report_export_rate_limit',
 ];
 
 async function resetDatabase() {
@@ -149,6 +151,26 @@ afterAll(async () => {
   if (storageLocation) await (await getStorage()).delete(storageLocation);
   await resetDatabase();
   await pool.end();
+});
+
+describe('FR-LAP-07 export rate limit', () => {
+  it('mengizinkan satu permintaan dan menolak permintaan berikutnya selama 15 menit', async () => {
+    const first = await consumeReportExportRateLimit(ids.user);
+    const second = await consumeReportExportRateLimit(ids.user);
+
+    expect(first.allowed).toBe(true);
+    expect(second.allowed).toBe(false);
+    expect(second.retryAfterMs).toBeGreaterThan(0);
+    expect(second.retryAfterMs).toBeLessThanOrEqual(15 * 60 * 1000);
+
+    await db
+      .update(schema.reportExportRateLimit)
+      .set({ windowStartedAt: new Date(Date.now() - 15 * 60 * 1000 - 1) })
+      .where(eq(schema.reportExportRateLimit.userId, ids.user));
+
+    const afterWindow = await consumeReportExportRateLimit(ids.user);
+    expect(afterWindow.allowed).toBe(true);
+  });
 });
 
 describe('FR-LAP-01 sampai FR-LAP-06 report queries', () => {
