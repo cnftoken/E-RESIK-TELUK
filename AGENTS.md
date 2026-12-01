@@ -190,7 +190,7 @@ Pemeriksaan yang wajib dibuat sebagai skrip `pnpm check:db`:
 2. Menjalankan migrasi kedua kali tidak mengubah apa pun (idempoten).
 3. Seluruh tipe enum di database sama dengan konstanta di `src/lib/domain/`. Perbedaan apa pun menggagalkan test.
 4. Seluruh constraint PRD Bagian 7.5 ada dan diuji dengan data yang melanggarnya. Setiap pelanggaran harus ditolak database.
-5. Seed menghasilkan data konsisten yang lolos seluruh invariant I-1 sampai I-7 (PRD Bagian 9.6).
+5. Pemeriksaan database memverifikasi invariant I-1 sampai I-7 (PRD Bagian 9.6). Seed domain belum tersedia; jangan mengklaim `check:db` menjalankan seed.
 6. Migrasi tidak memakai sintaks yang tidak kompatibel dengan Neon. Agen memeriksa paket dan ekstensi yang dipakai, dan hanya memakai ekstensi yang tersedia di Neon. Setiap ekstensi baru harus diverifikasi terhadap dokumentasi Neon terbaru.
 7. Penggunaan pooler versus koneksi langsung diperiksa: runtime memakai `DATABASE_URL`, migrasi memakai `DATABASE_URL_UNPOOLED`. Test memastikan `drizzle.config.ts` hanya membaca `DATABASE_URL_UNPOOLED`.
 
@@ -408,7 +408,7 @@ Skrip wajib di `package.json`. Setiap skrip harus berjalan tanpa koneksi ke laya
 | `pnpm format:check`      | Prettier                                                          | Commit              |
 | `pnpm test`              | Unit, layanan, RBAC, komponen                                     | Merge               |
 | `pnpm db:up`             | Menjalankan Postgres lokal dengan Docker Compose                  | Test integrasi      |
-| `pnpm check:db`          | Migrasi dari nol, idempoten, enum, constraint, seed, invariant    | Merge               |
+| `pnpm check:db`          | Migrasi dari nol, idempoten, enum, constraint, indeks, trigger, dan invariant (tanpa seed) | Merge               |
 | `pnpm check:env`         | Konsistensi `src/env.ts` dan `.env.example`                       | Merge               |
 | `pnpm check:vercel`      | Validasi statis `vercel.json`, cron, dan build command            | Merge               |
 | `pnpm check:consistency` | Tanpa TODO, stub, placeholder, console.log, any tak dijustifikasi | Merge               |
