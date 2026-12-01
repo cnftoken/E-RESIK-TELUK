@@ -60,7 +60,7 @@ afterAll(async () => {
 });
 
 describe('createKeluhan (FR-KLH-01 nomor tiket KLH-YYYY-NNNNNN)', () => {
-  it('menerbitkan nomor tiket dan status baru serta notifikasi outbox', async () => {
+  it('menerbitkan nomor tiket dan status baru tanpa membuat notifikasi otomatis', async () => {
     const { id, nomorTiket } = await createKeluhan(
       { pelangganId, judul: 'Jalan rusak', deskripsi: 'Detail' },
       actorId
@@ -72,12 +72,12 @@ describe('createKeluhan (FR-KLH-01 nomor tiket KLH-YYYY-NNNNNN)', () => {
     expect(row?.status).toBe(KeluhanStatus.BARU);
 
     const outbox = await pool.query('SELECT count(*)::int AS c FROM outbox_notifikasi');
-    expect(outbox.rows[0].c).toBeGreaterThanOrEqual(1);
+    expect(outbox.rows[0].c).toBe(0);
   });
 });
 
 describe('processKeluhan (FR-KLH-02 siklus status BR-23)', () => {
-  it('mengubah status dan menambah notifikasi portal', async () => {
+  it('mengubah status tanpa membuat notifikasi otomatis', async () => {
     const { id } = await createKeluhan(
       { pelangganId, judul: 'Lampu mati', deskripsi: 'Detail' },
       actorId
@@ -90,6 +90,6 @@ describe('processKeluhan (FR-KLH-02 siklus status BR-23)', () => {
     expect(row?.ditanganiOleh).toBe(actorId);
 
     const outbox = await pool.query('SELECT count(*)::int AS c FROM outbox_notifikasi');
-    expect(outbox.rows[0].c).toBeGreaterThanOrEqual(2);
+    expect(outbox.rows[0].c).toBe(0);
   });
 });

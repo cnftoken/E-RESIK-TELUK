@@ -237,6 +237,7 @@ export const pelanggan = pgTable(
     status: pelangganStatusEnum('status').notNull().default(PelangganStatus.AKTIF),
     noTelp: varchar('no_telp', { length: 20 }),
     email: varchar('email', { length: 255 }),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
     tanggalDaftar: timestamp('tanggal_daftar', { withTimezone: true }).notNull().defaultNow(),
     verifiedAt: timestamp('verified_at', { withTimezone: true }),
     verifiedBy: uuid('verified_by'),
@@ -250,6 +251,7 @@ export const pelanggan = pgTable(
     namaTrgmIdx: index('pelanggan_nama_trgm_idx').using('gin', table.nama.op('gin_trgm_ops')),
     kategoriIdx: index('pelanggan_kategori_idx').on(table.kategoriId),
     statusIdx: index('pelanggan_status_idx').on(table.status),
+    userIdx: uniqueIndex('pelanggan_user_id_idx').on(table.userId),
   })
 );
 
@@ -649,6 +651,9 @@ export const pengangkutan = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     nomorJadwal: varchar('nomor_jadwal', { length: 30 }).notNull().unique(),
+    targetWilayahId: uuid('target_wilayah_id').references(() => wilayah.id, {
+      onDelete: 'restrict',
+    }),
     tanggal: timestamp('tanggal', { withTimezone: true }).notNull(),
     rute: varchar('rute', { length: 255 }).notNull(),
     petugasIds: uuid('petugas_ids').array().notNull(),
@@ -926,6 +931,7 @@ export const userInvitation = pgTable(
     email: varchar('email', { length: 255 }).notNull(),
     role: userRoleEnum('role').notNull(),
     wilayahId: uuid('wilayah_id').references(() => wilayah.id, { onDelete: 'set null' }),
+    pelangganId: uuid('pelanggan_id').references(() => pelanggan.id, { onDelete: 'set null' }),
     tokenHash: varchar('token_hash', { length: 255 }).notNull().unique(),
     invitedBy: uuid('invited_by')
       .notNull()
@@ -940,11 +946,19 @@ export const userInvitation = pgTable(
     tokenHashIdx: uniqueIndex('user_invitation_token_hash_idx').on(table.tokenHash),
     expiresIdx: index('user_invitation_expires_idx').on(table.expiresAt),
     acceptedIdx: index('user_invitation_accepted_idx').on(table.acceptedAt),
+    pendingPelangganIdx: uniqueIndex('user_invitation_pending_pelanggan_idx')
+      .on(table.pelangganId)
+      .where(sql`${table.acceptedAt} IS NULL AND ${table.pelangganId} IS NOT NULL`),
   })
 );
 
 export const usersRelations = relations(users, ({ one, many: _many }) => ({
   wilayah: one(wilayah, { fields: [users.wilayahId], references: [wilayah.id] }),
+  linkedPelanggan: one(pelanggan, {
+    fields: [users.id],
+    references: [pelanggan.userId],
+    relationName: 'accountLink',
+  }),
   verifiedPelanggan: _many(pelanggan, { relationName: 'verifiedBy' }),
   approvedTarif: _many(tarif, { relationName: 'approvedBy' }),
   cancelledTagihan: _many(tagihan, { relationName: 'cancelledBy' }),
@@ -977,6 +991,11 @@ export const kategoriRelations = relations(kategori, ({ many: _many }) => ({
 export const pelangganRelations = relations(pelanggan, ({ one, many: _many }) => ({
   wilayah: one(wilayah, { fields: [pelanggan.wilayahId], references: [wilayah.id] }),
   kategori: one(kategori, { fields: [pelanggan.kategoriId], references: [kategori.id] }),
+  user: one(users, {
+    fields: [pelanggan.userId],
+    references: [users.id],
+    relationName: 'accountLink',
+  }),
   verifiedBy: one(users, {
     fields: [pelanggan.verifiedBy],
     references: [users.id],

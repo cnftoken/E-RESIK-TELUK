@@ -27,12 +27,6 @@ export const RATE_LIMIT = {
   downloadKuitansi: { max: 20, windowMs: 60 * 60 * 1000 },
 } as const;
 
-export const CRON_SCHEDULES = {
-  generateTagihan: '5 17 * * *',
-  sendReminders: '15 17 * * *',
-  processOutbox: '*/5 * * * *',
-} as const;
-
 export const NOMOR_PREFIXES = {
   kuitansi: 'KWT',
   tagihan: 'TAG',

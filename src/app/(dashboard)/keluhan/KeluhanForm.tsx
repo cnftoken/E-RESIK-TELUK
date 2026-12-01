@@ -18,7 +18,13 @@ interface Option {
   nama: string;
 }
 
-export function KeluhanForm({ pelanggan }: { pelanggan: Option[] }) {
+export function KeluhanForm({
+  pelanggan,
+  pelangganId,
+}: {
+  pelanggan?: Option[];
+  pelangganId?: string;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(
     async (_previous, formData) => createKeluhanAction(formData),
     {}
@@ -37,28 +43,32 @@ export function KeluhanForm({ pelanggan }: { pelanggan: Option[] }) {
             </p>
           ) : null}
 
-          <div>
-            <Label htmlFor="pelangganId">Pelanggan *</Label>
-            <select
-              id="pelangganId"
-              name="pelangganId"
-              required
-              defaultValue=""
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-            >
-              <option value="" disabled>
-                Pilih pelanggan
-              </option>
-              {pelanggan.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nama}
+          {pelangganId ? (
+            <input type="hidden" name="pelangganId" value={pelangganId} />
+          ) : (
+            <div>
+              <Label htmlFor="pelangganId">Pelanggan *</Label>
+              <select
+                id="pelangganId"
+                name="pelangganId"
+                required
+                defaultValue=""
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="" disabled>
+                  Pilih pelanggan
                 </option>
-              ))}
-            </select>
-            {state.details?.pelangganId ? (
-              <p className="mt-1 text-xs text-destructive">{state.details.pelangganId[0]}</p>
-            ) : null}
-          </div>
+                {pelanggan?.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nama}
+                  </option>
+                ))}
+              </select>
+              {state.details?.pelangganId ? (
+                <p className="mt-1 text-xs text-destructive">{state.details.pelangganId[0]}</p>
+              ) : null}
+            </div>
+          )}
 
           <div>
             <Label htmlFor="judul">Judul *</Label>

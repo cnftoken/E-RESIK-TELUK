@@ -1,9 +1,8 @@
 import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { jobRun, outboxNotifikasi, tagihan, tunggakan } from '@/db/schema';
+import { jobRun, tagihan, tunggakan } from '@/db/schema';
 import { JobRunStatus, TagihanStatus, TunggakanStatus } from '@/lib/domain';
-import { getNotificationAdapter } from '@/lib/notifications';
 import { periodeWib, tanggalWib } from '@/lib/wib';
 
 export interface JobResult {
@@ -52,96 +51,6 @@ async function withJob(
         .where(eq(jobRun.id, run.id));
       throw error;
     }
-  });
-}
-
-export async function processOutbox(database: CronDatabase = db): Promise<JobResult> {
-  return withJob(database, 'proses-outbox', null, async () => {
-    const adapter = await getNotificationAdapter();
-
-    const pending = await database
-      .select({
-        id: outboxNotifikasi.id,
-        channel: outboxNotifikasi.channel,
-        recipient: outboxNotifikasi.recipient,
-        subject: outboxNotifikasi.subject,
-        body: outboxNotifikasi.body,
-        attempts: outboxNotifikasi.attempts,
-      })
-      .from(outboxNotifikasi)
-      .where(eq(outboxNotifikasi.status, 'pending'))
-      .limit(100);
-
-    if (pending.length === 0) {
-      return { jumlahDiproses: 0, catatan: 'Tidak ada outbox pending' };
-    }
-
-    let processed = 0;
-    let failed = 0;
-
-    for (const item of pending) {
-      const maxAttempts = 3;
-      const currentAttempts = item.attempts + 1;
-
-      if (currentAttempts > maxAttempts) {
-        await database
-          .update(outboxNotifikasi)
-          .set({
-            status: 'failed',
-            lastError: 'Max attempts exceeded',
-            attempts: currentAttempts,
-          })
-          .where(eq(outboxNotifikasi.id, item.id));
-        failed++;
-        continue;
-      }
-
-      try {
-        const result = await adapter.send({
-          channel: item.channel as 'email' | 'whatsapp',
-          recipient: item.recipient,
-          subject: item.subject || undefined,
-          body: item.body,
-        });
-
-        if (result.success) {
-          await database
-            .update(outboxNotifikasi)
-            .set({
-              status: 'sent',
-              sentAt: new Date(),
-              attempts: currentAttempts,
-            })
-            .where(eq(outboxNotifikasi.id, item.id));
-          processed++;
-        } else {
-          await database
-            .update(outboxNotifikasi)
-            .set({
-              status: 'pending',
-              lastError: result.error,
-              attempts: currentAttempts,
-            })
-            .where(eq(outboxNotifikasi.id, item.id));
-          failed++;
-        }
-      } catch (error) {
-        await database
-          .update(outboxNotifikasi)
-          .set({
-            status: 'pending',
-            lastError: error instanceof Error ? error.message : 'Unknown error',
-            attempts: currentAttempts,
-          })
-          .where(eq(outboxNotifikasi.id, item.id));
-        failed++;
-      }
-    }
-
-    return {
-      jumlahDiproses: processed,
-      catatan: `Berhasil: ${processed}, Gagal: ${failed}`,
-    };
   });
 }
 

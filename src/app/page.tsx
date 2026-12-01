@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { getServerSession } from '@/lib/auth-server';
+import { UserRole } from '@/lib/domain';
 
 export default async function HomePage() {
   const session = await getServerSession();
 
   if (session?.user) {
-    redirect('/dashboard');
+    redirect(session.user.role === UserRole.WARGA ? '/portal' : '/dashboard');
   }
 
   return (
@@ -38,12 +39,6 @@ export default async function HomePage() {
               className="rounded-full px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"
             >
               Masuk
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
-            >
-              Daftar
             </Link>
           </nav>
         </div>
@@ -76,13 +71,10 @@ export default async function HomePage() {
                 Masuk ke layanan
                 <ArrowRightIcon />
               </Link>
-              <Link
-                href="/register"
-                className="inline-flex min-h-14 items-center justify-center rounded-full border border-slate-300 bg-white px-7 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
-              >
-                Daftar sebagai warga
-              </Link>
             </div>
+            <p className="mt-4 text-sm text-slate-500">
+              Akun warga diberikan melalui undangan pengurus Kelurahan Teluk.
+            </p>
 
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-medium text-slate-500 lg:justify-start">
               <span className="inline-flex items-center gap-2">
@@ -218,8 +210,8 @@ export default async function HomePage() {
               Urus layanan warga dengan lebih mudah.
             </h2>
             <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-base">
-              Buat akun atau masuk ke portal warga untuk melihat tagihan, memeriksa pembayaran,
-              mengakses kuitansi, dan menyampaikan pengaduan.
+              Masuk ke portal warga untuk melihat tagihan, memeriksa pembayaran, mengakses kuitansi,
+              dan menyampaikan pengaduan.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
@@ -228,13 +220,10 @@ export default async function HomePage() {
               >
                 Masuk sekarang <ArrowRightIcon />
               </Link>
-              <Link
-                href="/register"
-                className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-              >
-                Buat akun warga
-              </Link>
             </div>
+            <p className="mt-4 text-sm text-slate-400">
+              Akun warga diberikan melalui undangan pengurus Kelurahan Teluk.
+            </p>
           </div>
         </div>
       </section>

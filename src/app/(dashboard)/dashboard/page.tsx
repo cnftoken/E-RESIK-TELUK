@@ -1,7 +1,9 @@
 import { Users, CreditCard, TrendingUp, AlertTriangle } from 'lucide-react';
+import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
+import { UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { getCurrentPeriod } from '@/lib/wib';
 import { getDashboardAction } from '@/server/actions/dashboard';
@@ -40,7 +42,13 @@ export default async function DashboardPage(
   { searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }
 ) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user) {
+    redirect('/login');
+  }
+  if (session.user.role === UserRole.WARGA) {
+    redirect('/portal');
+  }
+  if (!canAccessDashboard(session.user)) {
     return null;
   }
 

@@ -7,6 +7,7 @@ import { db } from '@/db';
 import { pembayaran, pembayaranAlokasi, pelanggan, tagihan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 export const runtime = 'nodejs';
 
@@ -26,10 +27,12 @@ function rupiah(value: bigint | null): string {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
-  if (
-    !session?.user ||
-    !hasPermission(session.user.role as UserRole, Permission.PEMBAYARAN_CATAT)
-  ) {
+  if (!session?.user) {
+    return NextResponse.json({ error: 'Belum masuk' }, { status: 401 });
+  }
+
+  const isWarga = session.user.role === UserRole.WARGA;
+  if (!isWarga && !hasPermission(session.user.role as UserRole, Permission.PEMBAYARAN_CATAT)) {
     return NextResponse.json({ error: 'Tidak berhak mengakses' }, { status: 403 });
   }
 
@@ -56,6 +59,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .limit(1);
 
   if (!record) {
+    return NextResponse.json({ error: 'Pembayaran tidak ditemukan' }, { status: 404 });
+  }
+  if (isWarga && (await getPelangganIdForUser(session.user.id)) !== record.pelangganId) {
     return NextResponse.json({ error: 'Pembayaran tidak ditemukan' }, { status: 404 });
   }
 

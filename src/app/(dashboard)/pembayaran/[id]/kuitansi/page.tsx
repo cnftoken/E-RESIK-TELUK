@@ -16,9 +16,11 @@ import {
 } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { decryptNIK } from '@/lib/crypto';
+import { UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 interface PembayaranKuitansiPageProps {
   params: Promise<{ id: string }>;
@@ -68,6 +70,15 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
 
   const p = pembayaranResult[0];
 
+  if (session.user.role === UserRole.WARGA) {
+    const pelangganId = await getPelangganIdForUser(session.user.id);
+    if (!pelangganId || pembayaranResult[0].pelangganId !== pelangganId) {
+      notFound();
+    }
+  } else if (!canAccessDashboard(session.user)) {
+    redirect('/dashboard');
+  }
+
   const allocations = await db
     .select({
       nomorTagihan: tagihan.nomorTagihan,
@@ -82,10 +93,6 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
     .from(kreditLedger)
     .where(eq(kreditLedger.pembayaranId, id));
   const creditBalance = creditEntries.reduce((sum, entry) => sum + entry.mutasi, 0n);
-
-  if (!canAccessDashboard(session.user)) {
-    redirect('/dashboard');
-  }
 
   const settingsResult = await db
     .select({ value: settings.value })

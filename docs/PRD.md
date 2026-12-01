@@ -69,7 +69,7 @@ Berdasarkan deskripsi sistem, pengelolaan saat ini masih bergantung pada pencata
 - Autentikasi dan manajemen akun pengurus serta warga.
 - Manajemen wilayah, kategori pelanggan, dan data warga atau pelanggan.
 - Manajemen tarif dengan proses persetujuan dan riwayat versi.
-- Generate tagihan otomatis dan manual, serta distribusi tagihan.
+- Generate dan terbitkan tagihan secara manual, serta menampilkan tagihan di portal warga.
 - Pencatatan pembayaran tunai, transfer, QRIS, e-wallet, dan metode lainnya, lengkap dengan kuitansi PDF, alokasi ke beberapa tagihan, pembayaran sebagian, dan kredit pelanggan.
 - Pembatalan pembayaran dengan persetujuan berjenjang.
 - Monitoring tunggakan, penagihan, dan catatan tindak lanjut.
@@ -84,7 +84,7 @@ Berdasarkan deskripsi sistem, pengelolaan saat ini masih bergantung pada pencata
 ### 3.2 Di luar lingkup rilis 1.0
 
 - Pembayaran online terintegrasi gateway (misalnya Midtrans atau Xendit). Ditinjau pada fase 4.
-- Pengiriman otomatis melalui WhatsApp atau SMS. Dijadwalkan pada fase 2 melalui penyedia pihak ketiga.
+- Notifikasi otomatis melalui portal, email, WhatsApp, atau SMS tidak disediakan pada rilis ini.
 - Aplikasi native Android dan iOS. Web app responsif sudah mencakup perangkat seluler.
 - Pemetaan GIS dan rute berbasis peta interaktif. Ditinjau pada fase 4.
 - Multi-kelurahan (multi-tenant). Arsitektur tidak menghalangi, tetapi belum diaktifkan.
@@ -184,7 +184,7 @@ Penegakan hak akses: seluruh pembatasan wajib ditegakkan di server melalui pemer
 | BR-20 | Nominal uang disimpan sebagai bilangan bulat Rupiah tanpa desimal. Tampilan menggunakan awalan Rp dan pemisah ribuan titik, misalnya Rp 75.000.                                                                                                          |
 | BR-21 | Timestamp disimpan dalam UTC (timestamptz). Tanggal bisnis seperti jatuh tempo, tanggal bayar, dan periode dihitung dan ditampilkan dalam WIB.                                                                                                           |
 | BR-22 | NIK disimpan terenkripsi di database. Di antarmuka hanya empat digit terakhir yang ditampilkan. NIK tidak dicantumkan di kuitansi atau ekspor laporan, kecuali laporan khusus yang disetujui Sekretaris.                                                 |
-| BR-23 | Keluhan warga memiliki siklus status: baru, diproses, selesai, atau ditolak. Setiap perubahan status memunculkan notifikasi di portal warga.                                                                                                             |
+| BR-23 | Keluhan warga memiliki siklus status: baru, diproses, selesai, atau ditolak. Warga melihat status terkini saat membuka detail keluhannya; sistem tidak mengirim notifikasi otomatis.                                                                       |
 | BR-24 | Tutup buku bulanan mengunci seluruh transaksi keuangan dan operasional pada periode tersebut. Pembukaan kunci hanya dapat dilakukan Ketua dengan alasan tertulis dan tercatat di audit log.                                                              |
 | BR-25 | Pembatalan atau perubahan yang memerlukan persetujuan menggunakan antrean permintaan persetujuan. Pengusul tidak boleh menyetujui permintaannya sendiri.                                                                                                 |
 
@@ -203,12 +203,10 @@ Penegakan hak akses: seluruh pembatasan wajib ditegakkan di server melalui pemer
 | ORM                | Drizzle ORM dan drizzle-kit                                          | –                                   | Ringan untuk serverless dan migrasi SQL yang transparan                                                                                                       |
 | Database           | Neon Serverless Postgres                                             | Dipasang melalui Vercel Marketplace | Branching database, scale-to-zero, point-in-time restore, dan integrasi native dengan Vercel                                                                  |
 | Driver             | @neondatabase/serverless                                             | –                                   | Mendukung transaksi dan koneksi pooled dari fungsi serverless                                                                                                 |
-| Autentikasi        | Better Auth                                                          | –                                   | Kontrol penuh atas sesi, peran, dan 2FA. Data pengguna disimpan di Neon.                                                                                      |
+| Autentikasi        | Better Auth                                                          | –                                   | Kontrol penuh atas sesi dan peran. Data pengguna disimpan di Neon.                                                                                           |
 | Penyimpanan berkas | Vercel Blob                                                          | –                                   | Bukti transfer, foto dokumentasi, dan lampiran keluhan                                                                                                        |
 | PDF                | @react-pdf/renderer                                                  | –                                   | Kuitansi dan laporan berbasis komponen React                                                                                                                  |
 | Excel              | exceljs                                                              | –                                   | Ekspor XLSX dengan format angka dan tanggal                                                                                                                   |
-| Penjadwalan        | Vercel Cron Jobs                                                     | –                                   | Job bulanan, harian, dan outbox tanpa server tambahan                                                                                                         |
-| Notifikasi         | Tabel outbox di Neon, provider email, dan provider WhatsApp          | WhatsApp pada fase 2                | Pengiriman yang andal dan dapat diulang                                                                                                                       |
 | Pengujian          | Vitest, Testing Library, Playwright                                  | –                                   | Unit, komponen, dan end-to-end                                                                                                                                |
 | Observabilitas     | Vercel Logs, Vercel Analytics, Speed Insights, dan Sentry (opsional) | –                                   | Pemantauan error dan performa                                                                                                                                 |
 | Manajer paket      | pnpm                                                                 | –                                   | Instalasi cepat dan deterministik                                                                                                                             |
@@ -222,8 +220,6 @@ flowchart LR
     V --> O[Drizzle ORM]
     O --> N[(Neon Postgres)]
     V --> B[(Vercel Blob)]
-    C[Vercel Cron Jobs] --> V
-    V --> E[Provider email dan WhatsApp]
 ```
 
 ### 6.3 Pola lapisan kode
@@ -231,7 +227,7 @@ flowchart LR
 Kode disusun dalam lima lapisan dengan aliran satu arah:
 
 1. UI. Server Components membaca data, Client Components menangani interaksi.
-2. Entri. Server Actions untuk mutasi dari UI. Route Handlers untuk unduhan berkas, endpoint cron, dan webhook.
+2. Entri. Server Actions untuk mutasi dari UI. Route Handlers untuk unduhan berkas dan endpoint kesehatan.
 3. Lapisan layanan (services). Seluruh aturan bisnis berada di sini. Setiap fungsi publik memanggil requirePermission(), memvalidasi input dengan Zod, lalu menjalankan operasi dalam transaksi jika mengubah data keuangan.
 4. Lapisan data. Repositori berbasis Drizzle. Komponen UI tidak pernah menulis query langsung.
 5. Audit. Setiap layanan yang mengubah data dibungkus dengan withAudit().
@@ -245,10 +241,9 @@ Aturan tambahan: perhitungan total keuangan hanya dilakukan di lapisan layanan. 
 | ADR-01 | Monolit modular di Next.js                   | Microservices                          | Tim kecil, beban pengguna sedang, dan biaya operasi rendah                                                    |
 | ADR-02 | Single tenant untuk satu kelurahan           | Multi-tenant sejak awal                | Menambah kompleksitas isolasi data tanpa kebutuhan saat ini                                                   |
 | ADR-03 | Uang disimpan sebagai integer Rupiah         | numeric atau float                     | Menghindari kesalahan pembulatan                                                                              |
-| ADR-04 | Better Auth dengan data di Neon              | Auth0, Clerk, atau Neon Auth terkelola | Kontrol atas peran, sesi, dan 2FA dengan biaya rendah. Neon Auth tetap dapat dievaluasi ulang sebelum fase 4. |
+| ADR-04 | Better Auth dengan data di Neon              | Auth0, Clerk, atau Neon Auth terkelola | Kontrol atas peran dan sesi dengan biaya rendah. Neon Auth tetap dapat dievaluasi ulang sebelum fase 4.         |
 | ADR-05 | Drizzle ORM                                  | Prisma                                 | Jejak kecil di serverless dan SQL yang eksplisit untuk operasi keuangan                                       |
 | ADR-06 | SELECT FOR UPDATE untuk transaksi pembayaran | Optimistic locking saja                | Pembayaran bersamaan untuk pelanggan yang sama harus berjalan berurutan                                       |
-| ADR-07 | Vercel Cron untuk penjadwalan                | Worker terpisah                        | Cukup untuk beban bulanan dan pengiriman outbox                                                               |
 
 ## 7. Model Data
 
@@ -290,12 +285,10 @@ Aturan tambahan: perhitungan total keuangan hanya dilakukan di lapisan layanan. 
 | pengumuman              | Informasi untuk warga                    | judul, isi, target, publish\_at, arsip                                    |
 | permintaan\_persetujuan | Antrean maker-checker                    | jenis, payload, diajukan\_oleh, status, diputuskan\_oleh                  |
 | nomor\_urut             | Sequence nomor dokumen                   | kode, tahun, nilai                                                        |
-| job\_run                | Catatan eksekusi cron                    | nama, periode, mulai, selesai, status, jumlah\_diproses                   |
-| outbox\_notifikasi      | Antrean notifikasi                       | kanal, tujuan, isi, status, percobaan, dijadwalkan\_at                    |
 | pengaturan              | Pasangan kunci dan nilai                 | kunci, nilai (jsonb)                                                      |
 | audit\_log              | Jejak perubahan                          | aktor, aksi, entitas, entitas\_id, sebelum, sesudah                       |
 
-Tabel autentikasi (user, session, account, verification, dan twoFactor) dikelola oleh Better Auth. Kolom user\_id di pelanggan merujuk ke tabel user tersebut melalui foreign key pada migrasi awal.
+Tabel autentikasi (user, session, account, dan verification) dikelola oleh Better Auth. Kolom user\_id di pelanggan merujuk ke tabel user tersebut melalui foreign key pada migrasi awal.
 
 ### 7.3 DDL inti
 
@@ -442,12 +435,11 @@ Prioritas memakai skala M (Must, wajib pada rilis 1.0), S (Should, diharapkan), 
 | --------- | --------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
 | FR-AUT-01 | Pengguna masuk dengan email dan kata sandi                      | M         | Login berhasil mengarah ke dashboard sesuai peran. Kredensial salah menampilkan pesan generik. |
 | FR-AUT-02 | Sekretaris membuat akun pengurus, menetapkan peran, dan wilayah | M         | Akun baru belum bisa masuk sebelum diaktifkan. Perubahan peran tercatat di audit log.          |
-| FR-AUT-03 | Warga diaktifkan melalui undangan setelah pelanggan ditautkan   | M         | Tautan sekali pakai, kedaluwarsa 7 hari, dan hanya berlaku untuk satu pelanggan.               |
+| FR-AUT-03 | Warga diaktifkan melalui undangan setelah pelanggan ditautkan   | M         | Tautan sekali pakai kedaluwarsa 7 hari, ditampilkan sekali kepada Sekretaris untuk dibagikan manual, dan hanya berlaku untuk satu pelanggan. Tidak ada email undangan otomatis. |
 | FR-AUT-04 | Reset kata sandi melalui email                                  | M         | Tautan kedaluwarsa dalam 30 menit dan tidak bisa dipakai dua kali.                             |
 | FR-AUT-05 | Akun dapat dinonaktifkan, dan sesi aktif langsung dicabut       | M         | Permintaan dengan sesi lama ditolak setelah penonaktifan.                                      |
 | FR-AUT-06 | Pembatasan percobaan login                                      | M         | Lima kegagalan berturut-turut mengunci akun sementara selama 15 menit.                         |
-| FR-AUT-07 | Verifikasi dua langkah (TOTP) untuk Ketua dan Bendahara         | S         | Kedua peran wajib mengaktifkan 2FA sebelum menyetujui transaksi. Kode cadangan tersedia.       |
-| FR-AUT-08 | Riwayat login disimpan                                          | S         | Login berhasil dan gagal tercatat dengan waktu, IP, dan agen pengguna.                         |
+| FR-AUT-07 | Riwayat login disimpan                                          | S         | Login berhasil dan gagal tercatat dengan waktu, IP, dan agen pengguna.                         |
 
 ### 8.2 Dashboard (FR-DSB)
 
@@ -486,23 +478,21 @@ Data dashboard dibatasi sesuai hak akses (BR-18, BR-19). Hasil di-cache 60 detik
 | ID        | Kebutuhan                                                                                      | Prioritas | Kriteria penerimaan                                                                          |
 | --------- | ---------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------- |
 | FR-TRF-01 | Bendahara mengusulkan tarif baru per kategori dan opsional per wilayah, dengan tanggal berlaku | M         | Status awal menunggu persetujuan. Usulan belum memengaruhi tagihan.                          |
-| FR-TRF-02 | Ketua menyetujui atau menolak usulan tarif                                                     | M         | Penolakan wajib disertai alasan. Pengusul mendapat notifikasi.                               |
+| FR-TRF-02 | Ketua menyetujui atau menolak usulan tarif                                                     | M         | Penolakan wajib disertai alasan. Keputusan dan alasannya tampil pada riwayat tarif.            |
 | FR-TRF-03 | Riwayat tarif per kategori ditampilkan kronologis                                              | M         | Tarif yang sudah disetujui tidak dapat diubah. Perubahan selalu berupa versi baru (BR-02).   |
 | FR-TRF-04 | Simulasi total tagihan periode berjalan jika tarif baru berlaku                                | C         | Simulasi tidak menulis data. Hasil menampilkan jumlah pelanggan terdampak dan selisih total. |
 | FR-TRF-05 | Setiap tarif menyimpan dasar hukum dan lampiran SK jika tersedia                               | S         | Dasar hukum tampil di riwayat tarif.                                                         |
 
 ### 8.6 Tagihan (FR-TGH)
 
-| ID        | Kebutuhan                                                          | Prioritas | Kriteria penerimaan                                                                                                |
-| --------- | ------------------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------ |
-| FR-TGH-01 | Generate tagihan otomatis setiap awal bulan untuk periode berjalan | M         | Job berjalan pukul 00.05 WIB tanggal 1. Hanya pelanggan aktif dengan tarif disetujui. Idempotent (Bagian 9.3).     |
-| FR-TGH-02 | Generate manual per periode dan wilayah dengan pratinjau           | M         | Pratinjau menampilkan jumlah pelanggan dan total nominal sebelum disimpan. Klik ganda tidak membuat tagihan ganda. |
-| FR-TGH-03 | Denda keterlambatan dihitung otomatis jika diaktifkan              | S         | Denda tercatat sebagai komponen terpisah. Pokok tidak berubah. Total denda tidak melebihi batas maksimum.          |
-| FR-TGH-04 | Terbitkan tagihan dari draf                                        | M         | Tagihan terbit tidak dapat diubah nominalnya (BR-10).                                                              |
-| FR-TGH-05 | Batalkan tagihan yang belum dibayar, dengan alasan                 | M         | Tagihan yang sudah memiliki pembayaran ditolak (BR-15).                                                            |
-| FR-TGH-06 | Cetak tagihan (PDF) per pelanggan dan massal per wilayah           | M         | PDF memuat nomor tagihan, periode, rincian, jatuh tempo, dan informasi pembayaran dari pengaturan.                 |
-| FR-TGH-07 | Tagihan tampil di portal warga setelah terbit                      | M         | Warga melihat tagihannya dalam 1 menit setelah terbit.                                                             |
-| FR-TGH-08 | Kirim tagihan melalui WhatsApp atau email                          | C         | Status pengiriman tercatat (terkirim atau gagal). Kegagalan masuk antrean ulang. Dijadwalkan pada fase 2.          |
+| ID        | Kebutuhan                                                | Prioritas | Kriteria penerimaan                                                                                                |
+| --------- | -------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------ |
+| FR-TGH-01 | Generate manual per periode dan wilayah dengan pratinjau | M         | Pratinjau menampilkan jumlah pelanggan dan total nominal sebelum disimpan. Klik ganda tidak membuat tagihan ganda. |
+| FR-TGH-02 | Denda keterlambatan dihitung otomatis jika diaktifkan    | S         | Denda tercatat sebagai komponen terpisah. Pokok tidak berubah. Total denda tidak melebihi batas maksimum.          |
+| FR-TGH-03 | Terbitkan tagihan dari draf                              | M         | Tagihan terbit tidak dapat diubah nominalnya (BR-10).                                                              |
+| FR-TGH-04 | Batalkan tagihan yang belum dibayar, dengan alasan       | M         | Tagihan yang sudah memiliki pembayaran ditolak (BR-15).                                                            |
+| FR-TGH-05 | Cetak tagihan (PDF) per pelanggan dan massal per wilayah | M         | PDF memuat nomor tagihan, periode, rincian, jatuh tempo, dan informasi pembayaran dari pengaturan.                 |
+| FR-TGH-06 | Tagihan tampil di portal warga setelah terbit            | M         | Tagihan yang diterbitkan dapat dilihat warga saat membuka portal.                                                  |
 
 ### 8.7 Pembayaran (FR-BYR)
 
@@ -587,7 +577,7 @@ Data dashboard dibatasi sesuai hak akses (BR-18, BR-19). Hasil di-cache 60 detik
 | ID        | Kebutuhan                                                                       | Prioritas | Kriteria penerimaan                                                     |
 | --------- | ------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
 | FR-KLH-01 | Warga mengajukan keluhan: kategori, judul, isi, dan foto opsional               | M         | Keluhan baru berstatus baru dan memiliki nomor tiket KLH-YYYY-NNNNNN.   |
-| FR-KLH-02 | Pengurus memproses keluhan: ubah status, tugaskan ke seksi, dan catat tanggapan | M         | Mengikuti siklus status BR-23. Setiap perubahan memunculkan notifikasi. |
+| FR-KLH-02 | Pengurus memproses keluhan: ubah status, tugaskan ke seksi, dan catat tanggapan | M         | Mengikuti siklus status BR-23. Status dan tanggapan tampil pada riwayat keluhan warga. |
 | FR-KLH-03 | Keluhan dapat dikaitkan dengan tagihan atau pembayaran                          | S         | Tautan ke data terkait dapat diklik oleh pengurus.                      |
 | FR-KLH-04 | Warga melihat riwayat keluhannya                                                | M         | Hanya keluhan milik warga tersebut.                                     |
 
@@ -595,7 +585,7 @@ Data dashboard dibatasi sesuai hak akses (BR-18, BR-19). Hasil di-cache 60 detik
 
 | ID        | Kebutuhan                                                                              | Prioritas | Kriteria penerimaan                                               |
 | --------- | -------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
-| FR-PGM-01 | Buat pengumuman dengan target semua warga, wilayah, atau kategori, serta jadwal terbit | M         | Pengumuman terjadwal tampil tepat pada waktu WIB yang ditentukan. |
+| FR-PGM-01 | Buat dan terbitkan pengumuman untuk semua warga, wilayah, atau kategori              | M         | Pengumuman tampil di portal setelah diterbitkan oleh pengurus. Penayangan terjadwal tidak tersedia. |
 | FR-PGM-02 | Arsipkan pengumuman                                                                    | M         | Pengumuman arsip tidak tampil di portal, tetapi tetap tersimpan.  |
 
 ### 8.16 Laporan dan analitik (FR-LAP)
@@ -609,7 +599,6 @@ Data dashboard dibatasi sesuai hak akses (BR-18, BR-19). Hasil di-cache 60 detik
 | FR-LAP-05 | Laporan setoran dan penagihan per petugas                              | M         | Sesuai data setoran dan tindak lanjut.                                                           |
 | FR-LAP-06 | Laporan operasional dan kegiatan penyuluhan                            | M         | Sesuai data realisasi dan kegiatan.                                                              |
 | FR-LAP-07 | Ekspor PDF, XLSX, dan CSV                                              | M         | Ekspor di atas 10.000 baris diproses sebagai job dan tautan unduhannya kedaluwarsa dalam 24 jam. |
-| FR-LAP-08 | Laporan bulanan terjadwal dikirim melalui email ke Ketua dan Pelindung | C         | Email berisi tautan unduhan privat, bukan lampiran berkas.                                       |
 
 ### 8.17 Pengaturan, pengguna, dan audit (FR-SYS)
 
@@ -617,7 +606,6 @@ Data dashboard dibatasi sesuai hak akses (BR-18, BR-19). Hasil di-cache 60 detik
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------- | --------------------------------------------------------------------------------- |
 | FR-SYS-01 | Pengaturan umum: nama kelurahan, alamat, kontak, jatuh tempo, denda, nomor rekening, ambang persetujuan, dan penanda tangan kuitansi | M         | Setiap perubahan tercatat dan hanya berlaku untuk tagihan yang dibuat setelahnya. |
 | FR-SYS-02 | Audit log dapat dicari berdasarkan aktor, aksi, entitas, dan rentang tanggal                                                         | M         | Hanya dapat dibaca. Ekspor hanya untuk Ketua dan Bendahara.                       |
-| FR-SYS-03 | Halaman status job cron                                                                                                              | S         | Menampilkan status, waktu mulai, durasi, dan jumlah data yang diproses.           |
 
 ## 9. Mekanisme Inti
 
@@ -692,13 +680,12 @@ await db.transaction(async (tx) => {
 
 ### 9.3 Generate tagihan bulanan
 
-- Vercel Cron memanggil endpoint setiap hari pukul 00.05 WIB. Endpoint hanya membuat tagihan jika tanggal WIB hari itu adalah tanggal 1. Pengurus juga dapat memicu generate manual untuk periode dan wilayah tertentu.
-- Setiap eksekusi dicatat di job\_run dengan status mulai, selesai, atau gagal.
+- Pengurus memicu generate tagihan secara manual untuk periode dan wilayah tertentu. Sistem tidak menjalankan generate tagihan terjadwal.
 - Pembuatan tagihan dilakukan dengan satu statement set-based: INSERT INTO tagihan ... SELECT dari pelanggan aktif yang memiliki tarif disetujui, ditambah ON CONFLICT (pelanggan\_id, periode) DO NOTHING.
 - Nomor tagihan diambil sebagai satu blok dari nomor\_urut sekaligus sebanyak jumlah baris, lalu dibagikan berurutan.
-- Pelanggan tanpa tarif yang berlaku tidak dibuatkan tagihan, dan daftarnya dicatat di job\_run agar bisa ditindaklanjuti.
+- Pelanggan tanpa tarif yang berlaku tidak dibuatkan tagihan, dan ditampilkan sebagai hasil pada pratinjau agar bisa ditindaklanjuti.
 - Eksekusi ulang aman karena constraint unik. Hasil kedua eksekusi sama dengan hasil pertama.
-- Pengaturan mode terbit menentukan apakah tagihan langsung terbit atau masuk draf untuk ditinjau. Default-nya langsung terbit (Pertanyaan Terbuka nomor 14).
+- Pengaturan mode terbit menentukan apakah tagihan langsung terbit atau masuk draf untuk ditinjau.
 
 ### 9.4 Pembatalan pembayaran dengan maker-checker
 
@@ -713,12 +700,12 @@ await db.transaction(async (tx) => {
 ### 9.5 Tutup buku
 
 - Setiap tulisan keuangan dan operasional memeriksa tanggal transaksinya terhadap periode\_kunci. Jika periode sudah dikunci, tulisan ditolak dengan pesan periode terkunci.
-- Checklist sebelum tutup buku: seluruh setoran periode sudah diverifikasi, tidak ada permintaan persetujuan yang menunggu, tidak ada job cron yang gagal, dan rekonsiliasi invariant (Bagian 9.6) lolos.
+- Checklist sebelum tutup buku: seluruh setoran periode sudah diverifikasi, tidak ada permintaan persetujuan yang menunggu, dan rekonsiliasi invariant (Bagian 9.6) lolos.
 - Pembukaan kunci hanya dilakukan Ketua dengan alasan tertulis. Periode kembali terbuka dan tindakan tercatat di audit log.
 
 ### 9.6 Invariant keuangan
 
-Invariant berikut harus selalu benar. Job harian memeriksanya, dan setiap pelanggaran menghasilkan alert ke Bendahara serta Ketua.
+Invariant berikut harus selalu benar. Pemeriksaan dilakukan pada transaksi terkait dan melalui rekonsiliasi manual sebelum tutup buku. Pelanggaran ditampilkan kepada petugas yang menjalankan pemeriksaan.
 
 | ID  | Invariant                                                                              | Cara pemeriksaan                                    |
 | --- | -------------------------------------------------------------------------------------- | --------------------------------------------------- |
@@ -753,7 +740,7 @@ where t.status in ('terbit', 'sebagian')
 ### 9.8 Audit log
 
 - Setiap layanan yang mengubah data dibungkus dengan withAudit(aksi, entitas, fungsi). Fungsi ini mengambil snapshot sebelum, menjalankan perubahan, mengambil snapshot sesudah, lalu menulis audit\_log dalam transaksi yang sama.
-- Aktor diisi ID pengguna. Untuk job terjadwal, aktor berformat system:cron:NAMA\_JOB.
+- Aktor diisi ID pengguna yang memulai perubahan.
 - Data sensitif seperti NIK dan kata sandi tidak pernah ditulis ke audit\_log dalam bentuk asli.
 - Audit log bersifat append-only sesuai Bagian 7.6.
 
@@ -768,12 +755,9 @@ where t.status in ('terbit', 'sebagian')
 - Semua input divalidasi dengan Zod. Query memakai parameter binding melalui Drizzle, bukan penyambungan string.
 - Rate limit diterapkan pada login, reset kata sandi, ekspor, dan unduhan kuitansi. Permintaan ekspor dibatasi satu permintaan baru per pengguna dalam setiap jendela 15 menit; pembatasan disimpan di database dan berlaku lintas instance aplikasi.
 
-### 9.10 Notifikasi melalui outbox
+### 9.10 Notifikasi
 
-- Setiap kejadian penting (tagihan terbit, pembayaran dicatat, perubahan status keluhan, keputusan tarif) menulis baris di outbox\_notifikasi dalam transaksi yang sama dengan perubahan datanya. Dengan cara ini notifikasi tidak hilang jika pengiriman gagal.
-- Cron berjalan setiap jam pada menit ke-0 UTC dan memproses baris outbox yang sudah jatuh waktu untuk diproses. Jika gagal, percobaan dicatat dengan jeda 1, 5, 30, lalu 120 menit.
-- Setelah 5 kali gagal, status menjadi gagal dan Sekretaris menerima pemberitahuan.
-- Notifikasi di dalam aplikasi (portal dan dashboard) selalu dibuat dan tidak bergantung pada kanal eksternal.
+Notifikasi otomatis internal maupun eksternal tidak termasuk dalam rilis ini. Warga dan pengurus melihat status terkini dengan membuka halaman terkait. Sistem tidak mengirim email, WhatsApp, SMS, atau pemberitahuan terjadwal.
 
 ### 9.11 Ekspor dan pemrosesan berat
 
@@ -798,7 +782,7 @@ Semua nomor dokumen diambil dari tabel nomor\_urut dalam transaksi yang sama den
 
 ### 9.14 Retensi dan anonimisasi
 
-- Data keuangan (pembayaran, tagihan, setoran, kas, dan audit log) disimpan minimal 10 tahun, atau sesuai ketentuan pemerintah daerah (Pertanyaan Terbuka nomor 7).
+- Data keuangan (pembayaran, tagihan, setoran, kas, dan audit log) disimpan minimal 10 tahun, atau sesuai ketentuan pemerintah daerah (Pertanyaan Terbuka nomor 6).
 - Data pelanggan nonaktif dapat dianonimkan setelah masa retensi yang disetujui. Baris keuangan tetap dipertahankan dengan identitas yang disamarkan.
 
 ## 10. Kebutuhan Non-Fungsional
@@ -807,7 +791,7 @@ Semua nomor dokumen diambil dari tabel nomor\_urut dalam transaksi yang sama den
 | ------ | -------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | NFR-01 | Performa       | Waktu respons halaman dashboard dan daftar    | TTFB p95 800 ms. LCP p75 2,5 detik pada jaringan 4G.                                                                                                                                        |
 | NFR-02 | Performa       | Pencarian pelanggan                           | p95 500 ms pada 20.000 pelanggan.                                                                                                                                                           |
-| NFR-03 | Performa       | Generate tagihan bulanan                      | 20.000 tagihan selesai dalam 60 detik.                                                                                                                                                      |
+| NFR-03 | Performa       | Generate tagihan massal manual                | 20.000 tagihan selesai dalam 60 detik.                                                                                                                                                      |
 | NFR-04 | Performa       | Simpan pembayaran termasuk pembuatan kuitansi | p95 1 detik.                                                                                                                                                                                |
 | NFR-05 | Skalabilitas   | Kapasitas awal                                | 100 akun terdaftar, 30 pengguna bersamaan pada jam sibuk, 20.000 pelanggan, dan sekitar 300.000 tagihan per tahun.                                                                          |
 | NFR-06 | Ketersediaan   | Uptime layanan utama                          | 99,5% per bulan di luar jadwal pemeliharaan.                                                                                                                                                |
@@ -818,7 +802,7 @@ Semua nomor dokumen diambil dari tabel nomor\_urut dalam transaksi yang sama den
 | NFR-11 | Responsif      | Layar                                         | Mobile-first, mulai dari lebar 360 px.                                                                                                                                                      |
 | NFR-12 | Browser        | Dukungan browser                              | Dua versi terakhir Chrome, Edge, Firefox, dan Safari. Chrome Android dan Safari iOS versi 16 ke atas.                                                                                       |
 | NFR-13 | Lokalisasi     | Bahasa dan format                             | Bahasa Indonesia. Tanggal dd MMMM yyyy. Angka dengan awalan Rp. Zona waktu WIB.                                                                                                             |
-| NFR-14 | Observabilitas | Log dan alert                                 | Log terstruktur. Pelacakan error. Alert jika job cron gagal atau tingkat error melebihi 2%.                                                                                                 |
+| NFR-14 | Observabilitas | Log dan alert                                 | Log terstruktur dan pelacakan error. Alert jika tingkat error melebihi 2%.                                                                                                                  |
 | NFR-15 | Kualitas       | Pengujian                                     | Cakupan unit minimal 90% untuk layanan keuangan. Pipeline CI wajib hijau sebelum merge.                                                                                                     |
 | NFR-16 | Biaya          | Anggaran infrastruktur                        | Pemakaian Vercel dan Neon dipantau bulanan. Alert anggaran diaktifkan sejak hari pertama.                                                                                                   |
 
@@ -828,8 +812,8 @@ Bagian ini adalah panduan wajib untuk menjalankan aplikasi di Vercel dengan data
 
 ### 11.1 Prasyarat
 
-- Akun Vercel berbentuk tim organisasi, bukan akun pribadi (Pertanyaan Terbuka nomor 11).
-- Paket Vercel Pro direkomendasikan (Pertanyaan Terbuka nomor 12). Paket Pro mendukung cron per jam dan batas fungsi yang lebih longgar; pada paket Hobby gunakan scheduler eksternal. Sebelum memakai paket Hobby untuk layanan instansi, pastikan ketentuan penggunaannya sesuai.
+- Akun Vercel berbentuk tim organisasi, bukan akun pribadi (Pertanyaan Terbuka nomor 9).
+- Paket Vercel Pro direkomendasikan (Pertanyaan Terbuka nomor 10) untuk batas fungsi yang lebih longgar. Sebelum memakai paket Hobby untuk layanan instansi, pastikan ketentuan penggunaannya sesuai.
 - Repositori GitHub privat.
 - Node.js 22 LTS di komputer pengembang, pnpm, dan Vercel CLI.
 
@@ -874,11 +858,8 @@ Keputusan: gunakan Vercel-managed. Alasannya, penagihan terpusat, variabel konek
 | BETTER\_AUTH\_URL        | Per lingkungan         | Manual                                        | URL dasar aplikasi.                                                                         |
 | NEXT\_PUBLIC\_APP\_URL   | Per lingkungan         | Manual                                        | URL yang dipakai di email dan tautan kuitansi.                                              |
 | ENCRYPTION\_KEY          | Per lingkungan         | Manual, 32 byte dalam base64                  | Enkripsi NIK. Tipe Sensitive. Kunci preview harus berbeda dari production.                  |
-| CRON\_SECRET             | Production dan Preview | Manual                                        | Verifikasi permintaan cron. Tipe Sensitive.                                                 |
 | BLOB\_READ\_WRITE\_TOKEN | Semua                  | Otomatis saat Blob store dihubungkan          | Akses penyimpanan berkas.                                                                   |
 | APP\_TIMEZONE            | Semua                  | Manual, nilai Asia/Jakarta                    | Zona waktu bisnis.                                                                          |
-| EMAIL\_API\_KEY          | Production             | Manual                                        | Pengiriman email melalui provider.                                                          |
-| WA\_API\_KEY             | Production, fase 2     | Manual                                        | Pengiriman WhatsApp melalui provider.                                                       |
 | SENTRY\_DSN              | Opsional               | Manual                                        | Pelacakan error.                                                                            |
 
 Aturan pengelolaan variabel:
@@ -954,7 +935,7 @@ Mitigasi yang wajib diterapkan:
 3. Tabel audit\_log dan nomor kuitansi pada preview ikut disamarkan atau dikosongkan.
 4. Preview tidak memiliki EMAIL\_API\_KEY dan WA\_API\_KEY. Outbox pada preview berjalan dalam mode dry-run, sehingga tidak ada pesan nyata yang terkirim.
 5. Akun uji untuk preview dibuat khusus dan tidak memakai akun pejabat sungguhan.
-6. Alternatif yang lebih aman adalah menonaktifkan salinan data dan memakai seed. Pilihan ini memperlambat demo dengan data realistis dan menjadi keputusan pemilik produk (Pertanyaan Terbuka nomor 13).
+6. Alternatif yang lebih aman adalah menonaktifkan salinan data dan memakai seed. Pilihan ini memperlambat demo dengan data realistis dan menjadi keputusan pemilik produk (Pertanyaan Terbuka nomor 11).
 
 Karena salinan terjadi saat branch dibuat, ada jeda singkat sebelum anonimisasi selesai. Jeda ini dibatasi dengan menjalankan anonimisasi sebagai langkah pertama setelah migrasi, dan preview tidak dibagikan ke pihak luar sebelum anonimisasi selesai.
 
@@ -973,11 +954,7 @@ File vercel.json:
 
 Catatan penting:
 
-- Jadwal cron memakai UTC. Pukul 17.05 UTC sama dengan 00.05 WIB.
 - Region sin1 adalah Singapura, sejalan dengan region database Neon. Fungsi dan database di region yang sama mengurangi latensi setiap query.
-- Vercel mengirim header Authorization dengan nilai CRON\_SECRET. Setiap route cron wajib menolak permintaan tanpa header yang benar.
-- Paket Hobby hanya mendukung cron harian. Jadwal job yang lebih sering dijalankan melalui scheduler eksternal QStash; QStash harus mengirim header Authorization berisi CRON_SECRET dan belum dianggap aktif sebelum diuji.
-- Pastikan jadwal dan nama path di atas sesuai dokumentasi Vercel saat setup, karena fitur ini dapat berubah.
 
 ### 11.10 Batasan platform yang memengaruhi desain
 
@@ -985,7 +962,6 @@ Catatan penting:
 | --------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Durasi maksimum fungsi bergantung paket | Generate dan ekspor besar dapat melewati batas | Generate memakai SQL set-based. Ekspor besar dijalankan sebagai job (Bagian 9.11). |
 | Ukuran body request sekitar 4,5 MB      | Unggah foto dan bukti tidak bisa lewat fungsi  | Unggahan langsung ke Vercel Blob memakai token sementara.                          |
-| Cron harian pada paket Hobby            | Outbox tidak bisa berjalan setiap jam          | Paket Pro atau scheduler eksternal.                                                |
 | Koneksi database per instance           | Lonjakan koneksi saat trafik tinggi            | Pool singleton dengan max 5 dan host pooler.                                       |
 | Cold start                              | Respons pertama bisa lebih lambat              | Ukur p95, bukan rata-rata.                                                         |
 | Ukuran bundle fungsi                    | Library PDF dapat memperbesar bundle           | Route PDF dipisahkan dan memakai Node.js runtime.                                  |
@@ -1003,10 +979,10 @@ Catatan penting:
 1. Semua test kritis (Bagian 13.2) lulus pada preview.
 2. Anonimisasi preview terbukti berjalan dan verifikasi data pribadi lolos.
 3. Semua variabel production terisi. Tidak ada nilai uji di lingkungan production.
-4. Cron berjalan sesuai jadwal pada lingkungan production selama dua siklus uji.
+4. Proses generate tagihan manual dan rekonsiliasi diuji oleh peran yang berwenang.
 5. Backup logis pertama tersimpan di penyimpanan terpisah dan pernah diuji restore.
 6. Migrasi data awal selesai dan rekonsiliasi total per wilayah disetujui Bendahara.
-7. Kebijakan privasi dan pejabat pengendali data sudah ditetapkan (Pertanyaan Terbuka nomor 15).
+7. Kebijakan privasi dan pejabat pengendali data sudah ditetapkan (Pertanyaan Terbuka nomor 13).
 8. Pelatihan pengurus dan petugas selesai, serta panduan singkat tersedia.
 9. Alert anggaran dan alert error aktif.
 
@@ -1021,7 +997,6 @@ retribusi-teluk/
 │   │   ├── (warga)/portal/
 │   │   └── api/
 │   │       ├── auth/[...all]/
-│   │       ├── cron/
 │   │       └── berkas/
 │   ├── components/
 │   ├── server/
@@ -1030,7 +1005,7 @@ retribusi-teluk/
 │   │   ├── rbac/               permissions.ts, guard.ts
 │   │   ├── services/           aturan bisnis per modul
 │   │   ├── audit/              withAudit
-│   │   └── jobs/               generate-tagihan, tunggakan, outbox
+
 │   ├── lib/                wib.ts, rupiah.ts, crypto.ts, validators/
 │   └── tests/
 ├── drizzle/                migrasi SQL
@@ -1106,7 +1081,7 @@ Estimasi berikut bersifat indikatif dan bergantung pada jumlah pengembang.
 | --------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------- |
 | Fase 0: Fondasi       | Setup Vercel dan Neon, repositori, CI, desain UI dasar, keputusan terbuka penting                              | Lingkungan siap. PRD disetujui.                   | 2 minggu                  |
 | Fase 1: Inti keuangan | Autentikasi, RBAC, wilayah, pelanggan, tarif, tagihan, pembayaran, kuitansi, audit, dashboard dasar, tunggakan | MVP keuangan yang bisa dipakai operasional        | 8 minggu                  |
-| Fase 2: Warga dan kas | Setoran, kas, tutup buku, laporan lengkap, portal warga, keluhan, pengumuman, notifikasi email, WhatsApp       | Warga dan bendahara dapat bekerja penuh di sistem | 6 minggu                  |
+| Fase 2: Warga dan kas | Setoran, kas, tutup buku, laporan lengkap, portal warga, keluhan, dan pengumuman | Warga dan bendahara dapat bekerja penuh di sistem | 6 minggu                  |
 | Fase 3: Operasional   | Pengangkutan, penyuluhan dan kesehatan, mode offline ringan untuk petugas                                      | Modul operasional lengkap                         | 5 minggu                  |
 | Fase 4: Ekspansi      | Gateway pembayaran online, peta GIS, evaluasi ulang Neon Auth, analitik lanjutan                               | Keputusan lanjutan berdasarkan hasil fase 3       | Ditetapkan setelah fase 3 |
 
@@ -1145,17 +1120,15 @@ Setiap keputusan memiliki usulan default. Default berlaku jika pemilik keputusan
 | 2   | Tanggal jatuh tempo                                                | Tanggal 10 setiap bulan                                         | Bendahara         | Fase 1                           |
 | 3   | Denda keterlambatan: ada atau tidak, bentuk, dan batas maksimum    | Nonaktif                                                        | Ketua             | Fase 1                           |
 | 4   | Pembayaran online (QRIS dinamis, e-wallet) pada rilis 1.0          | Tidak. Pencatatan manual dulu.                                  | Ketua             | Fase 1 (keputusan awal)          |
-| 5   | Metode login warga                                                 | Undangan melalui email atau nomor HP. OTP WhatsApp pada fase 2. | Sekretaris        | Fase 2                           |
-| 6   | Ambang persetujuan Ketua untuk pembatalan pembayaran               | Rp 500.000                                                      | Ketua             | Fase 1                           |
-| 7   | Masa retensi data keuangan                                         | 10 tahun                                                        | Sekretaris        | Fase 1                           |
-| 8   | Penanda tangan kuitansi dan laporan                                | Bendahara untuk kuitansi, Ketua untuk laporan                   | Ketua             | Fase 1                           |
-| 9   | NIK wajib atau opsional                                            | Wajib untuk warga, opsional untuk usaha                         | Sekretaris        | Fase 1                           |
-| 10  | Penyedia WhatsApp dan email                                        | Dipilih setelah perbandingan biaya dan fitur                    | Ketua             | Fase 2                           |
-| 11  | Pemilik akun Vercel dan Neon                                       | Akun atas nama organisasi, bukan pribadi                        | Ketua             | Fase 0                           |
-| 12  | Paket Vercel                                                       | Pro                                                             | Ketua             | Fase 0                           |
-| 13  | Data preview: anonim atau seed                                     | Anonim (Bagian 11.8)                                            | Ketua             | Fase 0                           |
-| 14  | Mode terbit tagihan otomatis                                       | Langsung terbit                                                 | Bendahara         | Fase 1                           |
-| 15  | Pejabat pengendali data pribadi sesuai UU Pelindungan Data Pribadi | Ditetapkan Ketua                                                | Ketua             | Sebelum go-live                  |
+| 5   | Ambang persetujuan Ketua untuk pembatalan pembayaran               | Rp 500.000                                                      | Ketua             | Fase 1                           |
+| 6   | Masa retensi data keuangan                                         | 10 tahun                                                        | Sekretaris        | Fase 1                           |
+| 7   | Penanda tangan kuitansi dan laporan                                | Bendahara untuk kuitansi, Ketua untuk laporan                   | Ketua             | Fase 1                           |
+| 8   | NIK wajib atau opsional                                            | Wajib untuk warga, opsional untuk usaha                         | Sekretaris        | Fase 1                           |
+| 9   | Pemilik akun Vercel dan Neon                                       | Akun atas nama organisasi, bukan pribadi                        | Ketua             | Fase 0                           |
+| 10  | Paket Vercel                                                       | Pro                                                             | Ketua             | Fase 0                           |
+| 11  | Data preview: anonim atau seed                                     | Anonim (Bagian 11.8)                                            | Ketua             | Fase 0                           |
+| 12  | Alur penerbitan tagihan                                            | Generate dan terbitkan manual oleh Bendahara                     | Bendahara         | Fase 1                           |
+| 13  | Pejabat pengendali data pribadi sesuai UU Pelindungan Data Pribadi | Ditetapkan Ketua                                                | Ketua             | Sebelum go-live                  |
 
 ## 17. Lampiran
 
@@ -1164,9 +1137,6 @@ Setiap keputusan memiliki usulan default. Default berlaku jika pemilik keputusan
 | Metode    | Jalur                         | Akses                     | Fungsi                                                 |
 | --------- | ----------------------------- | ------------------------- | ------------------------------------------------------ |
 | GET, POST | /api/auth/\[...all\]          | Publik, dengan rate limit | Autentikasi Better Auth                                |
-| GET       | /api/cron/generate-tagihan    | Cron, dengan CRON\_SECRET | Generate tagihan bulanan                               |
-| GET       | /api/cron/tandai-tunggakan    | Cron, dengan CRON\_SECRET | Memperbarui status tunggakan dan pengingat jatuh tempo |
-| GET       | /api/cron/proses-outbox       | Cron, dengan CRON\_SECRET | Mengirim antrean notifikasi                            |
 | GET       | /api/berkas/\[id\]            | Terautentikasi            | Menyajikan berkas privat setelah pemeriksaan hak akses |
 | GET       | /api/kuitansi/\[id\]/pdf      | Terautentikasi            | Kuitansi PDF                                           |
 | GET       | /api/tagihan/\[id\]/pdf       | Terautentikasi            | Tagihan PDF                                            |
@@ -1203,17 +1173,7 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | pengaturan.ubah           | KT, SK (umum), BD (keuangan)     |
 | audit.baca                | PL, KT, BD                       |
 
-### C. Jadwal job
-
-| Job               | Jadwal UTC                          | Jadwal WIB                  | Catatan                                                                     |
-| ----------------- | ----------------------------------- | --------------------------- | --------------------------------------------------------------------------- |
-| generate-tagihan  | 17:05 setiap hari                   | 00:05 setiap hari           | Membuat tagihan hanya pada tanggal 1 WIB. Idempotent.                       |
-| tandai-tunggakan  | 17:15 setiap hari                   | 00:15 setiap hari           | Memperbarui snapshot tunggakan dan mengirim pengingat.                      |
-| proses-outbox     | Menit ke-0 setiap jam (UTC)         | Menit ke-0 setiap jam (WIB) | Scheduler eksternal; belum aktif sampai QStash ditautkan dan dikonfigurasi. |
-| backup-logis      | Mingguan, dijalankan GitHub Actions | Mingguan                    | pg\_dump ke penyimpanan di luar Vercel dan Neon (NFR-07).                   |
-| periksa-invariant | 17:30 setiap hari                   | 00:30 setiap hari           | Memeriksa invariant I-1 sampai I-7 (Bagian 9.6).                            |
-
-### D. Changelog
+### C. Changelog
 
 | Versi | Tanggal          | Perubahan                                                                                                                                                                                                                                                             | Pemohon        |
 | ----- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
@@ -1225,9 +1185,10 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | 1.0   | 1 Desember 2026  | Menyelaraskan dokumentasi bootstrap akun Ketua pertama: dipisahkan dari seed data domain dan hanya berjalan dengan flag eksplisit. Tidak mengubah aturan bisnis.                                                                                                      | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Mencatat ADR-10: `pembayaran.catat` diberikan kepada SI dan BD untuk menyelaraskan matriks modul dengan kebutuhan tugas Bendahara. Lampiran B diperbarui agar keputusan ini menjadi bagian PRD; tidak mengubah BR-11 atau alur maker-checker.                         | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Menetapkan batas satu permintaan ekspor per pengguna setiap 15 menit, dengan pencatatan jendela limit yang persisten dan atomik di PostgreSQL (ADR-13).                                                                                                               | Pemilik produk |
-| 1.0   | 1 Desember 2026  | Mencatat ADR-11: seluruh penjadwalan cron otomatis dinonaktifkan atas instruksi pemilik produk. Handler tetap tersedia, tetapi tidak dijalankan sampai ada instruksi aktivasi baru. Jadwal target pada Lampiran C tetap menjadi spesifikasi, bukan konfigurasi aktif. | Pemilik produk |
+| 1.0   | 1 Desember 2026  | Mencatat ADR-11: seluruh penjadwalan cron otomatis dinonaktifkan atas instruksi pemilik produk. Handler tetap tersedia, tetapi tidak dijalankan sampai ada instruksi aktivasi baru. | Pemilik produk |
+| 1.0   | 1 Desember 2026  | Menghapus 2FA/TOTP, OTP WhatsApp, penjadwalan otomatis, dan notifikasi otomatis dari ruang lingkup. Generate tagihan dan penerbitan pengumuman dilakukan manual; status dilihat melalui halaman terkait. | Pemilik produk |
 
-### E. Sumber teknis yang diverifikasi
+### D. Sumber teknis yang diverifikasi
 
 Sumber berikut dibuka dan dibaca pada 30 November 2026:
 
@@ -1237,4 +1198,4 @@ Sumber berikut dibuka dan dibaca pada 30 November 2026:
 - Next.js 16 dan persyaratan upgrade: [blog Next.js 16](https://nextjs.org/blog/next-16)
 - Rilis Next.js 16.3: [blog Next.js 16.3](https://nextjs.org/blog/next-16-3)
 
-Batasan Vercel (durasi fungsi, ukuran body, dan cron pada paket Hobby), serta praktik DDL dan driver Drizzle, berasal dari pengetahuan teknis dan wajib diverifikasi ulang dengan dokumentasi terbaru sebelum go-live.
+Batasan Vercel (durasi fungsi dan ukuran body), serta praktik DDL dan driver Drizzle, berasal dari pengetahuan teknis dan wajib diverifikasi ulang dengan dokumentasi terbaru sebelum go-live.

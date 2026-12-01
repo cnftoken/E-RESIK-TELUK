@@ -2,6 +2,10 @@
 
 Migration files in this directory are applied in lexical order by `pnpm db:migrate`.
 
+The baseline `outbox_notifikasi` table is retained for compatibility with existing databases.
+Notification writers and workers are not part of the active application; do not enqueue or
+process rows from this legacy table.
+
 ## Baseline
 
 `0000_initial_schema.sql` creates the complete application schema from
@@ -36,6 +40,8 @@ or use `db:push` to force a schema change on production data.
 
 - `0016` adds the persistent `report_export_job` queue, ownership relation, format/status constraints, and indexes for queue processing and 24-hour file retention.
 - `0017` adds a per-user persistent export rate-limit window. One new export request is accepted per user every 15 minutes; PostgreSQL atomic upsert enforces the limit across concurrent application instances.
+- `0019` links each resident account to at most one customer and each customer to at most one pending invitation.
+- `0020` adds the target region used to scope published transport schedules in the resident portal.
 
 ## Run
 

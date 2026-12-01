@@ -1,7 +1,7 @@
 import { and, count, desc, eq, ilike, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { keluhan, nomorUrut, outboxNotifikasi } from '@/db/schema';
+import { keluhan, nomorUrut } from '@/db/schema';
 import { KeluhanStatus } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
@@ -71,13 +71,6 @@ export async function createKeluhan(
       entitas: 'keluhan',
       entitasId: newId,
       dataBaru: { nomorTiket: tiket, pelangganId: input.pelangganId, status: KeluhanStatus.BARU },
-    });
-
-    await tx.insert(outboxNotifikasi).values({
-      channel: 'portal',
-      recipient: input.pelangganId,
-      subject: `Keluhan ${tiket}`,
-      body: `Keluhan "${input.judul}" telah diterima dengan nomor ${tiket}.`,
     });
 
     return { id: newId, nomorTiket: tiket };
@@ -162,13 +155,6 @@ export async function processKeluhan(
       entitasId: id,
       dataLama: { status: current[0].status },
       dataBaru: { status: input.status, ditanganiOleh: input.ditanganiOleh },
-    });
-
-    await tx.insert(outboxNotifikasi).values({
-      channel: 'portal',
-      recipient: current[0].pelangganId,
-      subject: `Keluhan ${current[0].nomorTiket}`,
-      body: `Status keluhan ${current[0].nomorTiket} menjadi ${input.status}.`,
     });
   });
 }

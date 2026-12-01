@@ -58,7 +58,7 @@ function validateEnvironment(): void {
   console.log('  NEXT_PUBLIC_APP_URL:', parsed.NEXT_PUBLIC_APP_URL);
   console.log('  DB_DRIVER:', parsed.DB_DRIVER);
   console.log('  STORAGE_DRIVER:', parsed.STORAGE_DRIVER);
-  console.log('  NOTIF_DRIVER:', parsed.NOTIF_DRIVER);
+  console.log('  Automatic notifications: disabled');
 }
 
 function checkSecretsNotInClient(): void {
@@ -70,8 +70,6 @@ function checkSecretsNotInClient(): void {
     'ENCRYPTION_KEY',
     'CRON_SECRET',
     'BLOB_READ_WRITE_TOKEN',
-    'EMAIL_API_KEY',
-    'WA_API_KEY',
   ];
 
   const violations: string[] = [];

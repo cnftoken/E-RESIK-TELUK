@@ -5,12 +5,20 @@ import { FormEvent, useState } from 'react';
 import { UserRole } from '@/lib/domain';
 import { inviteUserAction } from '@/server/actions/auth';
 
-export function InviteForm() {
+interface CustomerOption {
+  id: string;
+  nama: string;
+  nomorPelanggan: string;
+}
+
+export function InviteForm({ customers }: { customers: CustomerOption[] }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState(UserRole.WARGA);
   const [wilayahId, setWilayahId] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
+  const [invitationUrl, setInvitationUrl] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const roleOptions = [
@@ -27,6 +35,8 @@ export function InviteForm() {
     e.preventDefault();
     setFormError(null);
     setFormSuccess(null);
+    setInvitationUrl(null);
+    setCopyStatus(null);
     setIsLoading(true);
 
     const formData = new FormData(e.target as HTMLFormElement);
@@ -36,6 +46,7 @@ export function InviteForm() {
 
       if (result?.success) {
         setFormSuccess(result.success);
+        setInvitationUrl(result.invitationUrl ?? null);
         setEmail('');
         setWilayahId('');
       } else {
@@ -48,6 +59,16 @@ export function InviteForm() {
     }
   };
 
+  const copyInvitation = async () => {
+    if (!invitationUrl) return;
+    try {
+      await navigator.clipboard.writeText(invitationUrl);
+      setCopyStatus('Tautan berhasil disalin.');
+    } catch {
+      setCopyStatus('Tidak dapat menyalin otomatis. Salin tautan dari kolom di atas.');
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4" id="inviteForm">
       {formError && (
@@ -56,8 +77,29 @@ export function InviteForm() {
         </div>
       )}
       {formSuccess && (
-        <div className="rounded-md bg-green-100 p-3 text-sm text-green-800" role="status">
-          {formSuccess}
+        <div className="space-y-3 rounded-md bg-green-100 p-3 text-sm text-green-800" role="status">
+          <p>{formSuccess}</p>
+          {invitationUrl ? (
+            <div className="space-y-2">
+              <label className="block font-medium" htmlFor="invitationUrl">
+                Tautan undangan
+              </label>
+              <input
+                id="invitationUrl"
+                readOnly
+                value={invitationUrl}
+                className="w-full rounded-md border border-green-300 bg-white px-3 py-2 text-xs text-slate-800"
+              />
+              <button
+                type="button"
+                onClick={copyInvitation}
+                className="rounded-md border border-green-700 px-3 py-1.5 font-medium text-green-900 hover:bg-green-200"
+              >
+                Salin tautan
+              </button>
+              {copyStatus ? <p>{copyStatus}</p> : null}
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -82,7 +124,7 @@ export function InviteForm() {
           required
           className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           onChange={(e) => setRole(e.target.value as UserRole)}
-          defaultValue={role}
+          value={role}
           disabled={isLoading}
         >
           {roleOptions.map((opt) => (
@@ -93,26 +135,56 @@ export function InviteForm() {
         </select>
       </div>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-foreground">Wilayah (Opsional)</label>
-        <input
-          type="text"
-          name="wilayahId"
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-          placeholder="ID wilayah (uuid)"
-          onChange={(e) => setWilayahId(e.target.value)}
-          defaultValue={wilayahId}
-          disabled={isLoading}
-        />
-        <p className="text-xs text-muted-foreground">
-          Kosongkan jika pengguna tidak terbatas pada wilayah tertentu
-        </p>
-      </div>
+      {role === UserRole.WARGA ? (
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-foreground" htmlFor="pelangganId">
+            Data pelanggan *
+          </label>
+          <select
+            id="pelangganId"
+            name="pelangganId"
+            required
+            defaultValue=""
+            disabled={isLoading || customers.length === 0}
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm disabled:opacity-50"
+          >
+            <option value="" disabled>
+              Pilih pelanggan
+            </option>
+            {customers.map((customer) => (
+              <option key={customer.id} value={customer.id}>
+                {customer.nomorPelanggan} · {customer.nama}
+              </option>
+            ))}
+          </select>
+          {customers.length === 0 ? (
+            <p className="text-xs text-destructive">
+              Tidak ada pelanggan aktif yang belum tertaut ke akun.
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-foreground">Wilayah (Opsional)</label>
+          <input
+            type="text"
+            name="wilayahId"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            placeholder="ID wilayah (uuid)"
+            onChange={(e) => setWilayahId(e.target.value)}
+            value={wilayahId}
+            disabled={isLoading}
+          />
+          <p className="text-xs text-muted-foreground">
+            Kosongkan jika pengguna tidak terbatas pada wilayah tertentu
+          </p>
+        </div>
+      )}
 
       <div className="space-y-2">
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isLoading || (role === UserRole.WARGA && customers.length === 0)}
           className="flex w-full justify-center rounded-md border border-transparent bg-primary px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
         >
           {isLoading ? 'Mengirim...' : 'Kirim Undangan'}

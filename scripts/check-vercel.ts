@@ -12,11 +12,10 @@ type VercelConfig = {
   crons?: Array<{ path: string; schedule: string }>;
 };
 
-const requiredCronJobs = [
-  { path: '/api/cron/generate-tagihan', schedule: '5 17 * * *' },
-  { path: '/api/cron/tandai-tunggakan', schedule: '15 17 * * *' },
-  { path: '/api/cron/proses-outbox', schedule: '0 * * * *' },
-  { path: '/api/cron/periksa-invariant', schedule: '30 0 * * *' },
+const requiredMaintenanceRoutes = [
+  '/api/cron/generate-tagihan',
+  '/api/cron/tandai-tunggakan',
+  '/api/cron/periksa-invariant',
 ] as const;
 
 const requiredHeaders: Record<string, (value: string) => boolean> = {
@@ -96,42 +95,34 @@ function getCronRouteFile(routePath: string): string {
 
 function checkCronJobs(config: VercelConfig): void {
   const configuredJobs = Array.isArray(config.crons) ? config.crons : [];
-  const schedulingDisabled = configuredJobs.length === 0;
-  const actualJobs = new Map(configuredJobs.map((job) => [job.path, job.schedule]));
-
-  if (!schedulingDisabled && configuredJobs.length !== requiredCronJobs.length) {
-    throw new Error('Vercel cron configuration must include every PRD job exactly once');
+  if (configuredJobs.length > 0) {
+    throw new Error('Automatic Vercel cron scheduling is disabled for this release');
   }
 
-  for (const job of requiredCronJobs) {
-    if (!schedulingDisabled && actualJobs.get(job.path) !== job.schedule) {
-      throw new Error(`Cron ${job.path} must use schedule "${job.schedule}"`);
-    }
-
-    const routeFile = getCronRouteFile(job.path);
+  for (const routePath of requiredMaintenanceRoutes) {
+    const routeFile = getCronRouteFile(routePath);
     if (!fs.existsSync(routeFile)) {
-      throw new Error(`Cron route handler not found: ${routeFile}`);
+      throw new Error(`Maintenance route handler not found: ${routeFile}`);
     }
 
     const routeSource = fs.readFileSync(routeFile, 'utf-8');
     if (!routeSource.includes('CRON_SECRET')) {
-      throw new Error(`Cron route ${job.path} does not validate CRON_SECRET`);
+      throw new Error(`Maintenance route ${routePath} does not validate CRON_SECRET`);
     }
 
     const functionConfig =
-      config.functions?.[`src/app/api/cron/${job.path.slice('/api/cron/'.length)}/route.ts`];
+      config.functions?.[`src/app/api/cron/${routePath.slice('/api/cron/'.length)}/route.ts`];
     if (
       !functionConfig ||
       !Number.isInteger(functionConfig.maxDuration) ||
       (functionConfig.maxDuration ?? 0) < 1
     ) {
       throw new Error(
-        `Cron ${job.path} must declare a positive maxDuration in vercel.json functions`
+        `Maintenance route ${routePath} must declare a positive maxDuration in vercel.json functions`
       );
     }
 
-    const schedulerStatus = schedulingDisabled ? 'scheduling disabled' : job.schedule;
-    console.log(`✓ Cron route, authorization, and maxDuration: ${job.path} (${schedulerStatus})`);
+    console.log(`✓ Maintenance route, authorization, and maxDuration: ${routePath}`);
   }
 }
 

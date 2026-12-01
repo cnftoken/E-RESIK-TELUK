@@ -36,7 +36,6 @@ Akun Ketua pertama dibuat terpisah dari migrasi melalui `pnpm db:bootstrap-admin
    - `NEXT_PUBLIC_APP_URL` dan `BETTER_AUTH_URL` sesuai URL environment
    - `APP_TIMEZONE=Asia/Jakarta`
    - `STORAGE_DRIVER=blob` dan token Blob yang sesuai bila pengujian upload sudah diaktifkan
-   - `NOTIF_DRIVER=dry-run` untuk Preview dan Production sampai provider notifikasi dipilih
 7. Generate `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, dan `CRON_SECRET` secara terpisah. Gunakan kunci enkripsi Preview yang berbeda dari Production.
 8. Buat/ pilih branch Neon non-production dari snapshot yang aman. Jangan gunakan branch default Production untuk validasi migrasi.
 9. Jalankan inspeksi read-only pada branch uji: daftar tabel, enum, constraint, indeks, extension, dan jumlah baris. Simpan hasil audit tanpa data pribadi.

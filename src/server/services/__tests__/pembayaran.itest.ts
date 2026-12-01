@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import * as schema from '@/db/schema';
 import { PembayaranMetode, TagihanStatus } from '@/lib/domain';
-import { markTunggakan, processOutbox } from '@/server/services/cron';
+import { markTunggakan } from '@/server/services/cron';
 import { recordPayment } from '@/server/services/pembayaran';
 
 const connectionString = process.env.CHECK_DATABASE_URL;
@@ -172,20 +172,6 @@ describe('recordPayment concurrency (TC-01/TC-02)', () => {
 });
 
 describe('cron jobs idempotency (AGENTS.md 5.4)', () => {
-  it('processOutbox is idempotent: second run processes nothing', async () => {
-    await db.insert(schema.outboxNotifikasi).values({
-      channel: 'email',
-      recipient: 'a@example.test',
-      subject: 'Uji',
-      body: 'Isi uji',
-      status: 'pending',
-    });
-    const first = await processOutbox(db);
-    const second = await processOutbox(db);
-    expect(first.jumlahDiproses).toBe(1);
-    expect(second.jumlahDiproses).toBe(0);
-  });
-
   it('markTunggakan is idempotent: second run creates no new tunggakan', async () => {
     await db.insert(schema.tagihan).values({
       nomorTagihan: `IT-OVD-${ids.tagihan.slice(0, 8)}`,

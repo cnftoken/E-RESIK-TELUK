@@ -35,18 +35,28 @@ export async function getPengumuman(id: string): Promise<PengumumanRow | null> {
   return rows[0] ?? null;
 }
 
-export async function listPortalPengumuman(now: Date = new Date()): Promise<PengumumanRow[]> {
+export async function listPortalPengumuman(
+  now: Date = new Date(),
+  wilayahId?: string,
+  kategoriId?: string
+): Promise<PengumumanRow[]> {
+  const conditions = [
+    eq(pengumuman.isPublished, true),
+    eq(pengumuman.archived, false),
+    lte(pengumuman.publishedAt, now),
+    or(isNull(pengumuman.expiredAt), gt(pengumuman.expiredAt, now)),
+    wilayahId
+      ? or(isNull(pengumuman.targetWilayahId), eq(pengumuman.targetWilayahId, wilayahId))
+      : isNull(pengumuman.targetWilayahId),
+    kategoriId
+      ? or(isNull(pengumuman.targetKategoriId), eq(pengumuman.targetKategoriId, kategoriId))
+      : isNull(pengumuman.targetKategoriId),
+  ];
+
   return db
     .select()
     .from(pengumuman)
-    .where(
-      and(
-        eq(pengumuman.isPublished, true),
-        eq(pengumuman.archived, false),
-        lte(pengumuman.publishedAt, now),
-        or(isNull(pengumuman.expiredAt), gt(pengumuman.expiredAt, now))
-      )
-    )
+    .where(and(...conditions))
     .orderBy(desc(pengumuman.prioritas), desc(pengumuman.publishedAt));
 }
 

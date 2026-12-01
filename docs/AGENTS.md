@@ -138,13 +138,12 @@ Pemilik produk meminta agar integrasi Vercel dan Neon **disiapkan dan diuji terl
 
 ### 5.2 Adapter
 
-Tiga adapter wajib dibuat. Pemilihan implementasi ditentukan oleh variabel lingkungan yang divalidasi di `src/env.ts`.
+Kedua adapter wajib dibuat. Pemilihan implementasi ditentukan oleh variabel lingkungan yang divalidasi di `src/env.ts`.
 
 | Adapter               | Implementasi lokal dan test                                                 | Implementasi deploy                                                 | Variabel pemilih                                    |
 | --------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- |
 | Database              | `pg` (node-postgres) dengan Drizzle `node-postgres` ke Postgres di Docker   | `@neondatabase/serverless` dengan Drizzle `neon-serverless` ke Neon | `DB_DRIVER=pg` atau `DB_DRIVER=neon`                |
 | Penyimpanan berkas    | Filesystem di `.local-storage/` (ada di `.gitignore`)                       | Vercel Blob                                                         | `STORAGE_DRIVER=local` atau `STORAGE_DRIVER=blob`   |
-| Pengiriman notifikasi | Transport `dry-run` yang menulis ke tabel `outbox_notifikasi` dan log lokal | Provider email, dan WhatsApp pada fase 2                            | `NOTIF_DRIVER=dry-run` atau `NOTIF_DRIVER=provider` |
 
 Aturan adapter:
 
@@ -158,7 +157,7 @@ Aturan adapter:
 
 - Seluruh variabel lingkungan dideklarasikan dan divalidasi di `src/env.ts` menggunakan Zod. Aplikasi gagal saat start dengan pesan yang menyebutkan variabel yang salah, bukan gagal diam-diam saat variabel dibutuhkan.
 - `.env.example` memuat setiap variabel dari PRD Bagian 11.4 dengan nilai contoh yang aman dan komentar yang menjelaskan fungsinya. Setiap variabel di `src/env.ts` harus ada di `.env.example`, dan sebaliknya. Test `check:env` memeriksa kesesuaian ini.
-- Variabel bertipe rahasia (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET`, `BLOB_READ_WRITE_TOKEN`, `EMAIL_API_KEY`, `WA_API_KEY`) tidak pernah diakses dari kode klien. Test memastikan tidak ada modul klien yang mengimpor `src/env.ts` bagian server.
+- Variabel bertipe rahasia (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET`, `BLOB_READ_WRITE_TOKEN`) tidak pernah diakses dari kode klien. Test memastikan tidak ada modul klien yang mengimpor `src/env.ts` bagian server.
 - Validasi kekuatan: `BETTER_AUTH_SECRET` minimal 32 karakter, `ENCRYPTION_KEY` harus berupa 32 byte setelah decode base64, dan `APP_TIMEZONE` harus `Asia/Jakarta`.
 - `.env.local` dan `.local-storage/` wajib ada di `.gitignore`.
 
@@ -169,12 +168,12 @@ Agen menyiapkan konfigurasi Vercel secara lengkap dalam repositori: `vercel.json
 Pemeriksaan yang wajib dibuat sebagai skrip `pnpm check:vercel`:
 
 1. `vercel.json` valid sebagai JSON dan hanya memakai kunci yang dikenal. Region harus `sin1`.
-2. Setiap path di `crons` memiliki route handler yang nyata di `src/app/api/cron/`. Tidak boleh ada cron yang mengarah ke route yang belum ada.
-3. Setiap ekspresi `schedule` valid sebagai cron lima field dalam UTC. Jadwal yang dijelaskan di PRD (17.05, 17.15, dan setiap jam pada menit ke-0 UTC) harus sama persis dengan file.
+2. Properti `crons` harus kosong atau tidak ada pada rilis ini; penjadwalan otomatis tidak disediakan.
+3. Route pemeliharaan yang masih tersedia berada di `src/app/api/cron/`, dilindungi `CRON_SECRET`, dan tidak terhubung ke scheduler.
 4. Build command di konfigurasi memanggil migrasi sebelum `next build`. Urutan ini diperiksa.
-5. Setiap route cron menolak permintaan tanpa header `Authorization: Bearer <CRON_SECRET>` dan mengembalikan 401. Test dijalankan terhadap route secara lokal.
-6. Setiap route cron bersifat idempoten. Test memanggil route dua kali dan memastikan hasilnya sama.
-7. Route yang membutuhkan durasi panjang mendeklarasikan `maxDuration` secara eksplisit.
+5. Setiap route pemeliharaan menolak permintaan tanpa header `Authorization: Bearer <CRON_SECRET>` dan mengembalikan 401. Test dijalankan terhadap route secara lokal.
+6. Setiap route pemeliharaan bersifat idempoten. Test memanggil route dua kali dan memastikan hasilnya sama.
+7. Route pemeliharaan yang membutuhkan durasi panjang mendeklarasikan `maxDuration` secara eksplisit.
 8. Tidak ada route yang membaca `process.env` secara langsung di luar `src/env.ts`.
 9. Header keamanan (HSTS, CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options) dikonfigurasi dan diuji melalui respons HTTP lokal.
 

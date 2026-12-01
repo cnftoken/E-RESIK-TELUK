@@ -2,6 +2,7 @@
 
 import {
   LayoutDashboard,
+  Home,
   Users,
   FileText,
   CreditCard,
@@ -36,6 +37,13 @@ import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { cn } from '@/lib/utils';
 
 const navigation = [
+  {
+    name: 'Portal Warga',
+    href: '/portal',
+    icon: Home,
+    permission: Permission.PELANGGAN_BACA,
+    wargaOnly: true,
+  },
   {
     name: 'Dashboard',
     href: '/dashboard',
@@ -132,7 +140,8 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
 
   const filteredNav = navigation.filter(
     (item) =>
-      hasPermission(user.role as UserRole, item.permission) ||
+      ('wargaOnly' in item && item.wargaOnly === true && user.role === UserRole.WARGA) ||
+      (!('wargaOnly' in item) && hasPermission(user.role as UserRole, item.permission)) ||
       ('allowWarga' in item && item.allowWarga === true && user.role === UserRole.WARGA)
   );
 

@@ -3,12 +3,13 @@ import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
-import { KeluhanStatus } from '@/lib/domain';
+import { KeluhanStatus, UserRole } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { listPelangganDropdownAction } from '@/server/actions/pelanggan-list';
 import { canProcessKeluhan } from '@/server/auth/page-access';
-import { listKeluhanAdmin } from '@/server/services/keluhan';
+import { listKeluhanAdmin, listKeluhanByPelanggan } from '@/server/services/keluhan';
+import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 import { KeluhanForm } from './KeluhanForm';
 
@@ -18,7 +19,74 @@ export default async function KeluhanPage(
   searchParams: Promise<{ page?: string; search?: string; status?: string }>
 ) {
   const session = await getServerSession();
-  if (!session?.user || !canProcessKeluhan(session.user)) {
+  if (!session?.user) {
+    redirect('/login');
+  }
+
+  if (session.user.role === UserRole.WARGA) {
+    const pelangganId = await getPelangganIdForUser(session.user.id);
+    if (!pelangganId) {
+      return (
+        <Card>
+          <CardHeader>
+            <CardTitle>Akun belum tertaut</CardTitle>
+          </CardHeader>
+          <CardContent>
+            Hubungi Sekretaris Kelurahan Teluk agar akun Anda ditautkan ke data pelanggan.
+          </CardContent>
+        </Card>
+      );
+    }
+
+    const keluhanWarga = await listKeluhanByPelanggan(pelangganId);
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold">Pengaduan Saya</h1>
+          <p className="text-sm text-muted-foreground">
+            Sampaikan kendala dan periksa status tindak lanjut pengaduan Anda.
+          </p>
+        </div>
+
+        <KeluhanForm pelangganId={pelangganId} />
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Riwayat Pengaduan</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {keluhanWarga.length === 0 ? (
+              <p className="py-4 text-sm text-muted-foreground">Belum ada pengaduan.</p>
+            ) : (
+              <ul className="divide-y">
+                {keluhanWarga.map((row) => (
+                  <li key={row.id} className="py-3">
+                    <Link
+                      href={`/keluhan/${row.id}`}
+                      className="font-medium text-primary hover:underline"
+                    >
+                      {row.nomorTiket} · {row.judul}
+                    </Link>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {STATUS_LABELS[row.status] ?? row.status} ·{' '}
+                      {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
+                    </p>
+                    {row.catatanPenanganan ? (
+                      <p className="mt-2 text-sm whitespace-pre-wrap">
+                        Tanggapan: {row.catatanPenanganan}
+                      </p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!canProcessKeluhan(session.user)) {
     redirect('/dashboard');
   }
 

@@ -41,14 +41,6 @@ export const envShape = z.object({
   STORAGE_DRIVER: z.enum(['local', 'blob']).default('local'),
   BLOB_READ_WRITE_TOKEN: optionalStringSchema,
 
-  NOTIF_DRIVER: z.enum(['dry-run', 'provider']).default('dry-run'),
-  EMAIL_PROVIDER: z.enum(['smtp', 'sendgrid', 'resend']).optional(),
-  EMAIL_API_KEY: optionalStringSchema,
-  EMAIL_FROM: optionalStringSchema,
-  WA_PROVIDER: z.enum(['twilio', 'wablas', 'fonnte']).optional(),
-  WA_API_KEY: optionalStringSchema,
-  WA_FROM: optionalStringSchema,
-
   CRON_SECRET: optionalSecretSchema,
   SENTRY_DSN: optionalUrlSchema,
 
@@ -104,55 +96,6 @@ export const envSchema = envShape
         path: ['CRON_SECRET'],
         message: 'CRON_SECRET is required in Vercel production and preview environments',
       });
-    }
-
-    if (value.NOTIF_DRIVER === 'provider' && !value.EMAIL_API_KEY) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['EMAIL_API_KEY'],
-        message: 'EMAIL_API_KEY is required when NOTIF_DRIVER=provider',
-      });
-    }
-
-    if (value.NOTIF_DRIVER === 'provider' && value.EMAIL_PROVIDER && !value.EMAIL_FROM) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['EMAIL_FROM'],
-        message: 'EMAIL_FROM is required when using email provider',
-      });
-    }
-
-    if (value.NOTIF_DRIVER === 'provider' && value.WA_PROVIDER && !value.WA_API_KEY) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['WA_API_KEY'],
-        message: 'WA_API_KEY is required when using WhatsApp provider',
-      });
-    }
-
-    if (value.NOTIF_DRIVER === 'provider' && value.WA_PROVIDER && !value.WA_FROM) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['WA_FROM'],
-        message: 'WA_FROM is required when using WhatsApp provider',
-      });
-    }
-
-    if (value.VERCEL_ENV === 'preview') {
-      if (value.NOTIF_DRIVER !== 'dry-run') {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['NOTIF_DRIVER'],
-          message: 'NOTIF_DRIVER must be dry-run in Vercel Preview',
-        });
-      }
-      if (value.EMAIL_API_KEY || value.WA_API_KEY) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['EMAIL_API_KEY', 'WA_API_KEY'],
-          message: 'Preview must not contain production notification provider credentials',
-        });
-      }
     }
   })
   .transform((value) => ({

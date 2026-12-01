@@ -11,9 +11,6 @@
     "src/app/api/cron/tandai-tunggakan/route.ts": {
       "maxDuration": 60
     },
-    "src/app/api/cron/proses-outbox/route.ts": {
-      "maxDuration": 60
-    },
     "src/app/api/cron/periksa-invariant/route.ts": {
       "maxDuration": 60
     },

@@ -5,9 +5,10 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-import { KeluhanStatus, Permission } from '@/lib/domain';
+import { KeluhanStatus, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { createKeluhan, processKeluhan } from '@/server/services/keluhan';
+import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 const createSchema = z.object({
   pelangganId: z.string().uuid(),
@@ -27,8 +28,18 @@ export async function createKeluhanAction(formData: FormData) {
     return { error: 'Belum masuk' };
   }
 
+  const isWarga = session.user.role === UserRole.WARGA;
+  if (!isWarga && !userHasPermission(session.user, Permission.KELUAHAN_PROSES)) {
+    return { error: 'Tidak berhak mengajukan keluhan' };
+  }
+
+  const linkedPelangganId = isWarga ? await getPelangganIdForUser(session.user.id) : null;
+  if (isWarga && !linkedPelangganId) {
+    return { error: 'Akun warga belum tertaut ke data pelanggan' };
+  }
+
   const parsed = createSchema.safeParse({
-    pelangganId: formData.get('pelangganId'),
+    pelangganId: isWarga ? linkedPelangganId : formData.get('pelangganId'),
     judul: formData.get('judul'),
     deskripsi: formData.get('deskripsi'),
   });
@@ -37,13 +48,16 @@ export async function createKeluhanAction(formData: FormData) {
     return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
   }
 
+  let id: string;
   try {
-    const { id } = await createKeluhan(parsed.data, session.user.id);
-    revalidatePath('/keluhan');
-    redirect(`/keluhan/${id}`);
+    ({ id } = await createKeluhan(parsed.data, session.user.id));
   } catch {
     return { error: 'Gagal menyimpan keluhan' };
   }
+
+  revalidatePath('/keluhan');
+  revalidatePath('/portal');
+  redirect(`/keluhan/${id}`);
 }
 
 export async function processKeluhanAction(id: string, formData: FormData): Promise<void> {

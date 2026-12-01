@@ -73,8 +73,6 @@ describe('environment contract', () => {
       DB_DRIVER: 'neon',
       STORAGE_DRIVER: 'blob',
       BLOB_READ_WRITE_TOKEN: 'vercel-blob-test-token',
-      NOTIF_DRIVER: 'provider',
-      EMAIL_API_KEY: 'email-provider-test-key',
       DATABASE_URL: 'postgresql://app:secret@pool.example.com/app',
       DATABASE_URL_UNPOOLED: 'postgresql://app:secret@direct.example.com/app',
     });
@@ -94,14 +92,13 @@ describe('environment contract', () => {
     expect(result.success).toBe(true);
   });
 
-  it('accepts Vercel Preview with Neon, Blob, and dry-run notifications', () => {
+  it('accepts Vercel Preview with Neon and Blob', () => {
     const result = envSchema.safeParse({
       ...validEnvironment,
       VERCEL_ENV: 'preview',
       DB_DRIVER: 'neon',
       STORAGE_DRIVER: 'blob',
       BLOB_READ_WRITE_TOKEN: 'vercel-blob-preview-token',
-      NOTIF_DRIVER: 'dry-run',
     });
 
     expect(result.success).toBe(true);
@@ -115,7 +112,6 @@ describe('environment contract', () => {
       DB_DRIVER: 'neon',
       STORAGE_DRIVER: 'blob',
       BLOB_READ_WRITE_TOKEN: 'vercel-blob-preview-token',
-      NOTIF_DRIVER: 'dry-run',
     });
 
     expect(result.success).toBe(false);
@@ -128,38 +124,6 @@ describe('environment contract', () => {
       DB_DRIVER: 'neon',
       STORAGE_DRIVER: 'blob',
       BLOB_READ_WRITE_TOKEN: '',
-      NOTIF_DRIVER: 'dry-run',
-    });
-
-    expect(result.success).toBe(false);
-  });
-
-  it('rejects Vercel Production without the email provider key', () => {
-    const result = envSchema.safeParse({
-      ...validEnvironment,
-      VERCEL_ENV: 'production',
-      NODE_ENV: 'production',
-      DB_DRIVER: 'neon',
-      STORAGE_DRIVER: 'blob',
-      BLOB_READ_WRITE_TOKEN: 'vercel-blob-production-token',
-      NOTIF_DRIVER: 'provider',
-      DATABASE_URL: 'postgresql://app:secret@pool.example.com/app',
-      DATABASE_URL_UNPOOLED: 'postgresql://app:secret@direct.example.com/app',
-      EMAIL_API_KEY: '',
-    });
-
-    expect(result.success).toBe(false);
-  });
-
-  it('rejects production notification credentials in Preview', () => {
-    const result = envSchema.safeParse({
-      ...validEnvironment,
-      VERCEL_ENV: 'preview',
-      DB_DRIVER: 'neon',
-      STORAGE_DRIVER: 'blob',
-      BLOB_READ_WRITE_TOKEN: 'vercel-blob-preview-token',
-      NOTIF_DRIVER: 'dry-run',
-      EMAIL_API_KEY: 'must-not-be-present-in-preview',
     });
 
     expect(result.success).toBe(false);
@@ -189,8 +153,6 @@ describe('environment contract', () => {
     const result = envSchema.safeParse({
       ...validEnvironment,
       BLOB_READ_WRITE_TOKEN: '',
-      EMAIL_API_KEY: '',
-      WA_API_KEY: '',
       SENTRY_DSN: '',
       VERCEL_ENV: '',
       VERCEL_URL: '',
@@ -199,8 +161,6 @@ describe('environment contract', () => {
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.BLOB_READ_WRITE_TOKEN).toBeUndefined();
-      expect(result.data.EMAIL_API_KEY).toBeUndefined();
-      expect(result.data.WA_API_KEY).toBeUndefined();
       expect(result.data.SENTRY_DSN).toBeUndefined();
       expect(result.data.VERCEL_ENV).toBeUndefined();
       expect(result.data.VERCEL_URL).toBeUndefined();
