@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { formatWIB, getCurrentPeriod, getPeriodDateRange, nowWIB, startOfDayWIB } from '@/lib/wib';
@@ -13,7 +14,7 @@ describe('wib utilities (timezone independent)', () => {
   it('derives the WIB business date from a UTC instant near midnight', () => {
     const instant = new Date('2026-03-31T17:30:00Z');
     expect(formatWIB(instant, 'yyyy-MM-dd')).toBe('2026-04-01');
-    expect(getCurrentPeriod()).toMatch(/^\d{4}-\d{2}$/);
+    expect(getCurrentPeriod()).toMatch(/^\\d{4}-\\d{2}$/);
   });
 
   it('startOfDayWIB keeps the WIB calendar date for an instant', () => {
@@ -21,11 +22,11 @@ describe('wib utilities (timezone independent)', () => {
     expect(formatWIB(startOfDayWIB(instant), 'yyyy-MM-dd')).toBe('2026-06-15');
   });
 
-  it('nowWIB reports the same WIB calendar date as the current instant', () => {
+  it('nowWIB exposes WIB wall-clock fields for the current instant', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-01T16:59:59.000Z'));
     const instant = new Date();
-    expect(formatWIB(nowWIB(), 'yyyy-MM-dd')).toBe(formatWIB(instant, 'yyyy-MM-dd'));
+    expect(format(nowWIB(), 'yyyy-MM-dd')).toBe(formatWIB(instant, 'yyyy-MM-dd'));
   });
 
   it('getPeriodDateRange agrees on the month span', () => {
