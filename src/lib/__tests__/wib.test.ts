@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { formatWIB, getCurrentPeriod, getPeriodDateRange, nowWIB, startOfDayWIB } from '@/lib/wib';
+
+afterEach(() => vi.useRealTimers());
 
 describe('wib utilities (timezone independent)', () => {
   it('formats a UTC instant in WIB regardless of host timezone', () => {
@@ -20,7 +22,10 @@ describe('wib utilities (timezone independent)', () => {
   });
 
   it('nowWIB reports the same WIB calendar date as the current instant', () => {
-    expect(formatWIB(nowWIB(), 'yyyy-MM-dd')).toBe(formatWIB(new Date(), 'yyyy-MM-dd'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T16:59:59.000Z'));
+    const instant = new Date();
+    expect(formatWIB(nowWIB(), 'yyyy-MM-dd')).toBe(formatWIB(instant, 'yyyy-MM-dd'));
   });
 
   it('getPeriodDateRange agrees on the month span', () => {
