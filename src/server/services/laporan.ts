@@ -7,6 +7,8 @@ import {
   pembayaranAlokasi,
   pembayaranAlokasiReversal,
   pelanggan,
+  pengangkutan,
+  penyuluhan,
   setoran,
   setoranPembayaran,
   tagihan,
@@ -14,7 +16,7 @@ import {
   users,
   wilayah,
 } from '@/db/schema';
-import { StatusPembayaran, TagihanStatus } from '@/lib/domain';
+import { PengangkutanStatus, PenyuluhanStatus, StatusPembayaran, TagihanStatus } from '@/lib/domain';
 import { nowWIB, toUTC } from '@/lib/wib';
 
 export interface ReportFilters {
@@ -64,6 +66,8 @@ export async function getReports(filters: ReportFilters) {
     customerRows,
     depositRows,
     collectionRows,
+    operationRows,
+    educationRows,
   ] = await Promise.all([
     db
       .select({
@@ -195,6 +199,46 @@ export async function getReports(filters: ReportFilters) {
 
     db
       .select({
+        status: pengangkutan.status,
+        tanggal: sql<string>`to_char(${pengangkutan.tanggal} at time zone 'Asia/Jakarta', 'YYYY-MM-DD')`,
+        jumlahJadwal: sql<number>`count(*)::int`,
+        jumlahSelesai: sql<number>`count(*) filter (where ${pengangkutan.status} = 'selesai')::int`,
+      })
+      .from(pengangkutan)
+      .where(
+        and(
+          gte(pengangkutan.tanggal, paymentStart),
+          lt(pengangkutan.tanggal, paymentEnd),
+          inArray(pengangkutan.status, [
+            PengangkutanStatus.DIPUBLIKASIKAN,
+            PengangkutanStatus.SELESAI,
+          ])
+        )
+      )
+      .groupBy(pengangkutan.status, sql`2`)
+      .orderBy(sql`2`, pengangkutan.status),
+
+    db
+      .select({
+        status: penyuluhan.status,
+        bulan: sql<string>`to_char(${penyuluhan.tanggal} at time zone 'Asia/Jakarta', 'YYYY-MM')`,
+        jumlahKegiatan: sql<number>`count(*)::int`,
+        jumlahSelesai: sql<number>`count(*) filter (where ${penyuluhan.status} = 'selesai')::int`,
+        jumlahPeserta: sql<number>`coalesce(sum(cardinality(${penyuluhan.pesertaIds})), 0)::int`,
+      })
+      .from(penyuluhan)
+      .where(
+        and(
+          gte(penyuluhan.tanggal, paymentStart),
+          lt(penyuluhan.tanggal, paymentEnd),
+          inArray(penyuluhan.status, [PenyuluhanStatus.TERJADWAL, PenyuluhanStatus.SELESAI])
+        )
+      )
+      .groupBy(penyuluhan.status, sql`2`)
+      .orderBy(sql`2`, penyuluhan.status),
+
+    db
+      .select({
         petugasId: tunggakan.ditagihOleh,
         petugas: users.name,
         jumlahKasus: sql<number>`count(*)::int`,
@@ -240,5 +284,7 @@ export async function getReports(filters: ReportFilters) {
     customers: customerRows,
     deposits: depositRows,
     collections: collectionRows,
+    operations: operationRows,
+    education: educationRows,
   };
 }
