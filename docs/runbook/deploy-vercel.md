@@ -8,7 +8,7 @@ Acuan: PRD 11.1–11.12 dan AGENTS.md 5.4–5.8. Runbook ini tidak menjalankan d
 
 Quality gate CI terakhir gagal pada `pnpm lint` karena ketidakcocokan API ESLint 10 dengan rule `import/order` dari `eslint-plugin-import`; typecheck, test, E2E, audit, dan build belum terverifikasi pada run tersebut. Deployment Vercel terbaru juga tertahan oleh batas jumlah deployment akun, bukan oleh hasil build aplikasi yang terverifikasi.
 
-QStash sudah tersedia pada tingkat akun tetapi belum ditautkan/dikonfigurasi untuk project; tidak ada jadwal cron aktif. Adapter notifikasi masih berada pada mode `dry-run`, sehingga tidak ada email atau WhatsApp operasional yang dikirim. Jangan mengubah `NOTIF_DRIVER` ke `provider` sebelum adapter provider benar-benar tersedia dan diuji. Anonimisasi Preview dan backup logis terjadwal juga belum tersedia. Seluruh kondisi ini harus ditutup sebelum gate deployment dinyatakan lulus.
+Seluruh jadwal cron dinonaktifkan atas instruksi pemilik produk dengan menghapus `crons` dari `vercel.json`. Handler `/api/cron/*` tetap tersedia dan dilindungi `CRON_SECRET`, tetapi tidak dijalankan otomatis. Jangan mengaktifkan scheduler Vercel, QStash, atau scheduler eksternal sampai ada instruksi eksplisit. Adapter notifikasi masih berada pada mode `dry-run`, sehingga tidak ada email atau WhatsApp operasional yang dikirim. Jangan mengubah `NOTIF_DRIVER` ke `provider` sebelum adapter provider benar-benar tersedia dan diuji. Anonimisasi Preview dan backup logis terjadwal juga belum tersedia. Seluruh kondisi ini harus ditutup sebelum gate deployment dinyatakan lulus.
 
 Informasi status ini adalah snapshot audit 1 Desember 2026. Perbarui bagian ini setelah perubahan infrastruktur atau hasil CI/deployment baru; jangan menganggap status historis sebagai status real-time.
 
@@ -41,7 +41,7 @@ Setelah persetujuan eksplisit untuk menghubungkan layanan:
 5. Build Command menjalankan `pnpm db:migrate && pnpm db:bootstrap-admin && pnpm build`. Bootstrap akun Ketua bersifat no-op kecuali `SUPER_ADMIN_BOOTSTRAP=true`; gunakan variabel itu hanya pada deployment Production pertama, lalu hapus flag, email, dan password sementara setelah akun berhasil dibuat.
 6. Private Vercel Blob store `e-resik-teluk-private` di region `sin1` sudah terhubung dan `BLOB_READ_WRITE_TOKEN` tersedia. Neon tetap harus diprovision/ditautkan ke project sebelum URL koneksi diisi. Jangan memasukkan secret ke file atau konfigurasi repository.
 7. Atur environment Preview dan Production secara terpisah. Preview wajib memakai `DB_DRIVER=neon`, `STORAGE_DRIVER=blob`, `NOTIF_DRIVER=dry-run`, dan secret enkripsi khusus Preview.
-8. Handler cron tersedia dan diperiksa oleh `check:vercel`, tetapi tidak dijalankan oleh Vercel Cron pada paket Hobby. Hubungkan QStash ke project, atur jadwal sesuai Lampiran C PRD, dan verifikasi signature sebelum mengaktifkan job. Sampai itu selesai, generate tagihan, tandai tunggakan, outbox, dan pemeriksaan invariant harus dianggap nonaktif.
+8. Handler cron tersedia dan diperiksa oleh `check:vercel`, tetapi seluruh penjadwalan otomatis sengaja dinonaktifkan. `vercel.json` tidak memiliki properti `crons`; jangan menghubungkan QStash atau scheduler eksternal. Generate tagihan, penandaan tunggakan, pemrosesan outbox, dan pemeriksaan invariant tidak berjalan otomatis.
 
 ## Urutan rilis Preview
 
