@@ -46,7 +46,11 @@ export function PenggunaStatusButton({ userId, isActive }: PenggunaStatusButtonP
       >
         <Shield className={`size-4 ${!isActive ? 'text-muted-foreground' : ''}`} />
       </button>
-      {error && <span role="alert" className="max-w-48 text-xs text-destructive">{error}</span>}
+      {error && (
+        <span role="alert" className="max-w-48 text-xs text-destructive">
+          {error}
+        </span>
+      )}
     </div>
   );
 }
