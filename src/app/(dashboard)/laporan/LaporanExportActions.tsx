@@ -208,10 +208,7 @@ export function LaporanExportActions({ periode, tanggalMulai, tanggalSelesai }: 
                   {STATUS_LABELS[job.status] ?? job.status}
                 </span>
                 {job.status === 'completed' && job.downloadUrl ? (
-                  <a
-                    href={job.downloadUrl}
-                    className="font-medium underline underline-offset-4"
-                  >
+                  <a href={job.downloadUrl} className="font-medium underline underline-offset-4">
                     Unduh
                   </a>
                 ) : ['queued', 'processing'].includes(job.status) ? (
