@@ -16,7 +16,12 @@ import {
   users,
   wilayah,
 } from '@/db/schema';
-import { PengangkutanStatus, PenyuluhanStatus, StatusPembayaran, TagihanStatus } from '@/lib/domain';
+import {
+  PengangkutanStatus,
+  PenyuluhanStatus,
+  StatusPembayaran,
+  TagihanStatus,
+} from '@/lib/domain';
 import { nowWIB, toUTC } from '@/lib/wib';
 
 export interface ReportFilters {
@@ -27,7 +32,9 @@ export interface ReportFilters {
 
 function dateBoundary(value: string, end = false): Date {
   const [year, month, day] = value.split('-').map(Number);
-  return toUTC(new Date(year, month - 1, day, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0));
+  return toUTC(
+    new Date(year, month - 1, day, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0)
+  );
 }
 
 export async function getReports(filters: ReportFilters) {
