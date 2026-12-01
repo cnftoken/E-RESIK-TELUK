@@ -161,6 +161,20 @@ export async function POST(request: Request) {
     );
   }
 
+  const rateLimit = await consumeReportExportRateLimit(user.id);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: 'Batas ekspor tercapai. Coba lagi setelah 15 menit sejak permintaan terakhir.',
+        retryAfterMs: rateLimit.retryAfterMs,
+      },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(Math.ceil(rateLimit.retryAfterMs / 1000)) },
+      }
+    );
+  }
+
   const filters = {
     periode: parsed.data.periode,
     tanggalMulai: parsed.data.tanggalMulai,
