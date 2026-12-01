@@ -812,6 +812,50 @@ export const jobRun = pgTable(
   })
 );
 
+export const reportExportJob = pgTable(
+  'report_export_job',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    format: varchar('format', { length: 10 }).notNull(),
+    filters: jsonb('filters')
+      .$type<{ periode: string; tanggalMulai: string; tanggalSelesai: string }>()
+      .notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('queued'),
+    storageKey: text('storage_key'),
+    filename: varchar('filename', { length: 255 }),
+    contentType: varchar('content_type', { length: 120 }),
+    rowCount: integer('row_count').notNull().default(0),
+    error: text('error'),
+    attempts: integer('attempts').notNull().default(0),
+    requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    userRequestedIdx: index('report_export_job_user_requested_idx').on(
+      table.userId,
+      table.requestedAt
+    ),
+    statusRequestedIdx: index('report_export_job_status_requested_idx').on(
+      table.status,
+      table.requestedAt
+    ),
+    expiresIdx: index('report_export_job_expires_idx').on(table.expiresAt),
+    formatCheck: check('report_export_job_format_check', sql`${table.format} IN ('csv', 'pdf', 'xlsx')`),
+    statusCheck: check(
+      'report_export_job_status_check',
+      sql`${table.status} IN ('queued', 'processing', 'completed', 'failed', 'expired')`
+    ),
+    rowCountCheck: check('report_export_job_row_count_check', sql`${table.rowCount} >= 0`),
+    attemptsCheck: check('report_export_job_attempts_check', sql`${table.attempts} >= 0`),
+  })
+);
+
 export const permintaanPersetujuan = pgTable(
   'permintaan_persetujuan',
   {
