@@ -4,6 +4,11 @@ dotenv.config({ path: '.env.local' });
 dotenv.config();
 
 async function main(): Promise<void> {
+  if (process.env.SUPER_ADMIN_BOOTSTRAP !== 'true') {
+    console.log('Bootstrap akun Ketua tidak diaktifkan.');
+    return;
+  }
+
   const email = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.SUPER_ADMIN_PASSWORD;
   const name = process.env.SUPER_ADMIN_NAME?.trim() || 'Ketua';
