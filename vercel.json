@@ -1,8 +1,21 @@
 {
-  "buildCommand": "pnpm build",
+  "buildCommand": "pnpm db:migrate && pnpm build",
   "devCommand": "pnpm dev",
   "installCommand": "pnpm install --frozen-lockfile",
   "framework": "nextjs",
+  "regions": ["sin1"],
+  "crons": [
+    { "path": "/api/cron/generate-tagihan", "schedule": "5 17 * * *" },
+    { "path": "/api/cron/tandai-tunggakan", "schedule": "15 17 * * *" },
+    { "path": "/api/cron/proses-outbox", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/periksa-invariant", "schedule": "30 17 * * *" }
+  ],
+  "functions": {
+    "src/app/api/cron/generate-tagihan/route.ts": { "maxDuration": 60 },
+    "src/app/api/cron/tandai-tunggakan/route.ts": { "maxDuration": 60 },
+    "src/app/api/cron/proses-outbox/route.ts": { "maxDuration": 60 },
+    "src/app/api/cron/periksa-invariant/route.ts": { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -35,6 +48,5 @@
       "source": "/health",
       "destination": "/api/health"
     }
-  ],
-  "regions": ["sin1"]
+  ]
 }
