@@ -59,10 +59,9 @@ describe('GET /api/laporan/export/jobs/[id] (FR-LAP-07)', () => {
     } as Awaited<ReturnType<typeof getReportExportJob>>);
     tokenMock.mockReturnValue('expiry.signature');
 
-    const response = await GET(
-      new Request(`http://localhost/api/laporan/export/jobs/${jobId}`),
-      { params: Promise.resolve({ id: jobId }) }
-    );
+    const response = await GET(new Request(`http://localhost/api/laporan/export/jobs/${jobId}`), {
+      params: Promise.resolve({ id: jobId }),
+    });
 
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
@@ -87,10 +86,9 @@ describe('GET /api/laporan/export/jobs/[id] (FR-LAP-07)', () => {
     } as Awaited<ReturnType<typeof getReportExportJob>>);
     cleanupMock.mockResolvedValue(1);
 
-    const response = await GET(
-      new Request(`http://localhost/api/laporan/export/jobs/${jobId}`),
-      { params: Promise.resolve({ id: jobId }) }
-    );
+    const response = await GET(new Request(`http://localhost/api/laporan/export/jobs/${jobId}`), {
+      params: Promise.resolve({ id: jobId }),
+    });
 
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ status: 'expired', downloadUrl: null });
