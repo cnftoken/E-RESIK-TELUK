@@ -1186,7 +1186,7 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | tagihan.generate          | SI                               |
 | tagihan.terbitkan         | SI, BD                           |
 | tagihan.batalkan          | SK                               |
-| pembayaran.catat          | SI                               |
+| pembayaran.catat          | SI, BD                           |
 | pembayaran.batalkan       | BD                               |
 | pembayaran.setujui\_batal | BD (bukan pengusul), KT          |
 | setoran.ajukan            | SI                               |
