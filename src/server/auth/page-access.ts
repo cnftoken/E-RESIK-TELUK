@@ -5,6 +5,7 @@ import { userHasPermission } from '@/server/auth/access';
 
 interface RoleCarrier {
   role: string;
+  wilayahId?: string | null;
 }
 
 export function canAccessDashboard(user: RoleCarrier | null | undefined): boolean {
@@ -28,5 +29,18 @@ export function canProcessKeluhan(user: RoleCarrier | null | undefined): boolean
 }
 
 export function isFieldOfficer(user: RoleCarrier | null | undefined): boolean {
-  return user?.role === UserRole.SEKSI_IURAN;
+  return user?.role === UserRole.SEKSI_IURAN || user?.role === UserRole.SEKSI_OPERASIONAL;
+}
+
+export function getUserWilayahId(user: RoleCarrier | null | undefined): string | null {
+  if (!user) return null;
+  if (user.role === UserRole.SEKSI_IURAN || user.role === UserRole.SEKSI_OPERASIONAL) {
+    return user.wilayahId ?? null;
+  }
+  return null;
+}
+
+export function getWilayahFilter(user: RoleCarrier | null | undefined): string | null {
+  const wilayahId = getUserWilayahId(user);
+  return wilayahId;
 }

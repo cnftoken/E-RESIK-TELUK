@@ -3,6 +3,7 @@ import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { jobRun, outboxNotifikasi, tagihan, tunggakan } from '@/db/schema';
 import { JobRunStatus, TagihanStatus, TunggakanStatus } from '@/lib/domain';
+import { getNotificationAdapter } from '@/lib/notifications';
 import { periodeWib, tanggalWib } from '@/lib/wib';
 
 export interface JobResult {
@@ -56,24 +57,91 @@ async function withJob(
 
 export async function processOutbox(database: CronDatabase = db): Promise<JobResult> {
   return withJob(database, 'proses-outbox', null, async () => {
+    const adapter = await getNotificationAdapter();
+
     const pending = await database
-      .select({ id: outboxNotifikasi.id })
+      .select({
+        id: outboxNotifikasi.id,
+        channel: outboxNotifikasi.channel,
+        recipient: outboxNotifikasi.recipient,
+        subject: outboxNotifikasi.subject,
+        body: outboxNotifikasi.body,
+        attempts: outboxNotifikasi.attempts,
+      })
       .from(outboxNotifikasi)
       .where(eq(outboxNotifikasi.status, 'pending'))
       .limit(100);
+
     if (pending.length === 0) {
       return { jumlahDiproses: 0, catatan: 'Tidak ada outbox pending' };
     }
-    await database
-      .update(outboxNotifikasi)
-      .set({ status: 'sent', sentAt: new Date(), attempts: sql`${outboxNotifikasi.attempts} + 1` })
-      .where(
-        inArray(
-          outboxNotifikasi.id,
-          pending.map((p) => p.id)
-        )
-      );
-    return { jumlahDiproses: pending.length, catatan: 'dry-run: ditandai terkirim' };
+
+    let processed = 0;
+    let failed = 0;
+
+    for (const item of pending) {
+      const maxAttempts = 3;
+      const currentAttempts = item.attempts + 1;
+
+      if (currentAttempts > maxAttempts) {
+        await database
+          .update(outboxNotifikasi)
+          .set({
+            status: 'failed',
+            lastError: 'Max attempts exceeded',
+            attempts: currentAttempts,
+          })
+          .where(eq(outboxNotifikasi.id, item.id));
+        failed++;
+        continue;
+      }
+
+      try {
+        const result = await adapter.send({
+          channel: item.channel as 'email' | 'whatsapp',
+          recipient: item.recipient,
+          subject: item.subject || undefined,
+          body: item.body,
+        });
+
+        if (result.success) {
+          await database
+            .update(outboxNotifikasi)
+            .set({
+              status: 'sent',
+              sentAt: new Date(),
+              attempts: currentAttempts,
+            })
+            .where(eq(outboxNotifikasi.id, item.id));
+          processed++;
+        } else {
+          await database
+            .update(outboxNotifikasi)
+            .set({
+              status: 'pending',
+              lastError: result.error,
+              attempts: currentAttempts,
+            })
+            .where(eq(outboxNotifikasi.id, item.id));
+          failed++;
+        }
+      } catch (error) {
+        await database
+          .update(outboxNotifikasi)
+          .set({
+            status: 'pending',
+            lastError: error instanceof Error ? error.message : 'Unknown error',
+            attempts: currentAttempts,
+          })
+          .where(eq(outboxNotifikasi.id, item.id));
+        failed++;
+      }
+    }
+
+    return {
+      jumlahDiproses: processed,
+      catatan: `Berhasil: ${processed}, Gagal: ${failed}`,
+    };
   });
 }
 
@@ -138,25 +206,79 @@ export async function checkInvariants(database: CronDatabase = db): Promise<Inva
   const periode = periodeWib(new Date());
   const checks: Array<{ invariant: string; query: ReturnType<typeof sql> }> = [
     {
-      invariant: 'I-1 tagihan dibayar <= nominal',
-      query: sql`SELECT count(*)::int AS n FROM public.tagihan WHERE dibayar > nominal OR dibayar < 0`,
+      invariant: 'I-1 pembayaran aktif: total alokasi + kredit keluar = nominal + kredit masuk',
+      query: sql`
+        SELECT count(*)::int AS n FROM (
+          SELECT p.id,
+            COALESCE(SUM(pa.nominal), 0) + COALESCE(SUM(CASE WHEN kl.tipe = 'pembatalan_penerimaan' THEN kl.mutasi ELSE 0 END), 0) AS alokasi_kredit_keluar,
+            p.nominal + COALESCE(SUM(CASE WHEN kl.tipe IN ('penerimaan_tunai','penerimaan_transfer','kredit_manual') THEN kl.mutasi ELSE 0 END), 0) AS nominal_kredit_masuk
+          FROM public.pembayaran p
+          LEFT JOIN public.pembayaran_alokasi pa ON pa.pembayaran_id = p.id
+          LEFT JOIN public.kredit_ledger kl ON kl.pembayaran_id = p.id
+          WHERE p.dibatalkan_pada IS NULL
+          GROUP BY p.id, p.nominal
+          HAVING COALESCE(SUM(pa.nominal), 0) + COALESCE(SUM(CASE WHEN kl.tipe = 'pembatalan_penerimaan' THEN kl.mutasi ELSE 0 END), 0)
+                 <> p.nominal + COALESCE(SUM(CASE WHEN kl.tipe IN ('penerimaan_tunai','penerimaan_transfer','kredit_manual') THEN kl.mutasi ELSE 0 END), 0)
+        ) s`,
     },
     {
-      invariant: 'I-2 kredit ledger tidak negatif per pelanggan',
-      query: sql`SELECT count(*)::int AS n FROM (
-        SELECT pelanggan_id FROM public.kredit_ledger GROUP BY pelanggan_id
-        HAVING sum(mutasi) < 0) s`,
+      invariant: 'I-2 tagihan.dibayar sama dengan total alokasi dari pembayaran aktif',
+      query: sql`
+        SELECT count(*)::int AS n FROM (
+          SELECT t.id, t.dibayar, COALESCE(SUM(pa.nominal), 0) AS total_alokasi
+          FROM public.tagihan t
+          LEFT JOIN public.pembayaran_alokasi pa ON pa.tagihan_id = t.id
+          LEFT JOIN public.pembayaran p ON p.id = pa.pembayaran_id
+          WHERE p.dibatalkan_pada IS NULL OR p.id IS NULL
+          GROUP BY t.id, t.dibayar
+          HAVING t.dibayar <> COALESCE(SUM(pa.nominal), 0)
+        ) s`,
     },
     {
-      invariant: 'I-3 pembayaran nominal positif',
-      query: sql`SELECT count(*)::int AS n FROM public.pembayaran WHERE nominal <= 0`,
+      invariant: 'I-3 0 <= dibayar <= nominal untuk semua tagihan',
+      query: sql`SELECT count(*)::int AS n FROM public.tagihan WHERE dibayar < 0 OR dibayar > nominal`,
     },
     {
-      invariant: 'I-4 alokasi tidak melebihi nominal tagihan',
-      query: sql`SELECT count(*)::int AS n FROM (
-        SELECT t.id FROM public.tagihan t
-        JOIN (SELECT tagihan_id, sum(nominal) s FROM public.pembayaran_alokasi GROUP BY tagihan_id) a
-        ON a.tagihan_id = t.id WHERE a.s > t.nominal) s`,
+      invariant: 'I-4 saldo kredit pelanggan tidak negatif',
+      query: sql`
+        SELECT count(*)::int AS n FROM (
+          SELECT pelanggan_id, SUM(mutasi) AS saldo FROM public.kredit_ledger
+          GROUP BY pelanggan_id
+          HAVING SUM(mutasi) < 0
+        ) s`,
+    },
+    {
+      invariant: 'I-5 nomor kuitansi unik per tahun tanpa lompatan',
+      query: sql`
+        SELECT count(*)::int AS n FROM (
+          SELECT tahun, nomor_urut,
+            LAG(nomor_urut) OVER (PARTITION BY tahun ORDER BY nomor_urut) AS prev
+          FROM public.nomor_urut
+          WHERE entitas = 'kuitansi'
+        ) s WHERE prev IS NOT NULL AND nomor_urut <> prev + 1`,
+    },
+    {
+      invariant: 'I-6 setiap pembayaran tunai aktif berada tepat di satu setoran',
+      query: sql`
+        SELECT count(*)::int AS n FROM (
+          SELECT p.id, COUNT(sp.setoran_id) AS cnt
+          FROM public.pembayaran p
+          LEFT JOIN public.setoran_pembayaran sp ON sp.pembayaran_id = p.id
+          WHERE p.metode = 'TUNAI' AND p.dibatalkan_pada IS NULL
+          GROUP BY p.id
+          HAVING COUNT(sp.setoran_id) <> 1
+        ) s`,
+    },
+    {
+      invariant: 'I-7 total kas masuk harian = total setoran terverifikasi per tanggal',
+      query: sql`
+        SELECT count(*)::int AS n FROM (
+          SELECT k.tanggal, SUM(k.nominal) AS kas_total, SUM(s.total_nominal) AS setoran_total
+          FROM public.kas k
+          LEFT JOIN public.setoran s ON s.tanggal = k.tanggal AND s.status = 'TERVERIFIKASI'
+          GROUP BY k.tanggal
+          HAVING COALESCE(SUM(k.nominal), 0) <> COALESCE(SUM(s.total_nominal), 0)
+        ) s`,
     },
   ];
 

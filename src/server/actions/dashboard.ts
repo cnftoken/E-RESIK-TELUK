@@ -1,7 +1,7 @@
 'use server';
 
 import { getServerSession } from '@/lib/auth-server';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { canAccessDashboard, getWilayahFilter } from '@/server/auth/page-access';
 import { getDashboardStats, getWilayahList } from '@/server/services/dashboard';
 
 export interface DashboardData {
@@ -18,11 +18,14 @@ export async function getDashboardAction(params: {
     return { error: 'Tidak berhak mengakses dashboard' };
   }
 
+  const userWilayahId = getWilayahFilter(session.user);
+  const effectiveWilayahId = userWilayahId ?? params.wilayahId;
+
   const [wilayahList, stats] = await Promise.all([
     getWilayahList(),
     getDashboardStats({
       periode: params.periode,
-      wilayahId: params.wilayahId,
+      wilayahId: effectiveWilayahId,
     }),
   ]);
 

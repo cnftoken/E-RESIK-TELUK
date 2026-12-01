@@ -1,6 +1,6 @@
 'use server';
 
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -12,6 +12,7 @@ import {
   pembayaranAlokasi,
   pembayaranAlokasiReversal,
   pembayaranRekonsiliasi,
+  permintaanPersetujuan,
   tagihan,
   setoranPembayaran,
 } from '@/db/schema';
@@ -19,6 +20,7 @@ import { getServerSession } from '@/lib/auth-server';
 import {
   PembayaranMetode,
   Permission,
+  PermintaanPersetujuanStatus,
   StatusPembayaran,
   TagihanStatus,
   UserRole,
@@ -38,10 +40,10 @@ const createPembayaranSchema = z.object({
 });
 
 function getErrorMessage(error: unknown): string {
-  if (error instanceof Error && error.message === 'PAYMENT_LEGACY_RECONCILIATION_REQUIRED') {
+  if (error instanceof Error && error.message === 'PAYMENT_LEGACY_REKONSILIASI_REQUIRED') {
     return 'Pembayaran historis belum direkonsiliasi. Pembatalan ditolak untuk melindungi saldo tagihan.';
   }
-  if (error instanceof Error && error.message === 'PAYMENT_SETORAN_RECONCILIATION_REQUIRED') {
+  if (error instanceof Error && error.message === 'PAYMENT_SETORAN_REKONSILIASI_REQUIRED') {
     return 'Pembayaran sudah masuk setoran. Pembatalan harus melalui rekonsiliasi setoran terlebih dahulu.';
   }
   if (error instanceof Error && error.message === 'PAYMENT_ALLOCATION_MISSING') {
@@ -129,35 +131,146 @@ export async function cancelPembayaran(id: string, formData: FormData) {
   }
 
   try {
+    const paymentRows = await db.select().from(pembayaran).where(eq(pembayaran.id, id)).limit(1);
+    const payment = paymentRows[0];
+    if (!payment) throw new Error('Pembayaran tidak ditemukan.');
+    if (payment.dibatalkanPada) throw new Error('Pembayaran sudah dibatalkan.');
+
+    const depositLink = await db
+      .select({ setoranId: setoranPembayaran.setoranId })
+      .from(setoranPembayaran)
+      .where(eq(setoranPembayaran.pembayaranId, id))
+      .limit(1);
+    if (depositLink[0]) throw new Error('PAYMENT_SETORAN_REKONSILIASI_REQUIRED');
+
+    const legacy = await db
+      .select({ id: pembayaranRekonsiliasi.id })
+      .from(pembayaranRekonsiliasi)
+      .where(
+        and(
+          eq(pembayaranRekonsiliasi.pembayaranId, id),
+          eq(pembayaranRekonsiliasi.status, 'perlu_rekonsiliasi')
+        )
+      )
+      .limit(1);
+    if (legacy[0]) throw new Error('PAYMENT_LEGACY_REKONSILIASI_REQUIRED');
+
+    // Check if there's already a pending approval request
+    const existingRequest = await db
+      .select({ id: permintaanPersetujuan.id })
+      .from(permintaanPersetujuan)
+      .where(
+        and(
+          eq(permintaanPersetujuan.jenis, 'PEMBAYARAN_BATAL'),
+          eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
+          sql`${permintaanPersetujuan.payload}->>'pembayaranId' = ${id}`
+        )
+      )
+      .limit(1);
+    if (existingRequest[0]) {
+      return {
+        error: 'Sudah ada permintaan pembatalan yang menunggu persetujuan untuk pembayaran ini.',
+      };
+    }
+
+    // Create approval request
+    const payload = JSON.stringify({
+      pembayaranId: id,
+      alasan: alasan.trim(),
+      diajukanOleh: session.user.id,
+      diajukanPada: new Date().toISOString(),
+    });
+
+    await db.insert(permintaanPersetujuan).values({
+      jenis: 'PEMBAYARAN_BATAL',
+      payload,
+      diajukanOleh: session.user.id,
+      status: PermintaanPersetujuanStatus.MENUNGGU,
+    });
+
+    revalidatePath('/pembayaran');
+    return {
+      success: true,
+      message: 'Permintaan pembatalan diajukan. Menunggu persetujuan Bendahara/Ketua.',
+    };
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      [
+        'PAYMENT_LEGACY_REKONSILIASI_REQUIRED',
+        'PAYMENT_ALLOCATION_MISSING',
+        'PAYMENT_SETORAN_REKONSILIASI_REQUIRED',
+      ].includes(error.message)
+    ) {
+      return { error: getErrorMessage(error) };
+    }
+    return {
+      error:
+        error instanceof Error && /tidak ditemukan|sudah dibatalkan/i.test(error.message)
+          ? error.message
+          : getErrorMessage(error),
+    };
+  }
+}
+
+export async function approvePembayaranCancel(id: string) {
+  const session = await getServerSession();
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_SETUJUI_BATAL)) {
+    return { error: 'Tidak berhak menyetujui pembatalan' };
+  }
+
+  // Find the pending approval request
+  const requestRows = await db
+    .select()
+    .from(permintaanPersetujuan)
+    .where(
+      and(
+        eq(permintaanPersetujuan.jenis, 'PEMBAYARAN_BATAL'),
+        eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
+        sql`${permintaanPersetujuan.payload}->>'pembayaranId' = ${id}`
+      )
+    )
+    .limit(1);
+
+  const request = requestRows[0];
+  if (!request) {
+    return { error: 'Permintaan pembatalan tidak ditemukan atau sudah diproses.' };
+  }
+
+  const payload = JSON.parse(request.payload);
+  const pembayaranId = payload.pembayaranId;
+
+  try {
     await db.transaction(async (tx) => {
-      const rows = await tx
+      // Lock the payment row
+      const paymentRows = await tx
         .select()
         .from(pembayaran)
-        .where(eq(pembayaran.id, id))
+        .where(eq(pembayaran.id, pembayaranId))
         .for('update')
         .limit(1);
-      const payment = rows[0];
+      const payment = paymentRows[0];
       if (!payment) throw new Error('Pembayaran tidak ditemukan.');
       if (payment.dibatalkanPada) throw new Error('Pembayaran sudah dibatalkan.');
 
       const depositLink = await tx
         .select({ setoranId: setoranPembayaran.setoranId })
         .from(setoranPembayaran)
-        .where(eq(setoranPembayaran.pembayaranId, id))
+        .where(eq(setoranPembayaran.pembayaranId, pembayaranId))
         .limit(1);
-      if (depositLink[0]) throw new Error('PAYMENT_SETORAN_RECONCILIATION_REQUIRED');
+      if (depositLink[0]) throw new Error('PAYMENT_SETORAN_REKONSILIASI_REQUIRED');
 
       const legacy = await tx
         .select({ id: pembayaranRekonsiliasi.id })
         .from(pembayaranRekonsiliasi)
         .where(
           and(
-            eq(pembayaranRekonsiliasi.pembayaranId, id),
+            eq(pembayaranRekonsiliasi.pembayaranId, pembayaranId),
             eq(pembayaranRekonsiliasi.status, 'perlu_rekonsiliasi')
           )
         )
         .limit(1);
-      if (legacy[0]) throw new Error('PAYMENT_LEGACY_RECONCILIATION_REQUIRED');
+      if (legacy[0]) throw new Error('PAYMENT_LEGACY_REKONSILIASI_REQUIRED');
 
       const allocations = await tx
         .select({
@@ -166,11 +279,11 @@ export async function cancelPembayaran(id: string, formData: FormData) {
           nominal: pembayaranAlokasi.nominal,
         })
         .from(pembayaranAlokasi)
-        .where(eq(pembayaranAlokasi.pembayaranId, id));
+        .where(eq(pembayaranAlokasi.pembayaranId, pembayaranId));
       const creditRows = await tx
         .select({ tipe: kreditLedger.tipe, mutasi: kreditLedger.mutasi })
         .from(kreditLedger)
-        .where(eq(kreditLedger.pembayaranId, id));
+        .where(eq(kreditLedger.pembayaranId, pembayaranId));
 
       if (allocations.length === 0 && creditRows.length === 0) {
         throw new Error('PAYMENT_ALLOCATION_MISSING');
@@ -180,10 +293,10 @@ export async function cancelPembayaran(id: string, formData: FormData) {
         await tx.insert(pembayaranAlokasiReversal).values(
           allocations.map((allocation) => ({
             pembayaranAlokasiId: allocation.id,
-            pembayaranId: id,
+            pembayaranId: pembayaranId,
             tagihanId: allocation.tagihanId,
             nominal: allocation.nominal,
-            alasan: alasan.trim(),
+            alasan: payload.alasan,
             dibatalkanOleh: session.user.id,
           }))
         );
@@ -222,11 +335,11 @@ export async function cancelPembayaran(id: string, formData: FormData) {
       if (creditBalance > 0n) {
         await tx.insert(kreditLedger).values({
           pelangganId: payment.pelangganId,
-          pembayaranId: id,
+          pembayaranId: pembayaranId,
           tipe: 'pembatalan_penerimaan',
           mutasi: -creditBalance,
-          idempotencyKey: `pembayaran:${id}:pembatalan-kredit`,
-          catatan: `Pembalikan kredit karena pembatalan pembayaran: ${alasan.trim()}`,
+          idempotencyKey: `pembayaran:${pembayaranId}:pembatalan-kredit`,
+          catatan: `Pembalikan kredit karena pembatalan pembayaran: ${payload.alasan}`,
         });
       }
 
@@ -236,38 +349,54 @@ export async function cancelPembayaran(id: string, formData: FormData) {
           dibatalkanPada: new Date(),
           dibatalkanOleh: session.user.id,
           status: StatusPembayaran.DIBATALKAN,
-          alasanPembatalan: alasan.trim(),
+          alasanPembatalan: payload.alasan,
           updatedAt: new Date(),
         })
-        .where(eq(pembayaran.id, id));
+        .where(eq(pembayaran.id, pembayaranId));
 
       await withAudit(tx, {
         userId: session.user.id,
-        aksi: 'PEMBAYARAN_CANCEL',
+        aksi: 'PEMBAYARAN_CANCEL_APPROVE',
         entitas: 'pembayaran',
-        entitasId: id,
+        entitasId: pembayaranId,
         dataLama: {
           nominal: payment.nominal.toString(),
           tagihanId: payment.tagihanId,
           metode: payment.metode,
         },
         dataBaru: {
-          alasan: alasan.trim(),
+          alasan: payload.alasan,
           alokasiDibalik: allocations.map((allocation) => ({
             tagihanId: allocation.tagihanId,
             nominal: allocation.nominal.toString(),
           })),
           kreditDibalik: creditBalance.toString(),
+          disetujuiOleh: session.user.id,
         },
       });
+
+      // Update the approval request status
+      await tx
+        .update(permintaanPersetujuan)
+        .set({
+          status: PermintaanPersetujuanStatus.DISETUJUI,
+          diputuskanOleh: session.user.id,
+          diputuskanPada: new Date(),
+        })
+        .where(eq(permintaanPersetujuan.id, request.id));
     });
+
+    revalidatePath('/pembayaran');
+    revalidatePath('/tagihan');
+    revalidatePath('/dashboard');
+    return { success: true };
   } catch (error) {
     if (
       error instanceof Error &&
       [
-        'PAYMENT_LEGACY_RECONCILIATION_REQUIRED',
+        'PAYMENT_LEGACY_REKONSILIASI_REQUIRED',
         'PAYMENT_ALLOCATION_MISSING',
-        'PAYMENT_SETORAN_RECONCILIATION_REQUIRED',
+        'PAYMENT_SETORAN_REKONSILIASI_REQUIRED',
       ].includes(error.message)
     ) {
       return { error: getErrorMessage(error) };
@@ -279,11 +408,57 @@ export async function cancelPembayaran(id: string, formData: FormData) {
           : getErrorMessage(error),
     };
   }
+}
 
-  revalidatePath('/pembayaran');
-  revalidatePath('/tagihan');
-  revalidatePath('/dashboard');
-  return { success: true };
+export async function rejectPembayaranCancel(id: string, formData: FormData) {
+  const session = await getServerSession();
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_SETUJUI_BATAL)) {
+    return { error: 'Tidak berhak menolak pembatalan' };
+  }
+
+  const alasan = formData.get('alasan');
+  if (typeof alasan !== 'string' || alasan.trim().length < 5 || alasan.trim().length > 1000) {
+    return { error: 'Alasan penolakan wajib diisi (5–1.000 karakter).' };
+  }
+
+  // Find the pending approval request
+  const requestRows = await db
+    .select()
+    .from(permintaanPersetujuan)
+    .where(
+      and(
+        eq(permintaanPersetujuan.jenis, 'PEMBAYARAN_BATAL'),
+        eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
+        sql`${permintaanPersetujuan.payload}->>'pembayaranId' = ${id}`
+      )
+    )
+    .limit(1);
+
+  const request = requestRows[0];
+  if (!request) {
+    return { error: 'Permintaan pembatalan tidak ditemukan atau sudah diproses.' };
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(permintaanPersetujuan)
+        .set({
+          status: PermintaanPersetujuanStatus.DITOLAK,
+          diputuskanOleh: session.user.id,
+          diputuskanPada: new Date(),
+          alasan: alasan.trim(),
+        })
+        .where(eq(permintaanPersetujuan.id, request.id));
+    });
+
+    revalidatePath('/pembayaran');
+    return { success: true };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : 'Gagal menolak pembatalan',
+    };
+  }
 }
 
 export async function listPembayaranAction(params: {

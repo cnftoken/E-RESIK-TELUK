@@ -847,6 +847,30 @@ export const loginAttempt = pgTable(
   })
 );
 
+export const userInvitation = pgTable(
+  'user_invitation',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    email: varchar('email', { length: 255 }).notNull(),
+    role: userRoleEnum('role').notNull(),
+    wilayahId: uuid('wilayah_id').references(() => wilayah.id, { onDelete: 'set null' }),
+    tokenHash: varchar('token_hash', { length: 255 }).notNull().unique(),
+    invitedBy: uuid('invited_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    emailIdx: index('user_invitation_email_idx').on(table.email),
+    tokenHashIdx: uniqueIndex('user_invitation_token_hash_idx').on(table.tokenHash),
+    expiresIdx: index('user_invitation_expires_idx').on(table.expiresAt),
+    acceptedIdx: index('user_invitation_accepted_idx').on(table.acceptedAt),
+  })
+);
+
 export const usersRelations = relations(users, ({ one, many: _many }) => ({
   wilayah: one(wilayah, { fields: [users.wilayahId], references: [wilayah.id] }),
   verifiedPelanggan: _many(pelanggan, { relationName: 'verifiedBy' }),

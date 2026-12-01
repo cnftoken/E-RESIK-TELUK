@@ -24,6 +24,7 @@ export interface PelangganListParams {
   pageSize?: number;
   search?: string;
   status?: string;
+  wilayahId?: string;
 }
 
 export interface PelangganListResult {

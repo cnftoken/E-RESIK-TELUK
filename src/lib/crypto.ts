@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes } from 'crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypto';
 
 import { env } from '@/env';
 
@@ -79,4 +79,15 @@ export function maskEncryptedNIK(data: EncryptedData): string {
 export function generateEncryptionKey(): string {
   const key = randomBytes(KEY_LENGTH);
   return key.toString('base64');
+}
+
+export function generateInvitationToken(): { token: string; tokenHash: string } {
+  const token = randomBytes(32).toString('base64url');
+  const tokenHash = createHash('sha256').update(token).digest('base64');
+  return { token, tokenHash };
+}
+
+export function verifyInvitationToken(token: string, tokenHash: string): boolean {
+  const computedHash = createHash('sha256').update(token).digest('base64');
+  return computedHash === tokenHash;
 }

@@ -18,11 +18,14 @@ export async function listSetoranAction(params: {
   periode?: string;
 }): Promise<SetoranListActionResult | { error: string }> {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
+  const role = session?.user?.role as UserRole | undefined;
+  const canSubmit = role && hasPermission(role, Permission.SETORAN_AJUHKAN);
+  const canVerify = role && hasPermission(role, Permission.SETORAN_VERIFIKASI);
+  if (!session?.user || !(canSubmit || canVerify)) {
     return { error: 'Tidak berhak mengakses setoran' };
   }
 
-  const isFieldOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const isFieldOfficer = role === UserRole.SEKSI_IURAN;
 
   return listSetoran({
     page: params.page,

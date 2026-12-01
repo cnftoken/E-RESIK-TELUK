@@ -1,9 +1,16 @@
 'use server';
 
+import { createHash } from 'crypto';
+
+import { addMinutes } from 'date-fns';
+import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
+import { db } from '@/db';
+import { userInvitation, users, outboxNotifikasi } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
+import { generateInvitationToken } from '@/lib/crypto';
 import { Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 
@@ -12,6 +19,8 @@ const inviteSchema = z.object({
   role: z.nativeEnum(UserRole),
   wilayahId: z.string().uuid().optional().nullable(),
 });
+
+const INVITATION_EXPIRY_MINUTES = 60 * 24 * 7; // 7 days
 
 export async function inviteUserAction(formData: FormData) {
   const session = await getServerSession();
@@ -30,23 +39,143 @@ export async function inviteUserAction(formData: FormData) {
   }
 
   try {
-    const tempPassword = `${Math.random().toString(36).slice(-12)}Aa1!`;
+    // Check if user already exists
+    const existingUser = await db.query.users.findFirst({
+      where: (table, { eq }) => eq(table.email, parsed.data.email),
+    });
+    if (existingUser) {
+      return { error: 'Pengguna dengan email ini sudah terdaftar' };
+    }
 
-    await auth.api.signUpEmail({
-      body: {
-        email: parsed.data.email,
-        password: tempPassword,
-        name: parsed.data.email.split('@')[0],
-      },
-      headers: {},
+    // Check for existing pending invitation
+    const existingInvitation = await db.query.userInvitation.findFirst({
+      where: (table, { eq, and, isNull }) =>
+        and(
+          eq(table.email, parsed.data.email),
+          isNull(table.acceptedAt),
+          sql`${table.expiresAt} > now()`
+        ),
+    });
+    if (existingInvitation) {
+      return { error: 'Undangan untuk email ini sudah ada dan belum kedaluwarsa' };
+    }
+
+    // Generate cryptographic invitation token
+    const { token, tokenHash } = generateInvitationToken();
+    const expiresAt = addMinutes(new Date(), INVITATION_EXPIRY_MINUTES);
+
+    // Store invitation in database
+    await db.insert(userInvitation).values({
+      email: parsed.data.email,
+      role: parsed.data.role,
+      wilayahId: parsed.data.wilayahId,
+      tokenHash,
+      invitedBy: session.user.id,
+      expiresAt,
     });
 
-    return { success: `Undangan berhasil dibuat untuk ${parsed.data.email}` };
+    // Queue invitation email via outbox (actual delivery handled by cron)
+    const invitationUrl = `${process.env.NEXT_PUBLIC_APP_URL}/invite/accept?token=${encodeURIComponent(token)}`;
+    await db.insert(outboxNotifikasi).values({
+      channel: 'email',
+      recipient: parsed.data.email,
+      subject: 'Undangan Bergabung E-RESIK-TELUK',
+      body: `Anda diundang untuk bergabung dengan E-RESIK-TELUK sebagai ${parsed.data.role}.\n\nKlik tautan berikut untuk menerima undangan (berlaku 7 hari):\n${invitationUrl}\n\nJika Anda tidak mengharapkan undangan ini, abaikan email ini.`,
+      status: 'pending',
+    });
+
+    return {
+      success: `Undangan berhasil dibuat untuk ${parsed.data.email}. Email akan dikirim segera.`,
+    };
   } catch (error) {
     if (error instanceof Error) {
       return { error: error.message };
     }
     return { error: 'Gagal membuat undangan' };
+  }
+}
+
+const acceptInvitationSchema = z.object({
+  token: z.string().min(1, 'Token wajib diisi'),
+  password: z.string().min(8, 'Kata sandi minimal 8 karakter'),
+  name: z.string().min(1, 'Nama wajib diisi').max(255),
+});
+
+export async function acceptInvitationAction(formData: FormData) {
+  const parsed = acceptInvitationSchema.safeParse({
+    token: formData.get('token'),
+    password: formData.get('password'),
+    name: formData.get('name'),
+  });
+
+  if (!parsed.success) {
+    return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
+  }
+
+  try {
+    // Find invitation by token hash
+    const tokenHash = createHash('sha256').update(parsed.data.token).digest('base64');
+    const invitation = await db.query.userInvitation.findFirst({
+      where: (table, { eq }) => eq(table.tokenHash, tokenHash),
+    });
+
+    if (!invitation) {
+      return { error: 'Undangan tidak valid atau sudah kedaluwarsa' };
+    }
+
+    if (invitation.acceptedAt) {
+      return { error: 'Undangan sudah diterima' };
+    }
+
+    if (new Date(invitation.expiresAt) < new Date()) {
+      return { error: 'Undangan sudah kedaluwarsa' };
+    }
+
+    // Create user account via Better Auth
+    await auth.api.signUpEmail({
+      body: {
+        email: invitation.email,
+        password: parsed.data.password,
+        name: parsed.data.name,
+      },
+      headers: {},
+    });
+
+    // Get the created user to update role and wilayah
+    const userResult = await db.query.users.findFirst({
+      where: (table, { eq }) => eq(table.email, invitation.email),
+    });
+    if (!userResult) {
+      return { error: 'Gagal membuat akun pengguna' };
+    }
+
+    // Update user with role and wilayah from invitation
+    await db
+      .update(userInvitation)
+      .set({
+        acceptedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(userInvitation.id, invitation.id));
+
+    // Update the user's role and wilayah in the users table
+    await db
+      .update(users)
+      .set({
+        role: invitation.role,
+        wilayahId: invitation.wilayahId,
+        isActive: true,
+        emailVerified: true,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.email, invitation.email));
+
+    return { success: 'Undangan berhasil diterima. Anda dapat masuk sekarang.' };
+  } catch (error) {
+    if (error instanceof Error) {
+      return { error: error.message };
+    }
+    return { error: 'Gagal menerima undangan' };
   }
 }
 
