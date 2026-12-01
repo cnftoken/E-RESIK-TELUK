@@ -771,7 +771,7 @@ where t.status in ('terbit', 'sebagian')
 ### 9.10 Notifikasi melalui outbox
 
 - Setiap kejadian penting (tagihan terbit, pembayaran dicatat, perubahan status keluhan, keputusan tarif) menulis baris di outbox\_notifikasi dalam transaksi yang sama dengan perubahan datanya. Dengan cara ini notifikasi tidak hilang jika pengiriman gagal.
-- Cron berjalan setiap 5 menit dan memproses baris yang menunggu. Jika gagal, percobaan dicatat dengan jeda 1, 5, 30, lalu 120 menit.
+- Cron berjalan setiap jam pada menit ke-0 UTC dan memproses baris outbox yang sudah jatuh waktu untuk diproses. Jika gagal, percobaan dicatat dengan jeda 1, 5, 30, lalu 120 menit.
 - Setelah 5 kali gagal, status menjadi gagal dan Sekretaris menerima pemberitahuan.
 - Notifikasi di dalam aplikasi (portal dan dashboard) selalu dibuat dan tidak bergantung pada kanal eksternal.
 
@@ -829,7 +829,7 @@ Bagian ini adalah panduan wajib untuk menjalankan aplikasi di Vercel dengan data
 ### 11.1 Prasyarat
 
 - Akun Vercel berbentuk tim organisasi, bukan akun pribadi (Pertanyaan Terbuka nomor 11).
-- Paket Vercel Pro direkomendasikan (Pertanyaan Terbuka nomor 12). Paket Pro mendukung cron setiap 5 menit dan batas fungsi yang lebih longgar. Sebelum memakai paket Hobby untuk layanan instansi, pastikan ketentuan penggunaannya sesuai.
+- Paket Vercel Pro direkomendasikan (Pertanyaan Terbuka nomor 12). Paket Pro mendukung cron per jam dan batas fungsi yang lebih longgar. Sebelum memakai paket Hobby untuk layanan instansi, pastikan ketentuan penggunaannya sesuai.
 - Repositori GitHub privat.
 - Node.js 22 LTS di komputer pengembang, pnpm, dan Vercel CLI.
 
@@ -968,7 +968,7 @@ File vercel.json:
   "crons": [
     { "path": "/api/cron/generate-tagihan", "schedule": "5 17 * * *" },
     { "path": "/api/cron/tandai-tunggakan", "schedule": "15 17 * * *" },
-    { "path": "/api/cron/proses-outbox", "schedule": "*/5 * * * *" }
+    { "path": "/api/cron/proses-outbox", "schedule": "0 * * * *" }
   ]
 }
 ```
@@ -978,7 +978,7 @@ Catatan penting:
 - Jadwal cron memakai UTC. Pukul 17.05 UTC sama dengan 00.05 WIB.
 - Region sin1 adalah Singapura, sejalan dengan region database Neon. Fungsi dan database di region yang sama mengurangi latensi setiap query.
 - Vercel mengirim header Authorization dengan nilai CRON\_SECRET. Setiap route cron wajib menolak permintaan tanpa header yang benar.
-- Paket Hobby hanya mendukung cron harian. Proses outbox setiap 5 menit memerlukan paket Pro.
+- Paket Hobby hanya mendukung cron harian. Proses outbox setiap jam memerlukan paket Pro atau scheduler eksternal seperti QStash yang sudah terhubung.
 - Pastikan jadwal dan nama path di atas sesuai dokumentasi Vercel saat setup, karena fitur ini dapat berubah.
 
 ### 11.10 Batasan platform yang memengaruhi desain
@@ -987,7 +987,7 @@ Catatan penting:
 | --------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Durasi maksimum fungsi bergantung paket | Generate dan ekspor besar dapat melewati batas | Generate memakai SQL set-based. Ekspor besar dijalankan sebagai job (Bagian 9.11). |
 | Ukuran body request sekitar 4,5 MB      | Unggah foto dan bukti tidak bisa lewat fungsi  | Unggahan langsung ke Vercel Blob memakai token sementara.                          |
-| Cron harian pada paket Hobby            | Outbox tidak bisa berjalan tiap 5 menit        | Paket Pro.                                                                         |
+| Cron harian pada paket Hobby            | Outbox tidak bisa berjalan setiap jam         | Paket Pro atau scheduler eksternal.                                                |
 | Koneksi database per instance           | Lonjakan koneksi saat trafik tinggi            | Pool singleton dengan max 5 dan host pooler.                                       |
 | Cold start                              | Respons pertama bisa lebih lambat              | Ukur p95, bukan rata-rata.                                                         |
 | Ukuran bundle fungsi                    | Library PDF dapat memperbesar bundle           | Route PDF dipisahkan dan memakai Node.js runtime.                                  |
@@ -1211,7 +1211,7 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | ----------------- | ----------------------------------- | ----------------- | --------------------------------------------------------- |
 | generate-tagihan  | 17:05 setiap hari                   | 00:05 setiap hari | Membuat tagihan hanya pada tanggal 1 WIB. Idempotent.     |
 | tandai-tunggakan  | 17:15 setiap hari                   | 00:15 setiap hari | Memperbarui snapshot tunggakan dan mengirim pengingat.    |
-| proses-outbox     | Setiap 5 menit                      | Setiap 5 menit    | Membutuhkan paket Pro.                                    |
+| proses-outbox     | Menit ke-0 setiap jam (UTC)          | Menit ke-0 setiap jam (WIB) | Membutuhkan paket yang mendukung jadwal per jam atau scheduler eksternal. |
 | backup-logis      | Mingguan, dijalankan GitHub Actions | Mingguan          | pg\_dump ke penyimpanan di luar Vercel dan Neon (NFR-07). |
 | periksa-invariant | 17:30 setiap hari                   | 00:30 setiap hari | Memeriksa invariant I-1 sampai I-7 (Bagian 9.6).          |
 
@@ -1222,6 +1222,7 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | 1.0   | 30 November 2026 | Draf awal PRD sebagai sumber kebenaran pengembangan                                                                                                                                 | Tim pengembang |
 | 1.0   | 30 November 2026 | Mencatat ADR-08: PostgreSQL lokal untuk pengembangan dan test; Neon tetap menjadi database deploy. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                            | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis. | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Mengubah frekuensi pemrosesan outbox dari setiap 5 menit menjadi setiap jam (menit ke-0) atas permintaan pemilik produk. | Pemilik produk |
 
 ### E. Sumber teknis yang diverifikasi
 
