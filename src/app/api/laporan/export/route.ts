@@ -48,7 +48,14 @@ function buildSections(reports: Awaited<ReturnType<typeof getReports>>): ExportS
   return [
     {
       title: 'FR-LAP-01 Pendapatan',
-      headers: ['Periode', 'Wilayah', 'Kategori', 'Tagihan terbit', 'Realisasi alokasi', 'Realisasi (%)'],
+      headers: [
+        'Periode',
+        'Wilayah',
+        'Kategori',
+        'Tagihan terbit',
+        'Realisasi alokasi',
+        'Realisasi (%)',
+      ],
       rows: reports.revenue.map((row) => [
         row.periode,
         row.wilayah,
@@ -91,12 +98,7 @@ function buildSections(reports: Awaited<ReturnType<typeof getReports>>): ExportS
     {
       title: 'FR-LAP-04 Pelanggan',
       headers: ['Wilayah', 'Kategori', 'Status', 'Jumlah pelanggan'],
-      rows: reports.customers.map((row) => [
-        row.wilayah,
-        row.kategori,
-        row.status,
-        row.jumlah,
-      ]),
+      rows: reports.customers.map((row) => [row.wilayah, row.kategori, row.status, row.jumlah]),
     },
     {
       title: 'FR-LAP-05 Setoran',
@@ -238,7 +240,9 @@ function buildPdf(sections: ExportSection[]): ArrayBuffer {
       headStyles: { fillColor: [35, 55, 75] },
       margin: { left: 14, right: 14 },
     });
-    startY = ((pdf as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? startY) + 10;
+    startY =
+      ((pdf as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? startY) +
+      10;
   }
 
   return pdf.output('arraybuffer');
@@ -246,10 +250,7 @@ function buildPdf(sections: ExportSection[]): ArrayBuffer {
 
 export async function GET(request: Request) {
   const session = await getServerSession();
-  if (
-    !session?.user ||
-    !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)
-  ) {
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
     return NextResponse.json({ error: 'Tidak berhak mengakses laporan' }, { status: 403 });
   }
 
@@ -261,7 +262,11 @@ export async function GET(request: Request) {
 
   const periode = params.get('periode') ?? getCurrentPeriod();
   const tanggalMulai = params.get('tanggalMulai') ?? `${periode}-01`;
-  const defaultLastDay = new Date(Number(periode.slice(0, 4)), Number(periode.slice(5, 7)), 0).getDate();
+  const defaultLastDay = new Date(
+    Number(periode.slice(0, 4)),
+    Number(periode.slice(5, 7)),
+    0
+  ).getDate();
   const tanggalSelesai = params.get('tanggalSelesai') ?? `${periode}-${String(defaultLastDay).padStart(2, '0')}`;
   if (
     !/^\d{4}-(0[1-9]|1[0-2])$/.test(periode) ||
