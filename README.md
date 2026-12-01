@@ -244,6 +244,7 @@ Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter pr
 - [ADR-08: PostgreSQL lokal](docs/adr/ADR-08-driver-lokal-pg.md)
 - [ADR-09: SQL migration runner](docs/adr/ADR-09-custom-sql-migration-runner.md)
 - [ADR-10: izin pencatatan pembayaran Bendahara](docs/adr/ADR-10-pembayaran-catat-bendahara.md)
+- [ADR-11: penjadwalan cron dinonaktifkan](docs/adr/ADR-11-cron-scheduling-disabled.md)
 - [ADR](docs/adr/) - Architecture Decision Records
 - [Runbook setup Neon](docs/runbook/setup-neon.md)
 - [Runbook deploy Vercel](docs/runbook/deploy-vercel.md)
