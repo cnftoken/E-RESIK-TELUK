@@ -46,7 +46,7 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     } as Awaited<ReturnType<typeof getServerSession>>);
 
     const response = await GET(
-      new Request('http://localhost/api/laporan/export?format=html')
+    new Request('http://localhost/api/laporan/export?format=html')
     );
 
     expect(response.status).toBe(400);
@@ -83,7 +83,7 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     reportsMock.mockResolvedValue(emptyReports);
 
     const response = await GET(
-      new Request('http://localhost/api/laporan/export?format=pdf')
+    new Request('http://localhost/api/laporan/export?format=pdf')
     );
 
     expect(response.status).toBe(200);
@@ -99,14 +99,12 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     reportsMock.mockResolvedValue(emptyReports);
 
     const response = await GET(
-      new Request('http://localhost/api/laporan/export?format=xlsx')
+    new Request('http://localhost/api/laporan/export?format=xlsx')
     );
     const bytes = new Uint8Array(await response.arrayBuffer());
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('content-type')).toContain(
-      'spreadsheetml.sheet'
-    );
+    expect(response.headers.get('content-type')).toContain('spreadsheetml.sheet');
     expect(response.headers.get('content-disposition')).toContain('.xlsx');
     expect([...bytes.slice(0, 4)]).toEqual([80, 75, 3, 4]);
   });
