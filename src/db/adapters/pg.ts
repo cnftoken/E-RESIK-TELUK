@@ -6,14 +6,14 @@ import { getEnv } from '@/env';
 import { DATABASE_POOL_CONFIG } from '../pool-config';
 import * as schema from '../schema';
 
-export function createPgAdapter() {
+export function createPgAdapter(connectionString?: string) {
   const env = getEnv();
   const globalForPg = globalThis as unknown as { pgPool?: Pool };
 
   const pool =
     globalForPg.pgPool ??
     new Pool({
-      connectionString: env.DATABASE_URL,
+      connectionString: connectionString ?? env.DATABASE_URL,
       ...DATABASE_POOL_CONFIG,
     });
 
