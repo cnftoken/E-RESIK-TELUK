@@ -10,11 +10,11 @@ import { getCurrentPeriod } from '@/lib/wib';
 import { createAuditLog } from '@/server/services/audit';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { createReportExportJob } from '@/server/services/laporan-export';
-import { consumeReportExportRateLimit } from '@/server/services/report-export-rate-limit';
 import {
   countReportExportRows,
   generateReportExport,
 } from '@/server/services/laporan-export-format';
+import { consumeReportExportRateLimit } from '@/server/services/report-export-rate-limit';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -76,11 +76,7 @@ export async function GET(request: Request) {
 
   const params = new URL(request.url).searchParams;
   const periode = params.get('periode') ?? getCurrentPeriod();
-  const lastDay = new Date(
-    Number(periode.slice(0, 4)),
-    Number(periode.slice(5, 7)),
-    0
-  ).getDate();
+  const lastDay = new Date(Number(periode.slice(0, 4)), Number(periode.slice(5, 7)), 0).getDate();
   const parsed = parseInput({
     format: params.get('format') ?? 'csv',
     periode,
