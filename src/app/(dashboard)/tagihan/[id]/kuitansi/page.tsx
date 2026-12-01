@@ -11,7 +11,6 @@ import {
   tarif,
   wilayah,
   users,
-  settings,
   pembayaran,
   pembayaranAlokasi,
 } from '@/db/schema';
