@@ -1,4 +1,3 @@
-import { eq, ilike, or, desc, count } from 'drizzle-orm';
 import { Users, Plus, Search, Edit, Eye, Shield, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -8,12 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { db } from '@/db';
-import { users, wilayah } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { canManageUsers } from '@/server/auth/page-access';
+import { listPenggunaAction } from '@/server/actions/pengguna-list';
 
 const PAGE_SIZE = 25;
 
@@ -27,47 +25,24 @@ export default async function PenggunaPage(
 
   const { page = '1', search = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
-  // Build where clause
-  const whereClause = search
-    ? or(
-        ilike(users.name, `%${search}%`),
-        ilike(users.email, `%${search}%`),
-        ilike(users.phone ?? '', `%${search}%`)
-      )
-    : undefined;
+  const result = await listPenggunaAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+  });
 
-  // Fetch users with wilayah
-  const [usersResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: users.id,
-        email: users.email,
-        name: users.name,
-        role: users.role,
-        phone: users.phone,
-        wilayahId: users.wilayahId,
-        isActive: users.isActive,
-        createdAt: users.createdAt,
-        wilayahNama: wilayah.nama,
-      })
-      .from(users)
-      .leftJoin(wilayah, eq(users.wilayahId, wilayah.id))
-      .where(whereClause)
-      .orderBy(desc(users.createdAt))
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(users).where(whereClause),
-  ]);
+  if ('error' in result) {
+    redirect('/dashboard');
+  }
 
-  const total = totalResult[0]?.count ?? 0;
+  const { rows: penggunaResult, total } = result;
 
   const columns = [
     {
       key: 'name',
       header: 'Nama',
-      render: (row: (typeof usersResult)[0]) => (
+      render: (row: (typeof penggunaResult)[0]) => (
         <div>
           <p className="font-medium">{row.name}</p>
           <p className="text-xs text-muted-foreground">{row.email}</p>
@@ -77,12 +52,12 @@ export default async function PenggunaPage(
     {
       key: 'role',
       header: 'Peran',
-      render: (row: (typeof usersResult)[0]) => <RoleBadge role={row.role as UserRole} />,
+      render: (row: (typeof penggunaResult)[0]) => <RoleBadge role={row.role as UserRole} />,
     },
     {
       key: 'wilayah',
       header: 'Wilayah',
-      render: (row: (typeof usersResult)[0]) => (
+      render: (row: (typeof penggunaResult)[0]) => (
         <span className="text-sm">
           {row.wilayahNama ? (
             <>
@@ -98,23 +73,23 @@ export default async function PenggunaPage(
     {
       key: 'phone',
       header: 'Telepon',
-      render: (row: (typeof usersResult)[0]) => row.phone ?? '-',
+      render: (row: (typeof penggunaResult)[0]) => row.phone ?? '-',
     },
     {
       key: 'status',
       header: 'Status',
-      render: (row: (typeof usersResult)[0]) => <StatusBadge isActive={row.isActive} />,
+      render: (row: (typeof penggunaResult)[0]) => <StatusBadge isActive={row.isActive} />,
     },
     {
       key: 'createdAt',
       header: 'Dibuat',
-      render: (row: (typeof usersResult)[0]) =>
+      render: (row: (typeof penggunaResult)[0]) =>
         formatWIB(new Date(row.createdAt), 'dd MMM yyyy HH:mm'),
     },
     {
       key: 'actions',
       header: 'Aksi',
-      render: (row: (typeof usersResult)[0]) => (
+      render: (row: (typeof penggunaResult)[0]) => (
         <div className="flex items-center gap-2">
           <Link
             href={`/pengguna/${row.id}`}
@@ -145,7 +120,6 @@ export default async function PenggunaPage(
 
   return (
     <div className="space-y-6">
-      {/* Page header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Manajemen Pengguna</h1>
@@ -157,7 +131,6 @@ export default async function PenggunaPage(
         </Link>
       </div>
 
-      {/* Search and filter */}
       <Card>
         <CardContent className="pt-6">
           <form className="flex flex-col gap-4 md:flex-row md:items-end" method="GET">
@@ -186,7 +159,6 @@ export default async function PenggunaPage(
         </CardContent>
       </Card>
 
-      {/* Users table */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -197,7 +169,7 @@ export default async function PenggunaPage(
         <CardContent>
           <DataTable
             columns={columns}
-            data={usersResult}
+            data={penggunaResult}
             keyExtractor={(row) => row.id}
             pagination={{
               page: currentPage,
