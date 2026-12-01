@@ -76,7 +76,7 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     const response = await POST(
       new Request('http://localhost/api/laporan/export', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
         body: JSON.stringify({
           format: 'csv',
           periode: '2026-11',
