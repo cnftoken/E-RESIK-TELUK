@@ -35,7 +35,9 @@ describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
     } as Awaited<ReturnType<typeof getServerSession>>);
 
     const response = await GET(
-      new Request('http://localhost/api/laporan/export/jobs/8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3/download?token=x'),
+      new Request(
+        'http://localhost/api/laporan/export/jobs/8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3/download?token=x'
+      ),
       { params: Promise.resolve({ id: '8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3' }) }
     );
 
@@ -67,7 +69,9 @@ describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
     } as Awaited<ReturnType<typeof getStorage>>);
 
     const response = await GET(
-      new Request('http://localhost/api/laporan/export/jobs/8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3/download?token=signed'),
+      new Request(
+        'http://localhost/api/laporan/export/jobs/8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3/download?token=signed'
+      ),
       { params: Promise.resolve({ id: '8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3' }) }
     );
 
