@@ -53,4 +53,26 @@ describe('listAuditLogs (FR-SYS audit append-only)', () => {
     expect(rows.length).toBeGreaterThanOrEqual(1);
     expect(rows.every((row) => row.action.includes('tagihan'))).toBe(true);
   });
+
+  it('FR-SYS-02: memfilter berdasarkan aktor, aksi, dan entitas', async () => {
+    const byActor = await listAuditLogs({ page: 1, pageSize: 25, actor: 'Petugas Audit' });
+    const byAction = await listAuditLogs({ page: 1, pageSize: 25, action: 'pembayaran.create' });
+    const byEntity = await listAuditLogs({ page: 1, pageSize: 25, entity: 'tagihan' });
+
+    expect(byActor.rows.length).toBeGreaterThanOrEqual(2);
+    expect(byActor.rows.every((row) => row.userName === 'Petugas Audit')).toBe(true);
+    expect(byAction.rows.some((row) => row.action === 'pembayaran.create')).toBe(true);
+    expect(byEntity.rows.some((row) => row.entity === 'tagihan')).toBe(true);
+  });
+
+  it('FR-SYS-02: memfilter rentang tanggal WIB', async () => {
+    const { rows } = await listAuditLogs({
+      page: 1,
+      pageSize: 25,
+      from: '2020-01-01',
+      to: '2020-01-02',
+    });
+
+    expect(rows).toHaveLength(0);
+  });
 });
