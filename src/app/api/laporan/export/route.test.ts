@@ -81,6 +81,31 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     expect(reportsMock).not.toHaveBeenCalled();
   });
 
+  it('FR-LAP-07: membatasi permintaan ekspor POST dengan HTTP 429', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01', role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    rateLimitMock.mockResolvedValue({ allowed: false, retryAfterMs: 420_000 });
+
+    const response = await POST(
+      new Request('http://localhost/api/laporan/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'http://localhost' },
+        body: JSON.stringify({
+          format: 'csv',
+          periode: '2026-11',
+          tanggalMulai: '2026-11-01',
+          tanggalSelesai: '2026-11-30',
+        }),
+      })
+    );
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('420');
+    expect(countRowsMock).not.toHaveBeenCalled();
+    expect(createJobMock).not.toHaveBeenCalled();
+  });
+
   it('FR-LAP-07: mengantrekan ekspor lebih dari 10.000 baris', async () => {
     sessionMock.mockResolvedValue({
       user: { id: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01', role: UserRole.KETUA },
