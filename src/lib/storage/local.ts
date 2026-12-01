@@ -24,6 +24,15 @@ export function createLocalStorage(): StorageAdapter {
       await writeFile(target, data);
       return `${PUBLIC_PREFIX}${key}`;
     },
+    async get(url) {
+      const key = keyFromUrl(url);
+      if (!key) return null;
+      const data = await readLocalFile(key);
+      if (!data) return null;
+      const buffer = new ArrayBuffer(data.byteLength);
+      new Uint8Array(buffer).set(data);
+      return new Blob([buffer]).stream();
+    },
     async delete(url) {
       const key = keyFromUrl(url);
       if (!key) return;
