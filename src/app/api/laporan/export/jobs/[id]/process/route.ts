@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { isSameOriginRequest } from '@/lib/security/origin';
 import { processReportExportJob } from '@/server/services/laporan-export';
 
 export const runtime = 'nodejs';
@@ -12,6 +13,9 @@ export async function POST(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!isSameOriginRequest(_request)) {
+    return NextResponse.json({ error: 'Origin permintaan tidak valid' }, { status: 403 });
+  }
   const session = await getServerSession();
   if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
     return NextResponse.json({ error: 'Tidak berhak memproses ekspor' }, { status: 403 });
