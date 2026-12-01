@@ -4,7 +4,7 @@ Acuan: PRD 11.1–11.12 dan AGENTS.md 5.4–5.8. Runbook ini tidak menjalankan d
 
 ## Status kesiapan saat ini
 
-**Deployment diblokir.** Jangan deploy sampai `pnpm check:readiness` lulus. Saat ini route cron PRD belum diimplementasikan, `vercel.json` belum memuat jadwal cron, dan build command belum menjalankan migrasi sebelum build. Kegagalan `check:vercel` adalah pengaman yang disengaja, bukan alasan untuk menonaktifkan checker.
+**Deployment Production masih diblokir.** Project Vercel `e-resik-teluk` sudah terhubung ke repository GitHub dan private Blob store di `sin1` sudah aktif. Secret autentikasi/enkripsi/cron telah dibuat terpisah untuk Preview dan Production. Neon belum memiliki resource yang terhubung, sehingga `DATABASE_URL` dan `DATABASE_URL_UNPOOLED` belum siap. Production juga belum memiliki provider notifikasi (`EMAIL_API_KEY`). Deployment terbaru ditolak Vercel Hobby karena cron `*/5 * * * *` melebihi batas cron harian. CI terbaru menjalankan lint, typecheck, format, unit/integration tests, env, vercel, consistency, database, dan E2E sampai lolos; pipeline berhenti pada audit dengan 38 temuan (11 high, 2 critical), sehingga build dan bundle belum dijalankan pada run tersebut. Kegagalan `check:vercel` adalah pengaman yang disengaja, bukan alasan untuk menonaktifkan checker.
 
 ## Gate sebelum deployment
 
@@ -15,7 +15,7 @@ Semua item berikut wajib hijau pada commit yang sama:
 - [ ] `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, dan `pnpm test` lulus.
 - [ ] `pnpm check:env`, `pnpm check:consistency`, `pnpm check:db`, dan `pnpm check:bundle` lulus.
 - [ ] `pnpm test:e2e:ci` lulus terhadap PostgreSQL lokal.
-- [ ] `pnpm audit --audit-level=high` tidak menemukan kerentanan tinggi/kritis yang terbuka.
+- [ ] `pnpm audit --audit-level=high` tidak menemukan kerentanan tinggi/kritis yang terbuka (CI terakhir menemukan 11 high dan 2 critical; perlu remediasi).
 - [ ] `pnpm build` lulus.
 - [ ] `pnpm check:vercel` lulus dengan route cron nyata, auth, idempotensi, schedule, maxDuration, security headers, dan urutan migrasi/build.
 - [ ] Model domain, RBAC, pembayaran, serta invariant I-1 sampai I-7 telah selaras dengan PRD dan diuji.
@@ -28,14 +28,14 @@ Jangan mengubah `check:vercel` atau `ci:local` agar sekadar menghasilkan status 
 
 Setelah persetujuan eksplisit untuk menghubungkan layanan:
 
-1. Hubungkan repository melalui Git integration Vercel pada proyek yang telah disetujui.
+1. Repository `cnftoken/E-RESIK-TELUK` sudah terhubung melalui Git integration ke project `e-resik-teluk` pada branch `main`.
 2. Atur Node.js 22.x.
 3. Atur region function `sin1` sesuai `vercel.json`.
 4. Gunakan install command `pnpm install --frozen-lockfile`.
 5. Pastikan Build Command menjalankan `pnpm db:migrate` sebelum `pnpm build`. Perintah ini baru boleh diaktifkan setelah migrasi telah diuji pada branch Neon non-production dan target environment terjamin benar.
-6. Hubungkan Neon dan Blob sesuai runbook masing-masing. Jangan memasukkan secret ke file atau konfigurasi repository.
+6. Private Vercel Blob store `e-resik-teluk-private` di region `sin1` sudah terhubung dan `BLOB_READ_WRITE_TOKEN` tersedia. Neon tetap harus diprovision/ditautkan ke project sebelum URL koneksi diisi. Jangan memasukkan secret ke file atau konfigurasi repository.
 7. Atur environment Preview dan Production secara terpisah. Preview wajib memakai `DB_DRIVER=neon`, `STORAGE_DRIVER=blob`, `NOTIF_DRIVER=dry-run`, dan secret enkripsi khusus Preview.
-8. Jangan mengaktifkan cron sebelum seluruh handler, otorisasi, idempotensi, dan pengujian route tersedia.
+8. Handler cron tersedia, tetapi jadwal outbox lima-menit ditolak oleh paket Vercel Hobby. Jangan mengubahnya menjadi harian karena itu melanggar PRD. Gunakan plan yang mendukung cron lima-menit atau scheduler eksternal yang disetujui dan diautentikasi sebelum deployment.
 
 ## Urutan rilis Preview
 
