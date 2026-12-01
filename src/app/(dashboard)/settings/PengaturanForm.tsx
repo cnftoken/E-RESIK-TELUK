@@ -2,11 +2,11 @@
 
 import { useActionState } from 'react';
 
-import { updatePengaturanAction } from '@/server/actions/pengaturan';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { updatePengaturanAction } from '@/server/actions/pengaturan';
 import type { PengaturanUmum } from '@/server/services/pengaturan';
 
 const initialState: { error?: string; success?: string } = {};
