@@ -5,13 +5,21 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { db } from '@/db';
 import { auditLog, settings, users } from '@/db/schema';
-import { DEFAULT_PENGATURAN, getPengaturanUmum, updatePengaturanUmum } from '@/server/services/pengaturan';
+import {
+  DEFAULT_PENGATURAN,
+  getPengaturanUmum,
+  updatePengaturanUmum,
+} from '@/server/services/pengaturan';
 
 const actorId = randomUUID();
 let originalValue: string | null = null;
 
 beforeAll(async () => {
-  const [current] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, 'umum')).limit(1);
+  const [current] = await db
+    .select({ value: settings.value })
+    .from(settings)
+    .where(eq(settings.key, 'umum'))
+    .limit(1);
   originalValue = current?.value ?? null;
   await db.insert(users).values({
     id: actorId,
@@ -26,7 +34,10 @@ afterAll(async () => {
   if (originalValue === null) {
     await db.delete(settings).where(eq(settings.key, 'umum'));
   } else {
-    await db.update(settings).set({ value: originalValue, updatedAt: new Date() }).where(eq(settings.key, 'umum'));
+    await db
+      .update(settings)
+      .set({ value: originalValue, updatedAt: new Date() })
+      .where(eq(settings.key, 'umum'));
   }
   await db.delete(users).where(eq(users.id, actorId));
 });
