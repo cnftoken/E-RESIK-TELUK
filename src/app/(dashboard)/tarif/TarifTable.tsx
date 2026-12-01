@@ -1,0 +1,174 @@
+'use client';
+
+import { CheckCircle, Edit, Eye, History, XCircle } from 'lucide-react';
+import Link from 'next/link';
+
+import { DataTable } from '@/components/ui/data-table';
+import { formatRupiah } from '@/lib/rupiah';
+import { formatWIB } from '@/lib/wib';
+
+export interface TarifRow {
+  id: string;
+  kode: string;
+  nama: string;
+  kategoriNama: string | null;
+  nominal: string;
+  status: string;
+  berlakuMulai: string;
+  berlakuSampai: string | null;
+}
+
+interface TarifTableProps {
+  rows: TarifRow[];
+  total: number;
+  currentPage: number;
+  pageSize: number;
+  search: string;
+  status: string;
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const colors: Record<string, string> = {
+    draft: 'bg-gray-100 text-gray-800',
+    menunggu_persetujuan: 'bg-yellow-100 text-yellow-800',
+    disetujui: 'bg-green-100 text-green-800',
+    ditolak: 'bg-red-100 text-red-800',
+    tidak_aktif: 'bg-slate-100 text-slate-800',
+  };
+  const labels: Record<string, string> = {
+    draft: 'Draft',
+    menunggu_persetujuan: 'Menunggu Persetujuan',
+    disetujui: 'Disetujui',
+    ditolak: 'Ditolak',
+    tidak_aktif: 'Tidak Aktif',
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[status] || colors.draft}`}
+    >
+      {labels[status] || status}
+    </span>
+  );
+}
+
+function confirmAction(id: string, action: 'setujui' | 'tolak', message: string) {
+  if (action === 'tolak') {
+    const alasan = prompt('Alasan penolakan (wajib):');
+    if (!alasan) return;
+    window.location.href = `/tarif/${id}/tolak?alasan=${encodeURIComponent(alasan)}`;
+  } else if (confirm(message)) {
+    window.location.href = `/tarif/${id}/setujui`;
+  }
+}
+
+export function TarifTable({
+  rows,
+  total,
+  currentPage,
+  pageSize,
+  search,
+  status,
+}: TarifTableProps) {
+  const columns = [
+    {
+      key: 'kode',
+      header: 'Kode',
+      render: (row: TarifRow) => <span className="font-mono text-sm">{row.kode}</span>,
+    },
+    {
+      key: 'nama',
+      header: 'Nama Tarif',
+      render: (row: TarifRow) => <span className="font-medium">{row.nama}</span>,
+    },
+    {
+      key: 'kategori',
+      header: 'Kategori',
+      render: (row: TarifRow) => row.kategoriNama ?? '-',
+    },
+    {
+      key: 'nominal',
+      header: 'Nominal',
+      render: (row: TarifRow) => (
+        <span className="text-right font-mono">{formatRupiah(BigInt(row.nominal))}</span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (row: TarifRow) => <StatusBadge status={row.status.toLowerCase()} />,
+    },
+    {
+      key: 'berlakuMulai',
+      header: 'Berlaku Mulai',
+      render: (row: TarifRow) => formatWIB(row.berlakuMulai, 'dd MMM yyyy'),
+    },
+    {
+      key: 'actions',
+      header: 'Aksi',
+      render: (row: TarifRow) => (
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/tarif/${row.id}`}
+            className="btn btn-sm btn-ghost hover:text-primary"
+            title="Lihat detail"
+          >
+            <Eye className="size-4" />
+          </Link>
+          <Link
+            href={`/tarif/${row.id}/edit`}
+            className="btn btn-sm btn-ghost hover:text-primary"
+            title="Edit"
+          >
+            <Edit className="size-4" />
+          </Link>
+          {row.status === 'MENUNGGU_PERSETUJUAN' && (
+            <>
+              <button
+                className="btn btn-sm btn-ghost hover:text-green-600"
+                title="Setujui"
+                onClick={() => confirmAction(row.id, 'setujui', 'Setujui tarif ini?')}
+              >
+                <CheckCircle className="size-4 text-green-600" />
+              </button>
+              <button
+                className="btn btn-sm btn-ghost hover:text-red-600"
+                title="Tolak"
+                onClick={() => confirmAction(row.id, 'tolak', 'Tolak tarif ini? Wajib isi alasan.')}
+              >
+                <XCircle className="size-4 text-red-600" />
+              </button>
+            </>
+          )}
+          <Link
+            href={`/tarif/${row.id}/riwayat`}
+            className="btn btn-sm btn-ghost hover:text-primary"
+            title="Riwayat"
+          >
+            <History className="size-4" />
+          </Link>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <DataTable
+      columns={columns}
+      data={rows}
+      keyExtractor={(row) => row.id}
+      pagination={{
+        page: currentPage,
+        pageSize,
+        total,
+        onPageChange: (newPage) => {
+          const params = new URLSearchParams();
+          params.set('page', newPage.toString());
+          if (search) params.set('search', search);
+          if (status) params.set('status', status);
+          window.location.href = `/tarif?${params.toString()}`;
+        },
+      }}
+      emptyMessage="Belum ada tarif"
+    />
+  );
+}

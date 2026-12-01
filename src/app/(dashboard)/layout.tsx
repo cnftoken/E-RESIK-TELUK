@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { getServerSession } from '@/lib/auth-server';
 
+export const dynamic = 'force-dynamic';
+
 export default async function DashboardRootLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession();
 

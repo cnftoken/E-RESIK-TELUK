@@ -1,0 +1,176 @@
+'use client';
+
+import { Edit, Eye, Shield } from 'lucide-react';
+import Link from 'next/link';
+
+import { DataTable } from '@/components/ui/data-table';
+import { PelangganStatus } from '@/lib/domain';
+import { formatWIB } from '@/lib/wib';
+
+export interface PelangganRow {
+  id: string;
+  nomorPelanggan: string;
+  nama: string;
+  nikLast4: string;
+  wilayahNama: string | null;
+  wilayahKode: string | null;
+  kategoriNama: string | null;
+  status: string;
+  noTelp: string | null;
+  email: string | null;
+  tanggalDaftar: string;
+}
+
+interface PelangganTableProps {
+  rows: PelangganRow[];
+  total: number;
+  currentPage: number;
+  pageSize: number;
+  search: string;
+  status: string;
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const colors: Record<string, string> = {
+    aktif: 'bg-green-100 text-green-800',
+    nonaktif: 'bg-red-100 text-red-800',
+    menunggu_verifikasi: 'bg-yellow-100 text-yellow-800',
+  };
+  const labels: Record<string, string> = {
+    aktif: 'Aktif',
+    nonaktif: 'Nonaktif',
+    menunggu_verifikasi: 'Menunggu Verifikasi',
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[status] || colors.nonaktif}`}
+    >
+      {labels[status] || status}
+    </span>
+  );
+}
+
+function confirmDeactivate(id: string, nomor: string) {
+  if (
+    confirm(
+      `Nonaktifkan pelanggan ${nomor}? Tagihan baru akan berhenti dibuat mulai periode berikutnya.`
+    )
+  ) {
+    window.location.href = `/pelanggan/${id}/nonaktifkan`;
+  }
+}
+
+export function PelangganTable({
+  rows,
+  total,
+  currentPage,
+  pageSize,
+  search,
+  status,
+}: PelangganTableProps) {
+  const columns = [
+    {
+      key: 'nomorPelanggan',
+      header: 'Nomor Pelanggan',
+      render: (row: PelangganRow) => (
+        <span className="font-mono text-sm">{row.nomorPelanggan}</span>
+      ),
+    },
+    {
+      key: 'nama',
+      header: 'Nama',
+      render: (row: PelangganRow) => (
+        <div>
+          <p className="font-medium">{row.nama}</p>
+          <p className="text-xs text-muted-foreground">NIK: ****{row.nikLast4}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'wilayah',
+      header: 'Wilayah',
+      render: (row: PelangganRow) => (
+        <span className="text-sm">
+          {row.wilayahNama} ({row.wilayahKode})
+        </span>
+      ),
+    },
+    {
+      key: 'kategori',
+      header: 'Kategori',
+      render: (row: PelangganRow) => row.kategoriNama,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (row: PelangganRow) => <StatusBadge status={row.status.toLowerCase()} />,
+    },
+    {
+      key: 'kontak',
+      header: 'Kontak',
+      render: (row: PelangganRow) => (
+        <div className="text-sm">
+          {row.noTelp && <p>📞 {row.noTelp}</p>}
+          {row.email && <p>✉️ {row.email}</p>}
+        </div>
+      ),
+    },
+    {
+      key: 'tanggalDaftar',
+      header: 'Tgl Daftar',
+      render: (row: PelangganRow) => formatWIB(row.tanggalDaftar, 'dd MMM yyyy'),
+    },
+    {
+      key: 'actions',
+      header: 'Aksi',
+      render: (row: PelangganRow) => (
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/pelanggan/${row.id}`}
+            className="btn btn-sm btn-ghost hover:text-primary"
+            title="Lihat detail"
+          >
+            <Eye className="size-4" />
+          </Link>
+          <Link
+            href={`/pelanggan/${row.id}/edit`}
+            className="btn btn-sm btn-ghost hover:text-primary"
+            title="Edit"
+          >
+            <Edit className="size-4" />
+          </Link>
+          {row.status !== PelangganStatus.NONAKTIF && (
+            <button
+              className="btn btn-sm btn-ghost hover:text-destructive"
+              title="Nonaktifkan"
+              onClick={() => confirmDeactivate(row.id, row.nomorPelanggan)}
+            >
+              <Shield className="size-4" />
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <DataTable
+      columns={columns}
+      data={rows}
+      keyExtractor={(row) => row.id}
+      pagination={{
+        page: currentPage,
+        pageSize,
+        total,
+        onPageChange: (newPage) => {
+          const params = new URLSearchParams();
+          params.set('page', newPage.toString());
+          if (search) params.set('search', search);
+          if (status) params.set('status', status);
+          window.location.href = `/pelanggan?${params.toString()}`;
+        },
+      }}
+      emptyMessage="Belum ada pelanggan"
+    />
+  );
+}
