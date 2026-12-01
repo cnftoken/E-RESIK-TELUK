@@ -235,6 +235,29 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
         ])}
       />
 
+      <ReportTable
+        title="FR-LAP-06 · Operasional pengangkutan"
+        headers={['Tanggal (WIB)', 'Status', 'Jadwal', 'Selesai']}
+        rows={reports.operations.map((r) => [
+          r.tanggal,
+          r.status,
+          r.jumlahJadwal,
+          r.jumlahSelesai,
+        ])}
+      />
+
+      <ReportTable
+        title="FR-LAP-06 · Kegiatan penyuluhan"
+        headers={['Bulan (WIB)', 'Status', 'Kegiatan', 'Selesai', 'Peserta tercatat']}
+        rows={reports.education.map((r) => [
+          r.bulan,
+          r.status,
+          r.jumlahKegiatan,
+          r.jumlahSelesai,
+          r.jumlahPeserta,
+        ])}
+      />
+
       <p className="text-xs text-muted-foreground">
         Realisasi dihitung dari alokasi pembayaran aktif tanpa alokasi yang telah dibalik.
         Pendapatan kas dihitung berdasarkan waktu pembayaran dalam WIB. Tunggakan hanya mencakup
