@@ -14,15 +14,14 @@ export async function GET() {
   const jobs = await listReportExportJobs(session.user.id);
   return NextResponse.json({
     jobs: jobs.map((job) => {
-      const canDownload =
-        job.status === 'completed' &&
-        job.expiresAt !== null &&
-        job.expiresAt.getTime() > Date.now();
+      const expired = job.status === 'completed' && job.expiresAt !== null && job.expiresAt.getTime() <= Date.now();
+      const canDownload = job.status === 'completed' && job.expiresAt !== null && !expired;
       const token = canDownload && job.expiresAt
         ? createReportExportDownloadToken(job.id, session.user.id, job.expiresAt)
         : null;
       return {
         ...job,
+        status: expired ? 'expired' : job.status,
         downloadUrl: token
           ? `/api/laporan/export/jobs/${job.id}/download?token=${encodeURIComponent(token)}`
           : null,
