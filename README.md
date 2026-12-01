@@ -58,9 +58,19 @@ Ini akan memulai PostgreSQL 16 di port 5432. Database lokal menggunakan kredensi
 pnpm db:migrate
 ```
 
-### 5. Data Pengembangan
+### 5. Bootstrap Akun Ketua Pertama
 
-Tidak ada seed command saat ini. Seed lokal non-destruktif akan ditambahkan setelah model domain dan invariant PRD Bagian 9.6 diselaraskan.
+Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil, akun Ketua pertama dapat dibuat secara eksplisit melalui bootstrap admin satu kali. Atur variabel berikut hanya pada environment lokal yang dituju:
+
+```bash
+SUPER_ADMIN_BOOTSTRAP=true \\
+SUPER_ADMIN_EMAIL=ketua@example.com \\
+SUPER_ADMIN_PASSWORD='<password-kuat-minimal-12-karakter>' \\
+SUPER_ADMIN_NAME='Ketua' \\
+pnpm db:bootstrap-admin
+```
+
+Bootstrap hanya membuat akun jika email belum terdaftar, menetapkan peran `KETUA`, dan menandai email terverifikasi. Jika email sudah digunakan akun dengan peran berbeda, proses berhenti tanpa mengubah akun tersebut. Jangan menyimpan password di repository atau log. Untuk deployment pertama, gunakan variabel sementara pada environment Production dan hapus setelah akun berhasil dibuat. Perintah ini bukan seed dan tidak membuat data contoh.
 
 ### 6. Jalankan Development Server
 
@@ -206,6 +216,7 @@ src/
 | `pnpm db:down`      | Stop PostgreSQL lokal                                       |
 | `pnpm db:studio`    | Buka Drizzle Studio                                         |
 | `pnpm db:migrate`   | Jalankan SQL migration dengan checksum dan koneksi unpooled |
+| `pnpm db:bootstrap-admin` | Buat akun Ketua pertama secara eksplisit; bukan seed data domain |
 
 ## 🌍 Environment Variables
 
