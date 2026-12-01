@@ -1,0 +1,32 @@
+import { NextResponse } from 'next/server';
+
+import { getServerSession } from '@/lib/auth-server';
+import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { createReportExportDownloadToken } from '@/server/services/laporan-export-links';
+import { listReportExportJobs } from '@/server/services/laporan-export';
+
+export async function GET() {
+  const session = await getServerSession();
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
+    return NextResponse.json({ error: 'Tidak berhak mengakses daftar ekspor' }, { status: 403 });
+  }
+
+  const jobs = await listReportExportJobs(session.user.id);
+  return NextResponse.json({
+    jobs: jobs.map((job) => {
+      const canDownload =
+        job.status === 'completed' &&
+        job.expiresAt !== null &&
+        job.expiresAt.getTime() > Date.now();
+      const token = canDownload && job.expiresAt
+        ? createReportExportDownloadToken(job.id, session.user.id, job.expiresAt)
+        : null;
+      return {
+        ...job,
+        downloadUrl: token
+          ? `/api/laporan/export/jobs/${job.id}/download?token=${encodeURIComponent(token)}`
+          : null,
+      };
+    }),
+  });
+}
