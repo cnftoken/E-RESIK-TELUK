@@ -228,6 +228,23 @@ export async function getReportExportJob(jobId: string, userId: string) {
   return job ?? null;
 }
 
+export async function listReportExportJobs(userId: string, limit = 10) {
+  return db
+    .select({
+      id: reportExportJob.id,
+      format: reportExportJob.format,
+      status: reportExportJob.status,
+      rowCount: reportExportJob.rowCount,
+      requestedAt: reportExportJob.requestedAt,
+      expiresAt: reportExportJob.expiresAt,
+      filename: reportExportJob.filename,
+    })
+    .from(reportExportJob)
+    .where(eq(reportExportJob.userId, userId))
+    .orderBy(sql`${reportExportJob.requestedAt} DESC`)
+    .limit(limit);
+}
+
 export async function cleanupExpiredReportExports() {
   const now = new Date();
   const expired = await db
