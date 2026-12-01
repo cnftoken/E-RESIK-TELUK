@@ -58,7 +58,6 @@ describe('POST /api/laporan/export/jobs/[id]/process (FR-LAP-07)', () => {
     processMock.mockResolvedValue({
       id: jobId,
       status: 'completed',
-      rowCount: 10_001,
       expiresAt: new Date('2026-12-02T00:00:00.000Z'),
     });
 
@@ -74,7 +73,6 @@ describe('POST /api/laporan/export/jobs/[id]/process (FR-LAP-07)', () => {
     expect(await response.json()).toMatchObject({
       id: jobId,
       status: 'completed',
-      rowCount: 10_001,
     });
     expect(processMock).toHaveBeenCalledWith(jobId, ownerId);
   });
