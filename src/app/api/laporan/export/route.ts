@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { getCurrentPeriod } from '@/lib/wib';
+import { isSameOriginRequest } from '@/lib/security/origin';
 import { createAuditLog } from '@/server/services/audit';
 import { generateReportExport, countReportExportRows } from '@/server/services/laporan-export-format';
 import { createReportExportJob } from '@/server/services/laporan-export';
@@ -111,6 +112,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: 'Origin permintaan tidak valid' }, { status: 403 });
+  }
   const user = await authorizedUser();
   if (!user) return NextResponse.json({ error: 'Tidak berhak mengakses laporan' }, { status: 403 });
 
