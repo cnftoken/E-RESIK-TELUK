@@ -113,7 +113,7 @@ Setiap irisan harus bisa dijalankan dan diuji sebelum irisan berikutnya dimulai.
 
 Urutan mengikuti Bagian 14 PRD:
 
-1. Fase 0, fondasi: scaffold Next.js 16.3, konfigurasi TypeScript strict, ESLint, Prettier, Vitest, Playwright, env schema, Docker Compose untuk Postgres lokal, skema awal, migrasi, seed, CI lokal, dan dokumen `docs/PRD.md`.
+1. Fase 0, fondasi: scaffold Next.js 16.3, konfigurasi TypeScript strict, ESLint, Prettier, Vitest, Playwright, env schema, Docker Compose untuk Postgres lokal, skema awal, migrasi, verifikasi kebijakan seed non-destruktif, CI lokal, dan dokumen `docs/PRD.md`.
 2. Fase 1: autentikasi dan RBAC, wilayah dan kategori, pelanggan, tarif dengan persetujuan, tagihan, pembayaran dengan alokasi FIFO, kuitansi, tunggakan, audit, dashboard dasar.
 3. Fase 2: setoran, kas, tutup buku, laporan, portal warga, keluhan, pengumuman, outbox notifikasi.
 4. Fase 3: operasional pengangkutan, penyuluhan dan kesehatan, dan mode offline ringan.
@@ -380,7 +380,7 @@ Setiap halaman dan komponen data memiliki empat keadaan yang dirancang dan diuji
 | ------------------ | ---------------------------- | ---------------------------------------------------------------- |
 | Unit               | Vitest                       | Utilitas WIB, Rupiah, NIK, enkripsi, alokasi FIFO, rumus laporan |
 | Layanan            | Vitest dengan Postgres lokal | Setiap layanan yang menulis data                                 |
-| Integrasi database | Vitest dengan Postgres lokal | Constraint, invariant, migrasi, seed                             |
+| Integrasi database | Vitest dengan Postgres lokal | Constraint, invariant, dan migrasi; seed hanya jika tersedia dan ditinjau |
 | RBAC               | Vitest                       | Matriks PRD Bagian 4.2, setiap sel diuji, termasuk penolakan     |
 | Komponen           | Testing Library              | Form dengan validasi dan keadaan galat                           |
 | E2E                | Playwright                   | Alur kritis TC-01 sampai TC-14                                   |
