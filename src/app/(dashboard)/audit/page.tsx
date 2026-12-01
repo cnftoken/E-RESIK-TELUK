@@ -13,21 +13,43 @@ import { listAuditLogs } from '@/server/services/audit';
 
 const PAGE_SIZE = 25;
 
-export default async function AuditPage(searchParams: Promise<{ page?: string; search?: string }>) {
+interface AuditSearchParams {
+  page?: string;
+  search?: string;
+  actor?: string;
+  action?: string;
+  entity?: string;
+  from?: string;
+  to?: string;
+}
+
+export default async function AuditPage(searchParams: Promise<AuditSearchParams>) {
   const session = await getServerSession();
   if (!session?.user || !canViewAudit(session.user)) {
     redirect('/dashboard');
   }
 
-  const { page = '1', search = '' } = await searchParams;
-  const currentPage = Math.max(1, parseInt(page, 10) || 1);
-  const { rows, total } = await listAuditLogs({ page: currentPage, pageSize: PAGE_SIZE, search });
+  const filters = await searchParams;
+  const currentPage = Math.max(1, parseInt(filters.page ?? '1', 10) || 1);
+  const { rows, total } = await listAuditLogs({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: filters.search,
+    actor: filters.actor,
+    action: filters.action,
+    entity: filters.entity,
+    from: filters.from,
+    to: filters.to,
+  });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const pageHref = (target: number) => {
     const params = new URLSearchParams();
     params.set('page', target.toString());
-    if (search) params.set('search', search);
+    for (const key of ['search', 'actor', 'action', 'entity', 'from', 'to'] as const) {
+      const value = filters[key];
+      if (value) params.set(key, value);
+    }
     return `/audit?${params.toString()}`;
   };
 
@@ -47,20 +69,38 @@ export default async function AuditPage(searchParams: Promise<{ page?: string; s
           <CardTitle>Filter</CardTitle>
         </CardHeader>
         <CardContent>
-          <form method="GET" className="flex flex-col gap-3 md:flex-row md:items-end">
-            <div className="flex-1">
-              <Label htmlFor="search">Cari aksi atau entitas</Label>
-              <Input
-                id="search"
-                name="search"
-                defaultValue={search}
-                placeholder="Contoh: pembayaran"
-              />
+          <form method="GET" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+              <Label htmlFor="actor">Aktor</Label>
+              <Input id="actor" name="actor" defaultValue={filters.actor} placeholder="Nama pengguna" />
             </div>
-            <Button type="submit" className="btn btn-primary">
-              <Search className="mr-2 size-4" />
-              Cari
-            </Button>
+            <div>
+              <Label htmlFor="action">Aksi</Label>
+              <Input id="action" name="action" defaultValue={filters.action} placeholder="Jenis aksi" />
+            </div>
+            <div>
+              <Label htmlFor="entity">Entitas</Label>
+              <Input id="entity" name="entity" defaultValue={filters.entity} placeholder="Jenis entitas" />
+            </div>
+            <div>
+              <Label htmlFor="from">Dari tanggal (WIB)</Label>
+              <Input id="from" name="from" type="date" defaultValue={filters.from} />
+            </div>
+            <div>
+              <Label htmlFor="to">Sampai tanggal (WIB)</Label>
+              <Input id="to" name="to" type="date" defaultValue={filters.to} />
+            </div>
+            <div>
+              <Label htmlFor="search">Pencarian aksi atau entitas</Label>
+              <Input id="search" name="search" defaultValue={filters.search} placeholder="Kata kunci" />
+            </div>
+            <div className="flex items-end gap-2">
+              <Button type="submit" className="btn btn-primary">
+                <Search className="mr-2 size-4" />
+                Terapkan filter
+              </Button>
+              <Link href="/audit" className="btn btn-outline">Reset</Link>
+            </div>
           </form>
         </CardContent>
       </Card>
