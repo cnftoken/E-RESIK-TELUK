@@ -32,7 +32,7 @@ Setelah persetujuan eksplisit untuk menghubungkan layanan:
 2. Atur Node.js 22.x.
 3. Atur region function `sin1` sesuai `vercel.json`.
 4. Gunakan install command `pnpm install --frozen-lockfile`.
-5. Pastikan Build Command menjalankan `pnpm db:migrate` sebelum `pnpm build`. Perintah ini baru boleh diaktifkan setelah migrasi telah diuji pada branch Neon non-production dan target environment terjamin benar.
+5. Build Command menjalankan `pnpm db:migrate && pnpm db:bootstrap-admin && pnpm build`. Bootstrap akun Ketua bersifat no-op kecuali `SUPER_ADMIN_BOOTSTRAP=true`; gunakan variabel itu hanya pada deployment Production pertama, lalu hapus flag, email, dan password sementara setelah akun berhasil dibuat.
 6. Private Vercel Blob store `e-resik-teluk-private` di region `sin1` sudah terhubung dan `BLOB_READ_WRITE_TOKEN` tersedia. Neon tetap harus diprovision/ditautkan ke project sebelum URL koneksi diisi. Jangan memasukkan secret ke file atau konfigurasi repository.
 7. Atur environment Preview dan Production secara terpisah. Preview wajib memakai `DB_DRIVER=neon`, `STORAGE_DRIVER=blob`, `NOTIF_DRIVER=dry-run`, dan secret enkripsi khusus Preview.
 8. Handler cron tersedia dan diperiksa oleh `check:vercel`, tetapi tidak dijalankan oleh Vercel Cron pada paket Hobby. Hubungkan QStash ke project, atur jadwal sesuai Lampiran C PRD, dan verifikasi signature sebelum mengaktifkan job. Sampai itu selesai, generate tagihan, tandai tunggakan, outbox, dan pemeriksaan invariant harus dianggap nonaktif.
