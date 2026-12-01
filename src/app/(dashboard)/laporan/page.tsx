@@ -103,7 +103,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Laporan</h1>
         <p className="text-muted-foreground">
-          Ringkasan pendapatan, tunggakan, pembayaran, pelanggan, dan setoran petugas.
+          Ringkasan pendapatan, tunggakan, pembayaran, pelanggan, setoran petugas, pengangkutan, dan penyuluhan.
         </p>
       </div>
 
