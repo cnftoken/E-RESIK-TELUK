@@ -35,6 +35,7 @@ or use `db:push` to force a schema change on production data.
 - `0010` aligns the data foundation with PRD Bagian 7: replaces the four legacy roles with the eight PRD roles (Bagian 4.1), replaces the legacy setoran status set with the PRD set (Bagian 7.3), renames the misspelled `dibatalakan` enum value to `dibatalkan` with `RENAME VALUE`, converts `pelanggan_status` to the PRD set, adds `tarif.diusulkan_oleh` and `tarif.dasar_hukum`, creates `periode_kunci`, `job_run`, and `permintaan_persetujuan`, and adds the missing foreign keys on core relations (Bagian 7.4).
 
 - `0016` adds the persistent `report_export_job` queue, ownership relation, format/status constraints, and indexes for queue processing and 24-hour file retention.
+- `0017` adds a per-user persistent export rate-limit window. One new export request is accepted per user every 15 minutes; PostgreSQL atomic upsert enforces the limit across concurrent application instances.
 
 ## Run
 
