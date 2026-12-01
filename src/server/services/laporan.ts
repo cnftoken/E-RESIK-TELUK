@@ -296,7 +296,6 @@ export async function getReports(filters: ReportFilters) {
   };
 }
 
-
 export async function countReportRows(filters: ReportFilters): Promise<number> {
   const paymentStart = dateBoundary(filters.tanggalMulai);
   const paymentEnd = dateBoundary(filters.tanggalSelesai, true);
