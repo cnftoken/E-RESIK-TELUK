@@ -1,0 +1,38 @@
+import { NextResponse } from 'next/server';
+
+import { getServerSession } from '@/lib/auth-server';
+import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { createReportExportDownloadToken } from '@/server/services/laporan-export-links';
+import { getReportExportJob } from '@/server/services/laporan-export';
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getServerSession();
+  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
+    return NextResponse.json({ error: 'Tidak berhak mengakses ekspor' }, { status: 403 });
+  }
+
+  const { id } = await context.params;
+  const job = await getReportExportJob(id, session.user.id);
+  if (!job) return NextResponse.json({ error: 'Pekerjaan ekspor tidak ditemukan' }, { status: 404 });
+
+  let downloadUrl: string | null = null;
+  if (job.status === 'completed' && job.expiresAt && job.expiresAt.getTime() > Date.now()) {
+    const token = createReportExportDownloadToken(job.id, session.user.id, job.expiresAt);
+    downloadUrl = `/api/laporan/export/jobs/${job.id}/download?token=${encodeURIComponent(token)}`;
+  }
+
+  return NextResponse.json({
+    id: job.id,
+    status: job.status,
+    format: job.format,
+    rowCount: job.rowCount,
+    requestedAt: job.requestedAt,
+    completedAt: job.completedAt,
+    expiresAt: job.expiresAt,
+    error: job.status === 'failed' ? 'Ekspor gagal diproses. Buat permintaan ekspor baru.' : null,
+    downloadUrl,
+  });
+}
