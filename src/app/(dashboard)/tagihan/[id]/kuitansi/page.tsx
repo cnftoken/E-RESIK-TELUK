@@ -279,10 +279,10 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
         ) : null}
 
         <div className="space-y-4 border-t pt-6">
-          {snapshot.penandaTanganNama || snapshot.penandaTanganJabatan ? (
+          {snapshot.penandaTanganNama && snapshot.penandaTanganJabatan ? (
             <div className="mb-6 ml-auto w-1/2 text-center text-sm">
-              <p>{snapshot.penandaTanganJabatan || 'Penanggung Jawab'}</p>
-              <p className="mt-16 border-t pt-2 font-medium">{snapshot.penandaTanganNama || ' '}</p>
+              <p>{snapshot.penandaTanganJabatan}</p>
+              <p className="mt-16 border-t pt-2 font-medium">{snapshot.penandaTanganNama}</p>
             </div>
           ) : null}
           <div className="flex justify-between">
