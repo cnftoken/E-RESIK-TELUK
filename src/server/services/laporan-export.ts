@@ -3,11 +3,13 @@ import { and, eq, isNotNull, lt, lte, or, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { reportExportJob } from '@/db/schema';
 import { getStorage } from '@/lib/storage';
-import { createAuditLog } from '@/server/services/audit';
+import { withAudit } from '@/server/services/audit';
 import { generateReportExport, type ReportExportFormat } from '@/server/services/laporan-export-format';
 import { getReports, type ReportFilters } from '@/server/services/laporan';
 
 const EXPORT_TTL_MS = 24 * 60 * 60 * 1000;
+const STALE_JOB_MS = 10 * 60 * 1000;
+const MAX_ATTEMPTS = 3;
 
 export interface CreateReportExportInput {
   userId: string;
@@ -16,38 +18,39 @@ export interface CreateReportExportInput {
 }
 
 export async function createReportExportJob(input: CreateReportExportInput) {
-  const [job] = await db
-    .insert(reportExportJob)
-    .values({
+  return db.transaction(async (tx) => {
+    const [job] = await tx
+      .insert(reportExportJob)
+      .values({
+        userId: input.userId,
+        format: input.format,
+        filters: input.filters,
+        status: 'queued',
+      })
+      .returning({
+        id: reportExportJob.id,
+        status: reportExportJob.status,
+        requestedAt: reportExportJob.requestedAt,
+      });
+
+    await withAudit(tx, {
       userId: input.userId,
-      format: input.format,
-      filters: input.filters,
-      status: 'queued',
-    })
-    .returning({
-      id: reportExportJob.id,
-      status: reportExportJob.status,
-      requestedAt: reportExportJob.requestedAt,
+      aksi: 'laporan.export.queued',
+      entitas: 'laporan',
+      entitasId: job.id,
+      dataBaru: {
+        format: input.format,
+        periode: input.filters.periode,
+        tanggalMulai: input.filters.tanggalMulai,
+        tanggalSelesai: input.filters.tanggalSelesai,
+      },
     });
-
-  await createAuditLog({
-    userId: input.userId,
-    aksi: 'laporan.export.queued',
-    entitas: 'laporan',
-    entitasId: job.id,
-    dataBaru: {
-      format: input.format,
-      periode: input.filters.periode,
-      tanggalMulai: input.filters.tanggalMulai,
-      tanggalSelesai: input.filters.tanggalSelesai,
-    },
+    return job;
   });
-
-  return job;
 }
 
 export async function processReportExportJob(jobId: string, userId?: string) {
-  const staleBefore = new Date(Date.now() - 10 * 60 * 1000);
+  const staleBefore = new Date(Date.now() - STALE_JOB_MS);
   const conditions = [
     eq(reportExportJob.id, jobId),
     or(
@@ -77,24 +80,43 @@ export async function processReportExportJob(jobId: string, userId?: string) {
         expiresAt: reportExportJob.expiresAt,
       })
       .from(reportExportJob)
-      .where(userId ? and(eq(reportExportJob.id, jobId), eq(reportExportJob.userId, userId)) : eq(reportExportJob.id, jobId))
+      .where(
+        userId
+          ? and(eq(reportExportJob.id, jobId), eq(reportExportJob.userId, userId))
+          : eq(reportExportJob.id, jobId)
+      )
       .limit(1);
     return existing ?? null;
   }
 
-  if (job.attempts > 3) {
-    const [failed] = await db
-      .update(reportExportJob)
-      .set({ status: 'failed', error: 'Batas percobaan pemrosesan terlampaui', updatedAt: new Date() })
-      .where(eq(reportExportJob.id, job.id))
-      .returning({ id: reportExportJob.id, status: reportExportJob.status });
-    return failed;
+  if (job.attempts > MAX_ATTEMPTS) {
+    return db.transaction(async (tx) => {
+      const [failed] = await tx
+        .update(reportExportJob)
+        .set({
+          status: 'failed',
+          error: 'Batas percobaan pemrosesan terlampaui',
+          updatedAt: new Date(),
+        })
+        .where(eq(reportExportJob.id, job.id))
+        .returning({ id: reportExportJob.id, status: reportExportJob.status });
+      await withAudit(tx, {
+        userId: job.userId,
+        aksi: 'laporan.export.failed',
+        entitas: 'laporan',
+        entitasId: job.id,
+        dataBaru: { format: job.format, error: 'max_attempts_exceeded' },
+      });
+      return failed;
+    });
   }
 
+  let storageLocation: string | null = null;
   try {
     const reports = await getReports(job.filters);
     const generated = generateReportExport(reports, job.format as ReportExportFormat);
-    const rowCount = reports.revenue.length +
+    const rowCount =
+      reports.revenue.length +
       reports.arrears.length +
       reports.payments.length +
       reports.monthlyPayments.length +
@@ -106,77 +128,83 @@ export async function processReportExportJob(jobId: string, userId?: string) {
     const filename = `laporan-${job.filters.periode}.${generated.extension}`;
     const storageKey = `report-exports/${job.id}/${filename}`;
     const storage = await getStorage();
-    const location = await storage.put(storageKey, generated.bytes, generated.contentType);
+    storageLocation = await storage.put(storageKey, generated.bytes, generated.contentType);
     const completedAt = new Date();
     const expiresAt = new Date(completedAt.getTime() + EXPORT_TTL_MS);
 
-    const [completed] = await db
-      .update(reportExportJob)
-      .set({
-        status: 'completed',
-        storageKey: location,
-        filename,
-        contentType: generated.contentType,
-        rowCount,
-        completedAt,
-        expiresAt,
-        updatedAt: completedAt,
-        error: null,
-      })
-      .where(eq(reportExportJob.id, job.id))
-      .returning({
-        id: reportExportJob.id,
-        status: reportExportJob.status,
-        rowCount: reportExportJob.rowCount,
-        expiresAt: reportExportJob.expiresAt,
+    return await db.transaction(async (tx) => {
+      const [completed] = await tx
+        .update(reportExportJob)
+        .set({
+          status: 'completed',
+          storageKey: storageLocation,
+          filename,
+          contentType: generated.contentType,
+          rowCount,
+          completedAt,
+          expiresAt,
+          updatedAt: completedAt,
+          error: null,
+        })
+        .where(eq(reportExportJob.id, job.id))
+        .returning({
+          id: reportExportJob.id,
+          status: reportExportJob.status,
+          rowCount: reportExportJob.rowCount,
+          expiresAt: reportExportJob.expiresAt,
+        });
+
+      await withAudit(tx, {
+        userId: job.userId,
+        aksi: 'laporan.export.completed',
+        entitas: 'laporan',
+        entitasId: job.id,
+        dataBaru: { format: job.format, rowCount, expiresAt: expiresAt.toISOString() },
       });
-
-    await createAuditLog({
-      userId: job.userId,
-      aksi: 'laporan.export.completed',
-      entitas: 'laporan',
-      entitasId: job.id,
-      dataBaru: { format: job.format, rowCount, expiresAt: expiresAt.toISOString() },
+      return completed;
     });
-
-    return completed;
   } catch (error) {
+    const now = new Date();
     const message = error instanceof Error ? error.message.slice(0, 500) : 'Gagal memproses ekspor';
-    const [failed] = await db
-      .update(reportExportJob)
-      .set({
-        status: 'failed',
-        error: message,
-        updatedAt: new Date(),
-      })
-      .where(eq(reportExportJob.id, job.id))
-      .returning({
-        id: reportExportJob.id,
-        status: reportExportJob.status,
-        error: reportExportJob.error,
-      });
+    return db.transaction(async (tx) => {
+      const [failed] = await tx
+        .update(reportExportJob)
+        .set({
+          status: 'failed',
+          storageKey: storageLocation,
+          expiresAt: storageLocation ? new Date(now.getTime() + EXPORT_TTL_MS) : null,
+          error: message,
+          updatedAt: now,
+        })
+        .where(eq(reportExportJob.id, job.id))
+        .returning({
+          id: reportExportJob.id,
+          status: reportExportJob.status,
+          error: reportExportJob.error,
+        });
 
-    await createAuditLog({
-      userId: job.userId,
-      aksi: 'laporan.export.failed',
-      entitas: 'laporan',
-      entitasId: job.id,
-      dataBaru: { format: job.format, error: 'processing_failed' },
+      await withAudit(tx, {
+        userId: job.userId,
+        aksi: 'laporan.export.failed',
+        entitas: 'laporan',
+        entitasId: job.id,
+        dataBaru: { format: job.format, error: 'processing_failed' },
+      });
+      return failed;
     });
-    return failed;
   }
 }
 
 export async function processQueuedReportExports(limit = 3) {
   const pending = await db
-    .select({ id: reportExportJob.id, userId: reportExportJob.userId })
+    .select({ id: reportExportJob.id })
     .from(reportExportJob)
     .where(
       or(
         eq(reportExportJob.status, 'queued'),
         and(
           eq(reportExportJob.status, 'processing'),
-          lt(reportExportJob.startedAt, new Date(Date.now() - 10 * 60 * 1000))
+          lt(reportExportJob.startedAt, new Date(Date.now() - STALE_JOB_MS))
         )
       )
     )
