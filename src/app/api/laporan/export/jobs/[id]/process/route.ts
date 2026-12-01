@@ -9,10 +9,7 @@ import { processReportExportJob } from '@/server/services/laporan-export';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-export async function POST(
-  _request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   if (!isSameOriginRequest(_request)) {
     return NextResponse.json({ error: 'Origin permintaan tidak valid' }, { status: 403 });
   }
@@ -26,7 +23,9 @@ export async function POST(
     return NextResponse.json({ error: 'ID pekerjaan ekspor tidak valid' }, { status: 400 });
   }
   const job = await processReportExportJob(id, session.user.id);
-  if (!job) return NextResponse.json({ error: 'Pekerjaan ekspor tidak ditemukan' }, { status: 404 });
+  if (!job) {
+    return NextResponse.json({ error: 'Pekerjaan ekspor tidak ditemukan' }, { status: 404 });
+  }
   return NextResponse.json(
     {
       id: job.id,
