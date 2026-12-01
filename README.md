@@ -50,7 +50,7 @@ Isi variabel pada `.env.local` sesuai lingkungan lokal. Gunakan nilai berikut un
 pnpm db:up
 ```
 
-Ini akan memulai PostgreSQL 16 di port 5432. Database lokal menggunakan kredensial pengembangan yang hanya boleh dipakai di mesin lokal.
+Ini akan memulai PostgreSQL 18 di port 5432, sama dengan versi mayor Neon Production. Database lokal menggunakan kredensial pengembangan yang hanya boleh dipakai di mesin lokal.
 
 ### 4. Jalankan Migrasi Database
 
