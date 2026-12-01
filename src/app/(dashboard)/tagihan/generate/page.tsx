@@ -22,6 +22,7 @@ import { TarifStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { getPengaturanUmum } from '@/server/services/pengaturan';
 
 export default async function TagihanGeneratePage() {
   const session = await getServerSession();
@@ -58,6 +59,13 @@ export default async function TagihanGeneratePage() {
     .orderBy(tarif.nama);
 
   const currentPeriode = formatWIB(new Date(), 'yyyy-MM');
+  const pengaturan = await getPengaturanUmum();
+  const [year, month] = currentPeriode.split('-').map(Number);
+  const lastDay = new Date(year, month, 0).getDate();
+  const defaultDueDate = format(
+    new Date(year, month - 1, Math.min(pengaturan.tanggalJatuhTempo, lastDay)),
+    'yyyy-MM-dd'
+  );
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -112,7 +120,8 @@ export default async function TagihanGeneratePage() {
                   name="jatuhTempo"
                   type="date"
                   required
-                  min={formatWIB(new Date(), 'yyyy-MM-dd')}
+                  min={undefined}
+                  defaultValue={defaultDueDate}
                 />
               </div>
 
