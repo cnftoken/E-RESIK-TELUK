@@ -15,6 +15,7 @@ export interface CreateReportExportInput {
   userId: string;
   format: ReportExportFormat;
   filters: ReportFilters;
+  rowCount: number;
 }
 
 export async function createReportExportJob(input: CreateReportExportInput) {
@@ -26,6 +27,7 @@ export async function createReportExportJob(input: CreateReportExportInput) {
         format: input.format,
         filters: input.filters,
         status: 'queued',
+        rowCount: input.rowCount,
       })
       .returning({
         id: reportExportJob.id,
