@@ -275,11 +275,14 @@ export async function getReports(filters: ReportFilters) {
       const totalTagihan = String(row.totalTagihan ?? '0');
       const realisasi =
         allocationByKey.get([row.periode, row.wilayah, row.kategori].join('|')) ?? '0';
+      const total = BigInt(totalTagihan);
+      const paid = BigInt(realisasi);
+      const persentase = total > 0n ? Number((paid * 10_000n) / total) / 100 : 0;
       return {
         ...row,
         totalTagihan,
         realisasi,
-        persentase: Number(totalTagihan) > 0 ? (Number(realisasi) / Number(totalTagihan)) * 100 : 0,
+        persentase,
       };
     }),
     arrears: arrearsRows,
