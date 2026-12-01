@@ -66,11 +66,7 @@ describe('FR-SYS-01 pengaturan umum', () => {
     await updatePengaturanUmum(actorId, next);
 
     const saved = await getPengaturanUmum();
-    const [audit] = await db
-      .select()
-      .from(auditLog)
-      .where(eq(auditLog.userId, actorId))
-      .limit(1);
+    const [audit] = await db.select().from(auditLog).where(eq(auditLog.userId, actorId)).limit(1);
 
     expect(saved).toMatchObject(next);
     expect(audit.action).toBe('PENGATURAN_UMUM_UPDATE');
