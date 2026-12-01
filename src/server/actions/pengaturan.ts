@@ -5,10 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
-import {
-  updatePengaturanUmum,
-  validatePengaturan,
-} from '@/server/services/pengaturan';
+import { updatePengaturanUmum, validatePengaturan } from '@/server/services/pengaturan';
 
 export async function updatePengaturanAction(
   _previousState: { error?: string; success?: string },
