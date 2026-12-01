@@ -38,8 +38,6 @@ const inputSchema = z
     message: 'Tanggal selesai harus sama atau setelah tanggal mulai',
   });
 
-type ExportFormat = z.infer<typeof inputSchema>['format'];
-
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const buffer = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(buffer).set(bytes);
