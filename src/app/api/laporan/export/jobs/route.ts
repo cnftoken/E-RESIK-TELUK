@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
-import { cleanupExpiredReportExports, listReportExportJobs } from '@/server/services/laporan-export';
+import {
+  cleanupExpiredReportExports,
+  listReportExportJobs,
+} from '@/server/services/laporan-export';
 import { createReportExportDownloadToken } from '@/server/services/laporan-export-links';
 
 export async function GET() {
@@ -19,8 +22,7 @@ export async function GET() {
         job.status === 'completed' &&
         job.expiresAt !== null &&
         job.expiresAt.getTime() <= Date.now();
-      const canDownload =
-        job.status === 'completed' && job.expiresAt !== null && !expired;
+      const canDownload = job.status === 'completed' && job.expiresAt !== null && !expired;
       const token =
         canDownload && job.expiresAt
           ? createReportExportDownloadToken(job.id, session.user.id, job.expiresAt)
