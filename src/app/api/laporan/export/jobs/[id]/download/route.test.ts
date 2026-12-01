@@ -1,4 +1,3 @@
-import { ReadableStream } from 'node:stream/web';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -69,7 +68,7 @@ describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
     storageMock.mockResolvedValue({
       put: vi.fn(),
       get: vi.fn().mockResolvedValue(
-        new ReadableStream<Uint8Array>({
+        new globalThis.ReadableStream<Uint8Array>({
           start(controller) {
             controller.enqueue(new TextEncoder().encode('laporan aman'));
             controller.close();
