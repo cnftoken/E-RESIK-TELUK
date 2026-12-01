@@ -41,6 +41,9 @@ importers:
       date-fns-tz:
         specifier: 3.2.0
         version: 3.2.0(date-fns@4.4.0)
+      fflate:
+        specifier: 0.8.3
+        version: 0.8.3
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@neondatabase/serverless@1.2.2)(@types/pg@8.11.6)(kysely@0.29.9)(pg@8.23.1)
