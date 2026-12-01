@@ -95,6 +95,7 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     expect(createJobMock).toHaveBeenCalledWith({
       userId: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01',
       format: 'csv',
+      rowCount: 10_001,
       filters: {
         periode: '2026-11',
         tanggalMulai: '2026-11-01',
