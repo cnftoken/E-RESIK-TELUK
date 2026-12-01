@@ -1,4 +1,4 @@
-import { del, put } from '@vercel/blob';
+import { del, get, put } from '@vercel/blob';
 
 import type { StorageAdapter } from './types';
 
@@ -6,13 +6,19 @@ export function createBlobStorage(): StorageAdapter {
   return {
     async put(key, data, contentType) {
       const result = await put(key, new Blob([Uint8Array.from(data).buffer]), {
-        access: 'public',
+        access: 'private',
         contentType,
+        ttlDays: 1,
       });
       return result.url;
     },
-    async delete(url) {
-      await del(url);
+    async get(location) {
+      const result = await get(location, { access: 'private' });
+      if (!result || result.statusCode !== 200) return null;
+      return result.stream;
+    },
+    async delete(location) {
+      await del(location);
     },
   };
 }
