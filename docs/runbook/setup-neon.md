@@ -4,7 +4,9 @@ Dokumen ini menyiapkan koneksi Neon sesuai PRD 11.1–11.7 dan AGENTS.md 5.6–5
 
 ## Status kesiapan saat ini
 
-**Jangan jalankan migrasi pada Neon dulu.** Gate kesiapan repository belum terbukti hijau. Model pembayaran belum memenuhi PRD 7.2–7.5 dan invariant I-1 sampai I-7, cron belum memiliki implementasi lengkap, serta checker Vercel masih fail-closed. Database Neon yang sudah ada harus diperlakukan sebagai database berisi data sampai inspeksi membuktikan sebaliknya.
+**Jangan jalankan migrasi pada Neon dulu.** Integrasi Neon Marketplace sudah terpasang pada team Vercel, tetapi belum memiliki resource/project yang terhubung ke project aplikasi (daftar resource masih kosong). Variabel `DATABASE_URL` dan `DATABASE_URL_UNPOOLED` yang tampak pada Vercel masih berupa placeholder integrasi; keduanya belum menjadi koneksi database yang dapat dipakai. Belum ada database/branch Neon yang dipilih atau dibuat melalui sesi ini, dan tidak ada migrasi yang dijalankan.
+
+Vercel project `e-resik-teluk` sudah terhubung ke repository GitHub. Private Blob store `e-resik-teluk-private` telah dibuat di region `sin1` dan tokennya tersedia di environment. Secret autentikasi, enkripsi, dan cron sudah dibuat terpisah untuk Preview dan Production.
 
 ## Prasyarat
 
@@ -16,14 +18,14 @@ Dokumen ini menyiapkan koneksi Neon sesuai PRD 11.1–11.7 dan AGENTS.md 5.6–5
 
 ## Prosedur
 
-1. Buka proyek Vercel yang telah disetujui dan gunakan integrasi Neon melalui Marketplace sebagaimana keputusan PRD 11.2.
-2. Pilih region Singapura (`aws-ap-southeast-1`). Jangan membuat proyek atau database baru jika resource yang dituju sudah ada.
+1. Hubungkan aplikasi Neon di ChatGPT agar operasi provisioning dan inspeksi Neon tersedia. Pada Vercel, pilih integrasi Neon Marketplace yang sudah terpasang dan tautkan resource Neon yang benar ke project `e-resik-teluk`; jangan membuat database baru bila database target yang sudah ada dapat diidentifikasi.
+2. Gunakan region Singapura (`aws-ap-southeast-1`, Vercel region `sin1`). Pastikan nama project, database, branch, owner, dan data yang sudah ada sebelum membuat resource.
 3. Pastikan integrasi menyediakan dua URL untuk branch database yang sama:
    - `DATABASE_URL`: pooled URL untuk runtime aplikasi.
    - `DATABASE_URL_UNPOOLED`: direct/unpooled URL untuk migrasi.
 4. Periksa host, nama database, branch, dan TLS kedua URL. URL pooled biasanya memiliki penanda pooler; jangan menyimpulkan hanya dari nama variabel.
-5. Masukkan kedua URL ke environment Preview/Development yang ditujukan untuk branch uji. Jangan menyalin nilai Production ke Preview.
-6. Tetapkan environment non-rahasia:
+5. Masukkan pooled dan direct URL ke environment Vercel yang sesuai setelah branch Neon non-production dipastikan benar. Jangan menyalin URL atau secret Production ke Preview.
+6. `STORAGE_DRIVER=blob` dan `BLOB_READ_WRITE_TOKEN` sudah dikonfigurasi melalui private Blob store Vercel. Tetapkan environment non-rahasia lain:
    - `DB_DRIVER=neon`
    - `NEXT_PUBLIC_APP_URL` dan `BETTER_AUTH_URL` sesuai URL environment
    - `APP_TIMEZONE=Asia/Jakarta`
