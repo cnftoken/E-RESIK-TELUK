@@ -236,7 +236,7 @@ Lihat `.env.example` untuk daftar lengkap variabel environment.
 - `STORAGE_DRIVER=blob` dan `BLOB_READ_WRITE_TOKEN` - Penyimpanan berkas Vercel Blob
 - `CRON_SECRET` - Secret autentikasi cron (minimal 32 karakter)
 
-Preview wajib memakai `NOTIF_DRIVER=dry-run` dan tidak boleh memiliki `EMAIL_API_KEY` atau `WA_API_KEY`. Production wajib memakai `NOTIF_DRIVER=provider` dan `EMAIL_API_KEY`. `WA_API_KEY` baru dipakai pada fase WhatsApp. `SENTRY_DSN` opsional.
+Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter provider belum siap dan pengiriman eksternal belum boleh diaktifkan. `EMAIL_API_KEY` dan `WA_API_KEY` tidak diperlukan sampai adapter masing-masing selesai. `SENTRY_DSN` opsional.
 
 ## 📚 Dokumentasi
 
@@ -255,7 +255,7 @@ Preview wajib memakai `NOTIF_DRIVER=dry-run` dan tidak boleh memiliki `EMAIL_API
 - Semua secret divalidasi di `src/env.ts`
 - NIK dienkripsi dengan AES-256-GCM
 - Rate limiting pada endpoint sensitif
-- Model peran domain mengacu pada delapan peran PRD: Pelindung (PL), Ketua (KT), Sekretaris (SK), Bendahara (BD), Seksi Iuran (SI), Seksi Operasional (SO), Seksi Penyuluhan (SP), dan Warga. Implementasi RBAC masih perlu diselaraskan dan diuji terhadap seluruh matriks PRD sebelum operasional Production.
+- Model peran domain mengacu pada delapan peran PRD: Pelindung (PL), Ketua (KT), Sekretaris (SK), Bendahara (BD), Seksi Iuran (SI), Seksi Operasional (SO), Seksi Penyuluhan dan Kesehatan (SP), dan Warga (WG). Implementasi RBAC masih perlu diselaraskan dan diuji terhadap seluruh matriks PRD sebelum operasional Production.
 - Audit log untuk perubahan keuangan; kesesuaian cakupan audit dengan seluruh BR-17 masih dalam validasi
 
 ## 📝 Lisensi
