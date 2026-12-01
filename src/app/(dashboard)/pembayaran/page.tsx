@@ -1,4 +1,3 @@
-import { eq, ilike, or, desc, count, sql } from 'drizzle-orm';
 import { FileText, Plus, Search, Eye, Download } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -16,81 +15,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { db } from '@/db';
-import { pembayaran, pelanggan, tagihan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { PembayaranMetode } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
+import { listPembayaranAction } from '@/server/actions/pembayaran';
 
 const PAGE_SIZE = 25;
 
 export default async function PembayaranPage(
-  searchParams: Promise<{ page?: string; search?: string; metode?: string }>
+  searchParams: { page?: string; search?: string; metode?: string }
 ) {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 
-  const { page = '1', search = '', metode = '' } = await searchParams;
+  const { page = '1', search = '', metode = '' } = searchParams;
   const currentPage = parseInt(page, 10);
-  const offset = (currentPage - 1) * PAGE_SIZE;
 
-  const conditions = [];
-  if (search) {
-    conditions.push(
-      or(
-        ilike(pembayaran.nomorPembayaran, `%${search}%`),
-        ilike(pelanggan.nama, `%${search}%`),
-        ilike(pelanggan.nomorPelanggan, `%${search}%`)
-      )
-    );
-  }
-  if (metode) {
-    conditions.push(eq(pembayaran.metode, metode as PembayaranMetode));
-  }
+  const result = await listPembayaranAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+    metode: metode || undefined,
+  });
 
-  if (isFieldOfficer(session.user)) {
-    conditions.push(eq(pembayaran.dicatatOleh, session.user.id));
-  }
-
-  const whereClause =
-    conditions.length > 0
-      ? conditions.reduce((acc, c) => (acc ? sql`${acc} AND ${c}` : c))
-      : undefined;
-
-  const [pembayaranResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: pembayaran.id,
-        nomorPembayaran: pembayaran.nomorPembayaran,
-        tagihanId: pembayaran.tagihanId,
-        pelangganId: pembayaran.pelangganId,
-        nominal: pembayaran.nominal,
-        metode: pembayaran.metode,
-        referensi: pembayaran.referensi,
-        idempotencyKey: pembayaran.idempotencyKey,
-        dicatatPada: pembayaran.dicatatPada,
-        dibatalkanPada: pembayaran.dibatalkanPada,
-        pelangganNama: pelanggan.nama,
-        pelangganKode: pelanggan.nomorPelanggan,
-        tagihanNomor: tagihan.nomorTagihan,
-        dicatatOlehNama: users.name,
-      })
-      .from(pembayaran)
-      .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-      .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
-      .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
-      .where(whereClause)
-      .orderBy(desc(pembayaran.dicatatPada))
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(pembayaran).where(whereClause),
-  ]);
-
-  const total = totalResult[0]?.count ?? 0;
+  const pembayaranResult = result.rows;
+  const total = result.total;
 
   const metodeOptions = [
     { value: '', label: 'Semua Metode' },

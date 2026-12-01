@@ -1,4 +1,4 @@
-import { and, eq, gte, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gte, ilike, isNull, lt, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
@@ -6,12 +6,14 @@ import {
   nomorUrut,
   pembayaran,
   pembayaranAlokasi,
+  pembayaranRekonsiliasi,
   pelanggan,
   setoran,
   setoranPembayaran,
   tagihan,
+  users,
 } from '@/db/schema';
-import { PembayaranMetode, PelangganStatus, SetoranStatus, TagihanStatus } from '@/lib/domain';
+import { PembayaranMetode, PelangganStatus, Permission, SetoranStatus, TagihanStatus, UserRole, hasPermission } from '@/lib/domain';
 import { periodeWib, tanggalWib } from '@/lib/wib';
 
 import { withAudit } from './audit';
@@ -241,4 +243,237 @@ export async function recordPayment(
   });
 
   return { id: newPaymentId, nomorKuitansi };
+}
+
+export interface PembayaranRow {
+  id: string;
+  nomorPembayaran: string;
+  tagihanId: string | null;
+  pelangganId: string;
+  nominal: bigint;
+  metode: string;
+  referensi: string | null;
+  idempotencyKey: string;
+  dicatatPada: Date;
+  dibatalkanPada: Date | null;
+  pelangganNama: string | null;
+  pelangganKode: string | null;
+  tagihanNomor: string | null;
+  dicatatOlehNama: string | null;
+  status: string;
+}
+
+export interface PembayaranListParams {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  metode?: string;
+  pelangganId?: string;
+}
+
+export async function listPembayaran(params: PembayaranListParams = {}): Promise<{
+  rows: PembayaranRow[];
+  total: number;
+}> {
+  const { page = 1, pageSize = 25, search, metode, pelangganId } = params;
+  const offset = (page - 1) * pageSize;
+
+  const conditions = [];
+  if (search) {
+    conditions.push(
+      or(
+        ilike(pembayaran.nomorPembayaran, `%${search}%`),
+        ilike(pelanggan.nama, `%${search}%`),
+        ilike(pelanggan.nomorPelanggan, `%${search}%`)
+      )
+    );
+  }
+  if (metode) {
+    conditions.push(eq(pembayaran.metode, metode));
+  }
+  if (pelangganId) {
+    conditions.push(eq(pembayaran.pelangganId, pelangganId));
+  }
+
+  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+  const [rows, totalResult] = await Promise.all([
+    db
+      .select({
+        id: pembayaran.id,
+        nomorPembayaran: pembayaran.nomorPembayaran,
+        tagihanId: pembayaran.tagihanId,
+        pelangganId: pembayaran.pelangganId,
+        nominal: pembayaran.nominal,
+        metode: pembayaran.metode,
+        referensi: pembayaran.referensi,
+        idempotencyKey: pembayaran.idempotencyKey,
+        dicatatPada: pembayaran.dicatatPada,
+        dibatalkanPada: pembayaran.dibatalkanPada,
+        pelangganNama: pelanggan.nama,
+        pelangganKode: pelanggan.nomorPelanggan,
+        tagihanNomor: tagihan.nomorTagihan,
+        dicatatOlehNama: users.name,
+      })
+      .from(pembayaran)
+      .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+      .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
+      .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
+      .where(whereClause)
+      .orderBy(desc(pembayaran.dicatatPada))
+      .limit(pageSize)
+      .offset(offset),
+    db.select({ count: count() }).from(pembayaran).where(whereClause),
+  ]);
+
+  return {
+    rows: rows as unknown as PembayaranRow[],
+    total: totalResult[0]?.count ?? 0,
+  };
+}
+
+export async function getPembayaranById(id: string): Promise<PembayaranRow | null> {
+  const [row] = await db
+    .select({
+      id: pembayaran.id,
+      nomorPembayaran: pembayaran.nomorPembayaran,
+      tagihanId: pembayaran.tagihanId,
+      pelangganId: pembayaran.pelangganId,
+      nominal: pembayaran.nominal,
+      metode: pembayaran.metode,
+      referensi: pembayaran.referensi,
+      idempotencyKey: pembayaran.idempotencyKey,
+      dicatatPada: pembayaran.dicatatPada,
+      dibatalkanPada: pembayaran.dibatalkanPada,
+      pelangganNama: pelanggan.nama,
+      pelangganKode: pelanggan.nomorPelanggan,
+      tagihanNomor: tagihan.nomorTagihan,
+      dicatatOlehNama: users.name,
+    })
+    .from(pembayaran)
+    .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+    .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
+    .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
+    .where(eq(pembayaran.id, id))
+    .limit(1);
+
+  if (!row) return null;
+  return row as unknown as PembayaranRow;
+}
+
+export interface PembayaranDetail {
+  id: string;
+  nomorPembayaran: string;
+  tagihanId: string | null;
+  pelangganId: string;
+  nominal: bigint;
+  metode: string;
+  referensi: string | null;
+  idempotencyKey: string;
+  dicatatPada: Date;
+  dibatalkanPada: Date | null;
+  status: string;
+  dicatatOleh: string | null;
+  dibatalkanOleh: string | null;
+  alasanPembatalan: string | null;
+  pelangganNama: string | null;
+  pelangganKode: string | null;
+  pelangganAlamat: string | null;
+  pelangganRt: string | null;
+  pelangganRw: string | null;
+  tagihanNomor: string | null;
+  tagihanPeriode: string | null;
+  dicatatOlehNama: string | null;
+  dibatalkanOlehNama: string | null;
+  allocations: Array<{
+    tagihanId: string;
+    nomorTagihan: string;
+    periode: string;
+    nominal: bigint;
+  }>;
+  creditBalance: bigint;
+  requiresReconciliation: boolean;
+}
+
+export async function getPembayaranDetail(id: string): Promise<PembayaranDetail | null> {
+  const dibatalkanOlehUser = users;
+
+  const [row] = await db
+    .select({
+      id: pembayaran.id,
+      nomorPembayaran: pembayaran.nomorPembayaran,
+      tagihanId: pembayaran.tagihanId,
+      pelangganId: pembayaran.pelangganId,
+      nominal: pembayaran.nominal,
+      metode: pembayaran.metode,
+      referensi: pembayaran.referensi,
+      idempotencyKey: pembayaran.idempotencyKey,
+      dicatatPada: pembayaran.dicatatPada,
+      dibatalkanPada: pembayaran.dibatalkanPada,
+      status: pembayaran.status,
+      dicatatOleh: pembayaran.dicatatOleh,
+      dibatalkanOleh: pembayaran.dibatalkanOleh,
+      alasanPembatalan: pembayaran.alasanPembatalan,
+      pelangganNama: pelanggan.nama,
+      pelangganKode: pelanggan.nomorPelanggan,
+      pelangganAlamat: pelanggan.alamat,
+      pelangganRt: pelanggan.rt,
+      pelangganRw: pelanggan.rw,
+      tagihanNomor: tagihan.nomorTagihan,
+      tagihanPeriode: tagihan.periode,
+      dicatatOlehNama: users.name,
+      dibatalkanOlehNama: dibatalkanOlehUser.name,
+    })
+    .from(pembayaran)
+    .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+    .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
+    .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
+    .leftJoin(dibatalkanOlehUser, eq(pembayaran.dibatalkanOleh, dibatalkanOlehUser.id))
+    .where(eq(pembayaran.id, id))
+    .limit(1);
+
+  if (!row) return null;
+
+  const allocations = await db
+    .select({
+      tagihanId: pembayaranAlokasi.tagihanId,
+      nomorTagihan: tagihan.nomorTagihan,
+      periode: tagihan.periode,
+      nominal: pembayaranAlokasi.nominal,
+    })
+    .from(pembayaranAlokasi)
+    .innerJoin(tagihan, eq(pembayaranAlokasi.tagihanId, tagihan.id))
+    .where(eq(pembayaranAlokasi.pembayaranId, id));
+
+  const creditEntries = await db
+    .select({ mutasi: kreditLedger.mutasi })
+    .from(kreditLedger)
+    .where(eq(kreditLedger.pembayaranId, id));
+  const creditBalance = creditEntries.reduce((sum, entry) => sum + entry.mutasi, 0n);
+
+  const legacyReconciliation = await db
+    .select({ id: pembayaranRekonsiliasi.id })
+    .from(pembayaranRekonsiliasi)
+    .where(eq(pembayaranRekonsiliasi.pembayaranId, id))
+    .limit(1);
+
+  return {
+    ...(row as unknown as Omit<PembayaranDetail, 'allocations' | 'creditBalance' | 'requiresReconciliation'>),
+    allocations: allocations as unknown as Array<{
+      tagihanId: string;
+      nomorTagihan: string;
+      periode: string;
+      nominal: bigint;
+    }>,
+    creditBalance,
+    requiresReconciliation: legacyReconciliation.length > 0,
+  };
+}
+
+export function canRecordPembayaran(role: string): boolean {
+  return hasPermission(role as UserRole, Permission.PEMBAYARAN_CATAT);
+}
+
+export function canCancelPembayaran(role: string): boolean {
+  return hasPermission(role as UserRole, Permission.PEMBAYARAN_BATALKAN);
 }

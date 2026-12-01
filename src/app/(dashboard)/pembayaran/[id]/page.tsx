@@ -1,4 +1,3 @@
-import { eq, and } from 'drizzle-orm';
 import { FileText, ArrowLeft, Download, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
@@ -6,23 +5,11 @@ import { redirect, notFound } from 'next/navigation';
 import { CancelPaymentForm } from '@/components/payments/cancel-payment-form';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { db } from '@/db';
-import {
-  pembayaran,
-  pelanggan,
-  tagihan,
-  users,
-  pembayaranAlokasi,
-  kreditLedger,
-  pembayaranRekonsiliasi,
-} from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
-
-const dicatatOlehUser = users;
-const dibatalkanOlehUser = users;
+import { getPembayaranDetailAction } from '@/server/actions/pembayaran';
 
 interface PembayaranDetailPageProps {
   params: Promise<{ id: string }>;
@@ -35,74 +22,15 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
   }
 
   const { id } = await params;
-  const pembayaranResult = await db
-    .select({
-      id: pembayaran.id,
-      nomorPembayaran: pembayaran.nomorPembayaran,
-      tagihanId: pembayaran.tagihanId,
-      pelangganId: pembayaran.pelangganId,
-      nominal: pembayaran.nominal,
-      metode: pembayaran.metode,
-      referensi: pembayaran.referensi,
-      idempotencyKey: pembayaran.idempotencyKey,
-      dicatatPada: pembayaran.dicatatPada,
-      dibatalkanPada: pembayaran.dibatalkanPada,
-      status: pembayaran.status,
-      dibatalkanOleh: pembayaran.dibatalkanOleh,
-      alasanPembatalan: pembayaran.alasanPembatalan,
-      pelangganNama: pelanggan.nama,
-      pelangganKode: pelanggan.nomorPelanggan,
-      pelangganAlamat: pelanggan.alamat,
-      pelangganRt: pelanggan.rt,
-      pelangganRw: pelanggan.rw,
-      tagihanNomor: tagihan.nomorTagihan,
-      tagihanPeriode: tagihan.periode,
-      dicatatOlehNama: dicatatOlehUser.name,
-      dibatalkanOlehNama: dibatalkanOlehUser.name,
-    })
-    .from(pembayaran)
-    .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-    .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
-    .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
-    .leftJoin(dibatalkanOlehUser, eq(pembayaran.dibatalkanOleh, dibatalkanOlehUser.id))
-    .where(eq(pembayaran.id, id))
-    .limit(1);
 
-  if (pembayaranResult.length === 0) {
+  const p = await getPembayaranDetailAction(id);
+
+  if (!p) {
     notFound();
   }
 
-  const p = pembayaranResult[0];
-
-  const allocations = await db
-    .select({
-      tagihanId: pembayaranAlokasi.tagihanId,
-      nomorTagihan: tagihan.nomorTagihan,
-      periode: tagihan.periode,
-      nominal: pembayaranAlokasi.nominal,
-    })
-    .from(pembayaranAlokasi)
-    .innerJoin(tagihan, eq(pembayaranAlokasi.tagihanId, tagihan.id))
-    .where(eq(pembayaranAlokasi.pembayaranId, id));
-  const creditEntries = await db
-    .select({ mutasi: kreditLedger.mutasi })
-    .from(kreditLedger)
-    .where(eq(kreditLedger.pembayaranId, id));
-  const creditBalance = creditEntries.reduce((sum, entry) => sum + entry.mutasi, 0n);
-  const legacyReconciliation = await db
-    .select({ id: pembayaranRekonsiliasi.id })
-    .from(pembayaranRekonsiliasi)
-    .where(eq(pembayaranRekonsiliasi.pembayaranId, id))
-    .limit(1);
-  const requiresReconciliation = legacyReconciliation.length > 0;
-
   if (isFieldOfficer(session.user)) {
-    const isRecorder = await db
-      .select({ id: pembayaran.id })
-      .from(pembayaran)
-      .where(and(eq(pembayaran.id, id), eq(pembayaran.dicatatOleh, session.user.id)))
-      .limit(1);
-    if (isRecorder.length === 0) redirect('/dashboard');
+    if (session.user.id !== p.dicatatOleh) redirect('/dashboard');
   } else if (!canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
@@ -231,9 +159,9 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
               </div>
               <div className="space-y-2">
                 <dt className="text-sm text-muted-foreground">Alokasi Tagihan</dt>
-                {allocations.length > 0 ? (
+                {p.allocations.length > 0 ? (
                   <ul className="space-y-2">
-                    {allocations.map((allocation) => (
+                    {p.allocations.map((allocation) => (
                       <li key={allocation.tagihanId} className="flex justify-between gap-3 text-sm">
                         <span className="font-mono">
                           {allocation.nomorTagihan} ({allocation.periode})
@@ -254,14 +182,14 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
                 <dt className="text-sm text-muted-foreground">
                   Kredit Pelanggan dari Pembayaran Ini
                 </dt>
-                <dd className="font-mono">{formatRupiah(creditBalance)}</dd>
+                <dd className="font-mono">{formatRupiah(p.creditBalance)}</dd>
               </div>
             </dl>
           </CardContent>
         </Card>
       </div>
 
-      {requiresReconciliation && p.status === 'aktif' && (
+      {p.requiresReconciliation && p.status === 'aktif' && (
         <Card className="border-amber-200 bg-amber-50">
           <CardContent className="pt-6 text-sm text-amber-900">
             Pembayaran historis belum memiliki rincian alokasi yang dapat diverifikasi. Rekonsiliasi
@@ -270,7 +198,7 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
         </Card>
       )}
 
-      {p.status === 'aktif' && !requiresReconciliation && (
+      {p.status === 'aktif' && !p.requiresReconciliation && (
         <Card className="border-yellow-200 bg-yellow-50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-yellow-800">

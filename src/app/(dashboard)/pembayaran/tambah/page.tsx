@@ -1,6 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
-import { eq, and, or } from 'drizzle-orm';
 import { ArrowLeft, RotateCcw, Calculator } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -16,16 +13,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { db } from '@/db';
-import { pelanggan, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { TagihanStatus, PelangganStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { listActivePelangganAction, listOpenTagihanAction } from '@/server/actions/pembayaran';
 
 import { PaymentPreviewEnhancer } from './payment-preview-enhancer';
 import { PelangganSelector } from './pelanggan-selector';
+
+type TagihanRow = {
+  id: string;
+  nomorTagihan: string;
+  periode: string;
+  nominal: bigint;
+  dibayar: bigint;
+  jatuhTempo: Date | string;
+  status: string;
+};
+
+let openTagihan: TagihanRow[] = [];
 
 export default async function PembayaranTambahPage(
   searchParams: Promise<{ tagihan?: string; pelanggan?: string }>
@@ -37,49 +45,27 @@ export default async function PembayaranTambahPage(
 
   const { tagihan: tagihanIdParam, pelanggan: pelangganIdParam } = await searchParams;
 
-  const allPelanggan = await db
-    .select({
-      id: pelanggan.id,
-      nama: pelanggan.nama,
-      nomorPelanggan: pelanggan.nomorPelanggan,
-      wilayahId: pelanggan.wilayahId,
-    })
-    .from(pelanggan)
-    .where(eq(pelanggan.status, PelangganStatus.AKTIF))
-    .orderBy(pelanggan.nama);
+  const allPelanggan = await listActivePelangganAction();
 
   let selectedPelanggan: (typeof allPelanggan)[number] | null = allPelanggan[0] ?? null;
   if (pelangganIdParam) {
     selectedPelanggan = allPelanggan.find((item) => item.id === pelangganIdParam) ?? null;
   } else if (tagihanIdParam) {
-    const [invoice] = await db
-      .select({ pelangganId: tagihan.pelangganId })
-      .from(tagihan)
-      .where(eq(tagihan.id, tagihanIdParam))
-      .limit(1);
-    if (invoice) {
-      selectedPelanggan = allPelanggan.find((item) => item.id === invoice.pelangganId) ?? null;
+    const openTagihan = await listOpenTagihanAction(pelangganIdParam || '');
+    if (openTagihan.length > 0) {
+      selectedPelanggan = allPelanggan.find((item) => item.id === pelangganIdParam) ?? null;
     }
   }
 
-  let openTagihan: (typeof tagihan.$inferSelect)[] = [];
+  let openTagihan: TagihanRow[] = [];
   if (selectedPelanggan) {
-    // Also include SEBAGIAN status
-    const tagihanResult = await db
-      .select()
-      .from(tagihan)
-      .where(
-        and(
-          eq(tagihan.pelangganId, selectedPelanggan.id),
-          or(eq(tagihan.status, TagihanStatus.TERBIT), eq(tagihan.status, TagihanStatus.SEBAGIAN))
-        )
-      )
-      .orderBy(tagihan.jatuhTempo);
-
-    openTagihan = tagihanResult;
+    openTagihan = await listOpenTagihanAction(selectedPelanggan.id);
   }
 
-  const totalSisa = openTagihan.reduce((sum, t) => sum + (t.nominal - t.dibayar), 0n);
+  const totalSisa = openTagihan.reduce(
+    (sum: bigint, t: TagihanRow) => sum + BigInt(t.nominal) - BigInt(t.dibayar),
+    0n
+  );
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -107,7 +93,7 @@ export default async function PembayaranTambahPage(
           </CardHeader>
           <CardContent>
             <form action="/api/pembayaran" method="POST" className="space-y-4" id="pembayaranForm">
-              <input type="hidden" name="idempotencyKey" id="idempotencyKey" value={randomUUID()} />
+              <input type="hidden" name="idempotencyKey" id="idempotencyKey" value={crypto.randomUUID()} />
 
               <div>
                 <Label htmlFor="pelangganId">Pelanggan *</Label>
@@ -239,18 +225,18 @@ export default async function PembayaranTambahPage(
                         </tr>
                       </thead>
                       <tbody id="alokasiTable">
-                        {openTagihan.map((t, index) => (
+                        {openTagihan.map((t: TagihanRow, index: number) => (
                           <tr key={t.id} className="border-t hover:bg-muted/50">
                             <td className="p-3">{index + 1}</td>
                             <td className="p-3 font-mono">{t.nomorTagihan}</td>
                             <td className="p-3">{t.periode}</td>
-                            <td className="p-3 text-right font-mono">{formatRupiah(t.nominal)}</td>
-                            <td className="p-3 text-right font-mono">{formatRupiah(t.dibayar)}</td>
+                            <td className="p-3 text-right font-mono">{formatRupiah(BigInt(t.nominal))}</td>
+                            <td className="p-3 text-right font-mono">{formatRupiah(BigInt(t.dibayar))}</td>
                             <td
                               className="p-3 text-right font-mono font-medium text-red-600"
-                              data-sisa={(t.nominal - t.dibayar).toString()}
+                              data-sisa={(BigInt(t.nominal) - BigInt(t.dibayar)).toString()}
                             >
-                              {formatRupiah(t.nominal - t.dibayar)}
+                              {formatRupiah(BigInt(t.nominal) - BigInt(t.dibayar))}
                             </td>
                             <td
                               className="p-3 text-right font-mono font-medium text-green-600"
@@ -283,3 +269,13 @@ export default async function PembayaranTambahPage(
     </div>
   );
 }
+
+type tagihanRows = {
+  id: string;
+  nomorTagihan: string;
+  periode: string;
+  nominal: string;
+  dibayar: string;
+  jatuhTempo: Date | string;
+  status: string;
+};

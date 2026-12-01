@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { db } from '@/db';
 import {
   kreditLedger,
+  pelanggan,
   pembayaran,
   pembayaranAlokasi,
   pembayaranAlokasiReversal,
@@ -25,7 +26,11 @@ import {
 import { tanggalWib } from '@/lib/wib';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
-import { recordPayment } from '@/server/services/pembayaran';
+import {
+  listPembayaran,
+  getPembayaranDetail,
+  recordPayment,
+} from '@/server/services/pembayaran';
 
 const createPembayaranSchema = z.object({
   pelangganId: z.string().uuid(),
@@ -283,4 +288,83 @@ export async function cancelPembayaran(id: string, formData: FormData) {
   revalidatePath('/tagihan');
   revalidatePath('/dashboard');
   return { success: true };
+}
+
+export async function listPembayaranAction(params: {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  metode?: string;
+  pelangganId?: string;
+}) {
+  const session = await getServerSession();
+  if (!session?.user) {
+    return { rows: [], total: 0 };
+  }
+
+  const isFieldOfficer = session.user.role === UserRole.SEKSI_IURAN;
+
+  return listPembayaran({
+    page: params.page,
+    pageSize: params.pageSize,
+    search: params.search,
+    metode: params.metode,
+    pelangganId: isFieldOfficer ? undefined : params.pelangganId,
+  });
+}
+
+export async function getPembayaranDetailAction(id: string) {
+  const session = await getServerSession();
+  if (!session?.user) {
+    return null;
+  }
+
+  return getPembayaranDetail(id);
+}
+
+export async function listActivePelangganAction() {
+  const session = await getServerSession();
+  if (!session?.user) {
+    return [];
+  }
+
+  const result = await db
+    .select({
+      id: pelanggan.id,
+      nama: pelanggan.nama,
+      nomorPelanggan: pelanggan.nomorPelanggan,
+    })
+    .from(pelanggan)
+    .where(eq(pelanggan.status, 'AKTIF'))
+    .orderBy(pelanggan.nama);
+
+  return result;
+}
+
+export async function listOpenTagihanAction(pelangganId: string) {
+  const session = await getServerSession();
+  if (!session?.user) {
+    return [];
+  }
+
+  const result = await db
+    .select({
+      id: tagihan.id,
+      nomorTagihan: tagihan.nomorTagihan,
+      periode: tagihan.periode,
+      nominal: tagihan.nominal,
+      dibayar: tagihan.dibayar,
+      jatuhTempo: tagihan.jatuhTempo,
+      status: tagihan.status,
+    })
+    .from(tagihan)
+    .where(
+      and(
+        eq(tagihan.pelangganId, pelangganId),
+        eq(tagihan.status, 'TERBIT')
+      )
+    )
+    .orderBy(tagihan.jatuhTempo);
+
+  return result;
 }
