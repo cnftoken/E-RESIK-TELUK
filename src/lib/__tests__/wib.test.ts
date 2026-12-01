@@ -14,7 +14,7 @@ describe('wib utilities (timezone independent)', () => {
   it('derives the WIB business date from a UTC instant near midnight', () => {
     const instant = new Date('2026-03-31T17:30:00Z');
     expect(formatWIB(instant, 'yyyy-MM-dd')).toBe('2026-04-01');
-    expect(getCurrentPeriod()).toMatch(/^\\d{4}-\\d{2}$/);
+    expect(getCurrentPeriod()).toMatch(/^\d{4}-\d{2}$/);
   });
 
   it('startOfDayWIB keeps the WIB calendar date for an instant', () => {
