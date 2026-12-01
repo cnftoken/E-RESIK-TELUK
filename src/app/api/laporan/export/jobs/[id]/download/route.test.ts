@@ -4,6 +4,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { getStorage } from '@/lib/storage';
 import { getReportExportJob } from '@/server/services/laporan-export';
+import { createAuditLog } from '@/server/services/audit';
 import { verifyReportExportDownloadToken } from '@/server/services/laporan-export-links';
 
 import { GET } from './route';
@@ -11,6 +12,7 @@ import { GET } from './route';
 vi.mock('@/lib/auth-server', () => ({ getServerSession: vi.fn() }));
 vi.mock('@/lib/storage', () => ({ getStorage: vi.fn() }));
 vi.mock('@/server/services/laporan-export', () => ({ getReportExportJob: vi.fn() }));
+vi.mock('@/server/services/audit', () => ({ createAuditLog: vi.fn() }));
 vi.mock('@/server/services/laporan-export-links', () => ({
   verifyReportExportDownloadToken: vi.fn(),
 }));
@@ -19,6 +21,7 @@ const sessionMock = vi.mocked(getServerSession);
 const storageMock = vi.mocked(getStorage);
 const jobMock = vi.mocked(getReportExportJob);
 const verifyMock = vi.mocked(verifyReportExportDownloadToken);
+const auditMock = vi.mocked(createAuditLog);
 
 afterEach(() => vi.clearAllMocks());
 
@@ -70,6 +73,13 @@ describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store');
     expect(response.headers.get('content-disposition')).toContain('laporan-2026-11.csv');
     expect(await response.text()).toBe('laporan aman');
+    expect(auditMock).toHaveBeenCalledWith({
+      userId: 'c0e4b45e-b3a8-4d22-bf8f-98c40f4f0b21',
+      aksi: 'laporan.export.download',
+      entitas: 'laporan',
+      entitasId: '8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3',
+      dataBaru: { format: 'csv', rowCount: 0 },
+    });
     expect(verifyMock).toHaveBeenCalledWith(
       '8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3',
       'c0e4b45e-b3a8-4d22-bf8f-98c40f4f0b21',
