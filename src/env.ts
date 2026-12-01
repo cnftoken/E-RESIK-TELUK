@@ -102,21 +102,12 @@ export const envSchema = envShape
       });
     }
 
-    if (value.VERCEL_ENV === 'production') {
-      if (value.NOTIF_DRIVER !== 'provider') {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['NOTIF_DRIVER'],
-          message: 'NOTIF_DRIVER must be provider in Vercel production',
-        });
-      }
-      if (!value.EMAIL_API_KEY) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['EMAIL_API_KEY'],
-          message: 'EMAIL_API_KEY is required in Vercel production',
-        });
-      }
+    if (value.NOTIF_DRIVER === 'provider' && !value.EMAIL_API_KEY) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['EMAIL_API_KEY'],
+        message: 'EMAIL_API_KEY is required when NOTIF_DRIVER=provider',
+      });
     }
 
     if (value.VERCEL_ENV === 'preview') {
