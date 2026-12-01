@@ -1,0 +1,152 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { db } from '@/db';
+import { pelanggan } from '@/db/schema';
+import { getServerSession } from '@/lib/auth-server';
+import { KeluhanStatus } from '@/lib/domain';
+import { STATUS_LABELS } from '@/lib/domain/labels';
+import { formatWIB } from '@/lib/wib';
+import { canProcessKeluhan } from '@/server/auth/page-access';
+import { listKeluhanAdmin } from '@/server/services/keluhan';
+
+import { KeluhanForm } from './KeluhanForm';
+
+const PAGE_SIZE = 25;
+
+export default async function KeluhanPage(
+  searchParams: Promise<{ page?: string; search?: string; status?: string }>
+) {
+  const session = await getServerSession();
+  if (!session?.user || !canProcessKeluhan(session.user)) {
+    redirect('/dashboard');
+  }
+
+  const { page = '1', search = '', status = '' } = await searchParams;
+  const currentPage = Math.max(1, parseInt(page, 10) || 1);
+  const statusFilter = status && status in KeluhanStatus ? (status as KeluhanStatus) : undefined;
+
+  const [{ rows, total }, pelangganList] = await Promise.all([
+    listKeluhanAdmin({ page: currentPage, pageSize: PAGE_SIZE, search, status: statusFilter }),
+    db.select({ id: pelanggan.id, nama: pelanggan.nama }).from(pelanggan),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const pageHref = (target: number) => {
+    const params = new URLSearchParams();
+    params.set('page', target.toString());
+    if (search) params.set('search', search);
+    if (status) params.set('status', status);
+    return `/keluhan?${params.toString()}`;
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Keluhan</h1>
+        <p className="text-sm text-muted-foreground">
+          Kelola keluhan warga. Nomor tiket berformat KLH-YYYY-NNNNNN dan mengikuti siklus status
+          BR-23.
+        </p>
+      </div>
+
+      <KeluhanForm pelanggan={pelangganList} />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Daftar Keluhan</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form method="GET" className="mb-4 flex flex-col gap-3 md:flex-row md:items-end">
+            <div className="flex-1">
+              <label className="text-sm" htmlFor="search">
+                Cari judul
+              </label>
+              <input
+                id="search"
+                name="search"
+                defaultValue={search}
+                className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-sm" htmlFor="status">
+                Status
+              </label>
+              <select
+                id="status"
+                name="status"
+                defaultValue={status}
+                className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="">Semua Status</option>
+                {Object.values(KeluhanStatus).map((s) => (
+                  <option key={s} value={s}>
+                    {STATUS_LABELS[s] ?? s}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button type="submit" className="btn btn-primary h-10">
+              Filter
+            </button>
+          </form>
+
+          {rows.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              Belum ada keluhan yang cocok dengan filter ini.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-left">
+                    <th className="py-2 pr-4">Nomor Tiket</th>
+                    <th className="py-2 pr-4">Judul</th>
+                    <th className="py-2 pr-4">Status</th>
+                    <th className="py-2 pr-4">Dibuat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.id} className="border-b last:border-0">
+                      <td className="py-2 pr-4 font-mono text-xs">
+                        <Link href={`/keluhan/${row.id}`} className="text-primary hover:underline">
+                          {row.nomorTiket}
+                        </Link>
+                      </td>
+                      <td className="py-2 pr-4">{row.judul}</td>
+                      <td className="py-2 pr-4">{STATUS_LABELS[row.status] ?? row.status}</td>
+                      <td className="py-2 pr-4 whitespace-nowrap">
+                        {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="mt-4 flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">
+              Halaman {currentPage} dari {totalPages} · {total} keluhan
+            </span>
+            <div className="flex gap-2">
+              {currentPage > 1 ? (
+                <Link href={pageHref(currentPage - 1)} className="btn btn-secondary btn-sm">
+                  Sebelumnya
+                </Link>
+              ) : null}
+              {currentPage < totalPages ? (
+                <Link href={pageHref(currentPage + 1)} className="btn btn-secondary btn-sm">
+                  Berikutnya
+                </Link>
+              ) : null}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -1,0 +1,74 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+
+import { getServerSession } from '@/lib/auth-server';
+import { KeluhanStatus, Permission } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
+import { createKeluhan, processKeluhan } from '@/server/services/keluhan';
+
+const createSchema = z.object({
+  pelangganId: z.string().uuid(),
+  judul: z.string().min(1).max(255),
+  deskripsi: z.string().min(1),
+});
+
+const processSchema = z.object({
+  status: z.nativeEnum(KeluhanStatus),
+  ditanganiOleh: z.string().uuid(),
+  catatanPenanganan: z.string().max(2000).optional().nullable(),
+});
+
+export async function createKeluhanAction(formData: FormData) {
+  const session = await getServerSession();
+  if (!session?.user) {
+    return { error: 'Belum masuk' };
+  }
+
+  const parsed = createSchema.safeParse({
+    pelangganId: formData.get('pelangganId'),
+    judul: formData.get('judul'),
+    deskripsi: formData.get('deskripsi'),
+  });
+
+  if (!parsed.success) {
+    return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
+  }
+
+  try {
+    const { id } = await createKeluhan(parsed.data, session.user.id);
+    revalidatePath('/keluhan');
+    redirect(`/keluhan/${id}`);
+  } catch {
+    return { error: 'Gagal menyimpan keluhan' };
+  }
+}
+
+export async function processKeluhanAction(id: string, formData: FormData): Promise<void> {
+  const session = await getServerSession();
+  if (!session?.user || !userHasPermission(session.user, Permission.KELUAHAN_PROSES)) {
+    redirect('/dashboard');
+  }
+
+  const parsed = processSchema.safeParse({
+    status: formData.get('status'),
+    ditanganiOleh: formData.get('ditanganiOleh'),
+    catatanPenanganan: formData.get('catatanPenanganan') || null,
+  });
+
+  if (!parsed.success) {
+    redirect(`/keluhan/${id}?error=invalid`);
+  }
+
+  try {
+    await processKeluhan(id, parsed.data, session.user.id);
+  } catch {
+    redirect(`/keluhan/${id}?error=process`);
+  }
+
+  revalidatePath('/keluhan');
+  revalidatePath(`/keluhan/${id}`);
+  redirect(`/keluhan/${id}`);
+}

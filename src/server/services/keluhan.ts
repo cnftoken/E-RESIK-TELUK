@@ -1,0 +1,174 @@
+import { and, count, desc, eq, ilike, sql } from 'drizzle-orm';
+
+import { db } from '@/db';
+import { keluhan, nomorUrut, outboxNotifikasi } from '@/db/schema';
+import { KeluhanStatus } from '@/lib/domain';
+import { formatWIB } from '@/lib/wib';
+import { withAudit } from '@/server/services/audit';
+
+export interface CreateKeluhanInput {
+  pelangganId: string;
+  judul: string;
+  deskripsi: string;
+}
+
+export interface ProcessKeluhanInput {
+  status: KeluhanStatus;
+  ditanganiOleh: string;
+  catatanPenanganan?: string | null;
+}
+
+export interface KeluhanRow {
+  id: string;
+  nomorTiket: string;
+  pelangganId: string;
+  judul: string;
+  deskripsi: string;
+  status: string;
+  ditanganiOleh: string | null;
+  catatanPenanganan: string | null;
+  createdAt: Date;
+}
+
+function nomorTiket(periode: string, urut: number): string {
+  return `KLH-${periode}-${String(urut).padStart(6, '0')}`;
+}
+
+export async function createKeluhan(
+  input: CreateKeluhanInput,
+  actorId: string
+): Promise<{ id: string; nomorTiket: string }> {
+  const periode = formatWIB(new Date(), 'yyyy');
+
+  return db.transaction(async (tx) => {
+    const urutRows = await tx
+      .insert(nomorUrut)
+      .values({ prefix: 'KLH', periode, lastNumber: 1 })
+      .onConflictDoUpdate({
+        target: [nomorUrut.prefix, nomorUrut.periode],
+        set: { lastNumber: sql`${nomorUrut.lastNumber} + 1` },
+      })
+      .returning({ lastNumber: nomorUrut.lastNumber });
+
+    const tiket = nomorTiket(periode, urutRows[0].lastNumber);
+
+    const result = await tx
+      .insert(keluhan)
+      .values({
+        nomorTiket: tiket,
+        pelangganId: input.pelangganId,
+        judul: input.judul,
+        deskripsi: input.deskripsi,
+        status: KeluhanStatus.BARU,
+      })
+      .returning({ id: keluhan.id });
+
+    const newId = result[0].id;
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'KELUAHAN_CREATE',
+      entitas: 'keluhan',
+      entitasId: newId,
+      dataBaru: { nomorTiket: tiket, pelangganId: input.pelangganId, status: KeluhanStatus.BARU },
+    });
+
+    await tx.insert(outboxNotifikasi).values({
+      channel: 'portal',
+      recipient: input.pelangganId,
+      subject: `Keluhan ${tiket}`,
+      body: `Keluhan "${input.judul}" telah diterima dengan nomor ${tiket}.`,
+    });
+
+    return { id: newId, nomorTiket: tiket };
+  });
+}
+
+export async function listKeluhanAdmin({
+  page,
+  pageSize,
+  search,
+  status,
+}: {
+  page: number;
+  pageSize: number;
+  search?: string;
+  status?: KeluhanStatus;
+}): Promise<{ rows: KeluhanRow[]; total: number }> {
+  const offset = (page - 1) * pageSize;
+  const clauses = [];
+  if (search) clauses.push(ilike(keluhan.judul, `%${search}%`));
+  if (status) clauses.push(eq(keluhan.status, status));
+  const where = clauses.length > 0 ? and(...clauses) : undefined;
+
+  const [rows, totalRows] = await Promise.all([
+    db
+      .select()
+      .from(keluhan)
+      .where(where)
+      .orderBy(desc(keluhan.createdAt))
+      .limit(pageSize)
+      .offset(offset),
+    db.select({ value: count() }).from(keluhan).where(where),
+  ]);
+
+  return { rows, total: totalRows[0]?.value ?? 0 };
+}
+
+export async function getKeluhan(id: string): Promise<KeluhanRow | null> {
+  const rows = await db.select().from(keluhan).where(eq(keluhan.id, id)).limit(1);
+  return rows[0] ?? null;
+}
+
+export async function listKeluhanByPelanggan(pelangganId: string): Promise<KeluhanRow[]> {
+  return db
+    .select()
+    .from(keluhan)
+    .where(eq(keluhan.pelangganId, pelangganId))
+    .orderBy(desc(keluhan.createdAt));
+}
+
+export async function processKeluhan(
+  id: string,
+  input: ProcessKeluhanInput,
+  actorId: string
+): Promise<void> {
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    const current = await tx.select().from(keluhan).where(eq(keluhan.id, id)).limit(1);
+    if (current.length === 0) {
+      throw new Error('KELUAHAN_TIDAK_DITEMUKAN');
+    }
+
+    await tx
+      .update(keluhan)
+      .set({
+        status: input.status,
+        ditanganiOleh: input.ditanganiOleh,
+        ditanganiPada: current[0].ditanganiPada ?? now,
+        selesaiPada:
+          input.status === KeluhanStatus.SELESAI || input.status === KeluhanStatus.DITOLAK
+            ? now
+            : null,
+        catatanPenanganan: input.catatanPenanganan ?? current[0].catatanPenanganan,
+        updatedAt: now,
+      })
+      .where(eq(keluhan.id, id));
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'KELUAHAN_PROCESS',
+      entitas: 'keluhan',
+      entitasId: id,
+      dataLama: { status: current[0].status },
+      dataBaru: { status: input.status, ditanganiOleh: input.ditanganiOleh },
+    });
+
+    await tx.insert(outboxNotifikasi).values({
+      channel: 'portal',
+      recipient: current[0].pelangganId,
+      subject: `Keluhan ${current[0].nomorTiket}`,
+      body: `Status keluhan ${current[0].nomorTiket} menjadi ${input.status}.`,
+    });
+  });
+}
