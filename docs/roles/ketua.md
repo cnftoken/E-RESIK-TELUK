@@ -112,21 +112,3 @@ Berdasarkan matriks permission yang saat ini tercatat di `src/lib/domain/index.t
 | `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran. |
 
 Total permission Ketua saat ini: **17**.
-
-### Kesenjangan terhadap rancangan
-
-Implementasi saat ini belum memberikan Ketua seluruh kewenangan target. Di antaranya, matriks saat ini belum memberikan permission Ketua untuk generate/terbitkan/batalkan tagihan, mencatat pembayaran, mengajukan pembatalan pembayaran, mengajukan atau memverifikasi setoran, menulis transaksi kas, menutup periode, memproses keluhan, mengelola pengangkutan dan penyuluhan, serta mengusulkan tarif.
-
-Karena itu, jangan menganggap seluruh kemampuan pada bagian 2–6 sudah aktif sebelum matriks permission, guard halaman, server actions, services, navigasi, dan pengujian diperbarui.
-
-## 8. Acuan implementasi
-
-Untuk mewujudkan rancangan ini, perubahan teknis perlu diselaraskan pada:
-
-- `src/lib/domain/index.ts` — definisi permission dan `ROLE_PERMISSIONS[UserRole.KETUA]`.
-- `src/server/auth/page-access.ts` serta guard halaman terkait — otorisasi akses halaman.
-- Server actions dan services setiap modul — validasi otorisasi dan aturan bisnis di sisi server.
-- `src/components/layout/DashboardLayout.tsx` — visibilitas menu.
-- Pengujian RBAC dan pengujian tiap tindakan sensitif — memastikan kewenangan Ketua berlaku konsisten di seluruh lapisan aplikasi.
-
-Dokumen PRD.md dan AGENTS.md tidak ditemukan pada root repository, begitu pula docs/PRD.md. Dokumen ini diperbarui berdasarkan kesepakatan role dalam diskusi dan kondisi implementasi yang tercatat pada source code; perubahan kode aplikasi belum dilakukan dalam pembaruan dokumentasi ini.
