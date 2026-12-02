@@ -20,10 +20,10 @@ export default async function PortalWargaPage() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Akun belum tertaut ke data pelanggan</CardTitle>
+          <CardTitle>Data pelanggan belum tersedia</CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          Hubungi Sekretaris Kelurahan Teluk agar akun Anda ditautkan ke data pelanggan yang benar.
+          Hubungi administrator untuk pemeriksaan data akun pelanggan Anda.
         </CardContent>
       </Card>
     );
