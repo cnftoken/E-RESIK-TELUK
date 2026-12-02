@@ -3,7 +3,7 @@ import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { jobRun, tagihan, tunggakan } from '@/db/schema';
 import { JobRunStatus, TagihanStatus, TunggakanStatus } from '@/lib/domain';
-import { periodeWib, tanggalWib } from '@/lib/wib';
+import { periodeWib } from '@/lib/wib';
 
 export interface JobResult {
   nama: string;
@@ -213,6 +213,3 @@ export async function checkInvariants(database: CronDatabase = db): Promise<Inva
   return { nama: 'periksa-invariant', status, violations };
 }
 
-export function currentTanggalWib(): string {
-  return tanggalWib(new Date());
-}
