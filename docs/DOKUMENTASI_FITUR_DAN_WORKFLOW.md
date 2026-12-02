@@ -22,8 +22,8 @@ Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disem
 | Pelindung (`PELINDUNG`)                 | Melihat dashboard, data pelanggan, tarif, tagihan, pembayaran, tunggakan, kas, laporan, dan audit. Bersifat pemantauan.                                                                        |
 | Ketua (`KETUA`)                         | Pengawasan dan tata kelola: data pelanggan, wilayah/kategori, persetujuan tarif, pembukaan periode, pengumuman, pengguna, pengaturan, laporan, audit, serta persetujuan pembatalan pembayaran. |
 | Sekretaris (`SEKRETARIS`)               | Administrasi pelanggan, wilayah/kategori, pengguna, pengaturan, keluhan, pengumuman, pembatalan tagihan, dan laporan.                                                                          |
-| Bendahara (`BENDAHARA`)                 | Pengelolaan keuangan: usulan tarif, penerbitan tagihan, pencatatan/pembatalan pembayaran, verifikasi setoran, kas, tutup periode, pengaturan, laporan, dan audit.                              |
-| Seksi Iuran (`SEKSI_IURAN`)             | Operasional penagihan: generate tagihan, pencatatan pembayaran, pengajuan setoran, melihat data keuangan, dan pemrosesan keluhan sesuai permission.                                            |
+| Bendahara (`BENDAHARA`)                 | Pengelolaan keuangan: membaca rekap pembayaran untuk rekonsiliasi, memvalidasi setoran, mengelola kas, mengusulkan tarif, dan menyusun laporan. Tidak memvalidasi atau menyetujui pembayaran pelanggan satu per satu. |
+| Seksi Iuran (`SEKSI_IURAN`)             | Operasional penagihan: memvalidasi pembayaran terhadap tagihan dan uang yang diterima, mencatat pembayaran pelanggan, mengajukan setoran, dan memproses keluhan sesuai permission/wilayah. |
 | Seksi Operasional (`SEKSI_OPERASIONAL`) | Pengelolaan operasional pengangkutan, kendala lapangan, data pelanggan yang diperlukan, keluhan, dan laporan.                                                                                  |
 | Seksi Penyuluhan (`SEKSI_PENYULUHAN`)   | Pengelolaan kegiatan penyuluhan, peserta, dokumentasi, pengumuman, dan laporan.                                                                                                                |
 | Warga (`WARGA`)                         | Mengakses portal pribadi dan mengajukan/melihat keluhan. Data pelanggan hanya tampil bila akun tertaut dengan data pelanggan.                                                                  |
@@ -75,7 +75,16 @@ Portal menampilkan informasi yang relevan bagi warga yang sudah login dan memili
 
 Akun hasil pendaftaran mandiri selalu dibuat bersamaan dengan data pelanggan. Akun pelanggan baru selalu dibuat bersamaan dengan data pelanggan. Undangan hanya untuk pengurus; akun warga tidak dapat dibuat melalui undangan atau ditautkan secara manual. Akun historis tanpa relasi pelanggan harus ditangani administrator melalui koreksi data yang terkontrol.
 
-### 3.4 Pengguna dan pendaftaran warga
+### 3.4 Pembayaran pelanggan dan setoran petugas
+
+Pembagian tanggung jawab pembayaran harus dibedakan dari validasi setoran:
+
+1. **Seksi Iuran memvalidasi pembayaran pelanggan.** Sebelum mencatat transaksi, petugas memastikan pelanggan dan tagihan/periode sesuai, memeriksa sisa tagihan serta nominal, dan memastikan uang benar-benar diterima.
+2. Setelah validasi, Seksi Iuran mencatat pembayaran. Catatan langsung memperbarui ledger/tagihan dan kuitansi; tidak ada persetujuan Bendahara per transaksi.
+3. **Bendahara memvalidasi setoran, bukan pembayaran pelanggan.** Bendahara memeriksa rekap pembayaran yang telah dicatat Seksi Iuran, mencocokkannya dengan uang fisik yang diserahkan, lalu mengonfirmasi setoran jika cocok atau mencatat selisih beserta keterangannya.
+4. Bendahara tidak mengubah rincian pembayaran asal dan tidak melakukan pemeriksaan ulang/approval satu per satu. Pembatalan pembayaran tetap memerlukan alasan dan persetujuan Ketua.
+
+### 3.5 Pengguna dan pendaftaran warga
 
 Route administrasi: `/pengguna`
 
