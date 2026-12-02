@@ -51,11 +51,14 @@ Total: 14 permission.
 - Wilayah
 - Kategori
 - Tarif
+- Tagihan
+- Pembayaran
+- Tunggakan
 - Keluhan
 - Pengumuman
 - Laporan
 
-Tagihan tidak tampil karena sidebar mensyaratkan `tagihan.generate`, sementara Sekretaris hanya memiliki `tagihan.baca` dan `tagihan.batalkan`. Pembayaran tidak tampil karena sidebar mensyaratkan `pembayaran.catat`, sedangkan role ini hanya memiliki `pembayaran.baca`. Tunggakan tidak tampil karena memakai `tagihan.generate`.
+Tagihan, Pembayaran, dan Tunggakan ditampilkan berdasarkan permission baca yang dimiliki Sekretaris. Akses pembatalan tagihan tetap diperiksa secara terpisah oleh server.
 
 ## 5. Batasan
 
