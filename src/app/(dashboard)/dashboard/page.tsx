@@ -37,10 +37,11 @@ function SummaryCard({ title, value, icon, trend, href }: SummaryCardProps) {
   );
 }
 
-export default async function DashboardPage(
-  _props: object,
-  { searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }
-) {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const session = await getServerSession();
   if (!session?.user) {
     redirect('/login');
