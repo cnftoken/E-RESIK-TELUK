@@ -10,7 +10,7 @@ import { KeluhanStatus, UserRole } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { processKeluhanAction } from '@/server/actions/keluhan';
-import { canProcessKeluhan } from '@/server/auth/page-access';
+import { canProcessKeluhan, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { getKeluhan } from '@/server/services/keluhan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
@@ -26,11 +26,8 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
   }
 
   const { id } = await params;
-  const wilayahId =
-    session.user.role === UserRole.SEKSI_OPERASIONAL
-      ? (session.user.wilayahId ?? undefined)
-      : undefined;
-  if (session.user.role === UserRole.SEKSI_OPERASIONAL && !wilayahId) {
+  const wilayahId = getUserWilayahId(session.user) ?? undefined;
+  if (isFieldOfficer(session.user) && !wilayahId) {
     redirect('/dashboard');
   }
   const [row, userList] = await Promise.all([
