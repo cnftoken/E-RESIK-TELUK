@@ -19,6 +19,7 @@ import {
 import { getServerSession } from '@/lib/auth-server';
 import {
   PembayaranMetode,
+  PelangganStatus,
   Permission,
   PermintaanPersetujuanStatus,
   StatusPembayaran,
@@ -506,7 +507,7 @@ export async function listActivePelangganAction() {
       nomorPelanggan: pelanggan.nomorPelanggan,
     })
     .from(pelanggan)
-    .where(eq(pelanggan.status, 'AKTIF'))
+    .where(eq(pelanggan.status, PelangganStatus.AKTIF))
     .orderBy(pelanggan.nama);
 
   return result;
@@ -529,7 +530,7 @@ export async function listOpenTagihanAction(pelangganId: string) {
       status: tagihan.status,
     })
     .from(tagihan)
-    .where(and(eq(tagihan.pelangganId, pelangganId), eq(tagihan.status, 'TERBIT')))
+    .where(and(eq(tagihan.pelangganId, pelangganId), eq(tagihan.status, TagihanStatus.TERBIT)))
     .orderBy(tagihan.jatuhTempo);
 
   return result;
