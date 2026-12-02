@@ -63,7 +63,7 @@ const navigation = [
     icon: Users,
     permission: Permission.PELANGGAN_BACA,
   },
-  { name: 'Tarif', href: '/tarif', icon: FileText, permission: Permission.TARIFF_USUL },
+  { name: 'Tarif', href: '/tarif', icon: FileText, permission: Permission.TARIFF_BACA },
   { name: 'Wilayah', href: '/wilayah', icon: MapPin, permission: Permission.WILAYAH_KELOLA },
   { name: 'Kategori', href: '/kategori', icon: Tag, permission: Permission.WILAYAH_KELOLA },
   {
@@ -148,7 +148,6 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm lg:hidden"
@@ -157,7 +156,6 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={cn(
           'fixed top-0 left-0 z-50 h-screen w-64 border-r bg-card transition-transform duration-200 lg:translate-x-0',
@@ -166,7 +164,6 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
         aria-label="Navigasi utama"
       >
         <div className="flex h-full flex-col">
-          {/* Logo */}
           <div className="flex h-16 items-center justify-between border-b px-4">
             <Link href="/dashboard" className="flex items-center gap-2">
               <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -195,7 +192,6 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
             </Button>
           </div>
 
-          {/* Navigation */}
           <nav className="flex-1 space-y-1 overflow-y-auto p-4" aria-label="Menu navigasi">
             {filteredNav.map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
@@ -219,7 +215,6 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
             })}
           </nav>
 
-          {/* User menu */}
           <div className="border-t p-4">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -269,9 +264,7 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
         </div>
       </aside>
 
-      {/* Main content */}
       <div className="lg:pl-64">
-        {/* Top header */}
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 lg:px-6">
           <Button
             variant="ghost"
@@ -294,7 +287,6 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
           </div>
         </header>
 
-        {/* Page content */}
         <main className="p-4 lg:p-6" id="main-content" role="main">
           {children}
         </main>
