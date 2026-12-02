@@ -6,11 +6,11 @@ Sistem Manajemen Retribusi Sampah Kelurahan Teluk
 
 ## 📋 Prasyarat
 
-- Node.js 22 (dipin melalui `.nvmrc`, `.node-version`, dan `engines.node`)
-- pnpm 9.12.0 (dipin melalui `packageManager` dan `engines.pnpm`)
+- Node.js 22.22.2 atau lebih baru pada major 22 (ditetapkan melalui `.nvmrc`, `.node-version`, dan `engines.node`)
+- pnpm 9.12.0 (dipin melalui `packageManager`)
 - Docker & Docker Compose (untuk PostgreSQL lokal)
 
-Versi runtime dan alat bangun (Next.js, React, TypeScript, ESLint, Prettier, Vitest, Playwright, Drizzle Kit, tsx) dipin persis di `package.json` dan `pnpm-lock.yaml`. `.npmrc` menegakkan `engine-strict=true` sehingga instalasi gagal bila versi Node/pnpm tidak sesuai. Gunakan `nvm use` (atau `fnm`/`volta`) agar Node 22 aktif sebelum menjalankan perintah apa pun.
+Persyaratan runtime Node ditetapkan di `package.json`; versi alat bangun (Next.js, React, TypeScript, ESLint, Prettier, Vitest, Playwright, Drizzle Kit, tsx) dipin di `package.json` dan `pnpm-lock.yaml`. Node.js minimum adalah 22.22.2 karena kebutuhan dependency; penggunaan versi lebih baru tetap dibatasi pada major 22. `.npmrc` menegakkan `engine-strict=true` untuk Node dan `package-manager-strict=true` untuk pnpm. Gunakan `nvm use` (atau `fnm`/`volta`) agar Node.js 22.22.2 aktif sebelum menjalankan perintah apa pun.
 
 ## 🚀 Menjalankan Secara Lokal
 

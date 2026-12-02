@@ -16,7 +16,7 @@ Informasi status ini adalah snapshot audit 1 Desember 2026. Perbarui bagian ini 
 
 Semua item berikut wajib hijau pada commit yang sama:
 
-- [ ] Node.js 22 dan pnpm versi repository tersedia.
+- [ ] Node.js 22.22.2 atau lebih baru pada major 22 dan pnpm versi repository tersedia.
 - [ ] `pnpm install --frozen-lockfile` berhasil.
 - [ ] `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, dan `pnpm test` lulus.
 - [ ] `pnpm check:env`, `pnpm check:consistency`, `pnpm check:db`, dan `pnpm check:bundle` lulus.
@@ -35,7 +35,7 @@ Jangan mengubah `check:vercel` atau `ci:local` agar sekadar menghasilkan status 
 Setelah persetujuan eksplisit untuk menghubungkan layanan:
 
 1. Repository `cnftoken/E-RESIK-TELUK` sudah terhubung melalui Git integration ke project `e-resik-teluk` pada branch `main`.
-2. Atur Node.js 22.x.
+2. Atur Node.js 22.x; pastikan runtime yang dipilih memenuhi minimum 22.22.2 sesuai `engines.node`.
 3. Atur region function `sin1` sesuai `vercel.json`.
 4. Gunakan install command `pnpm install --frozen-lockfile`.
 5. Build Command menjalankan `pnpm db:migrate && pnpm build`. Setelah deployment pertama tersedia dan migrasi selesai, operator membuat akun Ketua melalui `/setup`. Halaman hanya aktif saat belum ada pengguna; jangan mengaktifkan signup publik atau menyimpan password bootstrap di environment build.

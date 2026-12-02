@@ -196,7 +196,7 @@ Penegakan hak akses: seluruh pembatasan wajib ditegakkan di server melalui pemer
 | ------------------ | -------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Framework          | Next.js (App Router)                                                 | 16.3 atau patch terbaru             | Satu codebase untuk UI, Server Actions, dan Route Handlers. Deployment native ke Vercel. Gunakan patch terbaru karena Next.js merilis security patch berkala. |
 | Bahasa             | TypeScript                                                           | Mode strict                         | Tipe aman dari database hingga UI                                                                                                                             |
-| Runtime            | Node.js                                                              | 22 LTS                              | Runtime proyek, CI, dan deployment menggunakan Node.js 22                                                                                                     |
+| Runtime            | Node.js                                                              | 22.22.2+ (major 22)                 | Runtime proyek, CI, dan deployment menggunakan Node.js 22.22.2 atau lebih baru pada major 22                                                                  |
 | UI                 | Tailwind CSS dan shadcn/ui                                           | Tailwind v4                         | Komponen aksesibel dan konsisten                                                                                                                              |
 | Form dan validasi  | React Hook Form dan Zod                                              | –                                   | Skema validasi yang sama dipakai di klien dan server                                                                                                          |
 | Grafik             | Recharts                                                             | –                                   | Terintegrasi dengan komponen chart shadcn/ui                                                                                                                  |
@@ -818,7 +818,7 @@ Bagian ini adalah panduan wajib untuk menjalankan aplikasi di Vercel dengan data
 - Akun Vercel berbentuk tim organisasi, bukan akun pribadi (Pertanyaan Terbuka nomor 9).
 - Paket Vercel Pro direkomendasikan (Pertanyaan Terbuka nomor 10) untuk batas fungsi yang lebih longgar. Sebelum memakai paket Hobby untuk layanan instansi, pastikan ketentuan penggunaannya sesuai.
 - Repositori GitHub privat.
-- Node.js 22 LTS di komputer pengembang, pnpm, dan Vercel CLI.
+- Node.js 22.22.2 atau lebih baru pada major 22 di komputer pengembang, pnpm, dan Vercel CLI.
 
 ### 11.2 Memilih mode integrasi Neon
 
@@ -837,7 +837,7 @@ Keputusan: gunakan Vercel-managed. Alasannya, penagihan terpusat, variabel konek
 ### 11.3 Langkah setup
 
 1. Buat repositori GitHub dan skeleton proyek dengan create-next-app. Pilih App Router, TypeScript, Tailwind CSS, dan ESLint. Gunakan Next.js 16.3 atau patch terbaru.
-2. Buat proyek di Vercel dan hubungkan ke repositori GitHub. Di Project Settings, atur Node.js versi 22.x.
+2. Buat proyek di Vercel dan hubungkan ke repositori GitHub. Di Project Settings, atur Node.js versi 22.x; runtime harus memenuhi minimum 22.22.2.
 3. Buka Vercel Marketplace, pilih Neon, lalu klik Install.
 4. Pada modal instalasi, pilih Create New Neon Account lalu Continue.
 5. Pada bagian Configuration and Plan, pilih region Singapura (aws-ap-southeast-1), pilih plan, dan isi nama database, misalnya retribusi\_teluk.
@@ -900,7 +900,7 @@ Aturan koneksi:
 - Runtime memakai DATABASE\_URL yang memiliki host pooler. Migrasi memakai DATABASE\_URL\_UNPOOLED.
 - Pool dibuat sekali per instance dan dipakai ulang. Nilai max kecil (5) mencegah lonjakan koneksi saat banyak fungsi berjalan bersamaan.
 - Jangan mengirim `options=-c statement_timeout=...` pada koneksi pooled. Neon PgBouncer menolak parameter startup yang tidak didukung; timeout tersebut harus ditangani dengan mekanisme yang kompatibel dengan transaction pooling, bukan melalui startup options.
-- Node.js 22 menyediakan WebSocket secara global, sehingga driver berjalan tanpa konfigurasi tambahan. Jika runtime lain dipakai, konstruktor WebSocket harus diatur secara eksplisit.
+- Node.js 22.22.2+ menyediakan WebSocket secara global, sehingga driver berjalan tanpa konfigurasi tambahan. Jika runtime lain dipakai, konstruktor WebSocket harus diatur secara eksplisit.
 - Jangan menyimpan koneksi transaksi di luar blok db.transaction.
 - Tanggal disimpan dalam UTC. Semua konversi ke WIB dilakukan di lapisan utilitas (src/lib/wib.ts).
 
