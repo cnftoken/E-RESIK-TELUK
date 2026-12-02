@@ -341,6 +341,7 @@ export async function createPelanggan(
         wilayahId: input.wilayahId,
         kategoriId: input.kategoriId,
         status: input.status,
+        akunUserId: input.userId ?? null,
       },
     });
 
