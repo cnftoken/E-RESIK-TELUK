@@ -158,7 +158,7 @@ describe('invitation role assignment', () => {
     expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKSI_IURAN)).toBe(true);
     expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKSI_OPERASIONAL)).toBe(true);
     expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKSI_PENYULUHAN)).toBe(true);
-    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.WARGA)).toBe(true);
+    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.WARGA)).toBe(false);
     expect(canInviteRole(UserRole.SEKRETARIS, UserRole.KETUA)).toBe(false);
     expect(canInviteRole(UserRole.SEKRETARIS, UserRole.PELINDUNG)).toBe(false);
     expect(canInviteRole(UserRole.SEKRETARIS, UserRole.BENDAHARA)).toBe(false);
