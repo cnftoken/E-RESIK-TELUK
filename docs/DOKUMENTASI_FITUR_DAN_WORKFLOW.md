@@ -45,13 +45,13 @@ Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disem
 | `/` | Halaman beranda/informasi aplikasi. |
 | `/login` | Login menggunakan email dan kata sandi. |
 | `/register` | Pengajuan akun warga. |
-| `/forgot-password` | Memulai proses pemulihan kata sandi. |
-| `/reset-password` | Menetapkan kata sandi baru melalui alur reset yang valid. |
+| `/forgot-password` | Menampilkan informasi bahwa pemulihan melalui email belum tersedia. |
+| `/reset-password` | Halaman untuk menetapkan kata sandi baru jika token reset yang valid tersedia. |
 | `/invite` | Alur undangan akun untuk pengurus. |
 | `/invite/accept` | Menerima undangan dan menyelesaikan pembuatan akun. |
 | `/setup` | Membuat akun Ketua pertama ketika belum ada pengguna. |
 
-Autentikasi dikelola Better Auth. Login memiliki pembatasan percobaan. Endpoint pendaftaran publik Better Auth langsung tidak menjadi jalur pembuatan akun warga; pendaftaran warga melewati alur aplikasi agar permohonan dapat ditinjau.
+Autentikasi dikelola Better Auth. Login memiliki pembatasan percobaan yang diperbarui secara atomik. Endpoint pendaftaran publik Better Auth langsung tidak menjadi jalur pembuatan akun warga; pendaftaran warga melewati alur aplikasi agar permohonan dapat ditinjau. Pengiriman email reset belum dikonfigurasi, sehingga halaman lupa kata sandi tidak mengklaim instruksi telah dikirim.
 
 ### 3.2 Dashboard
 
@@ -79,7 +79,7 @@ Jika akun warga belum tertaut dengan data pelanggan, fitur yang membutuhkan iden
 
 Route administrasi: `/pengguna`
 
-Fitur administrasi pengguna mencakup daftar akun, pengelolaan status/role sesuai permission, undangan akun pengurus, serta peninjauan permohonan pendaftaran warga.
+Fitur administrasi pengguna mencakup daftar akun, aktivasi/nonaktivasi, penautan akun warga ke data pelanggan, undangan akun, serta peninjauan permohonan pendaftaran warga. Peran akun yang sudah dibuat tidak dapat diubah dari daftar pengguna; role ditetapkan saat undangan dibuat. Ketua dapat menetapkan seluruh role, sedangkan Sekretaris hanya dapat mengundang dan mengelola Warga serta seksi operasional.
 
 **Alur pendaftaran warga:**
 
@@ -91,6 +91,7 @@ Fitur administrasi pengguna mencakup daftar akun, pengelolaan status/role sesuai
 6. Administrator meninjau permohonan pada halaman pengguna, lalu menyetujui atau menolak.
 7. Persetujuan mengaktifkan akun. Jika permohonan memiliki pelanggan tertaut, pelanggan tersebut dihubungkan ke akun. Jika tidak, akun aktif tanpa tautan pelanggan.
 8. Penolakan menandai permohonan ditolak dan menghapus akun yang dibuat untuk permohonan tersebut.
+9. Jika akun disetujui tanpa relasi pelanggan, administrator dapat menautkannya kemudian dari daftar pengguna dengan memilih pelanggan aktif yang belum tertaut. Server memeriksa role dan status akun, mengunci akun/pelanggan dalam transaksi, mencegah tautan ganda, lalu mencatat audit.
 
 Nomor pelanggan yang dikirim tetapi tidak cocok tetap disimpan sebagai informasi pada permohonan untuk membantu pemeriksaan manual. Kategori yang dipilih juga disimpan. Permohonan dibatasi percobaannya berdasarkan email yang dinormalisasi.
 
@@ -209,7 +210,7 @@ Status setoran meliputi diajukan, diverifikasi, dan selisih. Rincian pembayaran 
 
 Route: `/kas`; detail: `/kas/[id]`; tambah: `/kas/tambah`
 
-Modul kas mencatat pembukuan kas organisasi per periode, termasuk pembukaan buku kas, transaksi kas masuk/keluar, dan penutupan. Periode yang ditutup dikendalikan oleh permission tutup/buka periode. Buku kas memiliki status draft, ditutup, atau dibuka kembali.
+Modul kas mencatat pembukuan kas organisasi per periode, termasuk pembukaan buku kas, transaksi kas masuk/keluar, dan penutupan. Penutupan menghitung setoran yang sudah diverifikasi menggunakan nominal fisik yang disetor dan transaksi kas manual. Penutupan ditolak jika masih ada setoran yang menunggu verifikasi. Buku kas yang dibuka kembali dapat menerima transaksi dan ditutup ulang.
 
 Pencatatan kas berbeda dari pencatatan pembayaran pelanggan: pembayaran adalah transaksi penerimaan retribusi, sedangkan kas merepresentasikan pembukuan penerimaan/pengeluaran organisasi. Akses operasi kas bergantung pada permission baca/tulis.
 
@@ -401,6 +402,7 @@ Route API internal untuk autentikasi, ekspor, kas, pembayaran, setoran, tagihan,
 5. **Akun tanpa tautan pelanggan:** akun dapat disetujui dan aktif tanpa relasi pelanggan. Data portal yang mensyaratkan pelanggan tertaut tidak akan tersedia sampai proses penautan dilakukan melalui mekanisme administrasi yang sesuai.
 6. **Data awal:** migrasi tidak mengisi data contoh/domain. Organisasi perlu menyiapkan wilayah, kategori, pelanggan, tarif, serta akun pengurus.
 7. **Cron:** endpoint cron memerlukan `CRON_SECRET`; jangan membuka endpoint worker tanpa autentikasi.
+8. **Pemulihan kata sandi:** provider email dan callback pengiriman reset belum dikonfigurasi. Halaman lupa kata sandi menyampaikan keterbatasan ini dan mengarahkan pengguna menghubungi administrator.
 
 ## 9. Operasi dan pemeliharaan teknis
 
