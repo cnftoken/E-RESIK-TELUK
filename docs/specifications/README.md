@@ -50,7 +50,7 @@ Setiap dokumen menetapkan identitas dan route, tujuan, aktor/akses, ringkasan UI
 - **Pelindung:** pemantauan baca sesuai permission; tidak melakukan mutasi.
 - **Ketua:** otoritas organisasi lintas wilayah dan modul, termasuk persetujuan yang ditetapkan.
 - **Sekretaris:** administrasi organisasi, pelanggan, wilayah, kategori, pengguna sesuai batas delegasi, keluhan, pengumuman, dan laporan.
-- **Bendahara:** pembukuan keuangan sederhana, pemeriksaan rekap pembayaran, verifikasi setoran, pencatatan pengeluaran rutin, usulan tarif, dan laporan.
+- **Bendahara:** pembukuan keuangan sederhana, pemeriksaan rekap pembayaran, konfirmasi setoran, pencatatan pengeluaran rutin, usulan tarif, dan laporan.
 - **Seksi Iuran:** penagihan, pencatatan pembayaran warga, dan pengajuan setoran di wilayah tugas; tidak mengubah tarif, memverifikasi setoran sendiri, atau menyetujui pembatalan pembayaran.
 - **Seksi Operasional:** jadwal/rute/realisasi/kendala/aset dan keluhan operasional di wilayah tugas.
 - **Seksi Penyuluhan:** kegiatan penyuluhan, peserta, dokumentasi, dan pengumuman.
