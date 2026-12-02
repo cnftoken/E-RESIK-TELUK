@@ -66,7 +66,11 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
           }
           return;
         }
-        router.push('/pelanggan');
+        if (mode === 'create' && 'nomorPelanggan' in result) {
+          router.push(`/pengguna?search=${encodeURIComponent(result.nomorPelanggan)}`);
+        } else {
+          router.push('/pelanggan');
+        }
         router.refresh();
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Gagal menyimpan data pelanggan.');
@@ -226,6 +230,7 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
               autoComplete="email"
               defaultValue={value?.email ?? ''}
               maxLength={255}
+              required={mode === 'create'}
             />
             {fieldErrors.email?.map((message) => (
               <p key={message} className="text-sm text-destructive">
