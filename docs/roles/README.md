@@ -4,16 +4,16 @@ Dokumen ini adalah indeks dokumentasi peran berdasarkan kondisi kode pada branch
 
 ## Dokumen role
 
-| Role | Dokumen |
-|---|---|
-| Pelindung (`pelindung`) | [pelindung.md](./pelindung.md) |
-| Ketua (`ketua`) | [ketua.md](./ketua.md) |
-| Sekretaris (`sekretaris`) | [sekretaris.md](./sekretaris.md) |
-| Bendahara (`bendahara`) | [bendahara.md](./bendahara.md) |
-| Seksi Iuran (`seksi_iuran`) | [seksi-iuran.md](./seksi-iuran.md) |
+| Role                                    | Dokumen                                        |
+| --------------------------------------- | ---------------------------------------------- |
+| Pelindung (`pelindung`)                 | [pelindung.md](./pelindung.md)                 |
+| Ketua (`ketua`)                         | [ketua.md](./ketua.md)                         |
+| Sekretaris (`sekretaris`)               | [sekretaris.md](./sekretaris.md)               |
+| Bendahara (`bendahara`)                 | [bendahara.md](./bendahara.md)                 |
+| Seksi Iuran (`seksi_iuran`)             | [seksi-iuran.md](./seksi-iuran.md)             |
 | Seksi Operasional (`seksi_operasional`) | [seksi-operasional.md](./seksi-operasional.md) |
-| Seksi Penyuluhan (`seksi_penyuluhan`) | [seksi-penyuluhan.md](./seksi-penyuluhan.md) |
-| Warga (`warga`) | [warga.md](./warga.md) |
+| Seksi Penyuluhan (`seksi_penyuluhan`)   | [seksi-penyuluhan.md](./seksi-penyuluhan.md)   |
+| Warga (`warga`)                         | [warga.md](./warga.md)                         |
 
 ## Sumber kebenaran teknis
 
