@@ -446,3 +446,10 @@ Migrasi database disimpan di folder `migrations/`; setiap migrasi baru harus dit
 ---
 
 **Pemeliharaan dokumen:** perbarui dokumen ini setiap kali route, permission, status workflow, skema domain, atau integrasi operasional berubah. Jika dokumentasi dan implementasi berbeda, perilaku kode aktif menjadi acuan sampai dokumentasi diperbarui.
+
+
+## 10. Dokumentasi detail per role
+
+Dokumentasi terpisah untuk seluruh delapan role yang terdaftar pada `UserRole` tersedia di [docs/roles/README.md](./roles/README.md). Setiap dokumen mencatat permission eksplisit dari `ROLE_PERMISSIONS`, modul/fungsi, batasan, menu sidebar aktual, dan catatan implementasi. Dokumen tersebut merupakan pemetaan kondisi kode pada branch `main`, bukan rancangan kewenangan baru.
+
+Catatan penting: menu sidebar saat ini menggunakan permission tindakan untuk beberapa menu (Tagihan, Pembayaran, Tunggakan, Setoran, dan Kas), sehingga tidak selalu mencerminkan permission baca/verifikasi yang dimiliki role. Rincian perbedaan ini dicatat pada indeks dokumentasi role. Akses halaman dan tindakan backend tetap perlu dibaca dari guard masing-masing route serta server action/service.
