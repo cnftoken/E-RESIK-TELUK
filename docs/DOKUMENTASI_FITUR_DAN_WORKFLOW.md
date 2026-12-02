@@ -8,7 +8,7 @@ E-RESIK Teluk mengelola data pelanggan dan wilayah, tarif retribusi, penerbitan 
 
 Aplikasi memiliki dua area utama:
 
-- **Area publik dan autentikasi** untuk halaman informasi, login, pendaftaran warga, undangan pengguna, dan pemulihan kata sandi.
+- **Area publik dan autentikasi** untuk halaman informasi, login, pendaftaran warga, undangan pengurus, dan pemulihan kata sandi.
 - **Area aplikasi setelah login** yang menampilkan dashboard pengurus atau portal warga sesuai peran dan izin pengguna.
 
 Sumber data utama berada di PostgreSQL. Akses data dilakukan melalui Drizzle ORM. Autentikasi menggunakan Better Auth, sedangkan antarmuka menggunakan Next.js App Router.
@@ -72,7 +72,7 @@ Portal menampilkan informasi yang relevan bagi warga yang sudah login dan memili
 - Pengumuman aktif yang sesuai target wilayah/kategori.
 - Keluhan yang pernah dibuat warga dan status penanganannya.
 
-Akun hasil pendaftaran mandiri selalu dibuat bersamaan dengan data pelanggan. Akun historis yang belum memiliki relasi pelanggan tidak dapat melihat tagihan atau riwayat pembayaran; proses penautan manual tidak lagi disediakan.
+Akun hasil pendaftaran mandiri selalu dibuat bersamaan dengan data pelanggan. Akun pelanggan baru selalu dibuat bersamaan dengan data pelanggan. Undangan hanya untuk pengurus; akun warga tidak dapat dibuat melalui undangan atau ditautkan secara manual. Akun historis tanpa relasi pelanggan harus ditangani administrator melalui koreksi data yang terkontrol.
 
 ### 3.4 Pengguna dan pendaftaran warga
 
