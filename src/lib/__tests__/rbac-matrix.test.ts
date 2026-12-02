@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ALL_PERMISSIONS,
   canInviteRole,
+  canManageUserRole,
   ALL_ROLES,
   Permission,
   ROLE_PERMISSIONS,
@@ -168,5 +169,25 @@ describe('invitation role assignment', () => {
   it('denies role assignment by other roles', () => {
     expect(canInviteRole(UserRole.BENDAHARA, UserRole.WARGA)).toBe(false);
     expect(canInviteRole(UserRole.WARGA, UserRole.SEKSI_IURAN)).toBe(false);
+  });
+});
+
+
+describe('user account management policy', () => {
+  it('allows Ketua to manage every role', () => {
+    for (const role of ALL_ROLES) {
+      expect(canManageUserRole(UserRole.KETUA, role)).toBe(true);
+    }
+  });
+
+  it('prevents Sekretaris from changing privileged accounts', () => {
+    expect(canManageUserRole(UserRole.SEKRETARIS, UserRole.WARGA)).toBe(true);
+    expect(canManageUserRole(UserRole.SEKRETARIS, UserRole.SEKSI_IURAN)).toBe(true);
+    expect(canManageUserRole(UserRole.SEKRETARIS, UserRole.SEKSI_OPERASIONAL)).toBe(true);
+    expect(canManageUserRole(UserRole.SEKRETARIS, UserRole.SEKSI_PENYULUHAN)).toBe(true);
+    expect(canManageUserRole(UserRole.SEKRETARIS, UserRole.PELINDUNG)).toBe(false);
+    expect(canManageUserRole(UserRole.SEKRETARIS, UserRole.KETUA)).toBe(false);
+    expect(canManageUserRole(UserRole.SEKRETARIS, UserRole.BENDAHARA)).toBe(false);
+    expect(canManageUserRole(UserRole.SEKRETARIS, UserRole.SEKRETARIS)).toBe(false);
   });
 });
