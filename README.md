@@ -62,7 +62,7 @@ pnpm db:migrate
 
 ### 5. Setup Akun Ketua Pertama
 
-Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil dan development server berjalan, buka `/setup` untuk membuat akun Ketua pertama. Halaman ini hanya tersedia jika belum ada pengguna. Warga dapat mengajukan akun melalui `/register` tanpa pencocokan nomor pelanggan; nomor pelanggan bersifat opsional dan hanya disimpan sebagai informasi. Akun tetap nonaktif sampai disetujui administrator. Pendaftaran melalui endpoint Better Auth langsung tetap ditolak, dan akun pengurus tetap dibuat melalui undangan.
+Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil dan development server berjalan, buka `/setup` untuk membuat akun Ketua pertama. Halaman ini hanya tersedia jika belum ada pengguna. Warga dapat mengajukan akun melalui `/register` dengan nomor pelanggan opsional. Jika nomor cocok dengan pelanggan aktif yang belum tertaut, sistem menautkannya; jika tidak cocok, permohonan tetap diterima tanpa penolakan. Akun tetap nonaktif sampai disetujui administrator. Pendaftaran melalui endpoint Better Auth langsung tetap ditolak, dan akun pengurus tetap dibuat melalui undangan.
 
 Untuk setup offline, bootstrap CLI tetap tersedia sebagai alternatif eksplisit. Atur variabel berikut hanya pada environment lokal yang dituju:
 
