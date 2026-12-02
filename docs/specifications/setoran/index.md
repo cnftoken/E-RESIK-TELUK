@@ -11,7 +11,7 @@ Merekonsiliasi pembayaran yang dikumpulkan petugas dengan uang yang diserahkan k
 
 ## 3. Aktor dan hak akses
 
-Seksi Iuran mengajukan setoran atas pembayaran yang telah dicatat. Bendahara memeriksa rekap dan mencocokkan jumlah sistem dengan uang yang diserahkan, lalu mengonfirmasi atau mencatat selisih. Ketua dan Pelindung membaca sesuai permission.
+Seksi Iuran mengajukan setoran atas pembayaran yang telah divalidasi terhadap tagihan, diterima, dan dicatat oleh petugas. Bendahara memvalidasi setoran—bukan memvalidasi ulang pembayaran pelanggan—dengan mencocokkan rekap transaksi di sistem terhadap uang fisik yang diserahkan, lalu mengonfirmasi atau mencatat selisih. Ketua dan Pelindung membaca sesuai permission.
 
 ## 4. Ringkasan tampilan dan data
 Daftar: nomor setoran, petugas, tanggal/periode, jumlah transaksi, total sistem, jumlah fisik, selisih, status. Detail memuat transaksi yang disertakan dan verifikasi.
@@ -23,7 +23,7 @@ Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memua
 
 ## 6. Tombol dan tindakan
 
-Seksi Iuran: buat dan ajukan setoran, lihat status dan histori. Bendahara: lihat daftar setoran masuk, buka detail rekap pembayaran, konfirmasi setoran yang cocok, atau catat selisih beserta keterangan. Ketua: memantau dan menangani eskalasi bila diperlukan. Tidak ada persetujuan berlapis untuk setoran yang cocok.
+Seksi Iuran: buat dan ajukan setoran, lihat status dan histori. Bendahara: lihat daftar setoran masuk, buka detail rekap pembayaran yang sudah dicatat Seksi Iuran, cocokkan total sistem dengan uang fisik, konfirmasi setoran yang cocok, atau catat selisih beserta keterangan. Tindakan ini adalah validasi setoran, bukan approval pembayaran pelanggan. Ketua: memantau dan menangani eskalasi bila diperlukan. Tidak ada persetujuan berlapis untuk setoran yang cocok.
 
 ## 7. Formulir dan validasi
 Form: tanggal setoran, pembayaran terpilih, jumlah fisik diserahkan, catatan selisih/alasan. Total sistem dihitung server dari pembayaran terpilih; tidak menerima total hasil hitung client sebagai kebenaran. Pembayaran harus aktif, belum terikat setoran lain, dan dimiliki cakupan petugas.
@@ -35,7 +35,7 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 Alur sederhana: (1) Seksi Iuran mencatat pembayaran saat menerima uang; (2) setelah sesi penagihan atau pada akhir hari, Seksi Iuran mengajukan satu setoran berisi pembayaran yang belum disetor dan nominal fisik yang diserahkan; (3) sistem menghitung total catatan pembayaran; (4) Bendahara mencocokkan rekap dengan uang yang diterima; (5) jika cocok, Bendahara mengonfirmasi setoran; jika berbeda, Bendahara mencatat nominal aktual, selisih, dan keterangan untuk tindak lanjut. Status cukup: diajukan, terkonfirmasi, selisih. Setoran yang telah diajukan mengunci relasi pembayaran agar tidak disertakan dua kali. Tidak ada pemeriksaan/approval tambahan untuk setoran yang sudah cocok.
 
 ## 9. Keamanan, privasi, dan audit
-Segregation of duties: pengaju bukan pemeriksa/konfirmator. Seksi Iuran tidak dapat mengonfirmasi setoran sendiri atau mengelola kas. Bendahara hanya mencocokkan rekap dan mengonfirmasi setoran/mencatat selisih; tidak mengubah rincian pembayaran asal. Scope wilayah/pemilik ditegakkan di server.
+Segregation of duties: pengaju bukan pemeriksa/konfirmator. Seksi Iuran tidak dapat mengonfirmasi setoran sendiri atau mengelola kas. Bendahara hanya memvalidasi setoran dengan mencocokkan rekap dan uang fisik, lalu mengonfirmasi setoran atau mencatat selisih; tidak memvalidasi ulang, mengubah, atau menyetujui rincian pembayaran pelanggan asal. Scope wilayah/pemilik ditegakkan di server.
 
 ## 10. Relasi modul
 Relasi: pembayaran, kas, periode, laporan, audit.
