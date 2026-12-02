@@ -21,12 +21,11 @@ import {
 } from '@/server/services/pelanggan';
 
 const createPelangganSchema = z.object({
-  nama: z
+  nama: z.string().trim().min(1, 'Nama wajib diisi').max(255),
+  nik: z
     .string()
     .trim()
-    .min(1, 'Nama wajib diisi')
-    .max(255),
-  nik: z.string().trim().regex(/^\d{16}$/, 'NIK harus 16 digit'),
+    .regex(/^\d{16}$/, 'NIK harus 16 digit'),
   alamat: z.string().trim().min(1, 'Alamat wajib diisi'),
   rt: z.string().trim().min(1, 'RT wajib diisi').max(10),
   rw: z.string().trim().min(1, 'RW wajib diisi').max(10),
