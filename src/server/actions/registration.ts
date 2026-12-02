@@ -36,7 +36,18 @@ export async function registerWargaAction(formData: FormData): Promise<{ success
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Data pendaftaran tidak valid.' };
 
   try {
-    const { confirmPassword: _confirmPassword, ...input } = parsed.data;
+    const input = {
+      name: parsed.data.name,
+      nik: parsed.data.nik,
+      alamat: parsed.data.alamat,
+      rt: parsed.data.rt,
+      rw: parsed.data.rw,
+      wilayahId: parsed.data.wilayahId,
+      kategoriId: parsed.data.kategoriId,
+      noTelp: parsed.data.noTelp,
+      email: parsed.data.email,
+      password: parsed.data.password,
+    };
     const result = await submitResidentRegistration(input, await headers());
     if ('success' in result) {
       revalidatePath('/pengguna');
