@@ -147,6 +147,9 @@ export default async function PenggunaPage({
                       Nomor pelanggan: {request.nomorPelanggan ?? 'Tidak dicantumkan'}{request.namaPelanggan ? ` · ${request.namaPelanggan}` : ''}
                     </p>
                     <p className="text-xs text-muted-foreground">
+                      Kategori: {request.kategoriNama ?? 'Tidak tersedia'}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
                       Diajukan {formatWIB(new Date(request.requestedAt), 'dd MMM yyyy HH:mm')}
                       {request.pelangganId && request.statusPelanggan !== PelangganStatus.AKTIF
                         ? ' · Pelanggan tidak aktif'
