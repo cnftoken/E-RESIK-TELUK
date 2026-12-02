@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/ui/server-data-table';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getServerSession } from '@/lib/auth-server';
@@ -155,11 +155,11 @@ export default async function KategoriPage(
               page: currentPage,
               pageSize: PAGE_SIZE,
               total,
-              onPageChange: (newPage) => {
+              getPageHref: (newPage) => {
                 const params = new URLSearchParams();
                 params.set('page', newPage.toString());
                 if (search) params.set('search', search);
-                window.location.href = `/kategori?${params.toString()}`;
+                return `/kategori?${params.toString()}`;
               },
             }}
             emptyMessage="Belum ada kategori"
