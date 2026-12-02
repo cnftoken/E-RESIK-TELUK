@@ -7,7 +7,7 @@ import { inviteUserAction } from '@/server/actions/auth';
 
 export function InviteForm({ actorRole }: { actorRole: string }) {
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState(UserRole.SEKSI_IURAN);
+  const [role, setRole] = useState<UserRole>(UserRole.SEKSI_IURAN);
   const [wilayahId, setWilayahId] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
