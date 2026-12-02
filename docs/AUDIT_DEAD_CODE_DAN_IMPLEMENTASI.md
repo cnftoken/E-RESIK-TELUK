@@ -111,3 +111,10 @@ Dokumen ini adalah catatan audit implementasi, bukan pengganti spesifikasi produ
 - `PelangganForm` mempersempit detail validasi server sebagai record nilai tidak diketahui dan hanya menerima array pesan string; ini sesuai kontrak data validasi dan menghilangkan ketidakcocokan tipe dari `Object.entries`.
 - Input nomor telepon memiliki satu atribut `maxLength` (13), konsisten dengan batas nomor telepon yang diterima.
 - Halaman manajemen pengguna mengimpor formatter WIB yang sudah tersedia di `src/lib/wib.ts`.
+
+
+## 3.4 Konsistensi aksi pelanggan pada antarmuka (3 Desember 2026)
+
+- Tabel pelanggan tidak lagi mengarahkan tombol nonaktifkan ke route `/pelanggan/[id]/nonaktifkan` yang tidak tersedia. Tombol memanggil `updatePelangganStatusAction` secara langsung, menampilkan konfirmasi, lalu memperbarui daftar setelah server mengonfirmasi keberhasilan.
+- Konfirmasi menjelaskan bahwa akun Warga tertaut ikut dinonaktifkan dan seluruh sesi login dicabut. Kegagalan aksi ditampilkan kepada operator; tombol dinonaktifkan selama permintaan berjalan.
+- Tidak ada aksi hapus permanen di antarmuka. Server action dan service penghapusan yang selalu menolak telah dihapus agar kontrak API tidak menawarkan operasi yang tidak didukung. Pelanggan dipertahankan melalui perubahan status menjadi nonaktif.
