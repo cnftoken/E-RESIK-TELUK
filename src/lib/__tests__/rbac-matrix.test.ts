@@ -147,7 +147,6 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
   });
 });
 
-
 describe('invitation role assignment', () => {
   it('allows Ketua to assign any role', () => {
     for (const role of ALL_ROLES) {
