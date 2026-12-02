@@ -2,6 +2,7 @@ import { and, count, desc, eq, gte, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { pembayaran, pelanggan, tagihan, wilayah } from '@/db/schema';
+import { PelangganStatus } from '@/lib/domain';
 import { nowWIB } from '@/lib/wib';
 
 export interface WilayahOption {
@@ -70,8 +71,8 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       .from(pelanggan)
       .where(
         wilayahFilter
-          ? and(eq(pelanggan.status, 'AKTIF'), wilayahFilter)
-          : eq(pelanggan.status, 'AKTIF')
+          ? and(eq(pelanggan.status, PelangganStatus.AKTIF), wilayahFilter)
+          : eq(pelanggan.status, PelangganStatus.AKTIF)
       ),
 
     db
