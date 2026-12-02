@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 
-import { and, asc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
@@ -8,23 +8,35 @@ import {
   pelanggan,
   registrationAttempt,
   sessions,
-  userInvitation,
   userRegistrationRequest,
   users,
+  wilayah,
 } from '@/db/schema';
 import { env } from '@/env';
 import { auth } from '@/lib/auth';
 import { RATE_LIMIT } from '@/lib/config';
+import {
+  decryptNIK,
+  encryptNIK,
+  hashNIK,
+  hashPhoneNumber,
+  normalizePhoneNumber,
+} from '@/lib/crypto';
 import { PendaftaranWargaStatus, PelangganStatus, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
 export interface ResidentRegistrationInput {
   name: string;
+  nik: string;
+  alamat: string;
+  rt: string;
+  rw: string;
+  wilayahId: string;
+  kategoriId: string;
+  noTelp: string;
   email: string;
   password: string;
-  nomorPelanggan?: string;
-  kategoriId: string;
 }
 
 export interface PendingResidentRegistration {
@@ -40,21 +52,19 @@ export interface PendingResidentRegistration {
   requestedAt: Date;
 }
 
-function customerKeyHash(nomorPelanggan: string): string {
+function registrationKeyHash(phone: string): string {
   return createHmac('sha256', env.BETTER_AUTH_SECRET)
-    .update(nomorPelanggan.trim().toUpperCase())
+    .update(`registration:${phone}`)
     .digest('hex');
 }
 
-async function consumeRegistrationAttempt(registrationKey: string): Promise<boolean> {
+async function consumeRegistrationAttempt(phone: string): Promise<boolean> {
   const now = new Date();
   const resetBefore = new Date(now.getTime() - RATE_LIMIT.register.windowMs);
-  const keyHash = customerKeyHash(registrationKey);
-
-  await db
-    .delete(registrationAttempt)
-    .where(lt(registrationAttempt.windowStartedAt, new Date(now.getTime() - 24 * 60 * 60 * 1000)));
-
+  const keyHash = registrationKeyHash(phone);
+  await db.delete(registrationAttempt).where(
+    lt(registrationAttempt.windowStartedAt, new Date(now.getTime() - 24 * 60 * 60 * 1000))
+  );
   const [attempt] = await db
     .insert(registrationAttempt)
     .values({ customerKeyHash: keyHash, attempts: 1, windowStartedAt: now, updatedAt: now })
@@ -67,167 +77,184 @@ async function consumeRegistrationAttempt(registrationKey: string): Promise<bool
       },
     })
     .returning({ attempts: registrationAttempt.attempts });
-
   return (attempt?.attempts ?? RATE_LIMIT.register.max + 1) <= RATE_LIMIT.register.max;
+}
+
+async function hasLegacyNIK(nik: string): Promise<boolean> {
+  const legacyRows = await db
+    .select({
+      ciphertext: pelanggan.nikEncrypted,
+      iv: pelanggan.nikIv,
+      authTag: pelanggan.nikAuthTag,
+      keyVersion: pelanggan.nikKeyVersion,
+    })
+    .from(pelanggan)
+    .where(isNull(pelanggan.nikHash));
+  for (const row of legacyRows) {
+    try {
+      if (
+        decryptNIK({
+          ciphertext: row.ciphertext,
+          iv: row.iv,
+          authTag: row.authTag,
+          keyVersion: row.keyVersion,
+        }) === nik
+      ) return true;
+    } catch {
+      throw new Error('Data NIK pelanggan lama tidak dapat diverifikasi. Hubungi administrator.');
+    }
+  }
+  return false;
+}
+
+async function hasLegacyPhone(phone: string): Promise<boolean> {
+  const rows = await db
+    .select({ noTelp: pelanggan.noTelp })
+    .from(pelanggan)
+    .where(isNull(pelanggan.noTelpHash));
+  return rows.some(({ noTelp }) => {
+    if (!noTelp) return false;
+    try {
+      return normalizePhoneNumber(noTelp) === phone;
+    } catch {
+      return noTelp.replace(/\D/g, '') === phone;
+    }
+  });
 }
 
 export async function submitResidentRegistration(
   input: ResidentRegistrationInput,
   requestHeaders: Headers
 ): Promise<{ success: string } | { error: string }> {
-  const [selectedCategory] = await db
+  const phone = normalizePhoneNumber(input.noTelp);
+  const nikHash = hashNIK(input.nik);
+  const phoneHash = hashPhoneNumber(phone);
+  const encryptedNIK = encryptNIK(input.nik);
+
+  const [validCategory] = await db
     .select({ id: kategori.id })
     .from(kategori)
     .where(and(eq(kategori.id, input.kategoriId), eq(kategori.isActive, true)))
     .limit(1);
-  if (!selectedCategory) return { error: 'Kategori tidak tersedia. Pilih kategori aktif.' };
+  if (!validCategory) return { error: 'Kategori pelanggan tidak tersedia atau sudah nonaktif.' };
 
-  if (!(await consumeRegistrationAttempt(input.email))) {
-    return { error: 'Terlalu banyak percobaan. Silakan coba kembali dalam 15 menit.' };
+  const [validRegion] = await db
+    .select({ id: wilayah.id })
+    .from(wilayah)
+    .where(and(eq(wilayah.id, input.wilayahId), eq(wilayah.isActive, true)))
+    .limit(1);
+  if (!validRegion) return { error: 'Wilayah tidak tersedia atau sudah nonaktif.' };
+
+  if (!(await consumeRegistrationAttempt(phone))) {
+    return { error: 'Terlalu banyak percobaan pendaftaran. Silakan coba kembali dalam 15 menit.' };
   }
 
-  // Matching is best-effort only: an unknown, inactive, or already-linked
-  // customer number never prevents the resident from submitting an account request.
-  const [candidateCustomer] = input.nomorPelanggan
-    ? await db
-        .select({ id: pelanggan.id, userId: pelanggan.userId, status: pelanggan.status })
-        .from(pelanggan)
-        .where(eq(pelanggan.nomorPelanggan, input.nomorPelanggan.trim().toUpperCase()))
-        .limit(1)
-    : [undefined];
-  let linkedCustomerId: string | null = null;
-  if (
-    candidateCustomer &&
-    !candidateCustomer.userId &&
-    candidateCustomer.status === PelangganStatus.AKTIF
-  ) {
-    const [pendingRequest] = await db
-      .select({ id: userRegistrationRequest.id })
-      .from(userRegistrationRequest)
-      .where(
-        and(
-          eq(userRegistrationRequest.pelangganId, candidateCustomer.id),
-          eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
-        )
-      )
-      .limit(1);
-    const [pendingInvitation] = await db
-      .select({ id: userInvitation.id })
-      .from(userInvitation)
-      .where(
-        and(
-          eq(userInvitation.pelangganId, candidateCustomer.id),
-          isNull(userInvitation.acceptedAt),
-          gt(userInvitation.expiresAt, new Date())
-        )
-      )
-      .limit(1);
-    if (!pendingRequest && !pendingInvitation) linkedCustomerId = candidateCustomer.id;
+  const [existingPhone] = await db
+    .select({ id: pelanggan.id })
+    .from(pelanggan)
+    .where(eq(pelanggan.noTelpHash, phoneHash))
+    .limit(1);
+  if (existingPhone || (await hasLegacyPhone(phone))) {
+    return {
+      error: 'Nomor telepon ini sudah terdaftar. Silakan login menggunakan akun yang sudah tersedia.',
+    };
   }
 
-  const [existingUser] = await db
+  const [existingNIK] = await db
+    .select({ id: pelanggan.id })
+    .from(pelanggan)
+    .where(eq(pelanggan.nikHash, nikHash))
+    .limit(1);
+  if (existingNIK || (await hasLegacyNIK(input.nik))) {
+    return { error: 'NIK ini sudah terdaftar. Silakan hubungi admin jika belum memiliki akses akun.' };
+  }
+
+  const [existingEmail] = await db
     .select({ id: users.id })
     .from(users)
-    .where(sql`lower(${users.email}) = ${input.email}`)
+    .where(sql`lower(${users.email}) = ${input.email.toLowerCase()}`)
     .limit(1);
-  if (existingUser) {
-    return { error: 'Email tidak dapat digunakan. Silakan masuk atau gunakan email lain.' };
-  }
+  if (existingEmail) return { error: 'Email ini sudah digunakan. Silakan login atau gunakan email lain.' };
 
   const created = await auth.api.signUpEmail({
-    body: {
-      name: input.name,
-      email: input.email,
-      password: input.password,
-    },
+    body: { name: input.name, email: input.email, password: input.password },
     headers: requestHeaders,
   });
 
   try {
     await db.transaction(async (tx) => {
-      let finalCustomerId: string | null = null;
-      if (linkedCustomerId) {
-        const [currentCustomer] = await tx
-          .select({ id: pelanggan.id, userId: pelanggan.userId, status: pelanggan.status })
-          .from(pelanggan)
-          .where(eq(pelanggan.id, linkedCustomerId))
-          .for('update')
-          .limit(1);
-        const [pendingRequest] = await tx
-          .select({ id: userRegistrationRequest.id })
-          .from(userRegistrationRequest)
-          .where(
-            and(
-              eq(userRegistrationRequest.pelangganId, linkedCustomerId),
-              eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
-            )
-          )
-          .limit(1);
-        const [pendingInvitation] = await tx
-          .select({ id: userInvitation.id })
-          .from(userInvitation)
-          .where(
-            and(
-              eq(userInvitation.pelangganId, linkedCustomerId),
-              isNull(userInvitation.acceptedAt),
-              gt(userInvitation.expiresAt, new Date())
-            )
-          )
-          .limit(1);
-        if (
-          currentCustomer &&
-          !currentCustomer.userId &&
-          currentCustomer.status === PelangganStatus.AKTIF &&
-          !pendingRequest &&
-          !pendingInvitation
-        ) {
-          finalCustomerId = currentCustomer.id;
-          await tx
-            .update(pelanggan)
-            .set({ kategoriId: input.kategoriId, updatedAt: new Date() })
-            .where(eq(pelanggan.id, currentCustomer.id));
-        }
-      }
+      const [customer] = await tx
+        .insert(pelanggan)
+        .values({
+          nomorPelanggan: phone,
+          nama: input.name,
+          nikEncrypted: encryptedNIK.ciphertext,
+          nikIv: encryptedNIK.iv,
+          nikAuthTag: encryptedNIK.authTag,
+          nikKeyVersion: encryptedNIK.keyVersion,
+          nikHash,
+          alamat: input.alamat,
+          rt: input.rt,
+          rw: input.rw,
+          wilayahId: input.wilayahId,
+          kategoriId: input.kategoriId,
+          status: PelangganStatus.AKTIF,
+          noTelp: phone,
+          noTelpHash: phoneHash,
+          email: input.email,
+          userId: created.user.id,
+        })
+        .returning({ id: pelanggan.id });
 
-      await tx.insert(userRegistrationRequest).values({
-        userId: created.user.id,
-        pelangganId: finalCustomerId,
-        nomorPelanggan: input.nomorPelanggan?.trim() || null,
-        kategoriId: input.kategoriId,
-        status: PendaftaranWargaStatus.PENDING,
-      });
-
-      await tx.delete(sessions).where(eq(sessions.userId, created.user.id));
       await tx
         .update(users)
         .set({
           role: UserRole.WARGA,
-          isActive: false,
+          nikEncrypted: encryptedNIK.ciphertext,
+          nikIv: encryptedNIK.iv,
+          nikAuthTag: encryptedNIK.authTag,
+          nikKeyVersion: encryptedNIK.keyVersion,
+          phone,
+          address: input.alamat,
+          rt: input.rt,
+          rw: input.rw,
+          wilayahId: input.wilayahId,
+          isActive: true,
           updatedAt: new Date(),
         })
         .where(eq(users.id, created.user.id));
+
+      await tx.delete(sessions).where(eq(sessions.userId, created.user.id));
+      await withAudit(tx, {
+        userId: created.user.id,
+        aksi: 'PELANGGAN_REGISTER_MANDIRI',
+        entitas: 'pelanggan',
+        entitasId: customer.id,
+        dataBaru: {
+          nomorPelanggan: phone,
+          nama: input.name,
+          nikLast4: input.nik.slice(-4),
+          wilayahId: input.wilayahId,
+          kategoriId: input.kategoriId,
+          status: PelangganStatus.AKTIF,
+          userId: created.user.id,
+        },
+      });
     });
   } catch (error) {
-    await db.transaction(async (tx) => {
-      await tx
-        .delete(userRegistrationRequest)
-        .where(
-          and(
-            eq(userRegistrationRequest.userId, created.user.id),
-            eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
-          )
-        );
-      await tx.delete(users).where(and(eq(users.id, created.user.id), eq(users.isActive, false)));
-    });
-
+    await db.delete(users).where(eq(users.id, created.user.id)).catch(() => undefined);
+    if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
+      throw new Error('NIK atau nomor telepon ini sudah terdaftar. Silakan login menggunakan akun yang tersedia.');
+    }
     throw error;
   }
 
   return {
-    success: 'Permohonan diterima. Akun hanya dapat digunakan setelah disetujui administrator.',
+    success: `Pendaftaran berhasil. Nomor pelanggan Anda: ${phone}. Akun sudah aktif, silakan login.`,
   };
 }
 
+// Kept only to process historical requests created before self-registration became immediate.
 export async function listPendingResidentRegistrations(): Promise<PendingResidentRegistration[]> {
   return db
     .select({
@@ -235,10 +262,8 @@ export async function listPendingResidentRegistrations(): Promise<PendingResiden
       userId: users.id,
       name: users.name,
       email: users.email,
-      pelangganId: pelanggan.id,
-      nomorPelanggan: sql<
-        string | null
-      >`coalesce(${userRegistrationRequest.nomorPelanggan}, ${pelanggan.nomorPelanggan})`,
+      pelangganId: userRegistrationRequest.pelangganId,
+      nomorPelanggan: userRegistrationRequest.nomorPelanggan,
       namaPelanggan: pelanggan.nama,
       statusPelanggan: pelanggan.status,
       kategoriNama: kategori.nama,
@@ -261,24 +286,20 @@ export async function reviewResidentRegistration(
   if (!userHasPermission({ role: actorRole }, Permission.PENGGUNA_KELOLA)) {
     throw new Error('Tidak berhak mengelola pendaftaran warga');
   }
-
   await db.transaction(async (tx) => {
     const [request] = await tx
       .select({
         id: userRegistrationRequest.id,
         userId: userRegistrationRequest.userId,
-        pelangganId: userRegistrationRequest.pelangganId,
         status: userRegistrationRequest.status,
       })
       .from(userRegistrationRequest)
       .where(eq(userRegistrationRequest.id, requestId))
       .for('update')
       .limit(1);
-
     if (!request || request.status !== PendaftaranWargaStatus.PENDING || !request.userId) {
       throw new Error('Permohonan sudah diproses atau tidak ditemukan');
     }
-
     const now = new Date();
     if (decision === PendaftaranWargaStatus.APPROVED) {
       const [user] = await tx
@@ -287,39 +308,15 @@ export async function reviewResidentRegistration(
         .where(eq(users.id, request.userId))
         .for('update')
         .limit(1);
-
       if (!user || user.isActive || user.role !== UserRole.WARGA) {
         throw new Error('Data permohonan tidak lagi memenuhi syarat untuk disetujui');
       }
-
-      if (request.pelangganId) {
-        const [customer] = await tx
-          .select({ userId: pelanggan.userId, status: pelanggan.status })
-          .from(pelanggan)
-          .where(eq(pelanggan.id, request.pelangganId))
-          .for('update')
-          .limit(1);
-        if (!customer || customer.userId || customer.status !== PelangganStatus.AKTIF) {
-          throw new Error('Data pelanggan tidak lagi memenuhi syarat untuk ditautkan');
-        }
-        await tx
-          .update(pelanggan)
-          .set({ userId: request.userId, verifiedAt: now, verifiedBy: actorId, updatedAt: now })
-          .where(eq(pelanggan.id, request.pelangganId));
-      }
-
-      await tx
-        .update(users)
-        .set({ isActive: true, updatedAt: now })
-        .where(eq(users.id, request.userId));
-      await tx
-        .update(userRegistrationRequest)
-        .set({
-          status: PendaftaranWargaStatus.APPROVED,
-          reviewedBy: actorId,
-          reviewedAt: now,
-        })
-        .where(eq(userRegistrationRequest.id, request.id));
+      await tx.update(users).set({ isActive: true, updatedAt: now }).where(eq(users.id, request.userId));
+      await tx.update(userRegistrationRequest).set({
+        status: PendaftaranWargaStatus.APPROVED,
+        reviewedBy: actorId,
+        reviewedAt: now,
+      }).where(eq(userRegistrationRequest.id, request.id));
     } else {
       const [user] = await tx
         .select({ isActive: users.isActive })
@@ -327,33 +324,25 @@ export async function reviewResidentRegistration(
         .where(eq(users.id, request.userId))
         .for('update')
         .limit(1);
-      if (!user || user.isActive) {
-        throw new Error('Akun permohonan tidak dapat ditolak');
-      }
-
-      await tx
-        .update(userRegistrationRequest)
-        .set({
-          userId: null,
-          status: PendaftaranWargaStatus.REJECTED,
-          reviewedBy: actorId,
-          reviewedAt: now,
-        })
-        .where(eq(userRegistrationRequest.id, request.id));
+      if (!user || user.isActive) throw new Error('Akun permohonan tidak dapat ditolak');
+      await tx.update(userRegistrationRequest).set({
+        userId: null,
+        status: PendaftaranWargaStatus.REJECTED,
+        reviewedBy: actorId,
+        reviewedAt: now,
+      }).where(eq(userRegistrationRequest.id, request.id));
       await tx.delete(sessions).where(eq(sessions.userId, request.userId));
       await tx.delete(users).where(eq(users.id, request.userId));
     }
-
     await withAudit(tx, {
       userId: actorId,
-      aksi:
-        decision === PendaftaranWargaStatus.APPROVED
-          ? 'PENDAFTARAN_WARGA_DISETUJUI'
-          : 'PENDAFTARAN_WARGA_DITOLAK',
+      aksi: decision === PendaftaranWargaStatus.APPROVED
+        ? 'PENDAFTARAN_WARGA_DISETUJUI'
+        : 'PENDAFTARAN_WARGA_DITOLAK',
       entitas: 'user_registration_request',
       entitasId: request.id,
       dataLama: { status: PendaftaranWargaStatus.PENDING },
-      dataBaru: { status: decision, pelangganId: request.pelangganId },
+      dataBaru: { status: decision, pelangganId: null },
     });
   });
 }
