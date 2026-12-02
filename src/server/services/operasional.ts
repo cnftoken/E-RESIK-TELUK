@@ -26,12 +26,12 @@ import {
 import { WIB_TIMEZONE } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
 
-export async function getOperasionalData() {
+export async function getOperasionalData(wilayahId?: string) {
   const [wilayahList, routes, vehicles, fieldStaff, schedules, issues] = await Promise.all([
     db
       .select({ id: wilayah.id, nama: wilayah.nama })
       .from(wilayah)
-      .where(eq(wilayah.isActive, true))
+      .where(and(eq(wilayah.isActive, true), wilayahId ? eq(wilayah.id, wilayahId) : undefined))
       .orderBy(wilayah.nama),
     db
       .select({
@@ -42,6 +42,7 @@ export async function getOperasionalData() {
         aktif: rute.aktif,
       })
       .from(rute)
+      .where(wilayahId ? eq(rute.wilayahId, wilayahId) : undefined)
       .orderBy(rute.nama),
     db
       .select({
@@ -55,6 +56,7 @@ export async function getOperasionalData() {
     db
       .select({ id: petugasLapangan.id, nama: petugasLapangan.nama, aktif: petugasLapangan.aktif })
       .from(petugasLapangan)
+      .where(wilayahId ? eq(petugasLapangan.wilayahId, wilayahId) : undefined)
       .orderBy(petugasLapangan.nama),
     db
       .select({
@@ -76,6 +78,7 @@ export async function getOperasionalData() {
       .leftJoin(wilayah, eq(pengangkutan.targetWilayahId, wilayah.id))
       .leftJoin(rute, eq(pengangkutan.ruteId, rute.id))
       .leftJoin(kendaraan, eq(pengangkutan.kendaraanId, kendaraan.id))
+      .where(wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined)
       .orderBy(desc(pengangkutan.tanggal))
       .limit(50),
     db
@@ -91,7 +94,7 @@ export async function getOperasionalData() {
       .from(kendalaOperasional)
       .innerJoin(wilayah, eq(kendalaOperasional.wilayahId, wilayah.id))
       .leftJoin(pengangkutan, eq(kendalaOperasional.pengangkutanId, pengangkutan.id))
-      .where(ne(kendalaOperasional.status, KendalaOperasionalStatus.SELESAI))
+      .where(and(ne(kendalaOperasional.status, KendalaOperasionalStatus.SELESAI), wilayahId ? eq(kendalaOperasional.wilayahId, wilayahId) : undefined))
       .orderBy(desc(kendalaOperasional.createdAt))
       .limit(50),
   ]);
@@ -155,8 +158,12 @@ export async function getPenyuluhanData() {
 
 export async function createRoute(
   input: { kode: string; nama: string; deskripsi: string | null; wilayahId: string },
-  actorId: string
+  actorId: string,
+  assignedWilayahId?: string
 ) {
+  if (assignedWilayahId && input.wilayahId !== assignedWilayahId) {
+    throw new Error('Wilayah berada di luar cakupan tugas.');
+  }
   return db.transaction(async (tx) => {
     const [region] = await tx
       .select({ id: wilayah.id })
@@ -195,8 +202,12 @@ export async function createVehicle(
 
 export async function createFieldStaff(
   input: { nama: string; kontak: string | null; wilayahId: string | null },
-  actorId: string
+  actorId: string,
+  assignedWilayahId?: string
 ) {
+  if (assignedWilayahId && input.wilayahId !== assignedWilayahId) {
+    throw new Error('Wilayah berada di luar cakupan tugas.');
+  }
   return db.transaction(async (tx) => {
     if (input.wilayahId) {
       const [region] = await tx
@@ -222,9 +233,18 @@ export async function setOperationalAssetActive(
   kind: 'rute' | 'kendaraan' | 'petugas_lapangan',
   id: string,
   aktif: boolean,
-  actorId: string
+  actorId: string,
+  assignedWilayahId?: string
 ) {
   return db.transaction(async (tx) => {
+    if (assignedWilayahId && kind === 'rute') {
+      const [asset] = await tx.select({ id: rute.id }).from(rute).where(and(eq(rute.id, id), eq(rute.wilayahId, assignedWilayahId))).limit(1);
+      if (!asset) throw new Error('Aset berada di luar cakupan tugas.');
+    }
+    if (assignedWilayahId && kind === 'petugas_lapangan') {
+      const [asset] = await tx.select({ id: petugasLapangan.id }).from(petugasLapangan).where(and(eq(petugasLapangan.id, id), eq(petugasLapangan.wilayahId, assignedWilayahId))).limit(1);
+      if (!asset) throw new Error('Aset berada di luar cakupan tugas.');
+    }
     const updated =
       kind === 'rute'
         ? await tx
@@ -265,8 +285,12 @@ export async function createTransportSchedule(
     frekuensi: string | null;
     catatan: string | null;
   },
-  actorId: string
+  actorId: string,
+  assignedWilayahId?: string
 ) {
+  if (assignedWilayahId && input.wilayahId !== assignedWilayahId) {
+    throw new Error('Wilayah berada di luar cakupan tugas.');
+  }
   const scheduleDate = fromZonedTime(input.tanggalLokal, WIB_TIMEZONE);
   if (!Number.isFinite(scheduleDate.getTime())) throw new Error('Tanggal jadwal tidak valid');
 
@@ -334,12 +358,12 @@ export async function createTransportSchedule(
   });
 }
 
-export async function publishTransportSchedule(id: string, actorId: string) {
+export async function publishTransportSchedule(id: string, actorId: string, wilayahId?: string) {
   return db.transaction(async (tx) => {
     const [current] = await tx
       .select({ kendaraanId: pengangkutan.kendaraanId })
       .from(pengangkutan)
-      .where(and(eq(pengangkutan.id, id), eq(pengangkutan.status, PengangkutanStatus.DRAFT)))
+      .where(and(eq(pengangkutan.id, id), eq(pengangkutan.status, PengangkutanStatus.DRAFT), wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined))
       .for('update');
     if (!current) throw new Error('Jadwal tidak ditemukan atau sudah dipublikasikan');
     if (current.kendaraanId) {
@@ -370,13 +394,14 @@ export async function recordTransportRealization(
   id: string,
   status: PengangkutanRealisasiStatus,
   alasanBatal: string | null,
-  actorId: string
+  actorId: string,
+  wilayahId?: string
 ) {
   return db.transaction(async (tx) => {
     const [current] = await tx
       .select({ status: pengangkutan.status })
       .from(pengangkutan)
-      .where(eq(pengangkutan.id, id))
+      .where(and(eq(pengangkutan.id, id), wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined))
       .for('update');
     if (!current) throw new Error('Jadwal tidak ditemukan');
     if (
@@ -418,8 +443,12 @@ export async function createOperationalIssue(
     judul: string;
     deskripsi: string;
   },
-  actorId: string
+  actorId: string,
+  assignedWilayahId?: string
 ) {
+  if (assignedWilayahId && input.wilayahId !== assignedWilayahId) {
+    throw new Error('Wilayah berada di luar cakupan tugas.');
+  }
   return db.transaction(async (tx) => {
     const [region] = await tx
       .select({ id: wilayah.id })
@@ -456,7 +485,8 @@ export async function createOperationalIssue(
 export async function updateOperationalIssue(
   id: string,
   status: KendalaOperasionalStatus,
-  actorId: string
+  actorId: string,
+  wilayahId?: string
 ) {
   return db.transaction(async (tx) => {
     const [updated] = await tx
@@ -466,7 +496,7 @@ export async function updateOperationalIssue(
         ditanganiOleh: status === KendalaOperasionalStatus.BUKA ? null : actorId,
         updatedAt: new Date(),
       })
-      .where(eq(kendalaOperasional.id, id))
+      .where(and(eq(kendalaOperasional.id, id), wilayahId ? eq(kendalaOperasional.wilayahId, wilayahId) : undefined))
       .returning();
     if (!updated) throw new Error('Kendala tidak ditemukan');
     await withAudit(tx, {
