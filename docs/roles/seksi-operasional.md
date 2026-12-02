@@ -31,6 +31,8 @@ Total: 5 permission.
 
 - Dashboard
 - Pelanggan
+- Wilayah (lihat saja)
+- Kategori (lihat saja)
 - Keluhan
 - Pengangkutan
 - Laporan
@@ -41,7 +43,7 @@ Helper wilayah petugas mengembalikan `wilayahId` akun untuk Seksi Operasional. P
 
 ## 6. Batasan
 
-Tidak memiliki permission mengubah pelanggan, mengelola wilayah/kategori, mengakses fungsi keuangan untuk generate/tagihan, mencatat/membatalkan pembayaran, mengajukan/memverifikasi setoran, menulis kas, menutup/membuka periode, mengelola penyuluhan/pengumuman, pengguna/pengaturan, atau membaca audit log.
+Tidak memiliki permission mengubah pelanggan atau mengelola wilayah/kategori (akses hanya baca), mengakses fungsi keuangan untuk generate/tagihan, mencatat/membatalkan pembayaran, mengajukan/memverifikasi setoran, menulis kas, menutup/membuka periode, mengelola penyuluhan/pengumuman, pengguna/pengaturan, atau membaca audit log.
 
 ## 7. Catatan dokumentasi
 
