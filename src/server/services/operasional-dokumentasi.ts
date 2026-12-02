@@ -174,11 +174,11 @@ export async function getStoredDocumentation(
           .select({ dokumentasi: pengangkutan.dokumentasi })
           .from(pengangkutan)
           .where(
-          and(
-            eq(pengangkutan.id, parentId),
-            wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined
+            and(
+              eq(pengangkutan.id, parentId),
+              wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined
+            )
           )
-        )
           .limit(1)
       : await db
           .select({ dokumentasi: penyuluhan.dokumentasi })
