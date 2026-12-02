@@ -23,17 +23,17 @@ import { canAccessDashboard } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
-export default async function PembayaranPage(searchParams: {
-  page?: string;
-  search?: string;
-  metode?: string;
+export default async function PembayaranPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; search?: string; metode?: string }>;
 }) {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
 
-  const { page = '1', search = '', metode = '' } = searchParams;
+  const { page = '1', search = '', metode = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
 
   const result = await listPembayaranAction({
