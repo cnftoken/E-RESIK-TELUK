@@ -104,3 +104,10 @@ Dokumen ini adalah catatan audit implementasi, bukan pengganti spesifikasi produ
 - Indeks unik case-insensitive pada `users` dan `pelanggan` mencegah duplikasi email dalam masing-masing tabel pada tingkat database.
 - Penghapusan permanen pelanggan dinonaktifkan melalui service karena histori tagihan, pembayaran, keluhan, dan ledger harus dipertahankan. Operator diarahkan mengubah status pelanggan menjadi nonaktif; alur status menonaktifkan akun Warga tertaut dan mencabut sesi.
 - Indeks lintas tabel tidak dapat menjadikan pasangan `users`–`pelanggan` satu constraint unik biasa; validasi aplikasi tetap mengecualikan pasangan akun-pelanggan yang memang saling tertaut.
+
+
+## 3.3 Perbaikan pemeriksaan TypeScript pada build Vercel (3 Desember 2026)
+
+- `PelangganForm` mempersempit detail validasi server sebagai record nilai tidak diketahui dan hanya menerima array pesan string; ini sesuai kontrak data validasi dan menghilangkan ketidakcocokan tipe dari `Object.entries`.
+- Input nomor telepon memiliki satu atribut `maxLength` (13), konsisten dengan batas nomor telepon yang diterima.
+- Halaman manajemen pengguna mengimpor formatter WIB yang sudah tersedia di `src/lib/wib.ts`.
