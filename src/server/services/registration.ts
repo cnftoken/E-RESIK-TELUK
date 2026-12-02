@@ -8,14 +8,13 @@ import {
   pelanggan,
   registrationAttempt,
   sessions,
-  userInvitation,
   userRegistrationRequest,
   users,
 } from '@/db/schema';
 import { env } from '@/env';
 import { auth } from '@/lib/auth';
 import { RATE_LIMIT } from '@/lib/config';
-import { PendaftaranWargaStatus, PelangganStatus, Permission, UserRole } from '@/lib/domain';
+import { PendaftaranWargaStatus, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
@@ -39,15 +38,6 @@ export interface PendingResidentRegistration {
   requestedAt: Date;
 }
 
-
-function hasConstraint(error: unknown, constraint: string): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'constraint' in error &&
-    error.constraint === constraint
-  );
-}
 
 function customerKeyHash(nomorPelanggan: string): string {
   return createHmac('sha256', env.BETTER_AUTH_SECRET)
@@ -144,12 +134,6 @@ export async function submitResidentRegistration(
       await tx.delete(users).where(and(eq(users.id, created.user.id), eq(users.isActive, false)));
     });
 
-    if (error instanceof Error && error.message === INVALID_REGISTRATION) {
-      return { error: INVALID_REGISTRATION };
-    }
-    if (hasConstraint(error, 'user_registration_request_pending_customer_idx')) {
-      return { error: PENDING_REGISTRATION_EXISTS };
-    }
     throw error;
   }
 
