@@ -31,13 +31,15 @@ Total: 5 permission.
 
 - Dashboard
 - Pelanggan
+- Wilayah (lihat saja)
+- Kategori (lihat saja)
 - Penyuluhan
 - Pengumuman
 - Laporan
 
 ## 5. Batasan
 
-Tidak memiliki permission mengubah pelanggan, mengelola wilayah/kategori, mengakses operasi tagihan/pembayaran/tunggakan/setoran/kas, memproses keluhan, mengelola pengangkutan, mengelola pengguna/pengaturan, atau membaca audit log.
+Tidak memiliki permission mengubah pelanggan atau mengelola wilayah/kategori (akses hanya baca), mengakses operasi tagihan/pembayaran/tunggakan/setoran/kas, memproses keluhan, mengelola pengangkutan, mengelola pengguna/pengaturan, atau membaca audit log.
 
 ## 6. Catatan
 
