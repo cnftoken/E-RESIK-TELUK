@@ -28,6 +28,7 @@ interface PelangganTableProps {
   pageSize: number;
   search: string;
   status: string;
+  canEdit: boolean;
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -67,6 +68,7 @@ export function PelangganTable({
   pageSize,
   search,
   status,
+  canEdit,
 }: PelangganTableProps) {
   const columns = [
     {
@@ -132,14 +134,16 @@ export function PelangganTable({
           >
             <Eye className="size-4" />
           </Link>
-          <Link
-            href={`/pelanggan/${row.id}/edit`}
-            className="btn btn-sm btn-ghost hover:text-primary"
-            title="Edit"
-          >
-            <Edit className="size-4" />
-          </Link>
-          {row.status !== PelangganStatus.NONAKTIF && (
+          {canEdit && (
+            <Link
+              href={`/pelanggan/${row.id}/edit`}
+              className="btn btn-sm btn-ghost hover:text-primary"
+              title="Edit"
+            >
+              <Edit className="size-4" />
+            </Link>
+          )}
+          {canEdit && row.status !== PelangganStatus.NONAKTIF && (
             <button
               className="btn btn-sm btn-ghost hover:text-destructive"
               title="Nonaktifkan"
