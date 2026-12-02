@@ -21,9 +21,11 @@ import { canAccessDashboard } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
-export default async function TunggakanPage(
-  searchParams: Promise<{ page?: string; search?: string; status?: string }>
-) {
+export default async function TunggakanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; search?: string; status?: string }>;
+}) {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
