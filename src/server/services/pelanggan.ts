@@ -69,11 +69,19 @@ async function assertUniqueCustomerEmail(
   const normalizedEmail = email.trim().toLowerCase();
   const customerConditions = [sql`lower(btrim(${pelanggan.email})) = ${normalizedEmail}`];
   if (excludeCustomerId) customerConditions.push(ne(pelanggan.id, excludeCustomerId));
-  const [duplicateCustomer] = await db.select({ id: pelanggan.id }).from(pelanggan).where(and(...customerConditions)).limit(1);
+  const [duplicateCustomer] = await db
+    .select({ id: pelanggan.id })
+    .from(pelanggan)
+    .where(and(...customerConditions))
+    .limit(1);
   if (duplicateCustomer) throw new Error('Email sudah tercatat pada data pelanggan lain.');
   const userConditions = [sql`lower(btrim(${users.email})) = ${normalizedEmail}`];
   if (excludeUserId) userConditions.push(ne(users.id, excludeUserId));
-  const [duplicateUser] = await db.select({ id: users.id }).from(users).where(and(...userConditions)).limit(1);
+  const [duplicateUser] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(...userConditions))
+    .limit(1);
   if (duplicateUser) throw new Error('Email sudah digunakan oleh akun lain.');
 }
 
