@@ -80,7 +80,6 @@ export async function setPenggunaActive(
   });
 }
 
-
 export async function linkResidentToCustomer(
   targetUserId: string,
   customerId: string,
