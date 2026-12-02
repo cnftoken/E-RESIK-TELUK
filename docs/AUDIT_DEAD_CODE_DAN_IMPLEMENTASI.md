@@ -47,6 +47,7 @@ Audit dilakukan melalui pembacaan source repository. Perintah lokal seperti lint
 4. Buku kas hanya dapat ditutup setelah tidak ada setoran berstatus diajukan.
 5. Perhitungan pemasukan memakai nominal fisik yang diverifikasi, termasuk setoran berstatus selisih.
 6. Buku kas yang dibuka kembali dapat menerima transaksi dan ditutup ulang.
+7. Transaksi manual dicatat melalui `/kas/[id]/transaksi/tambah`; server menolak nominal nol, negatif, desimal, lebih dari 15 digit, jenis transaksi di luar pemasukan/pengeluaran, dan referensi yang tidak berpasangan.
 
 ## 4. Implementasi yang masih belum lengkap
 
@@ -55,7 +56,7 @@ Hal berikut belum diklaim sebagai fitur aktif:
 - **Email dan pemulihan kata sandi:** belum ada provider/callback pengiriman email. Halaman lupa kata sandi sekarang menyatakan keterbatasan tersebut.
 - **Notifikasi email/WhatsApp:** konfigurasi operasional masih `NOTIF_DRIVER=dry-run`; adapter provider dan pengiriman nyata belum tersedia.
 - **Payment gateway:** pembayaran masih dicatat oleh petugas; integrasi gateway tidak tersedia.
-- **Pencatatan kas manual:** form sudah tersedia; transaksi referensi eksternal belum mempunyai selector khusus di UI dan hanya dapat diisi melalui request yang memenuhi validasi pasangan ID/tipe.
+- **Pencatatan kas manual:** form dan validasi nominal sudah tersedia. Transaksi referensi eksternal belum mempunyai selector khusus di UI dan hanya dapat diisi melalui request yang memenuhi validasi pasangan ID/tipe.
 - **Scheduler ekspor otomatis:** scheduler dinonaktifkan sesuai dokumentasi repository. Job ekspor dipicu oleh permintaan ekspor atau worker manual.
 - **Spesifikasi formal:** PRD dan AGENTS tidak tersedia dalam repository, sehingga audit kesesuaian terhadap dokumen tersebut memerlukan sumber dokumen yang benar.
 - **Data awal:** tidak ada seed domain. Database perlu disiapkan melalui prosedur organisasi dan migrasi yang telah direview.
