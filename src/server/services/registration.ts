@@ -3,14 +3,7 @@ import { createHmac } from 'node:crypto';
 import { and, eq, isNull, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import {
-  kategori,
-  pelanggan,
-  registrationAttempt,
-  sessions,
-  users,
-  wilayah,
-} from '@/db/schema';
+import { kategori, pelanggan, registrationAttempt, sessions, users, wilayah } from '@/db/schema';
 import { env } from '@/env';
 import { auth } from '@/lib/auth';
 import { RATE_LIMIT } from '@/lib/config';
