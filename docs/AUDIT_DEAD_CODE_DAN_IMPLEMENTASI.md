@@ -52,6 +52,17 @@ Audit dilakukan melalui pembacaan source repository. Perintah lokal seperti lint
 6. Buku kas yang dibuka kembali dapat menerima transaksi dan ditutup ulang.
 7. Transaksi manual dicatat melalui `/kas/[id]/transaksi/tambah`; server menolak nominal nol, negatif, desimal, lebih dari 15 digit, jenis transaksi di luar pemasukan/pengeluaran, dan referensi yang tidak berpasangan.
 
+## 3.1 Pemeriksaan ulang pendaftaran warga (3 Desember 2026)
+
+Pemeriksaan ulang source pada branch `main` menemukan bahwa implementasi pendaftaran mandiri tidak memakai status review: `/register` memvalidasi input melalui server action, memeriksa kategori/wilayah aktif, membatasi percobaan per nomor telepon, memeriksa duplikasi telepon/NIK/email, lalu membuat akun Better Auth dan data pelanggan aktif. NIK dienkripsi; hash HMAC NIK/telepon dipakai untuk indeks unik dan deteksi duplikasi. Nomor pelanggan ditetapkan dari nomor telepon awal. Endpoint Better Auth `sign-up` publik ditolak; akun warga hanya dibuat lewat alur pendaftaran atau administrasi pelanggan.
+
+**Catatan konsistensi dan risiko:**
+- Pembuatan akun Better Auth dan insert pelanggan bukan satu transaksi atomik. Jika insert pelanggan gagal, service mencoba menghapus akun baru sebagai kompensasi. Ini mengurangi risiko akun yatim, tetapi kegagalan kompensasi masih mungkin dan perlu dipantau.
+- Rate limit pendaftaran saat ini memakai HMAC nomor telepon sebagai kunci (3 percobaan/15 menit), bukan alamat IP/perangkat. Rotasi nomor dapat melewati batas ini; pertimbangkan lapisan rate limit tambahan di edge/proxy yang mempercayai header IP dari platform.
+- Constraint unik database untuk hash NIK dan telepon melindungi duplikasi konkuren. Email dinormalisasi menjadi huruf kecil pada server action dan dicek tanpa membedakan kapitalisasi sebelum pembuatan akun.
+- Tes action yang tersedia memvalidasi input, penolakan nomor bukan awalan 08, dan penolakan pengguna yang sudah login. Belum ditemukan integration test service yang membuktikan rollback/kompensasi, duplikasi data lama, atau pendaftaran konkuren.
+- Dokumentasi fitur sebelumnya masih menyebut status review dan undangan pelanggan; teks tersebut telah dikoreksi pada dokumen workflow. Status pendaftaran yang menunggu/disetujui/ditolak bukan workflow aktif.
+
 ## 4. Implementasi yang masih belum lengkap
 
 Hal berikut belum diklaim sebagai fitur aktif:
