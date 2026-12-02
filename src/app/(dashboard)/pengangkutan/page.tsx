@@ -30,7 +30,9 @@ export default async function PengangkutanPage() {
     redirect('/dashboard');
   }
   const data = await getOperasionalData(
-    session.user.role === UserRole.SEKSI_OPERASIONAL ? (session.user.wilayahId ?? undefined) : undefined
+    session.user.role === UserRole.SEKSI_OPERASIONAL
+      ? (session.user.wilayahId ?? undefined)
+      : undefined
   );
 
   return (
