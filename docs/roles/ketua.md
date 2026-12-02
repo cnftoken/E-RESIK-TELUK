@@ -37,7 +37,7 @@ Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan.
 | Pembayaran | Melihat, mencatat, memverifikasi, mengajukan atau memproses pembatalan sesuai prosedur, dan menyetujui pembatalan bila alur mensyaratkannya. |
 | Tunggakan | Melihat, memantau, dan menindaklanjuti tunggakan. |
 | Setoran | Melihat, mengajukan, memverifikasi, dan mengoreksi setoran sesuai prosedur. |
-| Kas | Melihat, mencatat transaksi, dan melakukan koreksi melalui mekanisme penyesuaian yang sah. |
+| Kas | Melihat dan mengawasi buku kas; menyetujui hanya pengeluaran khusus di atas ambang nominal yang ditetapkan; koreksi tetap melalui mekanisme penyesuaian yang sah. |
 | Operasional | Mengelola rute, petugas, jadwal, realisasi pengangkutan, dokumentasi, dan kendala operasional. |
 | Keluhan | Melihat, membuat, memproses, mengubah status, dan menyelesaikan keluhan. |
 | Penyuluhan | Mengelola program, jadwal, kegiatan, peserta, dan dokumentasi penyuluhan. |
@@ -52,7 +52,16 @@ Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan.
 - Ketua dapat mengambil alih penanganan administratif atau menyelesaikan masalah lintas seksi.
 - Aktivitas pengambilalihan tetap dilakukan atas identitas akun Ketua sendiri dan harus tercatat; sistem tidak boleh menyamarkan Ketua sebagai petugas lain.
 
-## 5. Pengamanan dan integritas data
+## 5. Pengendalian pengeluaran dan alur keuangan sederhana
+
+- Bendahara mencatat pengeluaran rutin secara langsung selama sesuai anggaran; tidak diperlukan persetujuan Ketua untuk setiap transaksi rutin.
+- Pengeluaran khusus di atas ambang nominal yang ditetapkan organisasi harus diajukan kepada Ketua dan hanya dapat direalisasikan setelah disetujui.
+- Definisi pengeluaran khusus dan ambang nominal masih **Perlu keputusan bisnis**.
+- Seksi Iuran mencatat pembayaran warga; Bendahara memeriksa rekap melalui setoran, bukan menyetujui pembayaran satu per satu.
+- Bendahara mengonfirmasi setoran yang cocok atau mencatat selisih. Tidak ada approval berlapis untuk setoran rutin yang cocok.
+- Bendahara mengusulkan tarif dan Ketua menyetujui/menolak. Pembatalan pembayaran juga tetap memerlukan persetujuan Ketua.
+
+## 6. Pengamanan dan integritas data
 
 Kewenangan penuh tidak menghilangkan kontrol integritas dan pencatatan. Ketentuan berikut tetap berlaku:
 
@@ -63,7 +72,7 @@ Kewenangan penuh tidak menghilangkan kontrol integritas dan pencatatan. Ketentua
 5. Data historis yang diperlukan untuk pelaporan dan pertanggungjawaban harus tetap tersedia.
 6. Validasi bisnis, batasan status, dan konsistensi relasi data tetap berlaku bagi Ketua.
 
-## 6. Menu yang dituju untuk Ketua
+## 7. Menu yang dituju untuk Ketua
 
 1. Dashboard
 2. Data Warga
@@ -85,7 +94,7 @@ Kewenangan penuh tidak menghilangkan kontrol integritas dan pencatatan. Ketentua
 
 Menu aktual dapat berubah mengikuti struktur navigasi aplikasi, tetapi tidak boleh menjadi pembatas tersembunyi terhadap kewenangan Ketua yang telah disepakati.
 
-## 7. Status implementasi saat ini
+## 8. Status implementasi saat ini
 
 **Penting: bagian ini membedakan kesepakatan rancangan dari perilaku kode saat ini.** Enam kewenangan dan matriks pada bagian 2–6 adalah target kewenangan Ketua yang disepakati dalam pembahasan. Semuanya belum otomatis berarti sudah tersedia di aplikasi.
 
