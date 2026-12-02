@@ -124,8 +124,8 @@ export default async function DashboardPage({
       {/* Page header with filters */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="page-heading">Dashboard</h1>
-          <p className="page-description">
+          <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Dashboard</h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-500">
             {getRoleLabel(session.user.role)} · ringkasan operasional periode {selectedPeriode}
           </p>
         </div>
