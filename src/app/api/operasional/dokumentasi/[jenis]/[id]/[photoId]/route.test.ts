@@ -63,6 +63,35 @@ describe('GET /api/operasional/dokumentasi', () => {
     expect(storageMock).not.toHaveBeenCalled();
   });
 
+  it('membatasi unduhan foto pengangkutan ke wilayah petugas operasional', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id, role: 'seksi_operasional', wilayahId: 'region-a' },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    permissionMock.mockReturnValue(true);
+    fileMock.mockResolvedValue(null);
+
+    const response = await GET(new Request('http://localhost'), {
+      params: Promise.resolve({ jenis: 'pengangkutan', id, photoId }),
+    });
+
+    expect(response.status).toBe(404);
+    expect(fileMock).toHaveBeenCalledWith('pengangkutan', id, photoId, 'region-a');
+  });
+
+  it('menolak petugas operasional tanpa wilayah saat mengunduh foto', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id, role: 'seksi_operasional' },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    permissionMock.mockReturnValue(true);
+
+    const response = await GET(new Request('http://localhost'), {
+      params: Promise.resolve({ jenis: 'pengangkutan', id, photoId }),
+    });
+
+    expect(response.status).toBe(403);
+    expect(fileMock).not.toHaveBeenCalled();
+  });
+
   it('menyajikan foto hanya melalui storage setelah otorisasi', async () => {
     sessionMock.mockResolvedValue({
       user: { id, role: 'ketua' },
