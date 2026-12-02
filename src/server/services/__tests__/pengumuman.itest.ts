@@ -29,8 +29,8 @@ afterAll(async () => {
   await pool.end();
 });
 
-describe('listPortalPengumuman (FR-PGM-01 jadwal terbit WIB)', () => {
-  it('hanya menampilkan pengumuman terbit yang belum diarsipkan pada waktu WIB', async () => {
+describe('listPortalPengumuman (FR-PGM-01 publikasi manual WIB)', () => {
+  it('hanya menampilkan pengumuman yang sudah diterbitkan dan belum diarsipkan', async () => {
     const id = await createPengumuman({
       judul: 'Jadwal',
       konten: 'Konten',

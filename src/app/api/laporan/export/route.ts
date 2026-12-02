@@ -113,7 +113,7 @@ export async function GET(request: Request) {
   const rowCount = await countReportRows(filters);
   if (rowCount > 10_000) {
     return NextResponse.json(
-      { error: 'Ekspor melebihi 10.000 baris. Gunakan permintaan ekspor terjadwal.' },
+      { error: 'Ekspor melebihi 10.000 baris. Gunakan permintaan ekspor asinkron.' },
       { status: 413 }
     );
   }

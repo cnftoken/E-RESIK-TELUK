@@ -84,11 +84,39 @@ export enum PengangkutanStatus {
   DIBATALKAN = 'dibatalkan',
 }
 
+export enum PengangkutanRealisasiStatus {
+  SELESAI = 'selesai',
+  SEBAGIAN = 'sebagian',
+  BATAL = 'batal',
+}
+
+export enum KendalaOperasionalStatus {
+  BUKA = 'buka',
+  DITANGANI = 'ditangani',
+  SELESAI = 'selesai',
+}
+
+export enum PenyuluhanJenis {
+  SOSIALISASI = 'sosialisasi',
+  EDUKASI = 'edukasi',
+  KERJA_BAKTI = 'kerja_bakti',
+  PEMERIKSAAN_KESEHATAN_LINGKUNGAN = 'pemeriksaan_kesehatan_lingkungan',
+}
+
 export enum PenyuluhanStatus {
   DRAFT = 'draft',
   TERJADWAL = 'terjadwal',
+  BERLANGSUNG = 'berlangsung',
   SELESAI = 'selesai',
   DIBATALKAN = 'dibatalkan',
+}
+
+export interface StoredDocumentation {
+  id: string;
+  lokasi: string;
+  namaBerkas: string;
+  tipeKonten: string;
+  ukuranByte: number;
 }
 
 export enum PermintaanPersetujuanStatus {

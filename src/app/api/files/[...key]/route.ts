@@ -8,6 +8,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ key
   }
 
   const { key } = await params;
+  if (key[0] === 'operasional') {
+    return new Response('Gunakan endpoint dokumentasi terotorisasi', { status: 404 });
+  }
   const data = await readLocalFile(key.join('/'));
   if (!data) {
     return new Response('Tidak ditemukan', { status: 404 });

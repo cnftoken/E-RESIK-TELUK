@@ -52,11 +52,30 @@ describe('private Blob storage adapter (FR-LAP-07)', () => {
     expect(getMock).toHaveBeenCalledWith('https://private.blob.vercel-storage.com/report.csv', {
       access: 'private',
     });
+
     expect(stream).not.toBeNull();
     expect(await new Response(stream).text()).toBe('isi privat');
 
     await adapter.delete('https://private.blob.vercel-storage.com/report.csv');
     expect(deleteMock).toHaveBeenCalledWith('https://private.blob.vercel-storage.com/report.csv');
+  });
+
+  it('stores operational files without an automatic expiry', async () => {
+    putMock.mockResolvedValue({
+      url: 'https://private.blob.vercel-storage.com/operasional/photo.jpg',
+    } as unknown as Awaited<ReturnType<typeof put>>);
+
+    await createBlobStorage().put(
+      'operasional/schedule/photo.jpg',
+      new Uint8Array([0xff, 0xd8, 0xff]),
+      'image/jpeg',
+      { ttlDays: null }
+    );
+
+    expect(putMock).toHaveBeenCalledWith('operasional/schedule/photo.jpg', expect.any(Blob), {
+      access: 'private',
+      contentType: 'image/jpeg',
+    });
   });
 
   it('returns no stream when the private blob does not exist', async () => {

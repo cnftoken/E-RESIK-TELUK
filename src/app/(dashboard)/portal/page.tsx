@@ -171,6 +171,35 @@ export default async function PortalWargaPage() {
         </Card>
       </section>
 
+      <section aria-labelledby="activities-title">
+        <Card>
+          <CardHeader>
+            <CardTitle id="activities-title">Kegiatan warga</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {data.penyuluhan.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Belum ada kegiatan publik mendatang.</p>
+            ) : (
+              <ul className="divide-y">
+                {data.penyuluhan.map((activity) => (
+                  <li key={activity.id} className="py-3">
+                    <p className="font-medium">{activity.judul}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {STATUS_LABELS[activity.jenis] ?? activity.jenis} ·{' '}
+                      {formatWIB(activity.tanggal, 'EEEE, dd MMMM yyyy HH:mm')}
+                      {activity.lokasi ? ` · ${activity.lokasi}` : ''}
+                    </p>
+                    {activity.deskripsi ? (
+                      <p className="mt-1 text-sm whitespace-pre-wrap">{activity.deskripsi}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+
       <section aria-labelledby="announcements-title">
         <Card>
           <CardHeader>

@@ -245,19 +245,38 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
 
       <ReportTable
         title="FR-LAP-06 · Operasional pengangkutan"
-        headers={['Tanggal (WIB)', 'Status', 'Jadwal', 'Selesai']}
-        rows={reports.operations.map((r) => [r.tanggal, r.status, r.jumlahJadwal, r.jumlahSelesai])}
+        headers={[
+          'Wilayah',
+          'Bulan (WIB)',
+          'Jadwal',
+          'Selesai',
+          'Sebagian',
+          'Batal',
+          'Realisasi (%)',
+          'Foto',
+        ]}
+        rows={reports.operations.map((r) => [
+          r.wilayah,
+          r.bulan,
+          r.jumlahJadwal,
+          r.jumlahSelesai,
+          r.jumlahSebagian,
+          r.jumlahBatal,
+          r.persentaseRealisasi,
+          r.jumlahDokumentasi,
+        ])}
       />
 
       <ReportTable
         title="FR-LAP-06 · Kegiatan penyuluhan"
-        headers={['Bulan (WIB)', 'Status', 'Kegiatan', 'Selesai', 'Peserta tercatat']}
+        headers={['Bulan (WIB)', 'Status', 'Kegiatan', 'Selesai', 'Peserta tercatat', 'Foto']}
         rows={reports.education.map((r) => [
           r.bulan,
           r.status,
           r.jumlahKegiatan,
           r.jumlahSelesai,
           r.jumlahPeserta,
+          r.jumlahDokumentasi,
         ])}
       />
 

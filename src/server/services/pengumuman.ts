@@ -11,7 +11,6 @@ export interface CreatePengumumanInput {
   prioritas?: number;
   targetWilayahId?: string | null;
   targetKategoriId?: string | null;
-  publishedAt?: Date | null;
   expiredAt?: Date | null;
 }
 
@@ -96,7 +95,7 @@ export async function createPengumuman(input: CreatePengumumanInput): Promise<st
       prioritas: input.prioritas ?? 0,
       targetWilayahId: input.targetWilayahId ?? null,
       targetKategoriId: input.targetKategoriId ?? null,
-      publishedAt: input.publishedAt ?? null,
+      publishedAt: null,
       expiredAt: input.expiredAt ?? null,
     })
     .returning({ id: pengumuman.id });

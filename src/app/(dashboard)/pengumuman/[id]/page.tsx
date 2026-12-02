@@ -55,7 +55,7 @@ export default async function PengumumanDetailPage({
               <dd>{row.prioritas}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Jadwal Terbit</dt>
+              <dt className="text-muted-foreground">Diterbitkan pada</dt>
               <dd>{row.publishedAt ? formatWIB(row.publishedAt, 'dd MMM yyyy HH:mm') : '—'}</dd>
             </div>
             <div>

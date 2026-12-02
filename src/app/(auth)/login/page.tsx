@@ -1,4 +1,7 @@
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
+
+import { isInitialAdminSetupAvailable } from '@/server/services/initial-admin-setup';
 
 import { LoginForm } from './LoginForm';
 
@@ -8,7 +11,13 @@ export const metadata = {
   robots: 'noindex, nofollow',
 };
 
-export default function LoginPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function LoginPage() {
+  if (await isInitialAdminSetupAvailable()) {
+    redirect('/setup');
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
       <div className="w-full max-w-md">

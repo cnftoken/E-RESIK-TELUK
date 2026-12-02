@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation';
 
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
+import { isInitialAdminSetupAvailable } from '@/server/services/initial-admin-setup';
+
+const portalLoginHref = '/login?callbackUrl=%2Fportal';
 
 export default async function HomePage() {
   const session = await getServerSession();
@@ -10,6 +13,8 @@ export default async function HomePage() {
   if (session?.user) {
     redirect(session.user.role === UserRole.WARGA ? '/portal' : '/dashboard');
   }
+
+  const initialAdminSetupAvailable = await isInitialAdminSetupAvailable();
 
   return (
     <main className="min-h-screen overflow-hidden bg-white text-slate-950">
@@ -35,7 +40,7 @@ export default async function HomePage() {
 
           <nav className="flex items-center gap-2 sm:gap-3" aria-label="Navigasi utama">
             <Link
-              href="/login"
+              href={portalLoginHref}
               className="rounded-full px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"
             >
               Masuk
@@ -65,12 +70,20 @@ export default async function HomePage() {
 
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
               <Link
-                href="/login"
+                href={portalLoginHref}
                 className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-emerald-700 px-7 text-sm font-semibold text-white shadow-lg shadow-emerald-900/15 transition-all hover:-translate-y-0.5 hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 Masuk ke layanan
                 <ArrowRightIcon />
               </Link>
+              {initialAdminSetupAvailable ? (
+                <Link
+                  href="/setup"
+                  className="inline-flex min-h-14 items-center justify-center rounded-full border border-emerald-200 px-7 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+                >
+                  Setup admin pertama
+                </Link>
+              ) : null}
             </div>
             <p className="mt-4 text-sm text-slate-500">
               Akun warga diberikan melalui undangan pengurus Kelurahan Teluk.
@@ -136,20 +149,24 @@ export default async function HomePage() {
                   <PreviewTile icon={<ChartIcon />} label="Pengaduan" detail="Sampaikan keluhan" />
                 </div>
 
-                <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-                    <BellIcon />
+                <Link
+                  href={portalLoginHref}
+                  className="group flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <ReceiptIcon />
                   </span>
-                  <div>
+                  <div className="flex-1">
                     <p className="text-sm font-semibold text-slate-900">
-                      Informasi layanan untuk Anda
+                      Periksa informasi layanan
                     </p>
                     <p className="mt-0.5 text-xs leading-5 text-slate-500">
-                      Dapatkan informasi tagihan, pembayaran, dan tindak lanjut keluhan melalui
-                      portal warga.
+                      Cek tagihan, pembayaran, dan tindak lanjut pengaduan saat Anda membuka portal
+                      warga.
                     </p>
                   </div>
-                </div>
+                  <ArrowRightIcon />
+                </Link>
               </div>
               <div className="flex items-center justify-between border-t border-slate-100 bg-white px-6 py-4 text-[11px] font-medium text-slate-400">
                 <span>LAYANAN KELURAHAN TELUK</span>
@@ -215,11 +232,19 @@ export default async function HomePage() {
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
-                href="/login"
+                href={portalLoginHref}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-50"
               >
-                Masuk sekarang <ArrowRightIcon />
+                Buka portal warga <ArrowRightIcon />
               </Link>
+              {initialAdminSetupAvailable ? (
+                <Link
+                  href="/setup"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
+                >
+                  Setup admin pertama
+                </Link>
+              ) : null}
             </div>
             <p className="mt-4 text-sm text-slate-400">
               Akun warga diberikan melalui undangan pengurus Kelurahan Teluk.
@@ -433,23 +458,6 @@ function ChartIcon() {
     >
       <path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-6" />
       <path d="M16 7h4v4" />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg
-      className="size-5"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
     </svg>
   );
 }

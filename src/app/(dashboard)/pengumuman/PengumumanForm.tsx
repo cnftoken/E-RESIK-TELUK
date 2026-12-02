@@ -121,10 +121,6 @@ export function PengumumanForm({ wilayah, kategori }: { wilayah: Option[]; kateg
               </select>
             </div>
             <div>
-              <Label htmlFor="publishedAt">Jadwal Terbit (opsional)</Label>
-              <Input id="publishedAt" name="publishedAt" type="datetime-local" />
-            </div>
-            <div>
               <Label htmlFor="expiredAt">Kedaluwarsa (opsional)</Label>
               <Input id="expiredAt" name="expiredAt" type="datetime-local" />
             </div>

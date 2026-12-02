@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, lt, notExists, sql, sum } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull, lt, ne, notExists, sql, sum } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
@@ -6,6 +6,7 @@ import {
   pembayaran,
   pembayaranAlokasi,
   pembayaranAlokasiReversal,
+  kegiatanPeserta,
   pelanggan,
   pengangkutan,
   penyuluhan,
@@ -204,24 +205,40 @@ export async function getReports(filters: ReportFilters) {
 
     db
       .select({
-        status: pengangkutan.status,
-        tanggal: sql<string>`to_char(${pengangkutan.tanggal} at time zone 'Asia/Jakarta', 'YYYY-MM-DD')`,
+        wilayah: sql<string>`coalesce(${wilayah.nama}, 'Tidak diketahui')`,
+        bulan: sql<string>`to_char(${pengangkutan.tanggal} at time zone 'Asia/Jakarta', 'YYYY-MM')`,
         jumlahJadwal: sql<number>`count(*)::int`,
-        jumlahSelesai: sql<number>`count(*) filter (where ${pengangkutan.status} = 'selesai')::int`,
+        jumlahSelesai: sql<number>`count(*) filter (
+          where ${pengangkutan.status} = 'selesai'
+            or ${pengangkutan.realisasiStatus} = 'selesai'
+        )::int`,
+        jumlahSebagian: sql<number>`count(*) filter (
+          where ${pengangkutan.realisasiStatus} = 'sebagian'
+        )::int`,
+        jumlahBatal: sql<number>`count(*) filter (
+          where ${pengangkutan.status} = 'dibatalkan'
+            or ${pengangkutan.realisasiStatus} = 'batal'
+        )::int`,
+        persentaseRealisasi: sql<number>`round(
+          count(*) filter (
+            where ${pengangkutan.status} = 'selesai'
+              or ${pengangkutan.realisasiStatus} in ('selesai', 'sebagian')
+          ) * 100.0 / nullif(count(*), 0),
+          2
+        )::float`,
+        jumlahDokumentasi: sql<number>`coalesce(sum(jsonb_array_length(${pengangkutan.dokumentasi})), 0)::int`,
       })
       .from(pengangkutan)
+      .leftJoin(wilayah, eq(pengangkutan.targetWilayahId, wilayah.id))
       .where(
         and(
           gte(pengangkutan.tanggal, paymentStart),
           lt(pengangkutan.tanggal, paymentEnd),
-          inArray(pengangkutan.status, [
-            PengangkutanStatus.DIPUBLIKASIKAN,
-            PengangkutanStatus.SELESAI,
-          ])
+          ne(pengangkutan.status, PengangkutanStatus.DRAFT)
         )
       )
-      .groupBy(pengangkutan.status, sql`2`)
-      .orderBy(sql`2`, pengangkutan.status),
+      .groupBy(wilayah.nama, sql`2`)
+      .orderBy(sql`2`, wilayah.nama),
 
     db
       .select({
@@ -229,14 +246,26 @@ export async function getReports(filters: ReportFilters) {
         bulan: sql<string>`to_char(${penyuluhan.tanggal} at time zone 'Asia/Jakarta', 'YYYY-MM')`,
         jumlahKegiatan: sql<number>`count(*)::int`,
         jumlahSelesai: sql<number>`count(*) filter (where ${penyuluhan.status} = 'selesai')::int`,
-        jumlahPeserta: sql<number>`coalesce(sum(cardinality(${penyuluhan.pesertaIds})), 0)::int`,
+        jumlahPeserta: sql<number>`(
+          coalesce(sum(cardinality(${penyuluhan.pesertaIds})), 0)
+          + coalesce(sum((
+            select count(*) from ${kegiatanPeserta}
+            where ${kegiatanPeserta.kegiatanId} = ${penyuluhan.id}
+          )), 0)
+        )::int`,
+        jumlahDokumentasi: sql<number>`coalesce(sum(jsonb_array_length(${penyuluhan.dokumentasi})), 0)::int`,
       })
       .from(penyuluhan)
       .where(
         and(
           gte(penyuluhan.tanggal, paymentStart),
           lt(penyuluhan.tanggal, paymentEnd),
-          inArray(penyuluhan.status, [PenyuluhanStatus.TERJADWAL, PenyuluhanStatus.SELESAI])
+          inArray(penyuluhan.status, [
+            PenyuluhanStatus.TERJADWAL,
+            PenyuluhanStatus.BERLANGSUNG,
+            PenyuluhanStatus.SELESAI,
+            PenyuluhanStatus.DIBATALKAN,
+          ])
         )
       )
       .groupBy(penyuluhan.status, sql`2`)
@@ -396,19 +425,17 @@ export async function countReportRows(filters: ReportFilters): Promise<number> {
     db
       .select({ count: sql<number>`count(*)::int` })
       .from(pengangkutan)
+      .leftJoin(wilayah, eq(pengangkutan.targetWilayahId, wilayah.id))
       .where(
         and(
           gte(pengangkutan.tanggal, paymentStart),
           lt(pengangkutan.tanggal, paymentEnd),
-          inArray(pengangkutan.status, [
-            PengangkutanStatus.DIPUBLIKASIKAN,
-            PengangkutanStatus.SELESAI,
-          ])
+          ne(pengangkutan.status, PengangkutanStatus.DRAFT)
         )
       )
       .groupBy(
-        pengangkutan.status,
-        sql`to_char(${pengangkutan.tanggal} at time zone 'Asia/Jakarta', 'YYYY-MM-DD')`
+        wilayah.nama,
+        sql`to_char(${pengangkutan.tanggal} at time zone 'Asia/Jakarta', 'YYYY-MM')`
       ),
 
     db
@@ -418,7 +445,12 @@ export async function countReportRows(filters: ReportFilters): Promise<number> {
         and(
           gte(penyuluhan.tanggal, paymentStart),
           lt(penyuluhan.tanggal, paymentEnd),
-          inArray(penyuluhan.status, [PenyuluhanStatus.TERJADWAL, PenyuluhanStatus.SELESAI])
+          inArray(penyuluhan.status, [
+            PenyuluhanStatus.TERJADWAL,
+            PenyuluhanStatus.BERLANGSUNG,
+            PenyuluhanStatus.SELESAI,
+            PenyuluhanStatus.DIBATALKAN,
+          ])
         )
       )
       .groupBy(

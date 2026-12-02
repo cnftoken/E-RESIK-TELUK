@@ -5,7 +5,10 @@ import {
   PembayaranMetode,
   PelangganStatus,
   PengangkutanStatus,
+  PengangkutanRealisasiStatus,
+  KendalaOperasionalStatus,
   PengumumanJenis,
+  PenyuluhanJenis,
   PenyuluhanStatus,
   PermintaanPersetujuanStatus,
   SetoranStatus,
@@ -97,11 +100,23 @@ const PENGANGKUTAN_LABELS: Record<string, string> = {
   [PengangkutanStatus.DIPUBLIKASIKAN]: 'Dipublikasikan',
   [PengangkutanStatus.SELESAI]: 'Selesai',
   [PengangkutanStatus.DIBATALKAN]: 'Dibatalkan',
+  [PengangkutanRealisasiStatus.SEBAGIAN]: 'Sebagian',
+  [PengangkutanRealisasiStatus.BATAL]: 'Batal',
+  [KendalaOperasionalStatus.BUKA]: 'Buka',
+  [KendalaOperasionalStatus.DITANGANI]: 'Ditangani',
+};
+
+const PENYULUHAN_JENIS_LABELS: Record<string, string> = {
+  [PenyuluhanJenis.SOSIALISASI]: 'Sosialisasi',
+  [PenyuluhanJenis.EDUKASI]: 'Edukasi',
+  [PenyuluhanJenis.KERJA_BAKTI]: 'Kerja bakti',
+  [PenyuluhanJenis.PEMERIKSAAN_KESEHATAN_LINGKUNGAN]: 'Pemeriksaan kesehatan lingkungan',
 };
 
 const PENYULUHAN_LABELS: Record<string, string> = {
   [PenyuluhanStatus.DRAFT]: 'Draf',
   [PenyuluhanStatus.TERJADWAL]: 'Terjadwal',
+  [PenyuluhanStatus.BERLANGSUNG]: 'Berlangsung',
   [PenyuluhanStatus.SELESAI]: 'Selesai',
   [PenyuluhanStatus.DIBATALKAN]: 'Dibatalkan',
 };
@@ -130,6 +145,7 @@ export const STATUS_LABELS: Record<string, string> = Object.assign(
   KELUHAN_LABELS,
   PENGUMUMAN_LABELS,
   PENGANGKUTAN_LABELS,
+  PENYULUHAN_JENIS_LABELS,
   PENYULUHAN_LABELS,
   PERMINTAAN_LABELS,
   JOB_RUN_LABELS

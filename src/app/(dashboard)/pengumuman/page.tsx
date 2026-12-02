@@ -43,7 +43,7 @@ export default async function PengumumanPage(searchParams: Promise<{ page?: stri
       <div>
         <h1 className="text-2xl font-bold">Pengumuman</h1>
         <p className="text-sm text-muted-foreground">
-          Kelola pengumuman untuk portal warga. Pengumuman terjadwal tampil tepat pada waktu WIB.
+          Kelola pengumuman untuk portal warga. Pengumuman tampil setelah diterbitkan secara manual.
         </p>
       </div>
 

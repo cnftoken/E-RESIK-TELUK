@@ -196,7 +196,7 @@ Penegakan hak akses: seluruh pembatasan wajib ditegakkan di server melalui pemer
 | ------------------ | -------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Framework          | Next.js (App Router)                                                 | 16.3 atau patch terbaru             | Satu codebase untuk UI, Server Actions, dan Route Handlers. Deployment native ke Vercel. Gunakan patch terbaru karena Next.js merilis security patch berkala. |
 | Bahasa             | TypeScript                                                           | Mode strict                         | Tipe aman dari database hingga UI                                                                                                                             |
-| Runtime            | Node.js                                                              | 22 LTS (minimal 20.9)               | Sesuai persyaratan Next.js 16                                                                                                                                 |
+| Runtime            | Node.js                                                              | 22 LTS                              | Runtime proyek, CI, dan deployment menggunakan Node.js 22                                                                                                     |
 | UI                 | Tailwind CSS dan shadcn/ui                                           | Tailwind v4                         | Komponen aksesibel dan konsisten                                                                                                                              |
 | Form dan validasi  | React Hook Form dan Zod                                              | –                                   | Skema validasi yang sama dipakai di klien dan server                                                                                                          |
 | Grafik             | Recharts                                                             | –                                   | Terintegrasi dengan komponen chart shadcn/ui                                                                                                                  |
@@ -431,15 +431,16 @@ Prioritas memakai skala M (Must, wajib pada rilis 1.0), S (Should, diharapkan), 
 
 ### 8.1 Autentikasi dan akun (FR-AUT)
 
-| ID        | Kebutuhan                                                       | Prioritas | Kriteria penerimaan                                                                            |
-| --------- | --------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
-| FR-AUT-01 | Pengguna masuk dengan email dan kata sandi                      | M         | Login berhasil mengarah ke dashboard sesuai peran. Kredensial salah menampilkan pesan generik. |
-| FR-AUT-02 | Sekretaris membuat akun pengurus, menetapkan peran, dan wilayah | M         | Akun baru belum bisa masuk sebelum diaktifkan. Perubahan peran tercatat di audit log.          |
+| ID        | Kebutuhan                                                       | Prioritas | Kriteria penerimaan                                                                                                                                                               |
+| --------- | --------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-AUT-01 | Pengguna masuk dengan email dan kata sandi                      | M         | Login berhasil mengarah ke dashboard sesuai peran. Kredensial salah menampilkan pesan generik.                                                                                    |
+| FR-AUT-02 | Sekretaris membuat akun pengurus, menetapkan peran, dan wilayah | M         | Akun baru belum bisa masuk sebelum diaktifkan. Perubahan peran tercatat di audit log.                                                                                             |
 | FR-AUT-03 | Warga diaktifkan melalui undangan setelah pelanggan ditautkan   | M         | Tautan sekali pakai kedaluwarsa 7 hari, ditampilkan sekali kepada Sekretaris untuk dibagikan manual, dan hanya berlaku untuk satu pelanggan. Tidak ada email undangan otomatis. |
-| FR-AUT-04 | Reset kata sandi melalui email                                  | M         | Tautan kedaluwarsa dalam 30 menit dan tidak bisa dipakai dua kali.                             |
-| FR-AUT-05 | Akun dapat dinonaktifkan, dan sesi aktif langsung dicabut       | M         | Permintaan dengan sesi lama ditolak setelah penonaktifan.                                      |
-| FR-AUT-06 | Pembatasan percobaan login                                      | M         | Lima kegagalan berturut-turut mengunci akun sementara selama 15 menit.                         |
-| FR-AUT-07 | Riwayat login disimpan                                          | S         | Login berhasil dan gagal tercatat dengan waktu, IP, dan agen pengguna.                         |
+| FR-AUT-04 | Reset kata sandi melalui email                                  | M         | Tautan kedaluwarsa dalam 30 menit dan tidak bisa dipakai dua kali.                                                                                                                |
+| FR-AUT-05 | Akun dapat dinonaktifkan, dan sesi aktif langsung dicabut       | M         | Permintaan dengan sesi lama ditolak setelah penonaktifan.                                                                                                                         |
+| FR-AUT-06 | Pembatasan percobaan login                                      | M         | Lima kegagalan berturut-turut mengunci akun sementara selama 15 menit.                                                                                                            |
+| FR-AUT-07 | Riwayat login disimpan                                          | S         | Login berhasil dan gagal tercatat dengan waktu, IP, dan agen pengguna.                                                                                                            |
+| FR-AUT-08 | Setup Ketua pertama saat belum ada pengguna                    | M         | `/setup` hanya tersedia saat tabel pengguna kosong, membuat akun berperan Ketua secara atomik, dan ditutup setelah akun pertama dibuat. Signup publik tetap ditolak.               |
 
 ### 8.2 Dashboard (FR-DSB)
 
@@ -545,10 +546,10 @@ Data dashboard dibatasi sesuai hak akses (BR-18, BR-19). Hasil di-cache 60 detik
 | ID        | Kebutuhan                                                                       | Prioritas | Kriteria penerimaan                                                                                    |
 | --------- | ------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
 | FR-OPS-01 | Kelola rute, kendaraan, dan petugas lapangan                                    | M         | Hanya kendaraan berstatus aktif yang dapat dijadwalkan.                                                |
-| FR-OPS-02 | Buat jadwal pengangkutan per wilayah: hari, jam, frekuensi, rute, dan kendaraan | M         | Sistem menolak jadwal yang bentrok untuk kendaraan yang sama pada hari dan jam yang sama.              |
-| FR-OPS-03 | Catat realisasi harian: selesai, sebagian, atau batal, beserta foto             | M         | Maksimum 5 foto per realisasi, masing-masing 5 MB. Realisasi batal wajib disertai alasan.              |
+| FR-OPS-02 | Buat jadwal pengangkutan per wilayah: hari, jam, frekuensi, rute, dan kendaraan | M         | Jadwal dibuat manual; sistem menolak kendaraan yang sama pada tanggal dan jam WIB yang sama.           |
+| FR-OPS-03 | Catat realisasi harian: selesai, sebagian, atau batal, beserta foto             | M         | Maksimum 5 foto per realisasi, masing-masing 5 MB (JPEG, PNG, atau WebP). Realisasi batal wajib disertai alasan. |
 | FR-OPS-04 | Catat kendala operasional                                                       | M         | Kendala memiliki status buka, ditangani, dan selesai. Kendala terbuka tampil di dashboard operasional. |
-| FR-OPS-05 | Laporan realisasi per wilayah dan bulan                                         | S         | Persentase realisasi = jadwal terlaksana dibagi jadwal terjadwal.                                      |
+| FR-OPS-05 | Laporan realisasi per wilayah dan bulan                                         | S         | Menampilkan jadwal, realisasi selesai/sebagian/batal, dokumentasi, dan persentase jadwal terlaksana.   |
 | FR-OPS-06 | Warga melihat jadwal pengangkutan di wilayahnya                                 | M         | Hanya jadwal untuk wilayah pelanggan yang tertaut (BR-18).                                             |
 
 ### 8.12 Penyuluhan dan kesehatan (FR-PKS)
@@ -844,7 +845,7 @@ Keputusan: gunakan Vercel-managed. Alasannya, penagihan terpusat, variabel konek
 9. Hubungkan Vercel Blob store ke proyek agar BLOB\_READ\_WRITE\_TOKEN otomatis tersedia.
 10. Di komputer lokal, jalankan vercel link, lalu vercel env pull .env.local.
 11. Susun SQL migration awal yang ditinjau di direktori migrations/, lalu jalankan pnpm db:migrate ke branch dev. Pembuatan migrasi mengikuti ADR-09 dan Bagian 11.6.
-12. Tidak ada perintah seed data contoh sampai seed non-destruktif memenuhi invariant I-1 sampai I-7. Setelah migrasi, akun Ketua pertama dibuat terpisah melalui `pnpm db:bootstrap-admin` dengan kredensial sementara yang disediakan operator; perintah ini bukan seed data domain.
+12. Tidak ada perintah seed data contoh sampai seed non-destruktif memenuhi invariant I-1 sampai I-7. Setelah migrasi dan deployment pertama, buat akun Ketua melalui `/setup` yang hanya aktif saat belum ada pengguna. `pnpm db:bootstrap-admin` tetap tersedia sebagai alternatif offline; keduanya bukan seed data domain.
 13. Push ke branch fitur. Vercel membuat preview deployment dan Neon membuat branch preview/NAMA-BRANCH.
 14. Uji preview. Setelah disetujui, merge ke main. Deployment production menjalankan migrasi lebih dahulu, lalu build.
 

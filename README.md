@@ -58,9 +58,11 @@ Ini akan memulai PostgreSQL 18 di port 5432, sama dengan versi mayor Neon Produc
 pnpm db:migrate
 ```
 
-### 5. Bootstrap Akun Ketua Pertama
+### 5. Setup Akun Ketua Pertama
 
-Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil, akun Ketua pertama dapat dibuat secara eksplisit melalui bootstrap admin satu kali. Atur variabel berikut hanya pada environment lokal yang dituju:
+Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil dan development server berjalan, buka `/setup` untuk membuat akun Ketua pertama. Halaman ini hanya tersedia jika belum ada pengguna; setelah akun pertama terdaftar, halaman akan ditutup dan signup publik tetap dinonaktifkan.
+
+Untuk setup offline, bootstrap CLI tetap tersedia sebagai alternatif eksplisit. Atur variabel berikut hanya pada environment lokal yang dituju:
 
 ```bash
 SUPER_ADMIN_BOOTSTRAP=true \
@@ -70,7 +72,7 @@ SUPER_ADMIN_NAME='Ketua' \
 pnpm db:bootstrap-admin
 ```
 
-Bootstrap hanya membuat akun jika email belum terdaftar, menetapkan peran `KETUA`, dan menandai email terverifikasi. Jika email sudah digunakan akun dengan peran berbeda, proses berhenti tanpa mengubah akun tersebut. Jangan menyimpan password di repository atau log. Untuk deployment pertama, gunakan variabel sementara pada environment Production dan hapus setelah akun berhasil dibuat. Perintah ini bukan seed dan tidak membuat data contoh.
+Bootstrap hanya membuat akun jika email belum terdaftar, menetapkan peran `KETUA`, dan menandai email terverifikasi. Jika email sudah digunakan akun dengan peran berbeda, proses berhenti tanpa mengubah akun tersebut. Jangan menyimpan password di repository atau log. Perintah ini bukan seed dan tidak membuat data contoh.
 
 ### 6. Jalankan Development Server
 
@@ -228,7 +230,7 @@ src/
 | `pnpm db:down`            | Stop PostgreSQL lokal                                            |
 | `pnpm db:studio`          | Buka Drizzle Studio                                              |
 | `pnpm db:migrate`         | Jalankan SQL migration dengan checksum dan koneksi unpooled      |
-| `pnpm db:bootstrap-admin` | Buat akun Ketua pertama secara eksplisit; bukan seed data domain |
+| `pnpm db:bootstrap-admin` | Alternatif setup offline akun Ketua pertama; bukan seed data domain |
 
 ## 🌍 Environment Variables
 

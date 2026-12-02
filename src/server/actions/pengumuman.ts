@@ -22,7 +22,6 @@ const createSchema = z.object({
   prioritas: z.coerce.number().int().min(0).max(100),
   targetWilayahId: z.string().uuid().optional().nullable(),
   targetKategoriId: z.string().uuid().optional().nullable(),
-  publishedAt: z.string().datetime().optional().nullable(),
   expiredAt: z.string().datetime().optional().nullable(),
 });
 
@@ -39,7 +38,6 @@ export async function createPengumumanAction(formData: FormData) {
     prioritas: formData.get('prioritas') ?? 0,
     targetWilayahId: formData.get('targetWilayahId') || null,
     targetKategoriId: formData.get('targetKategoriId') || null,
-    publishedAt: formData.get('publishedAt') || null,
     expiredAt: formData.get('expiredAt') || null,
   });
 
@@ -58,7 +56,6 @@ export async function createPengumumanAction(formData: FormData) {
         prioritas: input.prioritas,
         targetWilayahId: input.targetWilayahId,
         targetKategoriId: input.targetKategoriId,
-        publishedAt: input.publishedAt ? new Date(input.publishedAt) : null,
         expiredAt: input.expiredAt ? new Date(input.expiredAt) : null,
       });
 
@@ -73,7 +70,6 @@ export async function createPengumumanAction(formData: FormData) {
           prioritas: input.prioritas,
           targetWilayahId: input.targetWilayahId,
           targetKategoriId: input.targetKategoriId,
-          publishedAt: input.publishedAt,
           expiredAt: input.expiredAt,
         },
       });

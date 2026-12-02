@@ -28,10 +28,14 @@ import {
   KeluhanStatus,
   PengumumanJenis,
   PengangkutanStatus,
+  PengangkutanRealisasiStatus,
+  KendalaOperasionalStatus,
+  PenyuluhanJenis,
   PenyuluhanStatus,
   PermintaanPersetujuanStatus,
   JobRunStatus,
 } from '@/lib/domain';
+import type { StoredDocumentation } from '@/lib/domain';
 
 export const userRoleEnum = pgEnum('user_role', Object.values(UserRole) as [string, ...string[]]);
 export const pelangganStatusEnum = pgEnum(
@@ -77,6 +81,18 @@ export const pengumumanJenisEnum = pgEnum(
 export const pengangkutanStatusEnum = pgEnum(
   'pengangkutan_status',
   Object.values(PengangkutanStatus) as [string, ...string[]]
+);
+export const pengangkutanRealisasiStatusEnum = pgEnum(
+  'pengangkutan_realisasi_status',
+  Object.values(PengangkutanRealisasiStatus) as [string, ...string[]]
+);
+export const kendalaOperasionalStatusEnum = pgEnum(
+  'kendala_operasional_status',
+  Object.values(KendalaOperasionalStatus) as [string, ...string[]]
+);
+export const penyuluhanJenisEnum = pgEnum(
+  'penyuluhan_jenis',
+  Object.values(PenyuluhanJenis) as [string, ...string[]]
 );
 export const penyuluhanStatusEnum = pgEnum(
   'penyuluhan_status',
@@ -646,6 +662,40 @@ export const keluhan = pgTable(
   })
 );
 
+export const rute = pgTable(
+  'rute',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kode: varchar('kode', { length: 30 }).notNull().unique(),
+    nama: varchar('nama', { length: 255 }).notNull(),
+    deskripsi: text('deskripsi'),
+    wilayahId: uuid('wilayah_id').references(() => wilayah.id, { onDelete: 'restrict' }),
+    aktif: boolean('aktif').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    wilayahIdx: index('rute_wilayah_idx').on(table.wilayahId),
+    aktifIdx: index('rute_aktif_idx').on(table.aktif),
+  })
+);
+
+export const kendaraan = pgTable(
+  'kendaraan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nomorPolisi: varchar('nomor_polisi', { length: 20 }).notNull().unique(),
+    jenis: varchar('jenis', { length: 100 }).notNull(),
+    kapasitas: integer('kapasitas'),
+    aktif: boolean('aktif').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    aktifIdx: index('kendaraan_aktif_idx').on(table.aktif),
+  })
+);
+
 export const pengangkutan = pgTable(
   'pengangkutan',
   {
@@ -660,6 +710,13 @@ export const pengangkutan = pgTable(
     kendaraan: varchar('kendaraan', { length: 100 }),
     status: pengangkutanStatusEnum('status').notNull().default(PengangkutanStatus.DRAFT),
     catatan: text('catatan'),
+    ruteId: uuid('rute_id').references(() => rute.id, { onDelete: 'restrict' }),
+    kendaraanId: uuid('kendaraan_id').references(() => kendaraan.id, { onDelete: 'restrict' }),
+    petugasLapanganIds: uuid('petugas_lapangan_ids').array().notNull().default([]),
+    frekuensi: varchar('frekuensi', { length: 80 }),
+    realisasiStatus: pengangkutanRealisasiStatusEnum('realisasi_status'),
+    alasanBatal: text('alasan_batal'),
+    dokumentasi: jsonb('dokumentasi').$type<StoredDocumentation[]>().notNull().default([]),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -667,6 +724,55 @@ export const pengangkutan = pgTable(
     nomorIdx: uniqueIndex('pengangkutan_nomor_idx').on(table.nomorJadwal),
     tanggalIdx: index('pengangkutan_tanggal_idx').on(table.tanggal),
     statusIdx: index('pengangkutan_status_idx').on(table.status),
+    kendaraanJadwalIdx: uniqueIndex('pengangkutan_kendaraan_jadwal_unique')
+      .on(table.kendaraanId, sql`date_trunc('hour', ${table.tanggal} AT TIME ZONE 'Asia/Jakarta')`)
+      .where(sql`${table.kendaraanId} IS NOT NULL AND ${table.status} <> 'dibatalkan'`),
+  })
+);
+
+export const petugasLapangan = pgTable(
+  'petugas_lapangan',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nama: varchar('nama', { length: 255 }).notNull(),
+    kontak: varchar('kontak', { length: 50 }),
+    wilayahId: uuid('wilayah_id').references(() => wilayah.id, { onDelete: 'set null' }),
+    aktif: boolean('aktif').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    wilayahIdx: index('petugas_lapangan_wilayah_idx').on(table.wilayahId),
+    aktifIdx: index('petugas_lapangan_aktif_idx').on(table.aktif),
+  })
+);
+
+export const kendalaOperasional = pgTable(
+  'kendala_operasional',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    pengangkutanId: uuid('pengangkutan_id').references(() => pengangkutan.id, {
+      onDelete: 'set null',
+    }),
+    wilayahId: uuid('wilayah_id')
+      .notNull()
+      .references(() => wilayah.id, { onDelete: 'restrict' }),
+    judul: varchar('judul', { length: 255 }).notNull(),
+    deskripsi: text('deskripsi').notNull(),
+    status: kendalaOperasionalStatusEnum('status').notNull().default(KendalaOperasionalStatus.BUKA),
+    ditanganiOleh: uuid('ditangani_oleh').references(() => users.id, { onDelete: 'set null' }),
+    dibuatOleh: uuid('dibuat_oleh')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    statusWilayahIdx: index('kendala_operasional_status_wilayah_idx').on(
+      table.status,
+      table.wilayahId
+    ),
+    pengangkutanIdx: index('kendala_operasional_pengangkutan_idx').on(table.pengangkutanId),
   })
 );
 
@@ -681,6 +787,12 @@ export const penyuluhan = pgTable(
     lokasi: varchar('lokasi', { length: 255 }),
     narasumber: varchar('narasumber', { length: 255 }),
     pesertaIds: uuid('peserta_ids').array(),
+    jenis: penyuluhanJenisEnum('jenis').notNull().default(PenyuluhanJenis.EDUKASI),
+    penanggungJawabId: uuid('penanggung_jawab_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    isPublic: boolean('is_public').notNull().default(false),
+    dokumentasi: jsonb('dokumentasi').$type<StoredDocumentation[]>().notNull().default([]),
     status: penyuluhanStatusEnum('status').notNull().default(PenyuluhanStatus.DRAFT),
     catatan: text('catatan'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -693,6 +805,27 @@ export const penyuluhan = pgTable(
   })
 );
 
+export const kegiatanPeserta = pgTable(
+  'kegiatan_peserta',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kegiatanId: uuid('kegiatan_id')
+      .notNull()
+      .references(() => penyuluhan.id, { onDelete: 'cascade' }),
+    pelangganId: uuid('pelanggan_id').references(() => pelanggan.id, { onDelete: 'set null' }),
+    nama: varchar('nama', { length: 255 }).notNull(),
+    kontak: varchar('kontak', { length: 50 }),
+    hadir: boolean('hadir').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    kegiatanIdx: index('kegiatan_peserta_kegiatan_idx').on(table.kegiatanId),
+    pelangganIdx: index('kegiatan_peserta_pelanggan_idx').on(table.pelangganId),
+    kegiatanPelangganIdx: uniqueIndex('kegiatan_peserta_unique_customer_idx')
+      .on(table.kegiatanId, table.pelangganId)
+      .where(sql`${table.pelangganId} IS NOT NULL`),
+  })
+);
 export const pengumuman = pgTable(
   'pengumuman',
   {
@@ -1162,10 +1295,52 @@ export const keluhanRelations = relations(keluhan, ({ one }) => ({
   }),
 }));
 
-export const pengangkutanRelations = relations(pengangkutan, ({ many: _many }) => ({
+export const pengangkutanRelations = relations(pengangkutan, ({ one, many: _many }) => ({
   petugas: _many(users, { relationName: 'pengangkutanPetugas' }),
+  rute: one(rute, { fields: [pengangkutan.ruteId], references: [rute.id] }),
+  kendaraan: one(kendaraan, {
+    fields: [pengangkutan.kendaraanId],
+    references: [kendaraan.id],
+  }),
+  kendala: _many(kendalaOperasional),
 }));
 
-export const penyuluhanRelations = relations(penyuluhan, ({ many: _many }) => ({
-  peserta: _many(users, { relationName: 'penyuluhanPeserta' }),
+export const penyuluhanRelations = relations(penyuluhan, ({ one, many: _many }) => ({
+  penanggungJawab: one(users, {
+    fields: [penyuluhan.penanggungJawabId],
+    references: [users.id],
+  }),
+  peserta: _many(kegiatanPeserta),
+}));
+
+export const kegiatanPesertaRelations = relations(kegiatanPeserta, ({ one }) => ({
+  kegiatan: one(penyuluhan, {
+    fields: [kegiatanPeserta.kegiatanId],
+    references: [penyuluhan.id],
+  }),
+  pelanggan: one(pelanggan, {
+    fields: [kegiatanPeserta.pelangganId],
+    references: [pelanggan.id],
+  }),
+}));
+
+export const kendalaOperasionalRelations = relations(kendalaOperasional, ({ one }) => ({
+  pengangkutan: one(pengangkutan, {
+    fields: [kendalaOperasional.pengangkutanId],
+    references: [pengangkutan.id],
+  }),
+  wilayah: one(wilayah, {
+    fields: [kendalaOperasional.wilayahId],
+    references: [wilayah.id],
+  }),
+  assignedTo: one(users, {
+    fields: [kendalaOperasional.ditanganiOleh],
+    references: [users.id],
+    relationName: 'kendalaAssignedTo',
+  }),
+  createdBy: one(users, {
+    fields: [kendalaOperasional.dibuatOleh],
+    references: [users.id],
+    relationName: 'kendalaCreatedBy',
+  }),
 }));

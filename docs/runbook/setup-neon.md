@@ -43,7 +43,7 @@ Akun Ketua pertama dibuat terpisah dari migrasi melalui `pnpm db:bootstrap-admin
 11. Jalankan ulang `pnpm db:migrate` untuk membuktikan idempotensi, kemudian jalankan suite integrasi dengan `DB_DRIVER=neon`.
 12. Bandingkan hasil integrasi Neon dengan PostgreSQL lokal. Semua invariant keuangan harus lulus sebelum Preview dipakai.
 13. Catat branch, commit, nama migrasi, checksum, waktu, dan hasil verifikasi. Jangan mencatat URL koneksi atau secret.
-14. Buat akun Ketua pertama hanya melalui `pnpm db:bootstrap-admin` dengan `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD`, dan `SUPER_ADMIN_NAME` yang disediakan sementara oleh operator. Jangan menaruh password tersebut di repository atau log; hapus variabel sementara setelah bootstrap.
+14. Setelah migration dan deployment awal selesai, buat akun Ketua pertama melalui `/setup`; halaman hanya tersedia jika database belum memiliki pengguna. Untuk bootstrap offline, `pnpm db:bootstrap-admin` tetap dapat digunakan dengan kredensial sementara yang disediakan operator. Jangan menaruh password di repository atau log dan hapus variabel sementara setelah bootstrap.
 
 ## Pemeriksaan wajib sebelum mengizinkan migrasi
 

@@ -38,7 +38,7 @@ Setelah persetujuan eksplisit untuk menghubungkan layanan:
 2. Atur Node.js 22.x.
 3. Atur region function `sin1` sesuai `vercel.json`.
 4. Gunakan install command `pnpm install --frozen-lockfile`.
-5. Build Command menjalankan `pnpm db:migrate && pnpm db:bootstrap-admin && pnpm build`. Bootstrap akun Ketua bersifat no-op kecuali `SUPER_ADMIN_BOOTSTRAP=true`; gunakan variabel itu hanya pada deployment Production pertama, lalu hapus flag, email, dan password sementara setelah akun berhasil dibuat.
+5. Build Command menjalankan `pnpm db:migrate && pnpm build`. Setelah deployment pertama tersedia dan migrasi selesai, operator membuat akun Ketua melalui `/setup`. Halaman hanya aktif saat belum ada pengguna; jangan mengaktifkan signup publik atau menyimpan password bootstrap di environment build.
 6. Private Vercel Blob store `e-resik-teluk-private` di region `sin1` sudah terhubung dan `BLOB_READ_WRITE_TOKEN` tersedia. Neon tetap harus diprovision/ditautkan ke project sebelum URL koneksi diisi. Jangan memasukkan secret ke file atau konfigurasi repository.
 7. Atur environment Preview dan Production secara terpisah. Preview wajib memakai `DB_DRIVER=neon`, `STORAGE_DRIVER=blob`, dan secret enkripsi khusus Preview.
 8. Route pemeliharaan tersedia dan diperiksa oleh `check:vercel`, tetapi seluruh penjadwalan otomatis sengaja dinonaktifkan. `vercel.json` tidak memiliki properti `crons`; jangan menghubungkan QStash atau scheduler eksternal. Generate tagihan, penandaan tunggakan, dan pemeriksaan invariant hanya dapat dipicu secara eksplisit; worker notifikasi/outbox telah dihapus.

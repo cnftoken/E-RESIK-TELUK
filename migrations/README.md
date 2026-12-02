@@ -42,6 +42,8 @@ or use `db:push` to force a schema change on production data.
 - `0017` adds a per-user persistent export rate-limit window. One new export request is accepted per user every 15 minutes; PostgreSQL atomic upsert enforces the limit across concurrent application instances.
 - `0019` links each resident account to at most one customer and each customer to at most one pending invitation.
 - `0020` adds the target region used to scope published transport schedules in the resident portal.
+- `0021` adds manual transport resources/schedules, realizations, operational issues, and categorized public education activities with participant records.
+  Operational photos are private, limited to five JPEG/PNG/WebP files per record, and limited to 5 MB each.
 
 ## Run
 
