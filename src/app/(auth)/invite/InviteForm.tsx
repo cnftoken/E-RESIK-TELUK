@@ -5,21 +5,13 @@ import { FormEvent, useState } from 'react';
 import { canInviteRole, UserRole } from '@/lib/domain';
 import { inviteUserAction } from '@/server/actions/auth';
 
-interface CustomerOption {
-  id: string;
-  nama: string;
-  nomorPelanggan: string;
-}
-
 export function InviteForm({
-  customers,
   actorRole,
 }: {
-  customers: CustomerOption[];
   actorRole: string;
 }) {
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState(UserRole.WARGA);
+  const [role, setRole] = useState(UserRole.SEKSI_IURAN);
   const [wilayahId, setWilayahId] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
@@ -36,7 +28,7 @@ export function InviteForm({
     { value: UserRole.SEKSI_OPERASIONAL, label: 'Seksi Operasional' },
     { value: UserRole.SEKSI_PENYULUHAN, label: 'Seksi Penyuluhan' },
     { value: UserRole.WARGA, label: 'Warga' },
-  ].filter((option) => canInviteRole(actorRole, option.value));
+  ].filter((option) => option.value !== UserRole.WARGA && canInviteRole(actorRole, option.value));
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -142,56 +134,26 @@ export function InviteForm({
         </select>
       </div>
 
-      {role === UserRole.WARGA ? (
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-foreground" htmlFor="pelangganId">
-            Data pelanggan *
-          </label>
-          <select
-            id="pelangganId"
-            name="pelangganId"
-            required
-            defaultValue=""
-            disabled={isLoading || customers.length === 0}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm disabled:opacity-50"
-          >
-            <option value="" disabled>
-              Pilih pelanggan
-            </option>
-            {customers.map((customer) => (
-              <option key={customer.id} value={customer.id}>
-                {customer.nomorPelanggan} · {customer.nama}
-              </option>
-            ))}
-          </select>
-          {customers.length === 0 ? (
-            <p className="text-xs text-destructive">
-              Tidak ada pelanggan aktif yang belum tertaut ke akun.
-            </p>
-          ) : null}
-        </div>
-      ) : (
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-foreground">Wilayah (Opsional)</label>
-          <input
-            type="text"
-            name="wilayahId"
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-            placeholder="ID wilayah (uuid)"
-            onChange={(e) => setWilayahId(e.target.value)}
-            value={wilayahId}
-            disabled={isLoading}
-          />
-          <p className="text-xs text-muted-foreground">
-            Kosongkan jika pengguna tidak terbatas pada wilayah tertentu
-          </p>
-        </div>
-      )}
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-foreground">Wilayah (Opsional)</label>
+        <input
+          type="text"
+          name="wilayahId"
+          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          placeholder="ID wilayah (uuid)"
+          onChange={(e) => setWilayahId(e.target.value)}
+          value={wilayahId}
+          disabled={isLoading}
+        />
+        <p className="text-xs text-muted-foreground">
+          Kosongkan jika pengguna tidak terbatas pada wilayah tertentu
+        </p>
+      </div>
 
       <div className="space-y-2">
         <button
           type="submit"
-          disabled={isLoading || (role === UserRole.WARGA && customers.length === 0)}
+          disabled={isLoading || roleOptions.length === 0}
           className="flex w-full justify-center rounded-md border border-transparent bg-primary px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
         >
           {isLoading ? 'Mengirim...' : 'Kirim Undangan'}
