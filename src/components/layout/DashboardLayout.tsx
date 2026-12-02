@@ -72,14 +72,14 @@ const navigation = [
     name: 'Wilayah',
     href: '/wilayah',
     icon: MapPin,
-    permission: Permission.WILAYAH_KELOLA,
+    permission: Permission.DASHBOARD_BACA,
   },
   {
     section: 'Data & Administrasi',
     name: 'Kategori',
     href: '/kategori',
     icon: Tag,
-    permission: Permission.WILAYAH_KELOLA,
+    permission: Permission.DASHBOARD_BACA,
   },
   {
     section: 'Keuangan',
