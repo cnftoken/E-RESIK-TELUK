@@ -148,6 +148,7 @@ const acceptInvitationSchema = z.object({
 
 export async function acceptInvitationAction(formData: FormData) {
   let accountCreated = false;
+  let invitationEmail: string | null = null;
   const parsed = acceptInvitationSchema.safeParse({
     token: formData.get('token'),
     password: formData.get('password'),
@@ -168,6 +169,7 @@ export async function acceptInvitationAction(formData: FormData) {
     if (!invitation) {
       return { error: 'Undangan tidak valid atau sudah kedaluwarsa' };
     }
+    invitationEmail = invitation.email;
 
     if (invitation.acceptedAt) {
       return { error: 'Undangan sudah diterima' };
@@ -272,10 +274,10 @@ export async function acceptInvitationAction(formData: FormData) {
 
     return { success: 'Undangan berhasil diterima. Anda dapat masuk sekarang.' };
   } catch (error) {
-    if (accountCreated) {
+    if (accountCreated && invitationEmail) {
       try {
         const createdUser = await db.query.users.findFirst({
-          where: (table, { eq }) => eq(table.email, invitation.email),
+          where: (table, { eq }) => eq(table.email, invitationEmail),
           columns: { id: true },
         });
         if (createdUser) {
