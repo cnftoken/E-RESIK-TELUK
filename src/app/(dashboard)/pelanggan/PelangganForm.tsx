@@ -57,10 +57,12 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
         if ('error' in result) {
           setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.');
           if ('details' in result && result.details) {
+            const details = result.details as Record<string, unknown>;
             setFieldErrors(
               Object.fromEntries(
-                Object.entries(result.details).filter((entry): entry is [string, string[]] =>
-                  Array.isArray(entry[1])
+                Object.entries(details).filter(
+                  (entry): entry is [string, string[]] =>
+                    Array.isArray(entry[1]) && entry[1].every((message) => typeof message === 'string')
                 )
               )
             );
@@ -209,7 +211,6 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
               type="tel"
               autoComplete="tel"
               defaultValue={value?.noTelp ?? ''}
-              maxLength={20}
               placeholder="081234567890"
               pattern="08[0-9]{8,11}"
               minLength={10}
