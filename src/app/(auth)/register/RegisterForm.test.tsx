@@ -32,7 +32,7 @@ describe('resident registration form', () => {
     fireEvent.change(screen.getByLabelText('Kategori warga'), {
       target: { value: 'kategori-umum' },
     });
-    fireEvent.change(screen.getByLabelText('Nomor pelanggan'), {
+    fireEvent.change(screen.getByLabelText(/Nomor pelanggan/), {
       target: { value: 'PLG-001' },
     });
     fireEvent.change(screen.getByLabelText('Kata sandi'), {
