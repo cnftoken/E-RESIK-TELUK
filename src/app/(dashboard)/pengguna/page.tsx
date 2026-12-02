@@ -14,6 +14,7 @@ import { listPenggunaAction } from '@/server/actions/pengguna-list';
 import { listPendingWargaRegistrationsAction } from '@/server/actions/registration';
 import { canManageUsers } from '@/server/auth/page-access';
 import { PenggunaStatusButton } from './PenggunaStatusButton';
+import { ResetPelangganPasswordButton } from './ResetPelangganPasswordButton';
 import { ReviewWargaRegistrationButtons } from './ReviewWargaRegistrationButtons';
 
 const PAGE_SIZE = 25;
@@ -104,6 +105,9 @@ export default async function PenggunaPage({
       header: 'Aksi',
       render: (row: (typeof penggunaResult)[0]) => (
         <div className="flex items-center gap-2">
+          {row.role === UserRole.WARGA && row.pelangganId && row.id !== session.user.id ? (
+            <ResetPelangganPasswordButton userId={row.id} />
+          ) : null}
           {row.id !== session.user.id && !row.pendingRegistration ? (
             <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
           ) : null}
