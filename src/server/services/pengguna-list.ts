@@ -15,6 +15,7 @@ export interface PenggunaRow {
   createdAt: Date;
   wilayahNama: string | null;
   pelangganId: string | null;
+  nomorPelanggan: string | null;
 }
 
 export interface PenggunaListParams {
@@ -36,7 +37,8 @@ export async function listPengguna(params: PenggunaListParams = {}): Promise<Pen
     ? or(
         ilike(users.name, `%${search}%`),
         ilike(users.email, `%${search}%`),
-        ilike(users.phone, `%${search}%`)
+        ilike(users.phone, `%${search}%`),
+        ilike(pelanggan.nomorPelanggan, `%${search}%`)
       )
     : undefined;
 
@@ -53,6 +55,7 @@ export async function listPengguna(params: PenggunaListParams = {}): Promise<Pen
         createdAt: users.createdAt,
         wilayahNama: wilayah.nama,
         pelangganId: pelanggan.id,
+        nomorPelanggan: pelanggan.nomorPelanggan,
       })
       .from(users)
       .leftJoin(wilayah, eq(users.wilayahId, wilayah.id))
@@ -61,7 +64,11 @@ export async function listPengguna(params: PenggunaListParams = {}): Promise<Pen
       .orderBy(desc(users.createdAt))
       .limit(pageSize)
       .offset(offset),
-    db.select({ count: count() }).from(users).where(whereClause),
+    db
+      .select({ count: count() })
+      .from(users)
+      .leftJoin(pelanggan, eq(pelanggan.userId, users.id))
+      .where(whereClause),
   ]);
 
   return {
