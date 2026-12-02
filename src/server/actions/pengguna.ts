@@ -41,7 +41,8 @@ export async function setPenggunaActiveAction(
 export async function resetPasswordPelangganAction(
   targetUserId: string,
   newPassword: string,
-  confirmPassword: string
+  confirmPassword: string,
+  identityVerified: boolean
 ): Promise<{ success: true } | { error: string }> {
   const session = await getServerSession();
   if (!session?.user || !userHasPermission(session.user, Permission.PENGGUNA_KELOLA)) {
@@ -52,10 +53,11 @@ export async function resetPasswordPelangganAction(
     targetUserId: userIdSchema,
     newPassword: z.string().min(8, 'Password minimal 8 karakter').max(128),
     confirmPassword: z.string(),
+    identityVerified: z.literal(true, 'Verifikasi identitas pelanggan wajib dilakukan.'),
   }).refine((value) => value.newPassword === value.confirmPassword, {
     message: 'Konfirmasi password tidak cocok',
     path: ['confirmPassword'],
-  }).safeParse({ targetUserId, newPassword, confirmPassword });
+  }).safeParse({ targetUserId, newPassword, confirmPassword, identityVerified });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Data reset password tidak valid' };
   if (parsed.data.targetUserId === session.user.id) {
     return { error: 'Gunakan fitur ubah password untuk akun sendiri.' };
@@ -88,7 +90,7 @@ export async function resetPasswordPelangganAction(
         aksi: 'PELANGGAN_RESET_PASSWORD',
         entitas: 'users',
         entitasId: target.id,
-        dataBaru: { email: target.email, role: target.role, sessionsRevoked: true },
+        dataBaru: { email: target.email, role: target.role, sessionsRevoked: true, identityVerified: true },
       });
     });
 
