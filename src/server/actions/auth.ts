@@ -11,7 +11,7 @@ import { pelanggan, sessions, userInvitation, users } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { generateInvitationToken } from '@/lib/crypto';
-import { PendaftaranWargaStatus, Permission, UserRole } from '@/lib/domain';
+import { canInviteRole, PendaftaranWargaStatus, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 
 const inviteSchema = z.object({
@@ -38,6 +38,9 @@ export async function inviteUserAction(formData: FormData) {
 
   if (!parsed.success) {
     return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
+  }
+  if (!canInviteRole(session.user.role, parsed.data.role)) {
+    return { error: 'Peran tersebut hanya dapat ditetapkan oleh Ketua.' };
   }
 
   try {
