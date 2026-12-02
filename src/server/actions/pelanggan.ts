@@ -21,7 +21,11 @@ import {
 } from '@/server/services/pelanggan';
 
 const createPelangganSchema = z.object({
-  nama: z.string().trim().min(1, 'Nama wajib diisi').max(255),
+  nama: z
+    .string()
+    .trim()
+    .min(1, 'Nama wajib diisi')
+    .max(255),
   nik: z.string().trim().regex(/^\d{16}$/, 'NIK harus 16 digit'),
   alamat: z.string().trim().min(1, 'Alamat wajib diisi'),
   rt: z.string().trim().min(1, 'RT wajib diisi').max(10),
@@ -109,7 +113,9 @@ export async function createPelangganAction(formData: FormData) {
       .where(sql`lower(btrim(${users.email})) = ${parsed.data.email}`)
       .limit(1);
     if (existingCustomerEmail || existingEmail) {
-      return { error: 'Email sudah terdaftar. Pelanggan harus menggunakan akun yang sudah tersedia.' };
+      return {
+        error: 'Email sudah terdaftar. Pelanggan harus menggunakan akun yang sudah tersedia.',
+      };
     }
 
     const account = await auth.api.signUpEmail({
@@ -138,7 +144,10 @@ export async function createPelangganAction(formData: FormData) {
     return { success: true, nomorPelanggan: parsed.data.noTelp };
   } catch (error) {
     if (createdUserId) {
-      await db.delete(users).where(eq(users.id, createdUserId)).catch(() => undefined);
+      await db
+        .delete(users)
+        .where(eq(users.id, createdUserId))
+        .catch(() => undefined);
     }
     if (error instanceof Error) {
       return { error: error.message };
