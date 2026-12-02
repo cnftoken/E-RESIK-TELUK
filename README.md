@@ -255,20 +255,6 @@ Lihat `.env.example` untuk daftar lengkap variabel environment.
 
 Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter provider belum siap dan pengiriman eksternal belum boleh diaktifkan. `EMAIL_API_KEY` dan `WA_API_KEY` tidak diperlukan sampai adapter masing-masing selesai. `SENTRY_DSN` opsional.
 
-## 📚 Dokumentasi
-
-- [PRD](docs/PRD.md) - Product Requirements Document
-- [ADR-08: PostgreSQL lokal](docs/adr/ADR-08-driver-lokal-pg.md)
-- [ADR-09: SQL migration runner](docs/adr/ADR-09-custom-sql-migration-runner.md)
-- [ADR-10: izin pencatatan pembayaran Bendahara](docs/adr/ADR-10-pembayaran-catat-bendahara.md)
-- [ADR-11: penjadwalan cron dinonaktifkan](docs/adr/ADR-11-cron-scheduling-disabled.md)
-- [ADR-12: pemrosesan ekspor laporan](docs/adr/ADR-12-report-export-jobs.md)
-- [ADR-13: rate limit ekspor laporan](docs/adr/ADR-13-export-rate-limit.md)
-- [ADR](docs/adr/) - Architecture Decision Records
-- [Runbook setup Neon](docs/runbook/setup-neon.md)
-- [Runbook deploy Vercel](docs/runbook/deploy-vercel.md)
-- [Runbook pemulihan data](docs/runbook/restore-data.md)
-- [Runbook rotasi kunci](docs/runbook/rotasi-kunci.md)
 
 ## 🔐 Keamanan
 
