@@ -30,10 +30,6 @@ const registrationSchema = z
       .min(1, 'Nomor pelanggan wajib diisi')
       .max(20)
       .transform((value) => value.toUpperCase()),
-    nik: z
-      .string()
-      .trim()
-      .regex(/^\d{16}$/, 'NIK harus terdiri dari 16 digit'),
   })
   .refine((value) => value.password === value.confirmPassword, {
     message: 'Konfirmasi kata sandi tidak cocok',
@@ -54,7 +50,6 @@ export async function registerWargaAction(
     password: formData.get('password'),
     confirmPassword: formData.get('confirmPassword'),
     nomorPelanggan: formData.get('nomorPelanggan'),
-    nik: formData.get('nik'),
   });
 
   if (!parsed.success) {
@@ -68,7 +63,6 @@ export async function registerWargaAction(
         email: parsed.data.email,
         password: parsed.data.password,
         nomorPelanggan: parsed.data.nomorPelanggan,
-        nik: parsed.data.nik,
       },
       await headers()
     );
