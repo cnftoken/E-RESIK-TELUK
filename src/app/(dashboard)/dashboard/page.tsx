@@ -37,14 +37,14 @@ function SummaryCard({ title, value, icon, trend, href }: SummaryCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
-        <div className="text-muted-foreground">{icon}</div>
+        <CardTitle className="text-[12px] font-medium tracking-normal text-slate-500">{title}</CardTitle>
+        <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 [&>svg]:size-[18px]">{icon}</div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
-        {trend && <p className="mt-1 text-xs text-muted-foreground">{trend}</p>}
+        <div className="text-[1.7rem] leading-tight font-semibold tracking-[-0.055em] text-slate-950 tabular-nums">{value}</div>
+        {trend && <p className="mt-2 text-[11px] leading-5 text-slate-400">{trend}</p>}
         {href && (
-          <a href={href} className="mt-2 inline-block text-sm text-primary hover:underline">
+          <a href={href} className="mt-3 inline-flex items-center text-xs font-semibold text-emerald-700 transition-colors hover:text-emerald-800">
             Lihat detail →
           </a>
         )}
@@ -111,12 +111,12 @@ export default async function DashboardPage({
     session.user.role === UserRole.SEKSI_IURAN || session.user.role === UserRole.SEKSI_OPERASIONAL;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Page header with filters */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">
+          <h1 className="page-heading">Dashboard</h1>
+          <p className="page-description">
             {getRoleLabel(session.user.role)} · ringkasan operasional periode {selectedPeriode}
           </p>
         </div>
@@ -133,7 +133,7 @@ export default async function DashboardPage({
       </div>
 
       {/* Summary cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <SummaryCard
           title="Pelanggan Aktif"
           value={activeCustomers.toLocaleString('id-ID')}
@@ -175,17 +175,17 @@ export default async function DashboardPage({
       </div>
 
       {/* Charts and tables */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="md:col-span-4 lg:col-span-4">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="overflow-hidden md:col-span-4 lg:col-span-4">
           <CardHeader>
-            <CardTitle className="text-lg">Pendapatan 12 Bulan hingga {selectedPeriode}</CardTitle>
+            <CardTitle className="text-[15px] tracking-[-0.025em]">Pendapatan 12 Bulan hingga {selectedPeriode}</CardTitle>
           </CardHeader>
           <CardContent>
             <RevenueChart data={revenueByPeriode} />
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-2 lg:col-span-3">
+        <Card className="overflow-hidden md:col-span-2 lg:col-span-3">
           <CardHeader>
             <CardTitle className="text-lg">Tunggakan Terbanyak per Wilayah</CardTitle>
           </CardHeader>
@@ -194,7 +194,7 @@ export default async function DashboardPage({
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-4 lg:col-span-4">
+        <Card className="overflow-hidden md:col-span-4 lg:col-span-4">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg">Aktivitas Terbaru</CardTitle>
           </CardHeader>
