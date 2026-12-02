@@ -15,6 +15,7 @@ import {
   wilayah,
 } from '@/db/schema';
 import { env } from '@/env';
+import { encryptNIK } from '@/lib/crypto';
 import { PendaftaranWargaStatus, UserRole } from '@/lib/domain';
 import {
   reviewResidentRegistration,
@@ -32,6 +33,7 @@ const regionId = randomUUID();
 const categoryId = randomUUID();
 
 beforeAll(async () => {
+  const encryptedNIK = encryptNIK('1234567890123456');
   await db.insert(wilayah).values({
     id: regionId,
     kode: `REG-${fixtureKey}`,
@@ -63,6 +65,10 @@ beforeAll(async () => {
       id,
       nomorPelanggan: `REG-${fixtureKey}-${index}`,
       nama: `Pelanggan Uji ${index}`,
+      nikEncrypted: encryptedNIK.ciphertext,
+      nikIv: encryptedNIK.iv,
+      nikAuthTag: encryptedNIK.authTag,
+      nikKeyVersion: encryptedNIK.keyVersion,
       alamat: 'Alamat Uji',
       rt: '001',
       rw: '001',
