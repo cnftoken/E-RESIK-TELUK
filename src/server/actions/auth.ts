@@ -7,14 +7,12 @@ import { and, eq, isNull, lte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { pelanggan, sessions, userInvitation, users } from '@/db/schema';
+import { sessions, userInvitation, users } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { generateInvitationToken } from '@/lib/crypto';
 import {
   canInviteRole,
-  PelangganStatus,
-  PendaftaranWargaStatus,
   Permission,
   UserRole,
 } from '@/lib/domain';
@@ -22,9 +20,10 @@ import { userHasPermission } from '@/server/auth/access';
 
 const inviteSchema = z.object({
   email: z.string().email('Email tidak valid'),
-  role: z.nativeEnum(UserRole),
+  role: z.nativeEnum(UserRole).refine((role) => role !== UserRole.WARGA, {
+    message: 'Akun pelanggan harus dibuat melalui pendaftaran mandiri.',
+  }),
   wilayahId: z.string().uuid().optional().nullable(),
-  pelangganId: z.string().uuid().optional().nullable(),
 });
 
 const INVITATION_EXPIRY_MINUTES = 60 * 24 * 7; // 7 days
@@ -39,7 +38,6 @@ export async function inviteUserAction(formData: FormData) {
     email: formData.get('email'),
     role: formData.get('role'),
     wilayahId: formData.get('wilayahId') || null,
-    pelangganId: formData.get('pelangganId') || null,
   });
 
   if (!parsed.success) {
@@ -50,13 +48,6 @@ export async function inviteUserAction(formData: FormData) {
   }
 
   try {
-    const pelangganId = parsed.data.pelangganId;
-    if (parsed.data.role === UserRole.WARGA && !pelangganId) {
-      return { error: 'Pilih pelanggan untuk akun warga' };
-    }
-    if (parsed.data.role !== UserRole.WARGA && pelangganId) {
-      return { error: 'Akun pengurus tidak dapat ditautkan ke pelanggan' };
-    }
 
     // Check if user already exists
     const existingUser = await db.query.users.findFirst({
@@ -80,42 +71,7 @@ export async function inviteUserAction(formData: FormData) {
       return { error: 'Undangan untuk email ini sudah ada dan belum kedaluwarsa' };
     }
 
-    let wilayahId = parsed.data.wilayahId ?? null;
-    if (pelangganId) {
-      await db
-        .delete(userInvitation)
-        .where(
-          and(
-            eq(userInvitation.pelangganId, pelangganId),
-            isNull(userInvitation.acceptedAt),
-            lte(userInvitation.expiresAt, now)
-          )
-        );
-
-      const customer = await db.query.pelanggan.findFirst({
-        where: (table, { eq }) => eq(table.id, pelangganId),
-      });
-      if (!customer || customer.userId || customer.status !== PelangganStatus.AKTIF) {
-        return { error: 'Pelanggan aktif tidak tersedia untuk ditautkan' };
-      }
-      const pendingRegistration = await db.query.userRegistrationRequest.findFirst({
-        where: (table, { eq, and }) =>
-          and(eq(table.pelangganId, pelangganId), eq(table.status, PendaftaranWargaStatus.PENDING)),
-        columns: { id: true },
-      });
-      if (pendingRegistration) {
-        return { error: 'Pelanggan sedang menunggu persetujuan pendaftaran warga' };
-      }
-
-      const pendingCustomerInvitation = await db.query.userInvitation.findFirst({
-        where: (table, { eq, isNull }) =>
-          and(eq(table.pelangganId, pelangganId), isNull(table.acceptedAt)),
-      });
-      if (pendingCustomerInvitation) {
-        return { error: 'Pelanggan sudah memiliki undangan yang belum diterima' };
-      }
-      wilayahId = customer.wilayahId;
-    }
+    const wilayahId = parsed.data.wilayahId ?? null;
 
     // Generate cryptographic invitation token
     const { token, tokenHash } = generateInvitationToken();
@@ -126,7 +82,6 @@ export async function inviteUserAction(formData: FormData) {
       email: parsed.data.email,
       role: parsed.data.role,
       wilayahId,
-      pelangganId: pelangganId ?? null,
       tokenHash,
       invitedBy: session.user.id,
       expiresAt,
@@ -185,18 +140,8 @@ export async function acceptInvitationAction(formData: FormData) {
       return { error: 'Undangan sudah kedaluwarsa' };
     }
 
-    if (invitation.role === UserRole.WARGA && !invitation.pelangganId) {
-      return { error: 'Undangan warga tidak memiliki tautan pelanggan' };
-    }
-
-    const invitedCustomerId = invitation.pelangganId;
-    if (invitedCustomerId) {
-      const customer = await db.query.pelanggan.findFirst({
-        where: (table, { eq }) => eq(table.id, invitedCustomerId),
-      });
-      if (!customer || customer.userId || customer.status !== PelangganStatus.AKTIF) {
-        return { error: 'Pelanggan tidak aktif atau sudah tertaut ke akun lain' };
-      }
+    if (invitation.role === UserRole.WARGA || invitation.pelangganId) {
+      return { error: 'Akun pelanggan harus dibuat melalui pendaftaran mandiri.' };
     }
 
     // Create user account via Better Auth
@@ -246,24 +191,6 @@ export async function acceptInvitationAction(formData: FormData) {
         !canInviteRole(currentInviter.role, currentInvitation.role as UserRole)
       ) {
         throw new Error('Undangan tidak lagi memiliki otorisasi peran yang valid');
-      }
-
-      if (currentInvitation.pelangganId) {
-        const [linkedCustomer] = await tx
-          .update(pelanggan)
-          .set({ userId: userResult.id, updatedAt: new Date() })
-          .where(
-            and(
-              eq(pelanggan.id, currentInvitation.pelangganId),
-              isNull(pelanggan.userId),
-              eq(pelanggan.status, PelangganStatus.AKTIF)
-            )
-          )
-          .returning({ id: pelanggan.id });
-
-        if (!linkedCustomer) {
-          throw new Error('Pelanggan sudah tertaut ke akun lain');
-        }
       }
 
       await tx.delete(sessions).where(eq(sessions.userId, userResult.id));
