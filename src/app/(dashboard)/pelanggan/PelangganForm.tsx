@@ -83,7 +83,7 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
       <CardContent>
         <form action={handleSubmit} className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="nomorPelanggan">Nomor Pelanggan</Label>
+            <Label htmlFor={mode === 'edit' ? 'nomorPelanggan' : undefined}>Nomor Pelanggan</Label>
             {mode === 'edit' ? (
               <>
                 <Input
