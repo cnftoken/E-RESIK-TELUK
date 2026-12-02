@@ -28,7 +28,7 @@ const customerIds = [randomUUID(), randomUUID(), randomUUID()];
 const requestIds = [randomUUID(), randomUUID()];
 const fixtureKey = randomUUID().slice(0, 8);
 const submissionEmail = `registration-submission-${fixtureKey}@example.test`;
-const submissionCustomerNumber = `REG-${fixtureKey}-2`;
+const submissionCustomerNumber = `NO-MATCH-${fixtureKey}`;
 const regionId = randomUUID();
 const categoryId = randomUUID();
 
