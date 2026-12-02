@@ -98,24 +98,6 @@ export function RegisterForm() {
         />
       </div>
       <div className="space-y-2">
-        <label htmlFor="nik" className="text-sm font-medium">
-          NIK sesuai data pelanggan
-        </label>
-        <input
-          id="nik"
-          name="nik"
-          type="password"
-          inputMode="numeric"
-          autoComplete="off"
-          required
-          minLength={16}
-          maxLength={16}
-          pattern="[0-9]{16}"
-          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-          disabled={isLoading}
-        />
-      </div>
-      <div className="space-y-2">
         <label htmlFor="password" className="text-sm font-medium">
           Kata sandi
         </label>
