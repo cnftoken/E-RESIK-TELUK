@@ -140,7 +140,10 @@ export async function getKeluhan(id: string, wilayahId?: string): Promise<Keluha
         wilayahId
           ? inArray(
               keluhan.pelangganId,
-              db.select({ id: pelanggan.id }).from(pelanggan).where(eq(pelanggan.wilayahId, wilayahId))
+              db
+                .select({ id: pelanggan.id })
+                .from(pelanggan)
+                .where(eq(pelanggan.wilayahId, wilayahId))
             )
           : undefined
       )
