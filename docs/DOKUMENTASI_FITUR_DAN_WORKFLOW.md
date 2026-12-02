@@ -397,7 +397,7 @@ Route API internal untuk autentikasi, ekspor, kas, pembayaran, setoran, tagihan,
 5. **Pelanggan lama:** pelanggan yang sudah memiliki data/akun tidak mendaftar ulang. Jika lupa password, Ketua atau Sekretaris memverifikasi identitas dan melakukan reset melalui manajemen pengguna; semua sesi lama dicabut.
 6. **Data awal:** migrasi tidak mengisi data contoh/domain. Organisasi perlu menyiapkan wilayah, kategori, pelanggan, tarif, serta akun pengurus.
 7. **Cron:** endpoint cron memerlukan `CRON_SECRET`; jangan membuka endpoint worker tanpa autentikasi.
-8. **Pemulihan kata sandi:** reset pelanggan dilakukan oleh Ketua atau Sekretaris setelah verifikasi identitas. Admin menetapkan password sementara melalui Better Auth dan seluruh sesi pelanggan dicabut; reset mandiri melalui email belum diaktifkan.
+8. **Pemulihan kata sandi:** reset pelanggan dilakukan oleh Ketua atau Sekretaris setelah verifikasi identitas. Admin menetapkan password baru melalui Better Auth dan seluruh sesi pelanggan dicabut; reset mandiri melalui email belum diaktifkan.
 
 ## 9. Operasi dan pemeliharaan teknis
 
