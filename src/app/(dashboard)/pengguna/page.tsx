@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { DataTable } from '@/components/ui/server-data-table';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
+import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
 import { canManageUsers } from '@/server/auth/page-access';
 
