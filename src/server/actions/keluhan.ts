@@ -50,7 +50,12 @@ export async function createKeluhanAction(formData: FormData) {
 
   let id: string;
   try {
-    ({ id } = await createKeluhan(parsed.data, session.user.id));
+    const wilayahId =
+      session.user.role === UserRole.SEKSI_OPERASIONAL ? (session.user.wilayahId ?? undefined) : undefined;
+    if (session.user.role === UserRole.SEKSI_OPERASIONAL && !wilayahId) {
+      return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+    }
+    ({ id } = await createKeluhan(parsed.data, session.user.id, wilayahId));
   } catch {
     return { error: 'Gagal menyimpan keluhan' };
   }
@@ -76,8 +81,14 @@ export async function processKeluhanAction(id: string, formData: FormData): Prom
     redirect(`/keluhan/${id}?error=invalid`);
   }
 
+  const wilayahId =
+    session.user.role === UserRole.SEKSI_OPERASIONAL ? (session.user.wilayahId ?? undefined) : undefined;
+  if (session.user.role === UserRole.SEKSI_OPERASIONAL && !wilayahId) {
+    redirect('/dashboard');
+  }
+
   try {
-    await processKeluhan(id, parsed.data, session.user.id);
+    await processKeluhan(id, parsed.data, session.user.id, wilayahId);
   } catch {
     redirect(`/keluhan/${id}?error=process`);
   }
