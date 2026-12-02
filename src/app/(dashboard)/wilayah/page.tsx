@@ -107,11 +107,13 @@ export default async function WilayahPage({
           >
             <Edit className="size-4" />
           </Link>
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/wilayah/tambah?parent=${row.id}`} title="Tambah anak">
-              <ChevronRight className="size-4" />
-            </Link>
-          </Button>
+          <Link
+            href={`/wilayah/tambah?parent=${row.id}`}
+            title="Tambah anak"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            <ChevronRight className="size-4" />
+          </Link>
         </div>
       ),
     },
@@ -124,12 +126,13 @@ export default async function WilayahPage({
           <h1 className="text-3xl font-bold tracking-tight">Manajemen Wilayah</h1>
           <p className="text-muted-foreground">Kelola RW, RT, dan Blok secara hierarki</p>
         </div>
-        <Button asChild>
-          <Link href="/wilayah/tambah">
-            <Plus className="mr-2 size-4" />
-            Tambah Wilayah
-          </Link>
-        </Button>
+        <Link
+          href="/wilayah/tambah"
+          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <Plus className="mr-2 size-4" />
+          Tambah Wilayah
+        </Link>
       </div>
 
       <Card>
