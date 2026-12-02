@@ -14,9 +14,11 @@ import { canAccessDashboard } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
-export default async function KategoriPage(
-  searchParams: Promise<{ page?: string; search?: string }>
-) {
+export default async function KategoriPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; search?: string }>;
+}) {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
