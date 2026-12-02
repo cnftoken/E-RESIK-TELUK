@@ -124,3 +124,11 @@ Dokumen ini adalah catatan audit implementasi, bukan pengganti spesifikasi produ
 
 - Pemeriksaan properti `nomorPelanggan` pada hasil server action tidak cukup hanya dengan operator `in`, karena TypeScript tetap menganggap nilainya `unknown`.
 - Navigasi setelah pembuatan pelanggan kini juga memvalidasi `typeof result.nomorPelanggan === 'string'` sebelum nilai diberikan ke `encodeURIComponent`. Ini menghilangkan argumen bertipe `unknown` pada pemeriksaan TypeScript tanpa mengubah alur hasil aksi.
+
+
+## 3.6 Dokumentasi akses per role (3 Desember 2026)
+
+- Dibuat direktori `docs/roles/` dengan satu dokumen untuk setiap role domain: Pelindung, Ketua, Sekretaris, Bendahara, Seksi Iuran, Seksi Operasional, Seksi Penyuluhan, dan Warga.
+- Setiap dokumen memetakan permission eksplisit dari `ROLE_PERMISSIONS`, modul/fungsi yang terkait, batasan, menu sidebar yang benar-benar ditampilkan oleh `DashboardLayout`, dan referensi source code.
+- Indeks role mencatat perbedaan filter menu dengan permission baca/verifikasi pada beberapa modul: Tagihan, Pembayaran, Tunggakan, Setoran, dan Kas. Temuan tersebut didokumentasikan sebagai kondisi aktual dan tidak diubah pada pekerjaan dokumentasi ini.
+- Dokumentasi bersumber dari inspeksi source code. Login dan pengujian runtime seluruh role belum dijalankan; karena itu dokumen tidak menyatakan hasil uji akses end-to-end.
