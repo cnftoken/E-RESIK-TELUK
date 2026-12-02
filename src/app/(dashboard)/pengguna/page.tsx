@@ -12,10 +12,12 @@ import { PelangganStatus, UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
 import { listPendingWargaRegistrationsAction } from '@/server/actions/registration';
+import { listAvailableResidentCustomers } from '@/server/services/pengguna-list';
 import { canManageUsers } from '@/server/auth/page-access';
 
 import { PenggunaStatusButton } from './PenggunaStatusButton';
 import { ReviewWargaRegistrationButtons } from './ReviewWargaRegistrationButtons';
+import { LinkResidentCustomerForm } from './LinkResidentCustomerForm';
 
 const PAGE_SIZE = 25;
 
@@ -32,13 +34,14 @@ export default async function PenggunaPage({
   const { page = '1', search = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
 
-  const [result, pendingRegistrations] = await Promise.all([
+  const [result, pendingRegistrations, availableCustomers] = await Promise.all([
     listPenggunaAction({
       page: currentPage,
       pageSize: PAGE_SIZE,
       search: search || undefined,
     }),
     listPendingWargaRegistrationsAction(),
+    listAvailableResidentCustomers(),
   ]);
 
   if ('error' in result || 'error' in pendingRegistrations) {
@@ -105,9 +108,16 @@ export default async function PenggunaPage({
       header: 'Aksi',
       render: (row: (typeof penggunaResult)[0]) => (
         <div className="flex items-center gap-2">
-          {row.id !== session.user.id && !row.pendingRegistration && (
+          {row.role === UserRole.WARGA && row.isActive && !row.pendingRegistration ? (
+            row.pelangganId ? (
+              <span className="text-xs text-muted-foreground">Pelanggan tertaut</span>
+            ) : (
+              <LinkResidentCustomerForm userId={row.id} customers={availableCustomers} />
+            )
+          ) : null}
+          {row.id !== session.user.id && !row.pendingRegistration ? (
             <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
-          )}
+          ) : null}
         </div>
       ),
     },
@@ -226,28 +236,23 @@ export default async function PenggunaPage({
   );
 }
 
-function RoleBadge({ role }: { role: string }) {
-  const colors: Record<string, string> = {
-    super_admin: 'bg-purple-100 text-purple-800',
-    admin: 'bg-blue-100 text-blue-800',
-    petugas: 'bg-green-100 text-green-800',
-    warga: 'bg-gray-100 text-gray-800',
-  };
-  const labels: Record<string, string> = {
-    super_admin: 'Super Admin',
-    admin: 'Admin',
-    petugas: 'Petugas',
-    warga: 'Warga',
+function RoleBadge({ role }: { role: UserRole }) {
+  const labels: Record<UserRole, string> = {
+    [UserRole.PELINDUNG]: 'Pelindung',
+    [UserRole.KETUA]: 'Ketua',
+    [UserRole.SEKRETARIS]: 'Sekretaris',
+    [UserRole.BENDAHARA]: 'Bendahara',
+    [UserRole.SEKSI_IURAN]: 'Seksi Iuran',
+    [UserRole.SEKSI_OPERASIONAL]: 'Seksi Operasional',
+    [UserRole.SEKSI_PENYULUHAN]: 'Seksi Penyuluhan',
+    [UserRole.WARGA]: 'Warga',
   };
   return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[role] || colors.warga}`}
-    >
-      {labels[role] || role}
+    <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
+      {labels[role]}
     </span>
   );
 }
-
 function StatusBadge({ isActive }: { isActive: boolean }) {
   return (
     <span
