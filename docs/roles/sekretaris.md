@@ -81,34 +81,7 @@ Sekretaris dapat mengelola administrasi, dokumentasi, dan pelaporan kegiatan lin
 5. **Akuntabilitas:** perubahan data dan tindakan penting harus tercatat berdasarkan identitas pelaku, waktu, objek, serta perubahan yang dilakukan.
 6. **Integritas riwayat:** dokumen dan riwayat transaksi penting tidak boleh dihapus untuk menghilangkan jejak aktivitas. Koreksi data/transaksi harus mengikuti mekanisme yang menjaga riwayat.
 
-## 7. Status implementasi saat ini
-
-**Penting: bagian 2–6 menjelaskan rancangan kewenangan Sekretaris yang telah disepakati, bukan klaim bahwa seluruh kemampuan tersebut sudah tersedia di aplikasi.**
-
-Berdasarkan matriks permission yang saat ini tercatat di `src/lib/domain/index.ts`, Sekretaris memiliki permission eksplisit berikut:
-
-| Permission saat ini | Fungsi |
-| --- | --- |
-| `dashboard.baca` | Membaca dashboard. |
-| `pelanggan.baca` | Membaca data pelanggan. |
-| `tarif.baca` | Membaca tarif. |
-| `pembayaran.baca` | Membaca pembayaran. |
-| `tagihan.baca` | Membaca tagihan. |
-| `tunggakan.baca` | Membaca tunggakan. |
-| `pelanggan.ubah` | Mengubah/mengelola data pelanggan sesuai aturan service. |
-| `wilayah.kelola` | Mengelola wilayah dan kategori. |
-| `tagihan.batalkan` | Membatalkan tagihan sesuai aturan service. |
-| `keluhan.proses` | Memproses keluhan. |
-| `pengumuman.tulis` | Membuat dan mengelola pengumuman. |
-| `pengguna.kelola` | Mengelola pengguna sesuai batas delegasi yang saat ini diterapkan. |
-| `pengaturan.ubah` | Mengubah pengaturan sistem. |
-| `laporan.baca` | Membaca laporan. |
-
-Total permission Sekretaris saat ini: **14**.
-
-Implementasi saat ini belum sepenuhnya mencerminkan rancangan yang disepakati. Contohnya, pengelolaan pengguna masih dibatasi melalui aturan delegasi/undangan, laporan masih berupa permission baca, dokumentasi kegiatan lintas seksi belum tercakup penuh, dan beberapa akses baca keuangan (seperti setoran dan kas) belum tercantum pada permission Sekretaris. Rancangan pada dokumen ini tidak dengan sendirinya mengubah hak akses aplikasi.
-
-## 8. Menu yang dituju untuk Sekretaris
+## 7. Menu yang dituju untuk Sekretaris
 
 1. Dashboard
 2. Data Warga
@@ -129,10 +102,3 @@ Implementasi saat ini belum sepenuhnya mencerminkan rancangan yang disepakati. C
 17. Pengaturan Organisasi
 
 Menu aktual dan akses tindakan harus diselaraskan dengan matriks target melalui perubahan permission, guard halaman, server action/service, dan navigasi. Tampilan menu saja bukan pengganti pemeriksaan otorisasi di server.
-
-## 9. Sumber implementasi
-
-- `src/lib/domain/index.ts` — `ROLE_PERMISSIONS[UserRole.SEKRETARIS]`, `canInviteRole`, dan `canManageUserRole`.
-- `src/server/actions/auth.ts` — alur undangan pengguna.
-- `src/components/layout/DashboardLayout.tsx` — navigasi sidebar.
-- Server actions dan services pada modul terkait — validasi otorisasi tindakan.
