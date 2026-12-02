@@ -42,22 +42,30 @@ export function WilayahCreateForm({ parents, initialParentId = "" }: WilayahForm
     formData.set("isActive", "true");
 
     startTransition(async () => {
-      const result = await createWilayahAction(formData);
-      if ("error" in result) {
-        setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.');
-        if ("details" in result && result.details) {
-          setFieldErrors(
-            Object.fromEntries(
-              Object.entries(result.details).filter((entry): entry is [string, string[]] =>
-                Array.isArray(entry[1])
+      try {
+        const result = await createWilayahAction(formData);
+        if ("error" in result) {
+          setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.');
+          if ("details" in result && result.details) {
+            setFieldErrors(
+              Object.fromEntries(
+                Object.entries(result.details).filter((entry): entry is [string, string[]] =>
+                  Array.isArray(entry[1])
+                )
               )
-            )
-          );
+            );
+          }
+          return;
         }
-        return;
+        router.push("/wilayah");
+        router.refresh();
+      } catch (submissionError) {
+        setError(
+          submissionError instanceof Error
+            ? submissionError.message
+            : 'Gagal menyimpan wilayah. Silakan coba kembali.'
+        );
       }
-      router.push("/wilayah");
-      router.refresh();
     });
   }
 
