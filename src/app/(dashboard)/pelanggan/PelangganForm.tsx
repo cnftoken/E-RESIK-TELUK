@@ -84,25 +84,23 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
         <form action={handleSubmit} className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="nomorPelanggan">Nomor Pelanggan</Label>
-            <Input
-              id="nomorPelanggan"
-              name="nomorPelanggan"
-              defaultValue={value?.nomorPelanggan}
-              maxLength={20}
-              required
-              readOnly={mode === 'edit'}
-              aria-readonly={mode === 'edit'}
-            />
             {mode === 'edit' ? (
-              <p className="text-xs text-muted-foreground">
-                Nomor pelanggan permanen dan tidak dapat diubah.
+              <>
+                <Input
+                  id="nomorPelanggan"
+                  value={value?.nomorPelanggan ?? ''}
+                  readOnly
+                  aria-readonly="true"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Nomor pelanggan permanen dan tidak berubah saat nomor telepon diperbarui.
+                </p>
+              </>
+            ) : (
+              <p className="rounded-md border border-input bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                Dibuat otomatis dari nomor telepon setelah data disimpan.
               </p>
-            ) : null}
-            {fieldErrors.nomorPelanggan?.map((message) => (
-              <p key={message} className="text-sm text-destructive">
-                {message}
-              </p>
-            ))}
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="nama">Nama Lengkap</Label>
@@ -208,6 +206,10 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
               defaultValue={value?.noTelp ?? ''}
               maxLength={20}
               placeholder="081234567890"
+              pattern="08[0-9]{8,11}"
+              minLength={10}
+              maxLength={13}
+              required={mode === 'create'}
             />
             {fieldErrors.noTelp?.map((message) => (
               <p key={message} className="text-sm text-destructive">
