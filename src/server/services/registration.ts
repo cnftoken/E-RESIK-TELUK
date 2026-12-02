@@ -35,6 +35,7 @@ export interface PendingResidentRegistration {
   nomorPelanggan: string | null;
   namaPelanggan: string | null;
   statusPelanggan: string | null;
+  kategoriNama: string | null;
   requestedAt: Date;
 }
 
@@ -108,6 +109,7 @@ export async function submitResidentRegistration(
       await tx.insert(userRegistrationRequest).values({
         userId: created.user.id,
         pelangganId: null,
+        kategoriId: input.kategoriId,
         status: PendaftaranWargaStatus.PENDING,
       });
 
@@ -153,11 +155,13 @@ export async function listPendingResidentRegistrations(): Promise<PendingResiden
       nomorPelanggan: pelanggan.nomorPelanggan,
       namaPelanggan: pelanggan.nama,
       statusPelanggan: pelanggan.status,
+      kategoriNama: kategori.nama,
       requestedAt: userRegistrationRequest.requestedAt,
     })
     .from(userRegistrationRequest)
     .innerJoin(users, eq(userRegistrationRequest.userId, users.id))
     .leftJoin(pelanggan, eq(userRegistrationRequest.pelangganId, pelanggan.id))
+    .leftJoin(kategori, eq(userRegistrationRequest.kategoriId, kategori.id))
     .where(eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING))
     .orderBy(asc(userRegistrationRequest.requestedAt));
 }
