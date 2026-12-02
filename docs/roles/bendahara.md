@@ -4,162 +4,136 @@
 
 - **Kode role:** `bendahara`
 - **Nama tampilan:** Bendahara
-- **Tujuan role:** mengelola dan mengendalikan administrasi keuangan organisasi agar seluruh penerimaan, pembayaran, setoran, pengeluaran, saldo kas, dan laporan tercatat akurat serta dapat dipertanggungjawabkan.
-- **Karakter akses:** penanggung jawab pembukuan, pemeriksaan penerimaan, verifikasi setoran, pengelolaan kas, penutupan periode, dan pelaporan keuangan.
+- **Tujuan:** menjaga pembukuan penerimaan dan pengeluaran organisasi tetap akurat, sederhana, dan dapat dipertanggungjawabkan.
 - **Cakupan:** seluruh wilayah organisasi.
+- **Prinsip kerja:** Bendahara memeriksa rekap, mengonfirmasi setoran, mencatat pengeluaran, mengelola buku kas, mengusulkan tarif, dan menyusun laporan. Bendahara tidak perlu menyetujui pembayaran warga satu per satu atau meminta persetujuan Ketua untuk setiap pengeluaran rutin.
 
-## 2. Kewenangan yang telah disepakati
+## 2. Alur kerja utama
 
-Bagian ini mendokumentasikan rancangan kewenangan Bendahara yang telah disepakati. Rancangan ini merupakan ketetapan kebutuhan organisasi dan harus dibedakan dari permission yang saat ini sudah diterapkan di kode (lihat bagian 8).
+### A. Pembayaran warga
 
-### A. Pemeriksaan dan pengendalian pembayaran
+1. Seksi Iuran menerima uang dari warga dan langsung mencatat pembayaran pada sistem.
+2. Pembayaran langsung tercermin pada tagihan/riwayat pembayaran dan kuitansi.
+3. Bendahara melihat rekap pembayaran untuk pemantauan dan rekonsiliasi.
+4. Bendahara tidak melakukan approval per transaksi pembayaran. Pemeriksaan dilakukan melalui pencocokan rekap pembayaran dengan setoran yang diserahkan petugas.
 
-- Seksi Iuran mencatat penerimaan pembayaran dari warga di lapangan.
-- Bendahara memeriksa penerimaan yang dicatat Seksi Iuran, mencocokkan nominal dan bukti, serta mengendalikan pembukuannya.
-- Bendahara memastikan penerimaan terhubung dengan tagihan dan periode yang benar.
-- Bendahara memantau kesesuaian antara catatan penerimaan, setoran petugas, dan pembukuan organisasi.
-- Pembagian tugas ini tidak menghilangkan kebutuhan pencatatan penerimaan di lapangan oleh Seksi Iuran.
+### B. Setoran Seksi Iuran
 
-### B. Pengelolaan tagihan dan tunggakan
+1. Seksi Iuran mengajukan setoran setiap hari atau setelah sesi penagihan selesai.
+2. Pengajuan memuat pembayaran yang belum disetor dan nominal uang fisik yang diserahkan.
+3. Sistem menghitung total pembayaran dari catatan transaksi; nominal sistem tidak boleh ditentukan oleh client.
+4. Bendahara mencocokkan rekap pembayaran dengan uang yang diterima.
+5. Jika cocok, Bendahara mengonfirmasi setoran.
+6. Jika berbeda, Bendahara mencatat nominal aktual, selisih, dan keterangan untuk tindak lanjut.
 
-- Melihat dan memantau tagihan warga.
-- Menerbitkan tagihan sesuai tarif dan periode yang telah ditetapkan.
-- Memastikan tagihan tercatat dengan benar.
-- Memantau pembayaran dan tunggakan.
-- Berkoordinasi dengan Seksi Iuran untuk menyelesaikan ketidaksesuaian data penagihan.
+Tidak ada approval berlapis untuk setoran yang sudah cocok. Bendahara tidak boleh mengubah transaksi pembayaran asal atau mengonfirmasi setoran yang diajukannya sendiri.
 
-Bendahara tidak berwenang menetapkan atau menyetujui tarif. Bendahara dapat memberikan pertimbangan keuangan dan mengusulkan tarif; kewenangan penetapan atau persetujuan berada pada Ketua.
+### C. Pengeluaran dan buku kas
 
-### C. Verifikasi setoran
+- Bendahara mencatat pengeluaran rutin secara langsung dengan mengisi tanggal, kategori, nominal, dan keterangan.
+- Pengeluaran rutin dapat langsung dibukukan selama sesuai anggaran dan batas kewenangan organisasi.
+- Pengeluaran khusus yang melampaui ambang nominal wajib diajukan kepada Ketua dan baru boleh direalisasikan setelah disetujui.
+- Kategori pengeluaran, definisi pengeluaran khusus, dan ambang nominal persetujuan Ketua masih **Perlu keputusan bisnis**.
+- Penerimaan pembayaran warga dan setoran tidak boleh dicatat ulang sebagai pemasukan manual yang menduplikasi transaksi sumber.
+- Koreksi transaksi dilakukan melalui jurnal pembalik/penyesuaian, bukan menghapus atau menimpa riwayat.
 
-- Melihat pengajuan setoran dari petugas.
-- Memeriksa nominal, bukti, dan kesesuaian setoran dengan penerimaan yang dicatat.
-- Memverifikasi atau menolak setoran berdasarkan hasil pemeriksaan dan prosedur organisasi.
-- Memastikan status seluruh setoran tercatat dengan jelas.
-- Memantau setoran yang belum diselesaikan sebelum penutupan periode.
+### D. Tarif
 
-### D. Pengelolaan kas dan pengeluaran
+1. Bendahara membuat usulan tarif atau perubahan tarif beserta nominal, kategori, masa berlaku, dan alasan.
+2. Ketua menyetujui atau menolak usulan.
+3. Tarif yang disetujui berlaku otomatis untuk tagihan baru sesuai tanggal efektif.
+4. Tarif yang sudah dipakai tagihan tidak boleh mengubah nilai tagihan historis.
 
-Bendahara mengelola administrasi kas organisasi, termasuk:
-
-- Mencatat penerimaan dan pengeluaran kas.
-- Mengelola buku kas dan saldo kas.
-- Memeriksa kesesuaian saldo dengan catatan transaksi.
-- Mencatat realisasi pengeluaran berdasarkan bukti pendukung.
-- Memantau arus kas dan menyusun rekapitulasi keuangan.
-
-Pencatatan dan realisasi pengeluaran oleh Bendahara wajib sesuai dengan anggaran serta batas pengeluaran yang ditetapkan organisasi. Kewenangan ini bukan kewenangan tanpa batas untuk membelanjakan dana di luar anggaran atau melampaui batas yang berlaku.
+Tidak ada tahapan review tambahan untuk usulan tarif.
 
 ### E. Pembatalan pembayaran
 
-- Bendahara dapat mengajukan pembatalan pembayaran dengan menyertakan alasan dan bukti pendukung.
-- Pembatalan wajib mendapat persetujuan Ketua.
-- Bendahara tidak boleh mengeksekusi pembatalan sebelum persetujuan Ketua diberikan.
-- Keputusan persetujuan atau penolakan harus tercatat dan dapat ditelusuri.
-- Pembatalan tidak boleh menghapus transaksi awal atau menghilangkan riwayat pembayaran.
+- Bendahara dapat mengajukan pembatalan disertai alasan.
+- Ketua menyetujui atau menolak permohonan.
+- Setelah disetujui, transaksi dibalik melalui mekanisme reversal yang tercatat.
+- Transaksi asal, alokasi, pelaku, waktu, alasan, dan persetujuan tetap tersimpan.
 
 ### F. Penutupan periode
 
-Bendahara berwenang menutup periode pembukuan dengan ketentuan:
+Bendahara memeriksa rekap pembayaran, setoran, pengeluaran, dan saldo sebelum menutup periode. Setoran yang masih berselisih atau tertunda harus tetap terlihat dengan status dan alasan; item tersebut tidak boleh disembunyikan. Tidak diperlukan tahapan persetujuan tambahan untuk penutupan rutin, kecuali pembukaan kembali periode mengikuti kewenangan khusus yang ditetapkan organisasi.
 
-- Seluruh transaksi yang wajib diperiksa telah diselesaikan.
-- Seluruh setoran telah diverifikasi atau statusnya dicatat secara jelas.
-- Transaksi atau setoran yang masih tertunda tidak boleh disembunyikan atau dihilangkan; status dan alasannya harus tercatat.
-- Ringkasan pembukuan dan saldo periode dapat ditelusuri.
-- Riwayat transaksi tetap dipertahankan setelah periode ditutup.
+## 3. Kewenangan Bendahara
 
-### G. Laporan dan pengawasan keuangan
-
-- Menyusun laporan penerimaan dan pengeluaran.
-- Menyusun laporan pembayaran, tunggakan, setoran, dan kas.
-- Menyediakan rekapitulasi keuangan berdasarkan wilayah dan periode.
-- Memeriksa konsistensi laporan dengan catatan transaksi.
-- Memantau kelengkapan bukti dan transaksi yang memerlukan pemeriksaan.
-- Menyediakan laporan keuangan bagi Ketua dan Sekretaris sesuai kebutuhan organisasi.
-
-## 3. Batas kewenangan
-
-Bendahara tidak memiliki kewenangan umum untuk:
-
-1. Mengelola akun pengguna, menetapkan role, atau mengubah hak akses.
-2. Mengubah data warga.
-3. Menetapkan atau menyetujui tarif; Bendahara hanya memberi pertimbangan dan mengusulkan.
-4. Mengelola atau mengubah data wilayah dan kategori sebagai administrator.
-5. Mengelola pelaksanaan teknis pengangkutan atau kegiatan operasional seksi lain.
-6. Mengelola administrasi dan dokumentasi organisasi secara umum di luar kebutuhan keuangan.
-7. Membatalkan pembayaran tanpa persetujuan Ketua.
-8. Menghapus atau mengubah riwayat transaksi untuk menghilangkan jejak.
-9. Merealisasikan pengeluaran di luar anggaran atau melampaui batas pengeluaran yang ditetapkan organisasi.
-
-## 4. Prinsip pengendalian dan jejak keuangan
-
-- Setiap transaksi harus mencatat identitas pelaksana dan waktu tindakan.
-- Transaksi dan pengeluaran harus memiliki bukti pendukung sesuai prosedur.
-- Penerimaan yang dicatat Seksi Iuran harus diperiksa dan direkonsiliasi oleh Bendahara.
-- Setoran harus diverifikasi sebelum dinyatakan sebagai setoran terverifikasi.
-- Pembatalan pembayaran memerlukan persetujuan Ketua dan harus mempertahankan riwayat transaksi awal.
-- Koreksi transaksi harus menggunakan mekanisme koreksi atau pembalikan yang dapat diaudit, bukan menimpa histori tanpa jejak.
-- Penutupan periode harus mempertimbangkan seluruh transaksi dan setoran, termasuk item tertunda yang statusnya wajib dicatat.
-- Setiap perubahan penting harus dapat ditelusuri melalui audit aktivitas.
-
-## 5. Ringkasan cakupan modul yang disepakati
-
-| Modul | Kewenangan rancangan |
+| Modul | Kewenangan |
 |---|---|
-| Dashboard | Lihat ringkasan keuangan dan informasi yang relevan |
-| Data warga | Lihat sesuai kebutuhan keuangan |
-| Pengguna | Tidak mengelola akun atau hak akses |
-| Wilayah | Lihat untuk rekapitulasi |
-| Kategori | Lihat sesuai kebutuhan |
-| Tarif | Lihat dan usulkan; tidak menetapkan/menyetujui |
-| Tagihan | Lihat dan terbitkan |
-| Pembayaran | Memeriksa dan mengendalikan pembukuan; pembatalan harus disetujui Ketua |
-| Tunggakan | Lihat dan pantau |
-| Setoran | Lihat, periksa, dan verifikasi |
-| Kas | Kelola pembukuan dan realisasi pengeluaran sesuai anggaran/batas |
-| Operasional | Lihat informasi yang diperlukan untuk rekonsiliasi keuangan |
-| Keluhan | Tidak memiliki kewenangan pengelolaan khusus |
-| Penyuluhan | Tidak memiliki kewenangan pengelolaan khusus |
-| Laporan | Kelola laporan keuangan |
-| Audit aktivitas | Lihat aktivitas yang relevan sesuai permission |
-| Pengaturan organisasi | Tidak memiliki kewenangan administrasi umum |
+| Dashboard | Melihat ringkasan keuangan, setoran yang perlu diperiksa, selisih, dan saldo |
+| Data pelanggan | Membaca seperlunya untuk rekonsiliasi |
+| Tarif | Membuat dan mengajukan usulan; tidak menyetujui |
+| Tagihan | Memantau tagihan dan hasil penerbitan |
+| Pembayaran | Membaca rekap/detail; tidak menyetujui pembayaran rutin |
+| Tunggakan | Memantau rekap tunggakan |
+| Setoran | Memeriksa rekap, mengonfirmasi setoran cocok, mencatat selisih |
+| Kas | Mencatat pengeluaran rutin sesuai anggaran, mengelola buku kas, dan menutup periode |
+| Laporan | Menyusun dan membaca laporan keuangan |
+| Audit | Membaca aktivitas sesuai permission |
 
-Tabel ini menggambarkan kewenangan bisnis yang disepakati, bukan jaminan bahwa seluruh akses tersebut sudah tersedia di aplikasi.
+## 4. Batas kewenangan
 
-## 6. Pembagian tanggung jawab lintas role
+Bendahara tidak berwenang untuk:
+
+1. Mengelola akun pengguna, role, atau hak akses.
+2. Mengubah data pelanggan, wilayah, atau kategori master.
+3. Menyetujui tarif yang diusulkan sendiri atau usulan tarif lainnya.
+4. Menyetujui pembatalan pembayaran.
+5. Menghapus atau mengubah transaksi final tanpa mekanisme reversal/penyesuaian.
+6. Mengonfirmasi setoran yang diajukan sendiri.
+7. Mengelola kegiatan teknis operasional atau penyuluhan.
+8. Merealisasikan pengeluaran khusus di atas ambang persetujuan tanpa persetujuan Ketua.
+9. Membuat pemasukan kas manual yang menduplikasi pembayaran atau setoran yang sudah tercatat.
+
+## 5. Pembagian tanggung jawab lintas role
 
 | Aktivitas | Penanggung jawab |
 |---|---|
-| Mencatat penerimaan pembayaran di lapangan | Seksi Iuran |
-| Memeriksa penerimaan dan mengendalikan pembukuan | Bendahara |
-| Mengajukan pembatalan pembayaran | Bendahara |
-| Menyetujui atau menolak pembatalan pembayaran | Ketua |
-| Mengusulkan tarif dan memberi pertimbangan keuangan | Bendahara |
-| Menetapkan atau menyetujui tarif | Ketua |
-| Mengelola pencatatan dan realisasi pengeluaran sesuai anggaran/batas | Bendahara |
-| Menutup periode setelah pemeriksaan dan pencatatan status transaksi/setoran | Bendahara |
+| Menerima dan mencatat pembayaran warga | Seksi Iuran |
+| Memeriksa rekap pembayaran melalui setoran | Bendahara |
+| Mengajukan setoran | Seksi Iuran |
+| Mengonfirmasi setoran cocok / mencatat selisih | Bendahara |
+| Mencatat pengeluaran rutin sesuai anggaran | Bendahara |
+| Menyetujui pengeluaran khusus di atas ambang | Ketua |
+| Mengusulkan tarif | Bendahara |
+| Menyetujui/menolak tarif | Ketua |
+| Mengajukan pembatalan pembayaran | Bendahara atau Seksi Iuran |
+| Menyetujui/menolak pembatalan pembayaran | Ketua |
+| Menutup periode setelah rekonsiliasi | Bendahara |
 
-## 7. Menu sidebar yang saat ini tercatat
+## 6. Prinsip akuntabilitas
+
+- Semua pembayaran dicatat oleh petugas penerima uang saat transaksi terjadi.
+- Setoran diajukan setelah sesi penagihan atau setiap hari.
+- Bendahara memeriksa rekap dan uang fisik melalui satu alur setoran sederhana.
+- Setoran cocok cukup dikonfirmasi satu kali oleh Bendahara.
+- Pengeluaran rutin dalam anggaran dicatat langsung; hanya pengeluaran khusus di atas ambang yang memerlukan persetujuan Ketua.
+- Semua mutasi keuangan mencatat aktor, waktu, nominal, referensi, dan keterangan.
+- Transaksi yang sudah tercatat tidak boleh dihapus diam-diam.
+- Selisih dan item tertunda harus terlihat sampai diselesaikan.
+- Riwayat transaksi dan audit tetap tersedia setelah periode ditutup.
+
+## 7. Menu yang dituju
 
 - Dashboard
-- Pelanggan
-- Wilayah (lihat saja)
-- Kategori (lihat saja)
+- Pelanggan (baca)
+- Wilayah (baca)
+- Kategori (baca)
 - Tarif
 - Tagihan
-- Pembayaran
+- Pembayaran (rekap/baca)
 - Tunggakan
 - Setoran
 - Kas
 - Laporan
-- Audit
-- Pengaturan
+- Audit (baca sesuai permission)
 
-Daftar menu ini mencerminkan dokumentasi navigasi implementasi saat ini, bukan seluruh kewenangan rancangan pada bagian 2–6.
+Menu hanya mengatur navigasi. Seluruh akses data dan mutasi wajib diperiksa kembali di server.
 
-## 8. Implementasi permission saat ini
+## 8. Permission implementasi saat ini
 
-Permission aktual Bendahara yang tercatat di repository pada saat dokumen ini diperbarui:
+Permission Bendahara yang tercatat di repository pada saat dokumen ini diperbarui:
 
 | Permission | Fungsi |
 |---|---|
@@ -170,34 +144,24 @@ Permission aktual Bendahara yang tercatat di repository pada saat dokumen ini di
 | `tagihan.baca` | Membaca tagihan |
 | `tunggakan.baca` | Membaca tunggakan |
 | `tarif.usul` | Mengusulkan tarif |
-| `tagihan.terbitkan` | Menerbitkan tagihan |
-| `pembayaran.catat` | Mencatat pembayaran |
-| `pembayaran.batalkan` | Mengajukan/melakukan pembatalan sesuai implementasi workflow |
-| `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran |
-| `setoran.verifikasi` | Memverifikasi setoran |
+| `tagihan.terbitkan` | Menerbitkan tagihan sesuai implementasi saat ini |
+| `pembayaran.catat` | Mencatat pembayaran pada implementasi saat ini; target bisnis menempatkan pencatatan rutin pada Seksi Iuran |
+| `pembayaran.batalkan` | Permission pembatalan saat ini; harus dibatasi menjadi pengajuan, bukan eksekusi tanpa persetujuan Ketua |
+| `pembayaran.setujui_batal` | Persetujuan pembatalan saat ini; bertentangan dengan ketetapan bahwa Ketua adalah approver |
+| `setoran.verifikasi` | Verifikasi setoran; target alur disederhanakan menjadi konfirmasi setoran atau pencatatan selisih |
 | `kas.tulis` | Menulis transaksi/pengelolaan buku kas |
 | `kas.baca` | Membaca buku kas |
 | `periode.tutup` | Menutup periode/buku kas |
-| `pengaturan.ubah` | Mengubah pengaturan sistem |
+| `pengaturan.ubah` | Mengubah pengaturan sistem; cakupan perlu dibatasi agar tidak menjadi akses administrasi umum |
 | `laporan.baca` | Membaca laporan |
 | `audit.baca` | Membaca audit log |
 
-Total: 18 permission.
-
-**Perbedaan penting antara rancangan dan implementasi saat ini:**
-
-- Implementasi saat ini memberikan `pembayaran.catat` kepada Bendahara, sedangkan rancangan pembagian tugas menetapkan pencatatan penerimaan di lapangan oleh Seksi Iuran dan Bendahara memeriksa serta mengendalikan pembukuannya.
-- Implementasi saat ini mencantumkan `pembayaran.setujui_batal` pada Bendahara, sedangkan ketetapan organisasi menyatakan persetujuan pembatalan berada pada Ketua.
-- Implementasi saat ini mencantumkan `pembayaran.batalkan` pada Bendahara. Permission ini harus ditinjau agar Bendahara hanya dapat mengajukan pembatalan dan tidak dapat mengeksekusinya sebelum persetujuan Ketua.
-- Implementasi saat ini memberikan `pengaturan.ubah`; cakupan permission ini perlu diperiksa agar tidak memberikan kewenangan administrasi umum yang bertentangan dengan batas role.
-- Implementasi saat ini hanya mencantumkan `laporan.baca`; kebutuhan pengelolaan laporan keuangan pada rancangan harus dipastikan melalui pemeriksaan kode dan permission terkait.
-
-Dokumentasi ini tidak menyatakan bahwa perbedaan tersebut telah diperbaiki di kode. Implementasi permission, guard halaman, server action/service, dan UI masih perlu diselaraskan melalui perubahan teknis terpisah.
+Total: 18 permission yang tercatat saat dokumentasi diperiksa. Tabel ini membedakan target bisnis dari permission aktual; perubahan kode/permission belum dilakukan dalam pembaruan dokumen ini.
 
 ## 9. Sumber implementasi
 
-- `src/lib/domain/index.ts` — `ROLE_PERMISSIONS[UserRole.BENDAHARA]` dan definisi permission.
-- `src/server/actions/setoran.ts`, `pembayaran.ts`, dan modul kas — operasi terkait transaksi keuangan.
-- `src/components/layout/DashboardLayout.tsx` — navigasi sidebar.
+- `src/lib/domain/index.ts` — definisi permission dan matriks role.
+- `src/server/actions/setoran.ts`, `pembayaran.ts`, dan modul kas — operasi transaksi keuangan.
+- `src/components/layout/DashboardLayout.tsx` — navigasi.
 
-Setiap perubahan role/permission berikutnya harus memperbarui matriks permission, guard halaman, server action/service, UI, pengujian akses, dan dokumentasi role terkait.
+Jika implementasi dilakukan, permission, guard, server action/service, UI, dan pengujian RBAC harus diselaraskan dengan alur sederhana pada dokumen ini.
