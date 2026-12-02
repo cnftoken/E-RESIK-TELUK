@@ -263,6 +263,10 @@ Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter pr
 - Model akses menggunakan delapan peran domain dan matriks permission di `src/lib/domain/index.ts`; matriks tersebut memiliki pengujian eksplisit di `src/lib/__tests__/rbac-matrix.test.ts`. Dokumen PRD/AGENTS tidak tersedia pada repository ini, sehingga kesesuaian terhadap spesifikasi eksternal belum dapat diverifikasi.
 - Audit log bersifat append-only sesuai BR-17; identitas entitas disimpan sebagai teks agar mendukung UUID maupun kunci natural seperti `settings.umum`.
 
+## 📚 Dokumentasi Role
+
+Dokumentasi detail untuk masing-masing role (Pelindung, Ketua, Sekretaris, Bendahara, Seksi Iuran, Seksi Operasional, Seksi Penyuluhan, dan Warga) tersedia di [`docs/roles/README.md`](docs/roles/README.md). Dokumen mencatat permission, fitur, fungsi, batasan, dan menu aktual berdasarkan implementasi branch `main`.
+
 ## 📝 Lisensi
 
 Proprietary - Kelurahan Teluk
