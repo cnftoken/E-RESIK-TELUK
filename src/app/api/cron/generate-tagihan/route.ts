@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   const periode = periodeWib(new Date());
   const result = await generateTagihanForPeriod({
     periode,
-    actorId: '00000000-0000-0000-0000-000000000000',
+    actorId: null,
   });
 
   return NextResponse.json({ periode, ...result });
