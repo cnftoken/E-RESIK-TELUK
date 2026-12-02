@@ -33,7 +33,6 @@ export async function setPenggunaActiveAction(
   }
 }
 
-
 export async function linkResidentCustomerAction(
   targetUserId: string,
   customerId: string
