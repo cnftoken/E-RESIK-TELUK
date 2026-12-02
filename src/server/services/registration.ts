@@ -40,7 +40,6 @@ export interface PendingResidentRegistration {
   requestedAt: Date;
 }
 
-
 function customerKeyHash(nomorPelanggan: string): string {
   return createHmac('sha256', env.BETTER_AUTH_SECRET)
     .update(nomorPelanggan.trim().toUpperCase())
@@ -97,23 +96,31 @@ export async function submitResidentRegistration(
         .limit(1)
     : [undefined];
   let linkedCustomerId: string | null = null;
-  if (candidateCustomer && !candidateCustomer.userId && candidateCustomer.status === PelangganStatus.AKTIF) {
+  if (
+    candidateCustomer &&
+    !candidateCustomer.userId &&
+    candidateCustomer.status === PelangganStatus.AKTIF
+  ) {
     const [pendingRequest] = await db
       .select({ id: userRegistrationRequest.id })
       .from(userRegistrationRequest)
-      .where(and(
-        eq(userRegistrationRequest.pelangganId, candidateCustomer.id),
-        eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
-      ))
+      .where(
+        and(
+          eq(userRegistrationRequest.pelangganId, candidateCustomer.id),
+          eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
+        )
+      )
       .limit(1);
     const [pendingInvitation] = await db
       .select({ id: userInvitation.id })
       .from(userInvitation)
-      .where(and(
-        eq(userInvitation.pelangganId, candidateCustomer.id),
-        isNull(userInvitation.acceptedAt),
-        gt(userInvitation.expiresAt, new Date())
-      ))
+      .where(
+        and(
+          eq(userInvitation.pelangganId, candidateCustomer.id),
+          isNull(userInvitation.acceptedAt),
+          gt(userInvitation.expiresAt, new Date())
+        )
+      )
       .limit(1);
     if (!pendingRequest && !pendingInvitation) linkedCustomerId = candidateCustomer.id;
   }
@@ -149,23 +156,34 @@ export async function submitResidentRegistration(
         const [pendingRequest] = await tx
           .select({ id: userRegistrationRequest.id })
           .from(userRegistrationRequest)
-          .where(and(
-            eq(userRegistrationRequest.pelangganId, linkedCustomerId),
-            eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
-          ))
+          .where(
+            and(
+              eq(userRegistrationRequest.pelangganId, linkedCustomerId),
+              eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
+            )
+          )
           .limit(1);
         const [pendingInvitation] = await tx
           .select({ id: userInvitation.id })
           .from(userInvitation)
-          .where(and(
-            eq(userInvitation.pelangganId, linkedCustomerId),
-            isNull(userInvitation.acceptedAt),
-            gt(userInvitation.expiresAt, new Date())
-          ))
+          .where(
+            and(
+              eq(userInvitation.pelangganId, linkedCustomerId),
+              isNull(userInvitation.acceptedAt),
+              gt(userInvitation.expiresAt, new Date())
+            )
+          )
           .limit(1);
-        if (currentCustomer && !currentCustomer.userId && currentCustomer.status === PelangganStatus.AKTIF && !pendingRequest && !pendingInvitation) {
+        if (
+          currentCustomer &&
+          !currentCustomer.userId &&
+          currentCustomer.status === PelangganStatus.AKTIF &&
+          !pendingRequest &&
+          !pendingInvitation
+        ) {
           finalCustomerId = currentCustomer.id;
-          await tx.update(pelanggan)
+          await tx
+            .update(pelanggan)
             .set({ kategoriId: input.kategoriId, updatedAt: new Date() })
             .where(eq(pelanggan.id, currentCustomer.id));
         }
@@ -218,7 +236,9 @@ export async function listPendingResidentRegistrations(): Promise<PendingResiden
       name: users.name,
       email: users.email,
       pelangganId: pelanggan.id,
-      nomorPelanggan: sql<string | null>`coalesce(${userRegistrationRequest.nomorPelanggan}, ${pelanggan.nomorPelanggan})`,
+      nomorPelanggan: sql<
+        string | null
+      >`coalesce(${userRegistrationRequest.nomorPelanggan}, ${pelanggan.nomorPelanggan})`,
       namaPelanggan: pelanggan.nama,
       statusPelanggan: pelanggan.status,
       kategoriNama: kategori.nama,

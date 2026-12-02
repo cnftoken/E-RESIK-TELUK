@@ -63,12 +63,7 @@ async function main(): Promise<void> {
       const [credential] = await db
         .select({ id: accounts.id })
         .from(accounts)
-        .where(
-          and(
-            eq(accounts.userId, existing.id),
-            eq(accounts.providerId, 'credential')
-          )
-        )
+        .where(and(eq(accounts.userId, existing.id), eq(accounts.providerId, 'credential')))
         .limit(1);
 
       if (!credential) {

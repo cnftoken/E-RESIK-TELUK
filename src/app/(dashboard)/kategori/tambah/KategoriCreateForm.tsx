@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { ArrowLeft, Save } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Save } from 'lucide-react';
+import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -73,7 +73,9 @@ export function KategoriCreateForm() {
               required
             />
             {fieldErrors.kode?.map((message) => (
-              <p key={message} className="text-sm text-destructive">{message}</p>
+              <p key={message} className="text-sm text-destructive">
+                {message}
+              </p>
             ))}
           </div>
 
@@ -87,7 +89,9 @@ export function KategoriCreateForm() {
               required
             />
             {fieldErrors.nama?.map((message) => (
-              <p key={message} className="text-sm text-destructive">{message}</p>
+              <p key={message} className="text-sm text-destructive">
+                {message}
+              </p>
             ))}
           </div>
 
@@ -101,11 +105,17 @@ export function KategoriCreateForm() {
               rows={4}
             />
             {fieldErrors.deskripsi?.map((message) => (
-              <p key={message} className="text-sm text-destructive">{message}</p>
+              <p key={message} className="text-sm text-destructive">
+                {message}
+              </p>
             ))}
           </div>
 
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Link

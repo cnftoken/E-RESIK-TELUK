@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { createWilayahAction } from "@/server/actions/wilayah";
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { createWilayahAction } from '@/server/actions/wilayah';
 
 interface ParentOption {
   id: string;
@@ -23,30 +23,30 @@ interface WilayahFormProps {
   initialParentId?: string;
 }
 
-export function WilayahCreateForm({ parents, initialParentId = "" }: WilayahFormProps) {
+export function WilayahCreateForm({ parents, initialParentId = '' }: WilayahFormProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [parentId, setParentId] = useState(initialParentId);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   const selectedParent = parents.find((parent) => parent.id === parentId);
   const level = selectedParent ? selectedParent.level + 1 : 1;
-  const levelName = level === 1 ? "RW" : level === 2 ? "RT" : "Blok";
+  const levelName = level === 1 ? 'RW' : level === 2 ? 'RT' : 'Blok';
 
   function handleSubmit(formData: FormData) {
-    setError("");
+    setError('');
     setFieldErrors({});
-    formData.set("parentId", parentId);
-    formData.set("level", String(level));
-    formData.set("isActive", "true");
+    formData.set('parentId', parentId);
+    formData.set('level', String(level));
+    formData.set('isActive', 'true');
 
     startTransition(async () => {
       try {
         const result = await createWilayahAction(formData);
-        if ("error" in result) {
+        if ('error' in result) {
           setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.');
-          if ("details" in result && result.details) {
+          if ('details' in result && result.details) {
             setFieldErrors(
               Object.fromEntries(
                 Object.entries(result.details).filter((entry): entry is [string, string[]] =>
@@ -57,7 +57,7 @@ export function WilayahCreateForm({ parents, initialParentId = "" }: WilayahForm
           }
           return;
         }
-        router.push("/wilayah");
+        router.push('/wilayah');
         router.refresh();
       } catch (submissionError) {
         setError(
@@ -90,18 +90,20 @@ export function WilayahCreateForm({ parents, initialParentId = "" }: WilayahForm
               <option value="">Tidak ada induk (wilayah RW)</option>
               {parents.map((parent) => (
                 <option key={parent.id} value={parent.id}>
-                  {"— ".repeat(parent.level - 1)}
-                  {parent.kode} · {parent.nama} ({parent.level === 1 ? "RW" : "RT"})
+                  {'— '.repeat(parent.level - 1)}
+                  {parent.kode} · {parent.nama} ({parent.level === 1 ? 'RW' : 'RT'})
                 </option>
               ))}
             </select>
             <p className="text-xs text-muted-foreground">
               {parentId
-                ? "Wilayah baru akan menjadi " + levelName + " di bawah induk yang dipilih."
-                : "Pilih tanpa induk untuk membuat wilayah tingkat RW."}
+                ? 'Wilayah baru akan menjadi ' + levelName + ' di bawah induk yang dipilih.'
+                : 'Pilih tanpa induk untuk membuat wilayah tingkat RW.'}
             </p>
             {fieldErrors.parentId?.map((message) => (
-              <p key={message} className="text-sm text-destructive">{message}</p>
+              <p key={message} className="text-sm text-destructive">
+                {message}
+              </p>
             ))}
           </div>
 
@@ -116,24 +118,34 @@ export function WilayahCreateForm({ parents, initialParentId = "" }: WilayahForm
             <Input
               id="kode"
               name="kode"
-              placeholder={level === 1 ? "Contoh: RW-001" : level === 2 ? "Contoh: RT-001" : "Contoh: BLK-001"}
+              placeholder={
+                level === 1 ? 'Contoh: RW-001' : level === 2 ? 'Contoh: RT-001' : 'Contoh: BLK-001'
+              }
               maxLength={50}
               required
             />
             {fieldErrors.kode?.map((message) => (
-              <p key={message} className="text-sm text-destructive">{message}</p>
+              <p key={message} className="text-sm text-destructive">
+                {message}
+              </p>
             ))}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="nama">Nama Wilayah</Label>
-            <Input id="nama" name="nama" placeholder={levelName + " 01"} maxLength={100} required />
+            <Input id="nama" name="nama" placeholder={levelName + ' 01'} maxLength={100} required />
             {fieldErrors.nama?.map((message) => (
-              <p key={message} className="text-sm text-destructive">{message}</p>
+              <p key={message} className="text-sm text-destructive">
+                {message}
+              </p>
             ))}
           </div>
 
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Link
@@ -145,7 +157,7 @@ export function WilayahCreateForm({ parents, initialParentId = "" }: WilayahForm
             </Link>
             <Button type="submit" disabled={pending}>
               <Save className="mr-2 size-4" />
-              {pending ? "Menyimpan..." : "Simpan Wilayah"}
+              {pending ? 'Menyimpan...' : 'Simpan Wilayah'}
             </Button>
           </div>
         </form>

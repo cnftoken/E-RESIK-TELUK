@@ -101,7 +101,9 @@ export function RegisterForm({ categories }: RegisterFormProps) {
           className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           disabled={isLoading}
         />
-        <p id="nomorPelanggan-help" className="text-xs text-muted-foreground">Nomor yang tidak cocok tetap dapat digunakan untuk mengajukan akun.</p>
+        <p id="nomorPelanggan-help" className="text-xs text-muted-foreground">
+          Nomor yang tidak cocok tetap dapat digunakan untuk mengajukan akun.
+        </p>
       </div>
       <div className="space-y-2">
         <label htmlFor="kategoriId" className="text-sm font-medium">
@@ -115,13 +117,19 @@ export function RegisterForm({ categories }: RegisterFormProps) {
           disabled={isLoading || categories.length === 0}
           className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
-          <option value="" disabled>Pilih kategori</option>
+          <option value="" disabled>
+            Pilih kategori
+          </option>
           {categories.map((category) => (
-            <option key={category.id} value={category.id}>{category.nama}</option>
+            <option key={category.id} value={category.id}>
+              {category.nama}
+            </option>
           ))}
         </select>
         {categories.length === 0 ? (
-          <p className="text-sm text-destructive">Belum ada kategori aktif. Hubungi administrator.</p>
+          <p className="text-sm text-destructive">
+            Belum ada kategori aktif. Hubungi administrator.
+          </p>
         ) : null}
       </div>
       <div className="space-y-2">

@@ -1,8 +1,24 @@
 'use client';
 
 import {
-  LayoutDashboard, Home, Users, FileText, CreditCard, AlertTriangle, Warehouse,
-  BookOpen, Settings, LogOut, Menu, X, ChevronDown, Truck, Megaphone, Bell, MapPin, Tag,
+  LayoutDashboard,
+  Home,
+  Users,
+  FileText,
+  CreditCard,
+  AlertTriangle,
+  Warehouse,
+  BookOpen,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  ChevronDown,
+  Truck,
+  Megaphone,
+  Bell,
+  MapPin,
+  Tag,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,31 +28,151 @@ import { BrandWordmark } from '@/components/branding/BrandWordmark';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { cn } from '@/lib/utils';
 
 const navigation = [
-  { section: 'Utama', name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, permission: Permission.DASHBOARD_BACA },
-  { section: 'Utama', name: 'Portal Warga', href: '/portal', icon: Home, permission: Permission.PELANGGAN_BACA, wargaOnly: true },
-  { section: 'Data & Administrasi', name: 'Pengguna', href: '/pengguna', icon: Users, permission: Permission.PENGGUNA_KELOLA },
-  { section: 'Data & Administrasi', name: 'Pelanggan', href: '/pelanggan', icon: Users, permission: Permission.PELANGGAN_BACA },
-  { section: 'Data & Administrasi', name: 'Wilayah', href: '/wilayah', icon: MapPin, permission: Permission.WILAYAH_KELOLA },
-  { section: 'Data & Administrasi', name: 'Kategori', href: '/kategori', icon: Tag, permission: Permission.WILAYAH_KELOLA },
-  { section: 'Keuangan', name: 'Tarif', href: '/tarif', icon: FileText, permission: Permission.TARIFF_BACA },
-  { section: 'Keuangan', name: 'Tagihan', href: '/tagihan', icon: CreditCard, permission: Permission.TAGIHAN_GENERATE },
-  { section: 'Keuangan', name: 'Pembayaran', href: '/pembayaran', icon: CreditCard, permission: Permission.PEMBAYARAN_CATAT },
-  { section: 'Keuangan', name: 'Tunggakan', href: '/tunggakan', icon: AlertTriangle, permission: Permission.TAGIHAN_GENERATE },
-  { section: 'Keuangan', name: 'Setoran', href: '/setoran', icon: Warehouse, permission: Permission.SETORAN_AJUHKAN },
-  { section: 'Keuangan', name: 'Kas', href: '/kas', icon: BookOpen, permission: Permission.KAS_TULIS },
-  { section: 'Operasional', name: 'Keluhan', href: '/keluhan', icon: Megaphone, permission: Permission.KELUAHAN_PROSES, allowWarga: true },
-  { section: 'Operasional', name: 'Pengangkutan', href: '/pengangkutan', icon: Truck, permission: Permission.OPERASIONAL_TULIS },
-  { section: 'Operasional', name: 'Penyuluhan', href: '/penyuluhan', icon: Megaphone, permission: Permission.PENYULUHAN_TULIS },
-  { section: 'Operasional', name: 'Pengumuman', href: '/pengumuman', icon: Bell, permission: Permission.PENGUMUMAN_TULIS },
-  { section: 'Sistem', name: 'Laporan', href: '/laporan', icon: FileText, permission: Permission.LAPORAN_BACA },
-  { section: 'Sistem', name: 'Audit', href: '/audit', icon: FileText, permission: Permission.AUDIT_BACA },
-  { section: 'Sistem', name: 'Pengaturan', href: '/settings', icon: Settings, permission: Permission.PENGATURAN_UBAH },
+  {
+    section: 'Utama',
+    name: 'Dashboard',
+    href: '/dashboard',
+    icon: LayoutDashboard,
+    permission: Permission.DASHBOARD_BACA,
+  },
+  {
+    section: 'Utama',
+    name: 'Portal Warga',
+    href: '/portal',
+    icon: Home,
+    permission: Permission.PELANGGAN_BACA,
+    wargaOnly: true,
+  },
+  {
+    section: 'Data & Administrasi',
+    name: 'Pengguna',
+    href: '/pengguna',
+    icon: Users,
+    permission: Permission.PENGGUNA_KELOLA,
+  },
+  {
+    section: 'Data & Administrasi',
+    name: 'Pelanggan',
+    href: '/pelanggan',
+    icon: Users,
+    permission: Permission.PELANGGAN_BACA,
+  },
+  {
+    section: 'Data & Administrasi',
+    name: 'Wilayah',
+    href: '/wilayah',
+    icon: MapPin,
+    permission: Permission.WILAYAH_KELOLA,
+  },
+  {
+    section: 'Data & Administrasi',
+    name: 'Kategori',
+    href: '/kategori',
+    icon: Tag,
+    permission: Permission.WILAYAH_KELOLA,
+  },
+  {
+    section: 'Keuangan',
+    name: 'Tarif',
+    href: '/tarif',
+    icon: FileText,
+    permission: Permission.TARIFF_BACA,
+  },
+  {
+    section: 'Keuangan',
+    name: 'Tagihan',
+    href: '/tagihan',
+    icon: CreditCard,
+    permission: Permission.TAGIHAN_GENERATE,
+  },
+  {
+    section: 'Keuangan',
+    name: 'Pembayaran',
+    href: '/pembayaran',
+    icon: CreditCard,
+    permission: Permission.PEMBAYARAN_CATAT,
+  },
+  {
+    section: 'Keuangan',
+    name: 'Tunggakan',
+    href: '/tunggakan',
+    icon: AlertTriangle,
+    permission: Permission.TAGIHAN_GENERATE,
+  },
+  {
+    section: 'Keuangan',
+    name: 'Setoran',
+    href: '/setoran',
+    icon: Warehouse,
+    permission: Permission.SETORAN_AJUHKAN,
+  },
+  {
+    section: 'Keuangan',
+    name: 'Kas',
+    href: '/kas',
+    icon: BookOpen,
+    permission: Permission.KAS_TULIS,
+  },
+  {
+    section: 'Operasional',
+    name: 'Keluhan',
+    href: '/keluhan',
+    icon: Megaphone,
+    permission: Permission.KELUAHAN_PROSES,
+    allowWarga: true,
+  },
+  {
+    section: 'Operasional',
+    name: 'Pengangkutan',
+    href: '/pengangkutan',
+    icon: Truck,
+    permission: Permission.OPERASIONAL_TULIS,
+  },
+  {
+    section: 'Operasional',
+    name: 'Penyuluhan',
+    href: '/penyuluhan',
+    icon: Megaphone,
+    permission: Permission.PENYULUHAN_TULIS,
+  },
+  {
+    section: 'Operasional',
+    name: 'Pengumuman',
+    href: '/pengumuman',
+    icon: Bell,
+    permission: Permission.PENGUMUMAN_TULIS,
+  },
+  {
+    section: 'Sistem',
+    name: 'Laporan',
+    href: '/laporan',
+    icon: FileText,
+    permission: Permission.LAPORAN_BACA,
+  },
+  {
+    section: 'Sistem',
+    name: 'Audit',
+    href: '/audit',
+    icon: FileText,
+    permission: Permission.AUDIT_BACA,
+  },
+  {
+    section: 'Sistem',
+    name: 'Pengaturan',
+    href: '/settings',
+    icon: Settings,
+    permission: Permission.PENGATURAN_UBAH,
+  },
 ];
 
 interface DashboardLayoutProps {
@@ -47,10 +183,11 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const filteredNav = navigation.filter((item) =>
-    (('wargaOnly' in item && item.wargaOnly) && user.role === UserRole.WARGA) ||
-    (!('wargaOnly' in item) && hasPermission(user.role as UserRole, item.permission)) ||
-    (('allowWarga' in item && item.allowWarga) && user.role === UserRole.WARGA)
+  const filteredNav = navigation.filter(
+    (item) =>
+      ('wargaOnly' in item && item.wargaOnly && user.role === UserRole.WARGA) ||
+      (!('wargaOnly' in item) && hasPermission(user.role as UserRole, item.permission)) ||
+      ('allowWarga' in item && item.allowWarga && user.role === UserRole.WARGA)
   );
   const sections = [...new Set(filteredNav.map((item) => item.section))];
 
@@ -74,7 +211,11 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
         aria-label="Navigasi utama"
       >
         <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-slate-100 px-5">
-          <Link href={user.role === UserRole.WARGA ? '/portal' : '/dashboard'} className="flex min-w-0 items-center gap-3" onClick={() => setSidebarOpen(false)}>
+          <Link
+            href={user.role === UserRole.WARGA ? '/portal' : '/dashboard'}
+            className="flex min-w-0 items-center gap-3"
+            onClick={() => setSidebarOpen(false)}
+          >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-emerald-700 text-white shadow-sm shadow-emerald-900/15">
               <LeafMark />
             </span>
@@ -83,38 +224,62 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
               byClassName="mt-0.5 text-[8px] font-medium tracking-[0.09em] text-slate-400"
             />
           </Link>
-          <Button variant="ghost" size="icon" className="size-9 rounded-full text-slate-500 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Tutup menu">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-9 rounded-full text-slate-500 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Tutup menu"
+          >
             <X className="size-4" />
           </Button>
         </div>
 
-        <nav className="scrollbar-hide flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="Menu navigasi">
+        <nav
+          className="scrollbar-hide flex-1 space-y-6 overflow-y-auto px-3 py-5"
+          aria-label="Menu navigasi"
+        >
           {sections.map((section) => (
             <section key={section} aria-label={section}>
-              <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.14em] text-slate-400 uppercase">{section}</p>
+              <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.14em] text-slate-400 uppercase">
+                {section}
+              </p>
               <div className="space-y-1">
-                {filteredNav.filter((item) => item.section === section).map((item) => {
-                  const active = pathname === item.href || pathname.startsWith(item.href + '/');
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      onClick={() => setSidebarOpen(false)}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'group flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-all duration-150',
-                        active
-                          ? 'bg-emerald-50 text-emerald-800 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.10)]'
-                          : 'text-slate-500 hover:bg-slate-50 hover:text-slate-950'
-                      )}
-                    >
-                      <Icon className={cn('size-[17px] shrink-0 transition-colors', active ? 'text-emerald-700' : 'text-slate-400 group-hover:text-slate-600')} strokeWidth={1.8} aria-hidden="true" />
-                      <span>{item.name}</span>
-                      {active && <span className="ml-auto size-1.5 rounded-full bg-emerald-600" />}
-                    </Link>
-                  );
-                })}
+                {filteredNav
+                  .filter((item) => item.section === section)
+                  .map((item) => {
+                    const active = pathname === item.href || pathname.startsWith(item.href + '/');
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        onClick={() => setSidebarOpen(false)}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'group flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-all duration-150',
+                          active
+                            ? 'bg-emerald-50 text-emerald-800 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.10)]'
+                            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-950'
+                        )}
+                      >
+                        <Icon
+                          className={cn(
+                            'size-[17px] shrink-0 transition-colors',
+                            active
+                              ? 'text-emerald-700'
+                              : 'text-slate-400 group-hover:text-slate-600'
+                          )}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
+                        <span>{item.name}</span>
+                        {active && (
+                          <span className="ml-auto size-1.5 rounded-full bg-emerald-600" />
+                        )}
+                      </Link>
+                    );
+                  })}
               </div>
             </section>
           ))}
@@ -123,21 +288,38 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
         <div className="shrink-0 border-t border-slate-100 p-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-auto w-full justify-start gap-3 rounded-xl px-3 py-3 text-left hover:bg-slate-50">
+              <Button
+                variant="ghost"
+                className="h-auto w-full justify-start gap-3 rounded-xl p-3 text-left hover:bg-slate-50"
+              >
                 <Avatar className="size-9 rounded-full bg-emerald-100 text-emerald-800">
-                  <AvatarFallback className="rounded-full bg-emerald-100 text-xs font-semibold text-emerald-800">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="rounded-full bg-emerald-100 text-xs font-semibold text-emerald-800">
+                    {user.name.charAt(0).toUpperCase()}
+                  </AvatarFallback>
                 </Avatar>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-semibold text-slate-800">{user.name}</span>
-                  <span className="mt-0.5 block truncate text-[11px] font-medium text-slate-400">{user.role.replaceAll('_', ' ')}</span>
+                  <span className="block truncate text-[13px] font-semibold text-slate-800">
+                    {user.name}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] font-medium text-slate-400">
+                    {user.role.replaceAll('_', ' ')}
+                  </span>
                 </span>
                 <ChevronDown className="size-4 text-slate-400" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" side="top" className="mb-2 w-60 rounded-2xl border-slate-200 p-2 shadow-xl">
-              <p className="truncate px-2 py-2 text-xs text-slate-500">{user.email}</p>
+            <DropdownMenuContent
+              align="end"
+              side="top"
+              className="mb-2 w-60 rounded-2xl border-slate-200 p-2 shadow-xl"
+            >
+              <p className="truncate p-2 text-xs text-slate-500">{user.email}</p>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild className="rounded-lg"><Link href="/profile" className="w-full">Profil</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild className="rounded-lg">
+                <Link href="/profile" className="w-full">
+                  Profil
+                </Link>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="rounded-lg text-red-600 focus:text-red-600"
@@ -155,12 +337,26 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
 
       <div className="min-h-screen lg:pl-[276px]">
         <header className="sticky top-0 z-30 flex h-[76px] items-center gap-4 border-b border-slate-200/70 bg-white/80 px-4 backdrop-blur-2xl sm:px-7 lg:px-9">
-          <Button variant="ghost" size="icon" className="size-10 rounded-full text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Buka menu" aria-expanded={sidebarOpen} aria-controls="dashboard-sidebar">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-10 rounded-full text-slate-600 hover:bg-slate-100 lg:hidden"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Buka menu"
+            aria-expanded={sidebarOpen}
+            aria-controls="dashboard-sidebar"
+          >
             <Menu className="size-5" />
           </Button>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold tracking-[0.15em] text-slate-400 uppercase">KPP Mulia Sejati</p>
-            <p className="mt-0.5 truncate text-sm font-semibold tracking-[-0.02em] text-slate-800">{navigation.find((item) => pathname === item.href || pathname.startsWith(item.href + '/'))?.name ?? 'Ruang kerja'}</p>
+            <p className="text-[10px] font-semibold tracking-[0.15em] text-slate-400 uppercase">
+              KPP Mulia Sejati
+            </p>
+            <p className="mt-0.5 truncate text-sm font-semibold tracking-[-0.02em] text-slate-800">
+              {navigation.find(
+                (item) => pathname === item.href || pathname.startsWith(item.href + '/')
+              )?.name ?? 'Ruang kerja'}
+            </p>
           </div>
           <div className="hidden items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3.5 py-2 sm:flex">
             <span className="size-1.5 rounded-full bg-emerald-500" />
@@ -172,11 +368,17 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
             <p className="mt-0.5 text-[10px] text-slate-400">{user.role.replaceAll('_', ' ')}</p>
           </div>
           <Avatar className="size-9 bg-emerald-100 text-emerald-800 sm:hidden">
-            <AvatarFallback className="bg-emerald-100 text-xs font-semibold text-emerald-800">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-emerald-100 text-xs font-semibold text-emerald-800">
+              {user.name.charAt(0).toUpperCase()}
+            </AvatarFallback>
           </Avatar>
         </header>
 
-        <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:px-9 lg:py-8" id="main-content" role="main">
+        <main
+          className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:px-9 lg:py-8"
+          id="main-content"
+          role="main"
+        >
           {children}
         </main>
       </div>
@@ -186,7 +388,16 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
 
 function LeafMark() {
   return (
-    <svg className="size-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      className="size-[21px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M20.5 3.5C12 3.5 5 6.2 5 13.2c0 3.3 2.3 5.3 5.3 5.3 6.9 0 9.5-7.1 10.2-15Z" />
       <path d="M3.5 21c2.5-5.2 6.1-8.5 11-11" />
     </svg>

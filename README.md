@@ -255,7 +255,6 @@ Lihat `.env.example` untuk daftar lengkap variabel environment.
 
 Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter provider belum siap dan pengiriman eksternal belum boleh diaktifkan. `EMAIL_API_KEY` dan `WA_API_KEY` tidak diperlukan sampai adapter masing-masing selesai. `SENTRY_DSN` opsional.
 
-
 ## 🔐 Keamanan
 
 - Semua secret divalidasi di `src/env.ts`

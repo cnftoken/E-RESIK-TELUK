@@ -6,6 +6,7 @@ import { getKategoriListAction } from '@/server/actions/kategori';
 import { getPelangganDetailAction } from '@/server/actions/pelanggan';
 import { getWilayahListAction } from '@/server/actions/wilayah';
 import { canManagePelanggan } from '@/server/services/pelanggan';
+
 import { PelangganForm } from '../../PelangganForm';
 
 export default async function EditPelangganPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +26,9 @@ export default async function EditPelangganPage({ params }: { params: Promise<{ 
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Edit Data Pelanggan</h1>
-        <p className="text-muted-foreground">Perbarui identitas, alamat, wilayah, kategori, dan kontak pelanggan.</p>
+        <p className="text-muted-foreground">
+          Perbarui identitas, alamat, wilayah, kategori, dan kontak pelanggan.
+        </p>
       </div>
       <PelangganForm
         mode="edit"
@@ -48,7 +51,9 @@ export default async function EditPelangganPage({ params }: { params: Promise<{ 
             keyVersion: pelanggan.nikKeyVersion,
           }).slice(-4),
         }}
-        wilayah={wilayahResult.rows.filter((item) => item.isActive || item.id === pelanggan.wilayahId).map(({ id, kode, nama }) => ({ id, kode, nama }))}
+        wilayah={wilayahResult.rows
+          .filter((item) => item.isActive || item.id === pelanggan.wilayahId)
+          .map(({ id, kode, nama }) => ({ id, kode, nama }))}
         kategori={kategoriResult.rows.map(({ id, kode, nama }) => ({ id, kode, nama }))}
       />
     </div>

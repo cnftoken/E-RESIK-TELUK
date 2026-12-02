@@ -55,7 +55,10 @@ export function DataTable<T>({
         <tbody className="[&_tr:last-child]:border-0">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="h-28 px-4 text-center text-[13px] text-slate-400">
+              <td
+                colSpan={columns.length}
+                className="h-28 px-4 text-center text-[13px] text-slate-400"
+              >
                 {emptyMessage}
               </td>
             </tr>

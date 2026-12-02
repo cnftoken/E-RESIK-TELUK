@@ -87,7 +87,12 @@ export async function updatePelangganAction(id: string, formData: FormData) {
   }
 
   const updateSchema = pelangganSchema.extend({
-    nik: z.string().trim().regex(/^\d{16}$/, 'NIK harus 16 digit').optional().or(z.literal('')),
+    nik: z
+      .string()
+      .trim()
+      .regex(/^\d{16}$/, 'NIK harus 16 digit')
+      .optional()
+      .or(z.literal('')),
   });
   const parsed = updateSchema.safeParse({
     nomorPelanggan: formData.get('nomorPelanggan'),
@@ -109,11 +114,7 @@ export async function updatePelangganAction(id: string, formData: FormData) {
 
   try {
     const { nik, ...data } = parsed.data;
-    await updatePelanggan(
-      id,
-      { ...data, ...(nik ? { nik } : {}) },
-      session.user.id
-    );
+    await updatePelanggan(id, { ...data, ...(nik ? { nik } : {}) }, session.user.id);
     revalidatePath('/pelanggan');
     revalidatePath(`/pelanggan/${id}`);
     revalidatePath(`/pelanggan/${id}/edit`);

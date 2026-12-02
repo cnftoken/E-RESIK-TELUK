@@ -1,10 +1,10 @@
+import { eq } from 'drizzle-orm';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { BrandWordmark } from '@/components/branding/BrandWordmark';
 import { db } from '@/db';
 import { kategori } from '@/db/schema';
-import { eq } from 'drizzle-orm';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 
@@ -45,7 +45,8 @@ export default async function RegisterPage() {
         <div className="rounded-xl border bg-card p-6 shadow-sm">
           <h2 className="mb-2 text-center text-xl font-semibold">Daftar Akun Warga</h2>
           <p className="mb-6 text-center text-sm text-muted-foreground">
-            Isi data akun. Nomor pelanggan bersifat opsional; nomor yang tidak cocok tidak akan menggagalkan pendaftaran. Akun baru aktif setelah disetujui administrator.
+            Isi data akun. Nomor pelanggan bersifat opsional; nomor yang tidak cocok tidak akan
+            menggagalkan pendaftaran. Akun baru aktif setelah disetujui administrator.
           </p>
           <RegisterForm categories={categories} />
         </div>

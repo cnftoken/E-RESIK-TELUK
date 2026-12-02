@@ -206,7 +206,8 @@ export async function updateWilayah(
     } else {
       let ancestor = await getWilayahById(nextParentId);
       if (!ancestor) throw new Error('Wilayah induk tidak ditemukan');
-      if (!ancestor.isActive && nextParentId !== current.parentId) throw new Error('Wilayah induk tidak aktif');
+      if (!ancestor.isActive && nextParentId !== current.parentId)
+        throw new Error('Wilayah induk tidak aktif');
       if (ancestor.level >= 3) throw new Error('Wilayah tingkat Blok tidak dapat memiliki anak');
       if (input.level !== undefined && input.level !== ancestor.level + 1) {
         throw new Error('Tingkat wilayah harus satu tingkat di bawah wilayah induk');
@@ -226,14 +227,24 @@ export async function updateWilayah(
     }
 
     if (nextParentId !== current.parentId) {
-      const [child] = await db.select({ id: wilayah.id }).from(wilayah).where(eq(wilayah.parentId, id)).limit(1);
-      if (child) throw new Error('Induk wilayah tidak dapat dipindahkan selama masih memiliki wilayah anak');
+      const [child] = await db
+        .select({ id: wilayah.id })
+        .from(wilayah)
+        .where(eq(wilayah.parentId, id))
+        .limit(1);
+      if (child)
+        throw new Error('Induk wilayah tidak dapat dipindahkan selama masih memiliki wilayah anak');
     }
   }
 
   if (input.isActive === false && current.isActive) {
-    const [activeChild] = await db.select({ id: wilayah.id }).from(wilayah).where(and(eq(wilayah.parentId, id), eq(wilayah.isActive, true))).limit(1);
-    if (activeChild) throw new Error('Nonaktifkan wilayah anak terlebih dahulu sebelum menonaktifkan induknya');
+    const [activeChild] = await db
+      .select({ id: wilayah.id })
+      .from(wilayah)
+      .where(and(eq(wilayah.parentId, id), eq(wilayah.isActive, true)))
+      .limit(1);
+    if (activeChild)
+      throw new Error('Nonaktifkan wilayah anak terlebih dahulu sebelum menonaktifkan induknya');
   }
 
   const row = await db.transaction(async (tx) => {

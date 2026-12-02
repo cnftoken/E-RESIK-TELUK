@@ -1,9 +1,10 @@
-import { redirect } from "next/navigation";
+import { redirect } from 'next/navigation';
 
-import { getServerSession } from "@/lib/auth-server";
-import { canManageWilayah } from "@/server/services/wilayah";
-import { getWilayahListAction } from "@/server/actions/wilayah";
-import { WilayahCreateForm } from "./WilayahCreateForm";
+import { getServerSession } from '@/lib/auth-server';
+import { getWilayahListAction } from '@/server/actions/wilayah';
+import { canManageWilayah } from '@/server/services/wilayah';
+
+import { WilayahCreateForm } from './WilayahCreateForm';
 
 export default async function TambahWilayahPage({
   searchParams,
@@ -12,7 +13,7 @@ export default async function TambahWilayahPage({
 }) {
   const session = await getServerSession();
   if (!session?.user || !canManageWilayah(session.user.role)) {
-    redirect("/dashboard");
+    redirect('/dashboard');
   }
 
   const [{ parent: initialParentId }, result] = await Promise.all([
@@ -20,8 +21,8 @@ export default async function TambahWilayahPage({
     getWilayahListAction({ page: 1, pageSize: 1000 }),
   ]);
 
-  if ("error" in result) {
-    redirect("/wilayah");
+  if ('error' in result) {
+    redirect('/wilayah');
   }
 
   const parents = result.rows
@@ -30,7 +31,7 @@ export default async function TambahWilayahPage({
 
   const validParentId = parents.some((parent) => parent.id === initialParentId)
     ? initialParentId
-    : "";
+    : '';
 
   return (
     <div className="space-y-6">

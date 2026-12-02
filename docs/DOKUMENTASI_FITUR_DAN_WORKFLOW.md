@@ -17,16 +17,16 @@ Sumber data utama berada di PostgreSQL. Akses data dilakukan melalui Drizzle ORM
 
 Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disembunyikan dari navigasi, dan operasi server juga memeriksa permission. Menyembunyikan menu bukan satu-satunya lapisan keamanan.
 
-| Peran | Tanggung jawab dan akses utama |
-| --- | --- |
-| Pelindung (`PELINDUNG`) | Melihat dashboard, data pelanggan, tarif, tagihan, pembayaran, tunggakan, kas, laporan, dan audit. Bersifat pemantauan. |
-| Ketua (`KETUA`) | Pengawasan dan tata kelola: data pelanggan, wilayah/kategori, persetujuan tarif, pembukaan periode, pengumuman, pengguna, pengaturan, laporan, audit, serta persetujuan pembatalan pembayaran. |
-| Sekretaris (`SEKRETARIS`) | Administrasi pelanggan, wilayah/kategori, pengguna, pengaturan, keluhan, pengumuman, pembatalan tagihan, dan laporan. |
-| Bendahara (`BENDAHARA`) | Pengelolaan keuangan: usulan tarif, penerbitan tagihan, pencatatan/pembatalan pembayaran, verifikasi setoran, kas, tutup periode, pengaturan, laporan, dan audit. |
-| Seksi Iuran (`SEKSI_IURAN`) | Operasional penagihan: generate tagihan, pencatatan pembayaran, pengajuan setoran, melihat data keuangan, dan pemrosesan keluhan sesuai permission. |
-| Seksi Operasional (`SEKSI_OPERASIONAL`) | Pengelolaan operasional pengangkutan, kendala lapangan, data pelanggan yang diperlukan, keluhan, dan laporan. |
-| Seksi Penyuluhan (`SEKSI_PENYULUHAN`) | Pengelolaan kegiatan penyuluhan, peserta, dokumentasi, pengumuman, dan laporan. |
-| Warga (`WARGA`) | Mengakses portal pribadi dan mengajukan/melihat keluhan. Data pelanggan hanya tampil bila akun tertaut dengan data pelanggan. |
+| Peran                                   | Tanggung jawab dan akses utama                                                                                                                                                                 |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pelindung (`PELINDUNG`)                 | Melihat dashboard, data pelanggan, tarif, tagihan, pembayaran, tunggakan, kas, laporan, dan audit. Bersifat pemantauan.                                                                        |
+| Ketua (`KETUA`)                         | Pengawasan dan tata kelola: data pelanggan, wilayah/kategori, persetujuan tarif, pembukaan periode, pengumuman, pengguna, pengaturan, laporan, audit, serta persetujuan pembatalan pembayaran. |
+| Sekretaris (`SEKRETARIS`)               | Administrasi pelanggan, wilayah/kategori, pengguna, pengaturan, keluhan, pengumuman, pembatalan tagihan, dan laporan.                                                                          |
+| Bendahara (`BENDAHARA`)                 | Pengelolaan keuangan: usulan tarif, penerbitan tagihan, pencatatan/pembatalan pembayaran, verifikasi setoran, kas, tutup periode, pengaturan, laporan, dan audit.                              |
+| Seksi Iuran (`SEKSI_IURAN`)             | Operasional penagihan: generate tagihan, pencatatan pembayaran, pengajuan setoran, melihat data keuangan, dan pemrosesan keluhan sesuai permission.                                            |
+| Seksi Operasional (`SEKSI_OPERASIONAL`) | Pengelolaan operasional pengangkutan, kendala lapangan, data pelanggan yang diperlukan, keluhan, dan laporan.                                                                                  |
+| Seksi Penyuluhan (`SEKSI_PENYULUHAN`)   | Pengelolaan kegiatan penyuluhan, peserta, dokumentasi, pengumuman, dan laporan.                                                                                                                |
+| Warga (`WARGA`)                         | Mengakses portal pribadi dan mengajukan/melihat keluhan. Data pelanggan hanya tampil bila akun tertaut dengan data pelanggan.                                                                  |
 
 ### Prinsip akses
 
@@ -40,15 +40,15 @@ Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disem
 
 ### 3.1 Halaman publik dan autentikasi
 
-| Halaman | Fungsi |
-| --- | --- |
-| `/` | Halaman beranda/informasi aplikasi. |
-| `/login` | Login menggunakan email dan kata sandi. |
-| `/register` | Pengajuan akun warga. |
+| Halaman            | Fungsi                                                              |
+| ------------------ | ------------------------------------------------------------------- |
+| `/`                | Halaman beranda/informasi aplikasi.                                 |
+| `/login`           | Login menggunakan email dan kata sandi.                             |
+| `/register`        | Pengajuan akun warga.                                               |
 | `/forgot-password` | Menampilkan informasi bahwa pemulihan melalui email belum tersedia. |
-| `/invite` | Alur undangan akun untuk pengurus. |
-| `/invite/accept` | Menerima undangan dan menyelesaikan pembuatan akun. |
-| `/setup` | Membuat akun Ketua pertama ketika belum ada pengguna. |
+| `/invite`          | Alur undangan akun untuk pengurus.                                  |
+| `/invite/accept`   | Menerima undangan dan menyelesaikan pembuatan akun.                 |
+| `/setup`           | Membuat akun Ketua pertama ketika belum ada pengguna.               |
 
 Autentikasi dikelola Better Auth. Login memiliki pembatasan percobaan yang diperbarui secara atomik. Endpoint pendaftaran publik Better Auth langsung tidak menjadi jalur pembuatan akun warga; pendaftaran warga melewati alur aplikasi agar permohonan dapat ditinjau. Pengiriman email reset belum dikonfigurasi, sehingga halaman lupa kata sandi tidak mengklaim instruksi telah dikirim.
 
@@ -135,6 +135,7 @@ Route: `/tarif`
 Tarif mendefinisikan nominal retribusi berdasarkan kategori dan rentang masa berlaku. Siklus status tarif mencakup draft, menunggu persetujuan, disetujui, ditolak, dan tidak aktif.
 
 Alur umum:
+
 1. Petugas yang berwenang membuat atau mengusulkan tarif.
 2. Tarif diajukan untuk persetujuan.
 3. Role yang memiliki izin persetujuan meninjau dan menyetujui/menolak usulan.
@@ -147,6 +148,7 @@ Riwayat dan status persetujuan dipertahankan agar perubahan tarif dapat ditelusu
 Route utama: `/tagihan`; route terkait: `/tagihan/generate`, `/tagihan/draft`, `/tagihan/[id]`
 
 Fungsi tagihan:
+
 - Membuat tagihan per pelanggan dan periode berdasarkan tarif yang disetujui.
 - Membatasi cakupan generate menurut wilayah/kategori jika parameter tersebut dipilih.
 - Menghasilkan nomor tagihan.
@@ -159,6 +161,7 @@ Status tagihan: draft, terbit, sebagian, lunas, dan dibatalkan.
 Pembuatan tagihan mencegah duplikasi untuk pelanggan-periode yang sama. Saldo kredit pelanggan yang tersedia dapat dialokasikan otomatis ke tagihan terbuka menggunakan urutan FIFO (tagihan yang lebih dahulu jatuh tempo diprioritaskan).
 
 **Alur umum tagihan:**
+
 1. Pastikan pelanggan aktif memiliki kategori dan tarif disetujui yang berlaku pada periode tagihan.
 2. Petugas menjalankan generate tagihan untuk periode yang dipilih.
 3. Sistem melewati tagihan yang sudah ada dan melaporkan jumlah dibuat/dilewati.
@@ -173,6 +176,7 @@ Route: `/pembayaran`; detail: `/pembayaran/[id]`; kuitansi: `/pembayaran/[id]/ku
 Pembayaran dicatat oleh petugas, bukan diproses melalui payment gateway otomatis. Metode yang tersedia meliputi tunai, transfer, QRIS, e-wallet, dan lainnya.
 
 Fungsi utama:
+
 - Mencatat pembayaran terhadap tagihan/pelanggan.
 - Menghasilkan nomor transaksi dan kuitansi.
 - Menampilkan detail pembayaran.
@@ -196,6 +200,7 @@ Route: `/setoran`; tambah: `/setoran/tambah`; detail: `/setoran/[id]`
 Setoran merekonsiliasi pembayaran yang diterima petugas dengan uang yang diserahkan kepada bendahara.
 
 Alur:
+
 1. Petugas memilih periode dan pembayaran yang menjadi bagian setoran.
 2. Sistem menghitung total nominal berdasarkan pembayaran terpilih.
 3. Petugas mengajukan setoran dengan jumlah aktual yang disetor dan catatan selisih bila diperlukan.
@@ -226,6 +231,7 @@ Status keluhan: baru, diproses, selesai, dan ditolak. Warga dapat melihat keluha
 Route: `/pengangkutan`
 
 Modul operasional mengelola:
+
 - Wilayah dan rute pengangkutan.
 - Kendaraan dan kapasitas.
 - Petugas lapangan.
@@ -335,48 +341,48 @@ Menyediakan pengaturan aplikasi yang memengaruhi operasional, termasuk konfigura
 
 ## 5. Status domain penting
 
-| Entitas | Status |
-| --- | --- |
-| Pelanggan | Aktif, nonaktif, pindah |
-| Pendaftaran warga | Menunggu, disetujui, ditolak |
-| Tarif | Draft, menunggu persetujuan, disetujui, ditolak, tidak aktif |
-| Tagihan | Draft, terbit, sebagian, lunas, dibatalkan |
-| Pembayaran | Aktif, dibatalkan |
-| Tunggakan | Terbuka, dalam penagihan, lunas, dibatalkan |
-| Setoran | Diajukan, diverifikasi, selisih |
-| Buku kas | Draft, ditutup, dibuka kembali |
-| Keluhan | Baru, diproses, selesai, ditolak |
-| Pengangkutan | Draft, dipublikasikan, selesai, dibatalkan |
-| Realisasi pengangkutan | Selesai, sebagian, batal |
-| Kendala operasional | Buka, ditangani, selesai |
-| Penyuluhan | Draft, terjadwal, berlangsung, selesai, dibatalkan |
-| Job ekspor laporan | Berjalan, selesai, gagal |
+| Entitas                | Status                                                       |
+| ---------------------- | ------------------------------------------------------------ |
+| Pelanggan              | Aktif, nonaktif, pindah                                      |
+| Pendaftaran warga      | Menunggu, disetujui, ditolak                                 |
+| Tarif                  | Draft, menunggu persetujuan, disetujui, ditolak, tidak aktif |
+| Tagihan                | Draft, terbit, sebagian, lunas, dibatalkan                   |
+| Pembayaran             | Aktif, dibatalkan                                            |
+| Tunggakan              | Terbuka, dalam penagihan, lunas, dibatalkan                  |
+| Setoran                | Diajukan, diverifikasi, selisih                              |
+| Buku kas               | Draft, ditutup, dibuka kembali                               |
+| Keluhan                | Baru, diproses, selesai, ditolak                             |
+| Pengangkutan           | Draft, dipublikasikan, selesai, dibatalkan                   |
+| Realisasi pengangkutan | Selesai, sebagian, batal                                     |
+| Kendala operasional    | Buka, ditangani, selesai                                     |
+| Penyuluhan             | Draft, terjadwal, berlangsung, selesai, dibatalkan           |
+| Job ekspor laporan     | Berjalan, selesai, gagal                                     |
 
 ## 6. Navigasi route aplikasi
 
-| Area | Route |
-| --- | --- |
-| Publik | `/` |
-| Autentikasi | `/login`, `/register`, `/forgot-password`, `/reset-password` |
-| Undangan | `/invite`, `/invite/accept` |
-| Setup awal | `/setup` |
-| Dashboard | `/dashboard` |
-| Portal warga | `/portal` |
-| Pengguna | `/pengguna` |
-| Pelanggan | `/pelanggan`, `/pelanggan/tambah`, `/pelanggan/[id]`, `/pelanggan/[id]/edit` |
-| Wilayah | `/wilayah`, `/wilayah/tambah`, `/wilayah/[id]`, `/wilayah/[id]/edit` |
-| Kategori | `/kategori`, `/kategori/tambah`, `/kategori/[id]`, `/kategori/[id]/edit` |
-| Tarif | `/tarif`, `/tarif/tambah`, `/tarif/[id]`, `/tarif/[id]/edit` |
-| Tagihan | `/tagihan`, `/tagihan/generate`, `/tagihan/draft`, `/tagihan/[id]`, `/tagihan/[id]/kuitansi` |
-| Pembayaran | `/pembayaran`, `/pembayaran/tambah`, `/pembayaran/[id]`, `/pembayaran/[id]/kuitansi` |
-| Tunggakan | `/tunggakan`, `/tunggakan/[id]` |
-| Setoran | `/setoran`, `/setoran/tambah`, `/setoran/[id]` |
-| Kas | `/kas`, `/kas/tambah`, `/kas/[id]` |
-| Keluhan | `/keluhan`, `/keluhan/[id]` |
-| Pengangkutan | `/pengangkutan` |
-| Penyuluhan | `/penyuluhan` |
-| Pengumuman | `/pengumuman`, `/pengumuman/[id]` |
-| Sistem | `/laporan`, `/audit`, `/settings` |
+| Area         | Route                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| Publik       | `/`                                                                                          |
+| Autentikasi  | `/login`, `/register`, `/forgot-password`, `/reset-password`                                 |
+| Undangan     | `/invite`, `/invite/accept`                                                                  |
+| Setup awal   | `/setup`                                                                                     |
+| Dashboard    | `/dashboard`                                                                                 |
+| Portal warga | `/portal`                                                                                    |
+| Pengguna     | `/pengguna`                                                                                  |
+| Pelanggan    | `/pelanggan`, `/pelanggan/tambah`, `/pelanggan/[id]`, `/pelanggan/[id]/edit`                 |
+| Wilayah      | `/wilayah`, `/wilayah/tambah`, `/wilayah/[id]`, `/wilayah/[id]/edit`                         |
+| Kategori     | `/kategori`, `/kategori/tambah`, `/kategori/[id]`, `/kategori/[id]/edit`                     |
+| Tarif        | `/tarif`, `/tarif/tambah`, `/tarif/[id]`, `/tarif/[id]/edit`                                 |
+| Tagihan      | `/tagihan`, `/tagihan/generate`, `/tagihan/draft`, `/tagihan/[id]`, `/tagihan/[id]/kuitansi` |
+| Pembayaran   | `/pembayaran`, `/pembayaran/tambah`, `/pembayaran/[id]`, `/pembayaran/[id]/kuitansi`         |
+| Tunggakan    | `/tunggakan`, `/tunggakan/[id]`                                                              |
+| Setoran      | `/setoran`, `/setoran/tambah`, `/setoran/[id]`                                               |
+| Kas          | `/kas`, `/kas/tambah`, `/kas/[id]`                                                           |
+| Keluhan      | `/keluhan`, `/keluhan/[id]`                                                                  |
+| Pengangkutan | `/pengangkutan`                                                                              |
+| Penyuluhan   | `/penyuluhan`                                                                                |
+| Pengumuman   | `/pengumuman`, `/pengumuman/[id]`                                                            |
+| Sistem       | `/laporan`, `/audit`, `/settings`                                                            |
 
 Route API internal untuk autentikasi, ekspor, kas, pembayaran, setoran, tagihan, tarif, tunggakan, dokumentasi operasional, cron, dan health check bukan halaman navigasi pengguna. Endpoint tersebut tetap menerapkan validasi autentikasi/otorisasi atau secret sesuai jenis operasinya.
 
@@ -433,19 +439,19 @@ Migrasi database disimpan di folder `migrations/`; setiap migrasi baru harus dit
 
 ## 10. Peta kode utama
 
-| Lokasi | Tanggung jawab |
-| --- | --- |
-| `src/app/` | Halaman Next.js, route API, layout, dan komposisi antarmuka. |
-| `src/app/(auth)/` | Halaman autentikasi, registrasi, dan undangan. |
-| `src/app/(dashboard)/` | Dashboard pengurus, portal warga, dan seluruh modul administrasi. |
-| `src/server/actions/` | Server actions: validasi input, pemeriksaan sesi/permission, pemanggilan layanan. |
-| `src/server/services/` | Aturan bisnis, transaksi database, query, audit, dan workflow. |
-| `src/server/auth/` | Pemeriksaan akses halaman dan permission. |
-| `src/db/schema/` | Definisi tabel, relasi, enum, indeks, dan constraint Drizzle. |
-| `migrations/` | Migrasi struktur dan integritas database. |
-| `src/lib/domain/` | Role, permission, status domain, dan label. |
-| `src/lib/` | Konfigurasi, enkripsi, validasi, waktu, format mata uang, storage, dan utilitas. |
-| `scripts/` | Migrasi, bootstrap admin, dan pemeriksaan kesiapan. |
+| Lokasi                 | Tanggung jawab                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `src/app/`             | Halaman Next.js, route API, layout, dan komposisi antarmuka.                      |
+| `src/app/(auth)/`      | Halaman autentikasi, registrasi, dan undangan.                                    |
+| `src/app/(dashboard)/` | Dashboard pengurus, portal warga, dan seluruh modul administrasi.                 |
+| `src/server/actions/`  | Server actions: validasi input, pemeriksaan sesi/permission, pemanggilan layanan. |
+| `src/server/services/` | Aturan bisnis, transaksi database, query, audit, dan workflow.                    |
+| `src/server/auth/`     | Pemeriksaan akses halaman dan permission.                                         |
+| `src/db/schema/`       | Definisi tabel, relasi, enum, indeks, dan constraint Drizzle.                     |
+| `migrations/`          | Migrasi struktur dan integritas database.                                         |
+| `src/lib/domain/`      | Role, permission, status domain, dan label.                                       |
+| `src/lib/`             | Konfigurasi, enkripsi, validasi, waktu, format mata uang, storage, dan utilitas.  |
+| `scripts/`             | Migrasi, bootstrap admin, dan pemeriksaan kesiapan.                               |
 
 ---
 

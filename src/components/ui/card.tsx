@@ -27,7 +27,10 @@ const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HT
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-[15px] leading-snug font-semibold tracking-[-0.025em] text-slate-900', className)}
+      className={cn(
+        'text-[15px] leading-snug font-semibold tracking-[-0.025em] text-slate-900',
+        className
+      )}
       {...props}
     />
   )
@@ -51,7 +54,11 @@ CardContent.displayName = 'CardContent';
 
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex items-center px-6 pb-6 sm:px-7 sm:pb-7', className)} {...props} />
+    <div
+      ref={ref}
+      className={cn('flex items-center px-6 pb-6 sm:px-7 sm:pb-7', className)}
+      {...props}
+    />
   )
 );
 CardFooter.displayName = 'CardFooter';

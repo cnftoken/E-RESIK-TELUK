@@ -29,11 +29,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Comp
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-xl text-sm font-semibold tracking-[-0.01em] whitespace-nowrap ring-offset-background transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
+          'inline-flex items-center justify-center gap-2 rounded-xl text-sm font-semibold tracking-[-0.01em] whitespace-nowrap ring-offset-background transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
           {
-            'bg-emerald-700 text-white shadow-sm shadow-emerald-900/10 hover:bg-emerald-800': variant === 'default',
+            'bg-emerald-700 text-white shadow-sm shadow-emerald-900/10 hover:bg-emerald-800':
+              variant === 'default',
             'bg-red-600 text-white hover:bg-red-700': variant === 'destructive',
-            'border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50': variant === 'outline',
+            'border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50':
+              variant === 'outline',
             'bg-slate-100 text-slate-700 hover:bg-slate-200': variant === 'secondary',
             'text-slate-500 hover:bg-slate-100 hover:text-slate-900': variant === 'ghost',
             'text-emerald-700 hover:text-emerald-800 hover:underline': variant === 'link',
@@ -50,9 +52,26 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading ? (
-          <svg className="size-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l-2.647z" />
+          <svg
+            className="size-4 animate-spin"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l-2.647z"
+            />
           </svg>
         ) : null}
         {asChild ? <Slottable>{children}</Slottable> : children}

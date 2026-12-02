@@ -115,7 +115,7 @@ export default async function WilayahPage({
                 <Link
                   href={`/wilayah/tambah?parent=${row.id}`}
                   title="Tambah anak"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground"
+                  className="inline-flex size-9 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground"
                 >
                   <ChevronRight className="size-4" />
                 </Link>

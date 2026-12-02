@@ -37,14 +37,23 @@ function SummaryCard({ title, value, icon, trend, href }: SummaryCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-[12px] font-medium tracking-normal text-slate-500">{title}</CardTitle>
-        <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 [&>svg]:size-[18px]">{icon}</div>
+        <CardTitle className="text-[12px] font-medium tracking-normal text-slate-500">
+          {title}
+        </CardTitle>
+        <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 [&>svg]:size-[18px]">
+          {icon}
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="text-[1.7rem] leading-tight font-semibold tracking-[-0.055em] text-slate-950 tabular-nums">{value}</div>
+        <div className="text-[1.7rem] leading-tight font-semibold tracking-[-0.055em] text-slate-950 tabular-nums">
+          {value}
+        </div>
         {trend && <p className="mt-2 text-[11px] leading-5 text-slate-400">{trend}</p>}
         {href && (
-          <a href={href} className="mt-3 inline-flex items-center text-xs font-semibold text-emerald-700 transition-colors hover:text-emerald-800">
+          <a
+            href={href}
+            className="mt-3 inline-flex items-center text-xs font-semibold text-emerald-700 transition-colors hover:text-emerald-800"
+          >
             Lihat detail →
           </a>
         )}
@@ -178,7 +187,9 @@ export default async function DashboardPage({
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-7">
         <Card className="overflow-hidden md:col-span-4 lg:col-span-4">
           <CardHeader>
-            <CardTitle className="text-[15px] tracking-[-0.025em]">Pendapatan 12 Bulan hingga {selectedPeriode}</CardTitle>
+            <CardTitle className="text-[15px] tracking-[-0.025em]">
+              Pendapatan 12 Bulan hingga {selectedPeriode}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <RevenueChart data={revenueByPeriode} />

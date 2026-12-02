@@ -171,7 +171,6 @@ describe('invitation role assignment', () => {
   });
 });
 
-
 describe('user account management policy', () => {
   it('allows Ketua to manage every role', () => {
     for (const role of ALL_ROLES) {

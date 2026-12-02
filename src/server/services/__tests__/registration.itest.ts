@@ -103,9 +103,7 @@ afterAll(async () => {
     .where(
       eq(
         registrationAttempt.customerKeyHash,
-        createHmac('sha256', env.BETTER_AUTH_SECRET)
-          .update(submissionEmail)
-          .digest('hex')
+        createHmac('sha256', env.BETTER_AUTH_SECRET).update(submissionEmail).digest('hex')
       )
     );
   await db.delete(users).where(eq(users.id, actorId));
