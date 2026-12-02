@@ -40,7 +40,7 @@ export async function setPenggunaActive(
     if (!current) {
       throw new Error('Pengguna tidak ditemukan');
     }
-    if (!canManageUserRole(actorRole, current.role)) {
+    if (!canManageUserRole(actorRole, current.role as UserRole)) {
       throw new Error('Sekretaris hanya dapat mengelola akun warga dan seksi operasional.');
     }
     if (current.isActive === isActive) return;
