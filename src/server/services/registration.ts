@@ -156,7 +156,7 @@ export async function submitResidentRegistration(
     .limit(1);
   if (existingPhone || (await hasLegacyPhone(phone))) {
     return {
-      error: 'Nomor telepon ini sudah terdaftar. Silakan login menggunakan akun yang sudah tersedia.',
+      error: 'Akun pelanggan sudah terdaftar. Silakan login menggunakan akun yang sudah tersedia. Jika lupa password, hubungi admin.',
     };
   }
 
@@ -166,7 +166,7 @@ export async function submitResidentRegistration(
     .where(eq(pelanggan.nikHash, nikHash))
     .limit(1);
   if (existingNIK || (await hasLegacyNIK(input.nik))) {
-    return { error: 'NIK ini sudah terdaftar. Silakan hubungi admin jika belum memiliki akses akun.' };
+    return { error: 'Data pelanggan sudah terdaftar dan akun sudah tersedia. Silakan login; jika lupa password, hubungi admin.' };
   }
 
   const [existingEmail] = await db
@@ -174,7 +174,7 @@ export async function submitResidentRegistration(
     .from(users)
     .where(sql`lower(${users.email}) = ${input.email.toLowerCase()}`)
     .limit(1);
-  if (existingEmail) return { error: 'Email ini sudah digunakan. Silakan login atau gunakan email lain.' };
+  if (existingEmail) return { error: 'Akun dengan email ini sudah terdaftar. Silakan login; jika lupa password, hubungi admin.' };
 
   const created = await auth.api.signUpEmail({
     body: { name: input.name, email: input.email, password: input.password },
@@ -244,7 +244,7 @@ export async function submitResidentRegistration(
   } catch (error) {
     await db.delete(users).where(eq(users.id, created.user.id)).catch(() => undefined);
     if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
-      throw new Error('NIK atau nomor telepon ini sudah terdaftar. Silakan login menggunakan akun yang tersedia.');
+      throw new Error('Data pelanggan sudah terdaftar. Silakan login; jika lupa password, hubungi admin.');
     }
     throw error;
   }
