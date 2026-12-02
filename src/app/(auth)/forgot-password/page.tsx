@@ -1,12 +1,8 @@
-import { Suspense } from 'react';
-
 import { BrandWordmark } from '@/components/branding/BrandWordmark';
-
-import { ForgotPasswordForm } from './ForgotPasswordForm';
 
 export const metadata = {
   title: 'Lupa Kata Sandi',
-  description: 'Reset kata sandi akun KPP MULIA SEJATI by E-RESIK-TELUK',
+  description: 'Informasi pemulihan akun KPP MULIA SEJATI by E-RESIK-TELUK',
   robots: 'noindex, nofollow',
 };
 
@@ -30,16 +26,11 @@ export default function ForgotPasswordPage() {
           <p className="mb-6 text-center text-sm text-muted-foreground">
             Masukkan email Anda untuk menerima instruksi reset kata sandi
           </p>
-          <Suspense
-            fallback={
-              <div className="space-y-4">
-                <div className="h-10 animate-pulse rounded bg-muted" />
-                <div className="h-10 animate-pulse rounded bg-muted" />
-              </div>
-            }
-          >
-            <ForgotPasswordForm />
-          </Suspense>
+          <p className="rounded-md border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+            Pemulihan kata sandi melalui email belum tersedia karena layanan pengiriman email belum
+            dikonfigurasi. Hubungi Ketua atau Sekretaris untuk bantuan pemulihan akun.
+          </p>
+
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Sudah ingat kata sandi?{' '}
