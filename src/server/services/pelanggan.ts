@@ -1,8 +1,8 @@
-import { and, count, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, isNull, ne, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { kategori, pelanggan, users, wilayah } from '@/db/schema';
-import { encryptNIK, hashNIK, hashPhoneNumber, normalizePhoneNumber } from '@/lib/crypto';
+import { decryptNIK, encryptNIK, hashNIK, hashPhoneNumber, normalizePhoneNumber } from '@/lib/crypto';
 import { PelangganStatus, UserRole, Permission, hasPermission } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
@@ -51,6 +51,74 @@ export interface PelangganListParams {
   status?: PelangganStatus;
   wilayahId?: string;
   kategoriId?: string;
+}
+
+async function assertUniqueCustomerIdentity(
+  nik: string,
+  phone: string | null,
+  excludeCustomerId?: string
+): Promise<void> {
+  const conditions = [];
+  if (excludeCustomerId) conditions.push(ne(pelanggan.id, excludeCustomerId));
+
+  const [duplicateNIK] = await db
+    .select({ id: pelanggan.id })
+    .from(pelanggan)
+    .where(and(eq(pelanggan.nikHash, hashNIK(nik)), ...conditions))
+    .limit(1);
+  if (duplicateNIK) throw new Error('NIK sudah digunakan oleh pelanggan lain.');
+
+  const legacyNIK = await db
+    .select({
+      id: pelanggan.id,
+      ciphertext: pelanggan.nikEncrypted,
+      iv: pelanggan.nikIv,
+      authTag: pelanggan.nikAuthTag,
+      keyVersion: pelanggan.nikKeyVersion,
+    })
+    .from(pelanggan)
+    .where(isNull(pelanggan.nikHash));
+  for (const row of legacyNIK) {
+    if (row.id === excludeCustomerId) continue;
+    try {
+      if (decryptNIK({
+        ciphertext: row.ciphertext,
+        iv: row.iv,
+        authTag: row.authTag,
+        keyVersion: row.keyVersion,
+      }) === nik) throw new Error('NIK sudah digunakan oleh pelanggan lain.');
+    } catch (error) {
+      if (error instanceof Error && error.message === 'NIK sudah digunakan oleh pelanggan lain.') throw error;
+      throw new Error('NIK pelanggan lama tidak dapat diverifikasi. Hubungi administrator.');
+    }
+  }
+
+  if (!phone) return;
+  const phoneHash = hashPhoneNumber(phone);
+  const [duplicatePhone] = await db
+    .select({ id: pelanggan.id })
+    .from(pelanggan)
+    .where(and(eq(pelanggan.noTelpHash, phoneHash), ...conditions))
+    .limit(1);
+  if (duplicatePhone) throw new Error('Nomor telepon sudah digunakan oleh pelanggan lain.');
+
+  const legacyPhones = await db
+    .select({ id: pelanggan.id, noTelp: pelanggan.noTelp })
+    .from(pelanggan)
+    .where(isNull(pelanggan.noTelpHash));
+  for (const row of legacyPhones) {
+    if (row.id === excludeCustomerId || !row.noTelp) continue;
+    try {
+      if (normalizePhoneNumber(row.noTelp) === phone) {
+        throw new Error('Nomor telepon sudah digunakan oleh pelanggan lain.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Nomor telepon sudah digunakan oleh pelanggan lain.') throw error;
+      if (row.noTelp.replace(/\\D/g, '') === phone) {
+        throw new Error('Nomor telepon sudah digunakan oleh pelanggan lain.');
+      }
+    }
+  }
 }
 
 export function canManagePelanggan(role: string): boolean {
@@ -203,6 +271,7 @@ export async function createPelanggan(
 
   const encrypted = encryptNIK(input.nik);
   const normalizedPhone = input.noTelp ? normalizePhoneNumber(input.noTelp) : null;
+  await assertUniqueCustomerIdentity(input.nik, normalizedPhone);
 
   const row = await db.transaction(async (tx) => {
     const [inserted] = await tx
@@ -256,6 +325,13 @@ export async function updatePelanggan(
   const current = await getPelangganById(id);
   if (!current) {
     throw new Error('Pelanggan tidak ditemukan');
+  }
+  if (input.nik !== undefined || input.noTelp !== undefined) {
+    await assertUniqueCustomerIdentity(
+      input.nik ?? decryptNIK({ ciphertext: current.nikEncrypted, iv: current.nikIv, authTag: current.nikAuthTag, keyVersion: current.nikKeyVersion }),
+      input.noTelp === undefined ? current.noTelp : input.noTelp ? normalizePhoneNumber(input.noTelp) : null,
+      id
+    );
   }
 
   const row = await db.transaction(async (tx) => {
