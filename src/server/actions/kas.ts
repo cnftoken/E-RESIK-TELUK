@@ -111,7 +111,9 @@ export async function closeBukuKas(id: string, _formData: FormData) {
       const [pendingDeposit] = await tx
         .select({ id: setoran.id })
         .from(setoran)
-        .where(and(eq(setoran.periode, current.periode), eq(setoran.status, SetoranStatus.DIAJUKAN)))
+        .where(
+          and(eq(setoran.periode, current.periode), eq(setoran.status, SetoranStatus.DIAJUKAN))
+        )
         .limit(1);
       if (pendingDeposit) {
         return { error: 'Masih ada setoran yang menunggu verifikasi pada periode ini.' };
