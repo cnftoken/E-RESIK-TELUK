@@ -450,6 +450,11 @@ Migrasi database disimpan di folder `migrations/`; setiap migrasi baru harus dit
 
 ## 11. Dokumentasi detail per role
 
+### Konsistensi navigasi dan permission modul
+
+Navigasi sidebar menggunakan pemeriksaan any-permission untuk modul yang dapat dibaca dan/atau memiliki workflow tindakan. Tagihan ditampilkan jika pengguna memiliki salah satu permission baca, generate, terbitkan, atau batalkan; Pembayaran ditampilkan untuk baca, catat, batalkan, atau persetujuan pembatalan; Tunggakan mengikuti permission baca; Setoran mengikuti permission ajukan atau verifikasi; Kas mengikuti permission baca atau tulis. Halaman Setoran hanya dapat dibuka oleh role pengaju atau verifikator. Tindakan mutasi tetap divalidasi terpisah pada server action.
+
+
 Dokumentasi terpisah untuk seluruh delapan role yang terdaftar pada `UserRole` tersedia di [docs/roles/README.md](./roles/README.md). Setiap dokumen mencatat permission eksplisit dari `ROLE_PERMISSIONS`, modul/fungsi, batasan, menu sidebar aktual, dan catatan implementasi. Dokumen tersebut merupakan pemetaan kondisi kode pada branch `main`, bukan rancangan kewenangan baru.
 
 Catatan penting: menu sidebar saat ini menggunakan permission tindakan untuk beberapa menu (Tagihan, Pembayaran, Tunggakan, Setoran, dan Kas), sehingga tidak selalu mencerminkan permission baca/verifikasi yang dimiliki role. Rincian perbedaan ini dicatat pada indeks dokumentasi role. Akses halaman dan tindakan backend tetap perlu dibaca dari guard masing-masing route serta server action/service.
