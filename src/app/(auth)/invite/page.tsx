@@ -60,7 +60,7 @@ export default async function InvitePage() {
               </div>
             }
           >
-            <InviteForm customers={eligibleCustomers} />
+            <InviteForm customers={eligibleCustomers} actorRole={session.user.role} />
           </Suspense>
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
