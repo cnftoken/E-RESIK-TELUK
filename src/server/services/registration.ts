@@ -4,6 +4,7 @@ import { and, asc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
+  kategori,
   pelanggan,
   registrationAttempt,
   sessions,
@@ -23,6 +24,7 @@ export interface ResidentRegistrationInput {
   email: string;
   password: string;
   nomorPelanggan: string;
+  kategoriId: string;
 }
 
 export interface PendingResidentRegistration {
@@ -86,6 +88,13 @@ export async function submitResidentRegistration(
   input: ResidentRegistrationInput,
   requestHeaders: Headers
 ): Promise<{ success: string } | { error: string }> {
+  const [selectedCategory] = await db
+    .select({ id: kategori.id })
+    .from(kategori)
+    .where(and(eq(kategori.id, input.kategoriId), eq(kategori.isActive, true)))
+    .limit(1);
+  if (!selectedCategory) return { error: 'Kategori tidak tersedia. Pilih kategori aktif.' };
+
   if (!(await consumeRegistrationAttempt(input.nomorPelanggan))) {
     return { error: 'Terlalu banyak percobaan. Silakan coba kembali dalam 15 menit.' };
   }
@@ -175,6 +184,10 @@ export async function submitResidentRegistration(
       ) {
         throw new Error(INVALID_REGISTRATION);
       }
+
+      await tx.update(pelanggan)
+        .set({ kategoriId: input.kategoriId, updatedAt: new Date() })
+        .where(eq(pelanggan.id, currentCustomer.id));
 
       await tx.insert(userRegistrationRequest).values({
         userId: created.user.id,
