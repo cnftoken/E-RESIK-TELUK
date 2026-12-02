@@ -1,75 +1,138 @@
 # Role: Sekretaris
 
-## 1. Identitas role
+## 1. Identitas dan kedudukan
 
 - **Kode role:** `sekretaris`
 - **Nama tampilan:** Sekretaris
-- **Tujuan aktual:** administrasi data, pengguna, wilayah/kategori, keluhan, pengumuman, dan pembatalan tagihan sesuai permission.
-- **Karakter akses:** administrasi operasional dengan delegasi pengelolaan pengguna yang terbatas.
+- **Kedudukan rancangan:** pemegang kendali administrasi organisasi.
+- **Cakupan kewenangan:** seluruh organisasi, seluruh wilayah, dan administrasi lintas seksi.
+- **Prinsip:** Sekretaris memiliki kewenangan langsung untuk menjalankan dan mengendalikan urusan administrasi sesuai batas role ini. Pekerjaan administratif tidak harus selalu dimintakan persetujuan Ketua.
 
-## 2. Permission eksplisit
+Sekretaris bertanggung jawab memastikan data, pengguna, dokumen, dokumentasi kegiatan, dan laporan organisasi tercatat dengan lengkap, akurat, tertib, serta dapat ditelusuri. Sekretaris bekerja lintas wilayah dan lintas seksi, tetapi tidak mengambil alih tanggung jawab transaksi keuangan atau keputusan teknis yang menjadi kewenangan seksi terkait.
 
-| Permission         | Fungsi                                     |
-| ------------------ | ------------------------------------------ |
-| `dashboard.baca`   | Membaca dashboard.                         |
-| `pelanggan.baca`   | Membaca pelanggan.                         |
-| `tarif.baca`       | Membaca tarif.                             |
-| `pembayaran.baca`  | Membaca pembayaran.                        |
-| `tagihan.baca`     | Membaca tagihan.                           |
-| `tunggakan.baca`   | Membaca tunggakan.                         |
-| `pelanggan.ubah`   | Mengubah/mengelola data pelanggan.         |
-| `wilayah.kelola`   | Mengelola wilayah dan kategori.            |
+## 2. Kewenangan utama yang disepakati
+
+| No. | Kewenangan | Ruang lingkup |
+| --- | --- | --- |
+| 1 | **Mengelola pengguna** | Membuat dan mengundang akun, mengubah data pengguna, mengatur role dan hak akses, serta mengaktifkan atau menonaktifkan akun. Kewenangan ini berlaku untuk seluruh pengguna selain Ketua dan Pelindung. |
+| 2 | **Mengelola seluruh data warga** | Menambah, melihat, mengubah, memperbarui, dan mengelola data warga, termasuk NIK, nomor telepon, alamat, wilayah, serta status keanggotaan. |
+| 3 | **Mengelola administrasi organisasi** | Mengelola identitas dan informasi administrasi organisasi, surat-menyurat, pengumuman, arsip, serta dokumen organisasi. |
+| 4 | **Mengelola dokumentasi kegiatan** | Membuat, mengubah, mengelompokkan, dan mengarsipkan dokumentasi rapat serta kegiatan seluruh seksi dan wilayah. |
+| 5 | **Mengelola laporan organisasi** | Meminta, mengumpulkan, memeriksa kelengkapan, membuat, mengubah, mengarsipkan, dan mengekspor laporan administratif seluruh seksi. |
+| 6 | **Mengakses administrasi keuangan** | Membaca informasi pembayaran, tagihan, tunggakan, setoran, kas, dan laporan keuangan untuk kebutuhan administrasi. Tidak melakukan mutasi atau pengesahan transaksi. |
+
+## 3. Matriks kewenangan yang dituju
+
+Matriks berikut mendeskripsikan kewenangan target Sekretaris berdasarkan kesepakatan. "Penuh" berarti seluruh tindakan administratif yang disediakan modul dan sesuai aturan bisnis, bukan mengabaikan validasi atau kontrol integritas data.
+
+| Modul | Kewenangan Sekretaris |
+| --- | --- |
+| Dashboard | Melihat ringkasan organisasi dan seluruh wilayah. |
+| Data Warga/Pelanggan | Melihat, menambah, mengubah, memperbarui, dan mengelola seluruh data warga. |
+| Pengguna | Mengelola akun, undangan, role, hak akses, jabatan, dan status seluruh pengguna, kecuali akun Ketua dan Pelindung. |
+| Wilayah | Melihat, menambah, mengubah, dan mengelola data wilayah. |
+| Kategori | Melihat, menambah, mengubah, dan mengelola kategori. |
+| Tarif | Melihat informasi tarif; tidak mengusulkan, menetapkan, atau menyetujui perubahan tarif. |
+| Tagihan | Melihat tagihan; tidak membuat, menerbitkan, membatalkan, atau mengubah transaksi tagihan. |
+| Pembayaran | Melihat data pembayaran; tidak mencatat, mengubah, memverifikasi, membatalkan, atau menyetujui pembatalan pembayaran. |
+| Tunggakan | Melihat dan memantau data tunggakan. |
+| Setoran | Melihat data setoran; tidak mengajukan, mencatat, mengubah, atau memverifikasi setoran. |
+| Kas | Melihat posisi kas dan laporan kas; tidak mencatat atau mengubah transaksi kas. |
+| Operasional | Melihat informasi kegiatan serta mengelola dokumentasi dan pelaporan administratifnya. Tidak mengambil alih keputusan teknis operasional. |
+| Keluhan | Melihat dan memantau keluhan untuk kebutuhan administrasi dan koordinasi. |
+| Penyuluhan | Mengelola administrasi, dokumentasi, dan pelaporan kegiatan penyuluhan. |
+| Laporan | Mengelola laporan administratif organisasi dan seluruh seksi, termasuk meminta, mengumpulkan, memeriksa kelengkapan, mengarsipkan, serta mengekspor laporan. Akses ke data sumber mengikuti batas modul terkait. |
+| Audit Aktivitas | Melihat riwayat aktivitas sesuai akses audit yang diberikan; tidak mengubah atau menghapus audit log. |
+| Pengaturan Organisasi | Mengelola informasi dan pengaturan administrasi organisasi sesuai fungsi yang tersedia. |
+
+## 4. Batas khusus pengelolaan pengguna
+
+Sekretaris memiliki kewenangan penuh mengelola pengguna selain dua role berikut:
+
+- **Ketua:** Sekretaris tidak boleh mengubah data role/hak akses maupun menonaktifkan akun Ketua.
+- **Pelindung:** Sekretaris tidak boleh mengubah data role/hak akses maupun menonaktifkan akun Pelindung.
+
+Batas tersebut tidak mengurangi kewenangan Sekretaris untuk mengelola akun pengguna lainnya, termasuk mengubah role dan hak akses serta mengaktifkan atau menonaktifkan akun sesuai kebutuhan organisasi.
+
+## 5. Batas kewenangan keuangan dan teknis
+
+### Keuangan
+
+Sekretaris hanya memiliki akses baca untuk administrasi keuangan. Sekretaris tidak berwenang:
+
+1. Mencatat atau mengubah pembayaran.
+2. Memverifikasi pembayaran atau setoran.
+3. Mengajukan atau menyetujui pembatalan transaksi pembayaran.
+4. Mencatat atau mengoreksi transaksi kas.
+5. Membuat, mengubah, atau mengesahkan transaksi setoran.
+6. Menetapkan atau menyetujui tarif.
+7. Membuka atau menutup periode keuangan.
+
+### Operasional dan keputusan teknis
+
+Sekretaris dapat mengelola administrasi, dokumentasi, dan pelaporan kegiatan lintas seksi. Namun, Sekretaris tidak otomatis menjadi pelaksana atau pengambil keputusan teknis untuk pekerjaan pengangkutan maupun tugas teknis seksi lainnya.
+
+## 6. Prinsip pelaksanaan dan akuntabilitas
+
+1. **Mandiri secara administratif:** Sekretaris dapat menjalankan kewenangan administratifnya tanpa meminta persetujuan Ketua untuk setiap tindakan yang memang menjadi hak Sekretaris.
+2. **Lintas wilayah:** kewenangan administrasi berlaku untuk seluruh wilayah organisasi, tidak terbatas pada satu wilayah kerja.
+3. **Lintas seksi:** Sekretaris dapat meminta dan mengumpulkan dokumen serta laporan dari seluruh seksi, memeriksa kelengkapannya, dan mengelola arsip organisasi.
+4. **Pemisahan tugas:** akses baca keuangan tidak memberikan kewenangan mutasi, verifikasi, atau persetujuan transaksi.
+5. **Akuntabilitas:** perubahan data dan tindakan penting harus tercatat berdasarkan identitas pelaku, waktu, objek, serta perubahan yang dilakukan.
+6. **Integritas riwayat:** dokumen dan riwayat transaksi penting tidak boleh dihapus untuk menghilangkan jejak aktivitas. Koreksi data/transaksi harus mengikuti mekanisme yang menjaga riwayat.
+
+## 7. Status implementasi saat ini
+
+**Penting: bagian 2–6 menjelaskan rancangan kewenangan Sekretaris yang telah disepakati, bukan klaim bahwa seluruh kemampuan tersebut sudah tersedia di aplikasi.**
+
+Berdasarkan matriks permission yang saat ini tercatat di `src/lib/domain/index.ts`, Sekretaris memiliki permission eksplisit berikut:
+
+| Permission saat ini | Fungsi |
+| --- | --- |
+| `dashboard.baca` | Membaca dashboard. |
+| `pelanggan.baca` | Membaca data pelanggan. |
+| `tarif.baca` | Membaca tarif. |
+| `pembayaran.baca` | Membaca pembayaran. |
+| `tagihan.baca` | Membaca tagihan. |
+| `tunggakan.baca` | Membaca tunggakan. |
+| `pelanggan.ubah` | Mengubah/mengelola data pelanggan sesuai aturan service. |
+| `wilayah.kelola` | Mengelola wilayah dan kategori. |
 | `tagihan.batalkan` | Membatalkan tagihan sesuai aturan service. |
-| `keluhan.proses`   | Memproses keluhan.                         |
-| `pengumuman.tulis` | Membuat/mengelola pengumuman.              |
-| `pengguna.kelola`  | Mengelola pengguna sesuai batas delegasi.  |
-| `pengaturan.ubah`  | Mengubah pengaturan sistem.                |
-| `laporan.baca`     | Membaca laporan.                           |
+| `keluhan.proses` | Memproses keluhan. |
+| `pengumuman.tulis` | Membuat dan mengelola pengumuman. |
+| `pengguna.kelola` | Mengelola pengguna sesuai batas delegasi yang saat ini diterapkan. |
+| `pengaturan.ubah` | Mengubah pengaturan sistem. |
+| `laporan.baca` | Membaca laporan. |
 
-Total: 14 permission.
+Total permission Sekretaris saat ini: **14**.
 
-## 3. Modul dan fungsi
+Implementasi saat ini belum sepenuhnya mencerminkan rancangan yang disepakati. Contohnya, pengelolaan pengguna masih dibatasi melalui aturan delegasi/undangan, laporan masih berupa permission baca, dokumentasi kegiatan lintas seksi belum tercakup penuh, dan beberapa akses baca keuangan (seperti setoran dan kas) belum tercantum pada permission Sekretaris. Rancangan pada dokumen ini tidak dengan sendirinya mengubah hak akses aplikasi.
 
-- **Dashboard:** melihat ringkasan.
-- **Pelanggan:** membaca dan mengubah data pelanggan. Tidak memiliki permission hapus.
-- **Wilayah dan kategori:** mengelola data master wilayah serta kategori.
-- **Tarif:** membaca tarif; tidak dapat mengusulkan atau menyetujui.
-- **Tagihan:** membaca dan membatalkan tagihan. Tidak memiliki generate atau terbitkan.
-- **Pembayaran:** membaca pembayaran; tidak dapat mencatat, membatalkan, atau menyetujui pembatalan.
-- **Tunggakan:** membaca data tunggakan.
-- **Keluhan:** memproses keluhan, termasuk perubahan status/penanganan sesuai alur.
-- **Pengumuman:** membuat dan mengelola pengumuman.
-- **Pengguna:** mengelola pengguna dengan delegasi terbatas. Sekretaris dapat mengundang Seksi Iuran, Seksi Operasional, dan Seksi Penyuluhan; tidak dapat mengundang Ketua, Bendahara, Pelindung, atau Warga.
-- **Pengaturan:** mengubah pengaturan sistem.
-- **Laporan:** membaca laporan.
+## 8. Menu yang dituju untuk Sekretaris
 
-## 4. Menu sidebar aktual
+1. Dashboard
+2. Data Warga
+3. Pengguna
+4. Wilayah
+5. Kategori
+6. Tarif
+7. Tagihan
+8. Pembayaran
+9. Tunggakan
+10. Setoran
+11. Kas
+12. Operasional
+13. Keluhan
+14. Penyuluhan
+15. Laporan
+16. Audit Aktivitas
+17. Pengaturan Organisasi
 
-- Dashboard
-- Pengguna
-- Pelanggan
-- Wilayah
-- Kategori
-- Tarif
-- Tagihan
-- Pembayaran
-- Tunggakan
-- Keluhan
-- Pengumuman
-- Laporan
+Menu aktual dan akses tindakan harus diselaraskan dengan matriks target melalui perubahan permission, guard halaman, server action/service, dan navigasi. Tampilan menu saja bukan pengganti pemeriksaan otorisasi di server.
 
-Tagihan, Pembayaran, dan Tunggakan ditampilkan berdasarkan permission baca yang dimiliki Sekretaris. Akses pembatalan tagihan tetap diperiksa secara terpisah oleh server.
+## 9. Sumber implementasi
 
-## 5. Batasan
-
-Tidak diberikan kewenangan mengusulkan/menyetujui tarif, generate/menerbitkan tagihan, mencatat atau membatalkan pembayaran, menyetujui pembatalan pembayaran, mengajukan/verifikasi setoran, menulis kas, menutup/membuka periode, mengelola pengangkutan/penyuluhan, membaca audit log, atau mengelola akun dengan role di luar delegasi.
-
-## 6. Catatan
-
-Akses halaman dan tindakan dapat berbeda: halaman daftar dapat memakai guard dashboard atau permission baca, sementara tombol dan operasi mutasi memakai permission lebih spesifik. Menu Tagihan, Pembayaran, dan Tunggakan ditampilkan berdasarkan permission baca; tindakan mutasi tetap dibatasi di server.
-
-## 7. Sumber implementasi
-
-- `src/lib/domain/index.ts` — `ROLE_PERMISSIONS[UserRole.SEKRETARIS]`, `canInviteRole`, `canManageUserRole`.
-- `src/server/actions/auth.ts` — undangan.
-- `src/components/layout/DashboardLayout.tsx` — navigasi.
+- `src/lib/domain/index.ts` — `ROLE_PERMISSIONS[UserRole.SEKRETARIS]`, `canInviteRole`, dan `canManageUserRole`.
+- `src/server/actions/auth.ts` — alur undangan pengguna.
+- `src/components/layout/DashboardLayout.tsx` — navigasi sidebar.
+- Server actions dan services pada modul terkait — validasi otorisasi tindakan.
