@@ -127,6 +127,23 @@ export async function getWilayahByKode(kode: string): Promise<WilayahRow | null>
 }
 
 export async function createWilayah(input: WilayahInput, actorId: string): Promise<WilayahRow> {
+  if (!input.parentId && input.level !== 1) {
+    throw new Error('Wilayah tanpa induk harus berada pada tingkat RW');
+  }
+
+  if (input.parentId) {
+    const parent = await getWilayahById(input.parentId);
+    if (!parent) {
+      throw new Error('Wilayah induk tidak ditemukan');
+    }
+    if (!parent.isActive) {
+      throw new Error('Wilayah induk tidak aktif');
+    }
+    if (parent.level >= 3 || input.level !== parent.level + 1) {
+      throw new Error('Tingkat wilayah harus satu tingkat di bawah wilayah induk');
+    }
+  }
+
   const existing = await getWilayahByKode(input.kode);
   if (existing) {
     throw new Error('Kode wilayah sudah digunakan');
