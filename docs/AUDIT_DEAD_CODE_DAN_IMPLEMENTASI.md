@@ -132,3 +132,13 @@ Dokumen ini adalah catatan audit implementasi, bukan pengganti spesifikasi produ
 - Setiap dokumen memetakan permission eksplisit dari `ROLE_PERMISSIONS`, modul/fungsi yang terkait, batasan, menu sidebar yang benar-benar ditampilkan oleh `DashboardLayout`, dan referensi source code.
 - Indeks role mencatat perbedaan filter menu dengan permission baca/verifikasi pada beberapa modul: Tagihan, Pembayaran, Tunggakan, Setoran, dan Kas. Temuan tersebut didokumentasikan sebagai kondisi aktual dan tidak diubah pada pekerjaan dokumentasi ini.
 - Dokumentasi bersumber dari inspeksi source code. Login dan pengujian runtime seluruh role belum dijalankan; karena itu dokumen tidak menyatakan hasil uji akses end-to-end.
+
+
+## 3.7 Penyelarasan navigasi dan akses halaman berdasarkan permission (3 Desember 2026)
+
+- Menambahkan helper `hasAnyPermission` agar menu modul dapat ditampilkan jika role memiliki salah satu permission relevan.
+- Menu Tagihan, Pembayaran, Tunggakan, Setoran, dan Kas kini menggunakan kombinasi permission baca dan/atau workflow yang sesuai dengan guard halaman dan kebutuhan modul.
+- Halaman daftar Setoran sebelumnya hanya memeriksa sesi dan `dashboard.baca`, sementara daftar server action sendiri mensyaratkan `setoran.ajukan` atau `setoran.verifikasi`. Guard halaman kini menerapkan syarat yang sama sehingga role lain tidak dapat membuka halaman Setoran.
+- Detail Setoran dan halaman tambah Setoran sudah memiliki pemeriksaan role tersendiri; operasi verifikasi dan pengajuan tetap diperiksa pada server action.
+- Matriks RBAC mendapat pengujian untuk helper any-permission. Pengujian belum dijalankan pada lingkungan lokal dalam sesi ini.
+- Tidak ada perubahan terhadap matriks permission bisnis `ROLE_PERMISSIONS`; perubahan hanya menyelaraskan navigasi dan guard route dengan permission yang sudah ada.
