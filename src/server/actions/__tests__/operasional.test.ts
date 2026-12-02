@@ -3,10 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { createRouteAction, publishScheduleAction } from '@/server/actions/operasional';
-import {
-  createRoute,
-  publishTransportSchedule,
-} from '@/server/services/operasional';
 
 const mocks = vi.hoisted(() => ({
   createRoute: vi.fn(),
