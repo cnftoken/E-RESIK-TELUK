@@ -50,8 +50,8 @@ Setiap dokumen menetapkan identitas dan route, tujuan, aktor/akses, ringkasan UI
 - **Pelindung:** pemantauan baca sesuai permission; tidak melakukan mutasi.
 - **Ketua:** otoritas organisasi lintas wilayah dan modul, termasuk persetujuan yang ditetapkan.
 - **Sekretaris:** administrasi organisasi, pelanggan, wilayah, kategori, pengguna sesuai batas delegasi, keluhan, pengumuman, dan laporan.
-- **Bendahara:** pengelolaan keuangan, verifikasi setoran, kas, tarif usulan, dan rekonsiliasi.
-- **Seksi Iuran:** penagihan/pembayaran dan setoran di wilayah tugas; tidak mengubah tarif atau menyetujui pembatalan pembayaran.
+- **Bendahara:** pembukuan keuangan sederhana, pemeriksaan rekap pembayaran, verifikasi setoran, pencatatan pengeluaran rutin, usulan tarif, dan laporan.
+- **Seksi Iuran:** penagihan, pencatatan pembayaran warga, dan pengajuan setoran di wilayah tugas; tidak mengubah tarif, memverifikasi setoran sendiri, atau menyetujui pembatalan pembayaran.
 - **Seksi Operasional:** jadwal/rute/realisasi/kendala/aset dan keluhan operasional di wilayah tugas.
 - **Seksi Penyuluhan:** kegiatan penyuluhan, peserta, dokumentasi, dan pengumuman.
 - **Warga:** portal dan keluhan milik sendiri; tidak memiliki akses administrasi.
@@ -63,12 +63,22 @@ Matriks permission aktual di `src/lib/domain/index.ts` adalah titik awal teknis,
 - Definisi kalender/periode tagihan, jatuh tempo default, denda, dan kebijakan prorata.
 - Kebijakan tarif untuk perubahan di tengah periode dan kategori tanpa tarif berlaku.
 - Batas toleransi/penanganan selisih setoran serta prosedur eskalasinya.
-- Kategori pengeluaran kas dan batas persetujuan nominal.
+- Kategori pengeluaran kas dan batas nominal pengeluaran khusus yang memerlukan persetujuan Ketua.
 - Aturan penugasan petugas lapangan dan siapa yang berhak mengonfirmasi realisasi.
 - SLA keluhan, aturan prioritas, dan batas waktu penyelesaian.
 - Data/indikator final setiap jenis laporan dan siapa yang boleh melihat data identitas.
 - Konfigurasi organisasi yang dapat diubah, nilai default, dan dampaknya pada transaksi baru.
 - Retensi data dan kebijakan ekspor/arsip sesuai ketentuan organisasi.
+
+## Ketetapan alur keuangan yang berlaku lintas modul
+
+1. Seksi Iuran mencatat pembayaran yang benar-benar diterima dari warga; transaksi langsung tercatat pada tagihan/ledger dan kuitansi.
+2. Bendahara tidak melakukan persetujuan pembayaran satu per satu. Bendahara memeriksa rekap penerimaan dan mencocokkannya dengan setoran yang diajukan Seksi Iuran.
+3. Seksi Iuran mengajukan setoran harian atau setelah sesi penagihan. Bendahara mengonfirmasi setoran yang cocok atau mencatat selisih untuk ditindaklanjuti.
+4. Bendahara mencatat pengeluaran rutin secara langsung selama sesuai anggaran dan batas kewenangan. Hanya pengeluaran khusus di atas ambang yang ditetapkan organisasi yang memerlukan persetujuan Ketua. Ambang nominal masih **Perlu keputusan bisnis**.
+5. Bendahara mengusulkan tarif; Ketua menyetujui atau menolak. Tarif berlaku untuk tagihan baru sesuai tanggal efektif dan tidak mengubah tagihan historis.
+6. Pembatalan pembayaran memerlukan alasan dan persetujuan Ketua. Setelah disetujui, pembalikan dilakukan melalui mekanisme tercatat; transaksi asal tidak dihapus.
+7. Penutupan periode dilakukan setelah rekap dan setoran diperiksa. Item berselisih atau tertunda harus tetap terlihat beserta status dan alasannya; tidak perlu membuat tahapan persetujuan tambahan untuk transaksi rutin.
 
 ## Kriteria penerimaan keseluruhan
 
