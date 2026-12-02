@@ -49,6 +49,8 @@ Total: 18 permission.
 
 - Dashboard
 - Pelanggan
+- Wilayah (lihat saja)
+- Kategori (lihat saja)
 - Tarif
 - Tagihan
 - Pembayaran
@@ -63,7 +65,7 @@ Menu Tagihan, Tunggakan, dan Setoran kini tampil berdasarkan permission baca/ver
 
 ## 5. Batasan
 
-Tidak memiliki permission mengubah pelanggan, mengelola wilayah/kategori, menyetujui tarif, generate atau membatalkan tagihan, mengajukan setoran, mengelola keluhan, pengangkutan, penyuluhan, pengumuman, pengguna, atau membaca audit selain permission yang memang tercantum. Tidak memiliki `periode.buka`.
+Tidak memiliki permission mengubah pelanggan atau mengelola wilayah/kategori (akses hanya baca), menyetujui tarif, generate atau membatalkan tagihan, mengajukan setoran, mengelola keluhan, pengangkutan, penyuluhan, pengumuman, pengguna, atau membaca audit selain permission yang memang tercantum. Tidak memiliki `periode.buka`.
 
 ## 6. Kontrol dan jejak transaksi
 
