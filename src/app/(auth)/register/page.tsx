@@ -2,6 +2,9 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { BrandWordmark } from '@/components/branding/BrandWordmark';
+import { db } from '@/db';
+import { kategori } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 
@@ -18,6 +21,12 @@ export default async function RegisterPage() {
   if (session?.user) {
     redirect(session.user.role === UserRole.WARGA ? '/portal' : '/dashboard');
   }
+
+  const categories = await db
+    .select({ id: kategori.id, nama: kategori.nama })
+    .from(kategori)
+    .where(eq(kategori.isActive, true))
+    .orderBy(kategori.nama);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
@@ -38,7 +47,7 @@ export default async function RegisterPage() {
           <p className="mb-6 text-center text-sm text-muted-foreground">
             Isi data sesuai catatan pelanggan. Akun baru aktif setelah disetujui administrator.
           </p>
-          <RegisterForm />
+          <RegisterForm categories={categories} />
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Sudah memiliki akun?{' '}
