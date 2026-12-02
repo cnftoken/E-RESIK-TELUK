@@ -49,7 +49,7 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
           ? await updatePelangganAction(initialData.id, formData)
           : await createPelangganAction(formData);
         if ('error' in result) {
-          setError(result.error);
+          setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.');
           if ('details' in result && result.details) {
             setFieldErrors(Object.fromEntries(Object.entries(result.details).filter((entry): entry is [string, string[]] => Array.isArray(entry[1]))));
           }
