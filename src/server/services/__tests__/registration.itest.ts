@@ -104,7 +104,7 @@ afterAll(async () => {
       eq(
         registrationAttempt.customerKeyHash,
         createHmac('sha256', env.BETTER_AUTH_SECRET)
-          .update(submissionEmail.toUpperCase())
+          .update(submissionEmail)
           .digest('hex')
       )
     );
