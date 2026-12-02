@@ -11,6 +11,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { formatWIB } from '@/lib/wib';
 import { listKategoriAction } from '@/server/actions/kategori-list';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { canManageKategori } from '@/server/services/kategori';
 
 const PAGE_SIZE = 25;
 
@@ -38,6 +39,7 @@ export default async function KategoriPage({
   }
 
   const { rows: kategoriResult, total } = result;
+  const canManage = canManageKategori(session.user.role);
 
   const columns = [
     {
@@ -88,13 +90,15 @@ export default async function KategoriPage({
           >
             <Eye className="size-4" />
           </Link>
-          <Link
-            href={`/kategori/${row.id}/edit`}
-            className="btn btn-sm btn-ghost hover:text-primary"
-            title="Edit"
-          >
-            <Edit className="size-4" />
-          </Link>
+          {canManage && (
+            <Link
+              href={`/kategori/${row.id}/edit`}
+              className="btn btn-sm btn-ghost hover:text-primary"
+              title="Edit"
+            >
+              <Edit className="size-4" />
+            </Link>
+          )}
         </div>
       ),
     },
@@ -107,13 +111,15 @@ export default async function KategoriPage({
           <h1 className="text-3xl font-bold tracking-tight">Manajemen Kategori Pelanggan</h1>
           <p className="text-muted-foreground">Kelola kategori pelanggan untuk penentuan tarif</p>
         </div>
-        <Link
-          href="/kategori/tambah"
-          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          <Plus className="mr-2 size-4" />
-          Tambah Kategori
-        </Link>
+        {canManage && (
+          <Link
+            href="/kategori/tambah"
+            className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <Plus className="mr-2 size-4" />
+            Tambah Kategori
+          </Link>
+        )}
       </div>
 
       <Card>
