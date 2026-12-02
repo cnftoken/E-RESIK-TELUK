@@ -79,7 +79,6 @@ export async function listPengguna(params: PenggunaListParams = {}): Promise<Pen
   };
 }
 
-
 export async function listAvailableResidentCustomers() {
   return db
     .select({
