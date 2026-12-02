@@ -4,9 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
 import {
   KendalaOperasionalStatus,
+  UserRole,
   PengangkutanRealisasiStatus,
   Permission,
   PenyuluhanJenis,
