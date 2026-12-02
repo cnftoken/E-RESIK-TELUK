@@ -2,7 +2,7 @@
 
 import { randomBytes } from 'node:crypto';
 
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -96,7 +96,7 @@ export async function createPelangganAction(formData: FormData) {
     const [existingEmail] = await db
       .select({ id: users.id })
       .from(users)
-      .where(eq(users.email, parsed.data.email))
+      .where(sql`lower(${users.email}) = ${parsed.data.email}`)
       .limit(1);
     if (existingEmail) {
       return { error: 'Email sudah terdaftar. Pelanggan harus menggunakan akun yang sudah tersedia.' };
