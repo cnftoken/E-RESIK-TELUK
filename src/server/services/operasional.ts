@@ -324,7 +324,13 @@ export async function createTransportSchedule(
       const activeStaff = await tx
         .select({ id: petugasLapangan.id })
         .from(petugasLapangan)
-        .where(and(inArray(petugasLapangan.id, input.petugasIds), eq(petugasLapangan.aktif, true)));
+        .where(
+          and(
+            inArray(petugasLapangan.id, input.petugasIds),
+            eq(petugasLapangan.aktif, true),
+            assignedWilayahId ? eq(petugasLapangan.wilayahId, assignedWilayahId) : undefined
+          )
+        );
       if (activeStaff.length !== input.petugasIds.length) {
         throw new Error('Satu atau lebih petugas tidak ditemukan atau tidak aktif');
       }
