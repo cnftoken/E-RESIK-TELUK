@@ -204,7 +204,7 @@ src/
 ├── lib/                   # Utilities & constants
 │   ├── domain/            # Domain enums & labels
 │   ├── auth.ts            # Better Auth config
-│   ├── config.ts          # App configuration
+│   ├── config.ts          # Rate limit configuration
 │   ├── crypto.ts          # Encryption utilities
 │   ├── redact.ts          # Redaction utilities
 │   ├── rupiah.ts          # Rupiah formatting
@@ -261,7 +261,7 @@ Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter pr
 - Semua secret divalidasi di `src/env.ts`
 - NIK dienkripsi dengan AES-256-GCM
 - Rate limiting pada endpoint sensitif
-- Model peran domain mengacu pada delapan peran PRD: Pelindung (PL), Ketua (KT), Sekretaris (SK), Bendahara (BD), Seksi Iuran (SI), Seksi Operasional (SO), Seksi Penyuluhan dan Kesehatan (SP), dan Warga (WG). Implementasi RBAC masih perlu diselaraskan dan diuji terhadap seluruh matriks PRD sebelum operasional Production.
+- Model akses menggunakan delapan peran domain dan matriks permission di `src/lib/domain/index.ts`; matriks tersebut memiliki pengujian eksplisit di `src/lib/__tests__/rbac-matrix.test.ts`. Dokumen PRD/AGENTS tidak tersedia pada repository ini, sehingga kesesuaian terhadap spesifikasi eksternal belum dapat diverifikasi.
 - Audit log bersifat append-only sesuai BR-17; identitas entitas disimpan sebagai teks agar mendukung UUID maupun kunci natural seperti `settings.umum`.
 
 ## 📝 Lisensi
