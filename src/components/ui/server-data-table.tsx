@@ -24,7 +24,7 @@ interface ServerDataTableProps<T> {
   className?: string;
 }
 
-export function ServerDataTable<T>({
+export function DataTable<T>({
   columns,
   data,
   keyExtractor,
