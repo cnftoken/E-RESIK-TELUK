@@ -31,13 +31,14 @@ Dokumentasi ini merekam implementasi yang ditemukan, bukan rancangan kewenangan 
 
 ## Catatan konsistensi yang ditemukan
 
-Sidebar saat ini menggunakan permission yang berorientasi tindakan untuk beberapa menu, bukan permission baca:
-- Tagihan dan Tunggakan memakai `tagihan.generate`.
-- Pembayaran memakai `pembayaran.catat`.
-- Setoran memakai `setoran.ajukan`.
-- Kas memakai `kas.tulis`.
+Navigasi telah diselaraskan dengan permission baca dan workflow yang relevan:
+- Tagihan ditampilkan untuk permission baca, generate, terbitkan, atau batalkan.
+- Pembayaran ditampilkan untuk permission baca, catat, batalkan, atau persetujuan pembatalan.
+- Tunggakan ditampilkan berdasarkan `tunggakan.baca`.
+- Setoran ditampilkan untuk pengaju maupun verifikator.
+- Kas ditampilkan untuk permission baca atau tulis.
 
-Akibatnya, role yang hanya memiliki permission baca atau verifikasi dapat tidak melihat menu tersebut meskipun mempunyai permission lain yang relevan. Contohnya Bendahara memiliki `setoran.verifikasi` tetapi menu Setoran difilter memakai `setoran.ajukan`; Pelindung memiliki `kas.baca` tetapi menu Kas memakai `kas.tulis`. Ketua/Sekretaris memiliki `tagihan.baca` tetapi menu Tagihan memakai `tagihan.generate`. Ini dicatat sebagai kondisi aktual, bukan ditafsirkan sebagai larangan akses yang lebih luas dari permission.
+Halaman Setoran juga dibatasi untuk role yang memiliki `setoran.ajukan` atau `setoran.verifikasi`. Hak melakukan tindakan tetap dibatasi oleh pemeriksaan permission masing-masing di server action/service.
 
 Beberapa halaman administratif (misalnya Pelanggan, Wilayah, dan Kategori) memakai guard akses dashboard pada tingkat halaman, lalu membatasi tindakan pengelolaan dengan permission khusus. Karena itu, kemampuan membuka halaman tidak selalu berarti boleh mengubah data.
 
