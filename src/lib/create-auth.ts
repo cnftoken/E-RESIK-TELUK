@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { betterAuth } from 'better-auth';
+import { admin } from 'better-auth/plugins';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 
 import type { Db } from '@/db';
@@ -39,12 +40,6 @@ export function createAuth(database: Db) {
     trustedOrigins: [env.NEXT_PUBLIC_APP_URL],
     user: {
       additionalFields: {
-        role: {
-          type: 'string',
-          required: true,
-          defaultValue: UserRole.WARGA,
-          input: false,
-        },
         nikEncrypted: {
           type: 'string',
           required: false,
@@ -94,5 +89,11 @@ export function createAuth(database: Db) {
         },
       },
     },
+    plugins: [
+      admin({
+        defaultRole: UserRole.WARGA,
+        adminRoles: [UserRole.KETUA, UserRole.SEKRETARIS],
+      }),
+    ],
   });
 }
