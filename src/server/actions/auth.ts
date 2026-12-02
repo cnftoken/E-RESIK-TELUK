@@ -181,7 +181,7 @@ export async function acceptInvitationAction(formData: FormData) {
       .from(users)
       .where(eq(users.id, invitation.invitedBy))
       .limit(1);
-    if (!inviter || !canInviteRole(inviter.role, invitation.role)) {
+    if (!inviter || !canInviteRole(inviter.role, invitation.role as UserRole)) {
       return { error: 'Undangan tidak lagi memiliki otorisasi peran yang valid' };
     }
 
