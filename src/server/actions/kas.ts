@@ -198,23 +198,26 @@ export async function reopenBukuKas(id: string, _formData: FormData) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const current = await db.select().from(bukuKas).where(eq(bukuKas.id, id)).limit(1);
-  if (current.length === 0) {
-    return { error: 'Buku kas tidak ditemukan' };
-  }
-
-  if (current[0].status !== BukuKasStatus.DITUTUP) {
-    return { error: 'Buku kas tidak dalam status ditutup' };
-  }
-
   try {
-    await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ status: bukuKas.status })
+        .from(bukuKas)
+        .where(eq(bukuKas.id, id))
+        .for('update')
+        .limit(1);
+      if (!current) return { error: 'Buku kas tidak ditemukan' };
+      if (current.status !== BukuKasStatus.DITUTUP) {
+        return { error: 'Buku kas tidak dalam status ditutup' };
+      }
+
       await tx
         .update(bukuKas)
         .set({
           status: BukuKasStatus.DIBUKA_KEMBALI,
           dibukaOleh: session.user.id,
           dibukaPada: new Date(),
+          updatedAt: new Date(),
         })
         .where(eq(bukuKas.id, id));
 
@@ -223,15 +226,16 @@ export async function reopenBukuKas(id: string, _formData: FormData) {
         aksi: 'BUKU_KAS_REOPEN',
         entitas: 'buku_kas',
         entitasId: id,
-        dataLama: { status: current[0].status },
+        dataLama: { status: current.status },
         dataBaru: { status: BukuKasStatus.DIBUKA_KEMBALI },
       });
+      return { success: true as const };
     });
 
+    if ('error' in result) return result;
     revalidatePath('/kas');
     revalidatePath(`/kas/${id}`);
-
-    return { success: true };
+    return result;
   } catch {
     return { error: 'Gagal membuka kembali buku kas' };
   }
