@@ -87,7 +87,7 @@ export async function updatePelangganAction(id: string, formData: FormData) {
   }
 
   const updateSchema = pelangganSchema.extend({
-    nik: z.string().trim().regex(/^\\d{16}$/, 'NIK harus 16 digit').optional().or(z.literal('')),
+    nik: z.string().trim().regex(/^\d{16}$/, 'NIK harus 16 digit').optional().or(z.literal('')),
   });
   const parsed = updateSchema.safeParse({
     nomorPelanggan: formData.get('nomorPelanggan'),
