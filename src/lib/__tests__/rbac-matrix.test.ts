@@ -10,6 +10,7 @@ import {
   UserRole,
   getPermissions,
   hasPermission,
+  hasAnyPermission,
 } from '@/lib/domain';
 
 // Matriks hak akses PRD Bagian 4.2 + Lampiran B sebagai satu sumber kebenaran.
@@ -133,6 +134,19 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
       expect(ROLE_PERMISSIONS[role].sort()).toEqual([...allowed].sort());
     });
   }
+
+  it('supports module access when a role has any relevant read or workflow permission', () => {
+    expect(
+      hasAnyPermission(UserRole.PELINDUNG, [Permission.TAGIHAN_BACA, Permission.TAGIHAN_GENERATE])
+    ).toBe(true);
+    expect(
+      hasAnyPermission(UserRole.BENDAHARA, [Permission.SETORAN_AJUHKAN, Permission.SETORAN_VERIFIKASI])
+    ).toBe(true);
+    expect(
+      hasAnyPermission(UserRole.SEKRETARIS, [Permission.SETORAN_AJUHKAN, Permission.SETORAN_VERIFIKASI])
+    ).toBe(false);
+    expect(hasAnyPermission('tidak_ada' as UserRole, [Permission.DASHBOARD_BACA])).toBe(false);
+  });
 
   it('denies unknown roles', () => {
     expect(hasPermission('tidak_ada' as UserRole, Permission.DASHBOARD_BACA)).toBe(false);
