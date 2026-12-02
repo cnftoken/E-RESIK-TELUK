@@ -2,12 +2,7 @@ import { eq } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { sessions, users } from '@/db/schema';
-import {
-  canManageUserRole,
-  Permission,
-  UserRole,
-  hasPermission,
-} from '@/lib/domain';
+import { canManageUserRole, Permission, UserRole, hasPermission } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
 export async function setPenggunaActive(
