@@ -9,19 +9,19 @@
 
 ## 2. Permission eksplisit
 
-| Permission | Fungsi |
-|---|---|
-| `dashboard.baca` | Membaca dashboard. |
-| `pelanggan.baca` | Membaca data pelanggan. |
-| `tarif.baca` | Membaca tarif. |
-| `pembayaran.baca` | Membaca pembayaran. |
-| `tagihan.baca` | Membaca tagihan. |
-| `tunggakan.baca` | Membaca tunggakan. |
+| Permission         | Fungsi                    |
+| ------------------ | ------------------------- |
+| `dashboard.baca`   | Membaca dashboard.        |
+| `pelanggan.baca`   | Membaca data pelanggan.   |
+| `tarif.baca`       | Membaca tarif.            |
+| `pembayaran.baca`  | Membaca pembayaran.       |
+| `tagihan.baca`     | Membaca tagihan.          |
+| `tunggakan.baca`   | Membaca tunggakan.        |
 | `tagihan.generate` | Membuat/generate tagihan. |
-| `pembayaran.catat` | Mencatat pembayaran. |
-| `setoran.ajukan` | Mengajukan setoran. |
-| `keluhan.proses` | Memproses keluhan. |
-| `laporan.baca` | Membaca laporan. |
+| `pembayaran.catat` | Mencatat pembayaran.      |
+| `setoran.ajukan`   | Mengajukan setoran.       |
+| `keluhan.proses`   | Memproses keluhan.        |
+| `laporan.baca`     | Membaca laporan.          |
 
 Total: 11 permission.
 
