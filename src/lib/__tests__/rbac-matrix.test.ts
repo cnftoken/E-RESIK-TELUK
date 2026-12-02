@@ -148,13 +148,14 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
 });
 
 describe('invitation role assignment', () => {
-  it('allows Ketua to assign any role', () => {
-    for (const role of ALL_ROLES) {
+  it('allows Ketua to invite staff roles but not customers', () => {
+    for (const role of ALL_ROLES.filter((item) => item !== UserRole.WARGA)) {
       expect(canInviteRole(UserRole.KETUA, role)).toBe(true);
     }
+    expect(canInviteRole(UserRole.KETUA, UserRole.WARGA)).toBe(false);
   });
 
-  it('limits Sekretaris to operational roles and residents', () => {
+  it('limits Sekretaris to operational roles', () => {
     expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKSI_IURAN)).toBe(true);
     expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKSI_OPERASIONAL)).toBe(true);
     expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKSI_PENYULUHAN)).toBe(true);
