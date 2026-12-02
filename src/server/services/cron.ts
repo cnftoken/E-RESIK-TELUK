@@ -118,18 +118,28 @@ export async function checkInvariants(database: CronDatabase = db): Promise<Inva
     {
       invariant: 'I-1 pembayaran aktif: total alokasi + kredit keluar = nominal + kredit masuk',
       query: sql`
-        SELECT count(*)::int AS n FROM (
-          SELECT p.id,
-            COALESCE(SUM(pa.nominal), 0) + COALESCE(SUM(CASE WHEN kl.tipe = 'pembatalan_penerimaan' THEN kl.mutasi ELSE 0 END), 0) AS alokasi_kredit_keluar,
-            p.nominal + COALESCE(SUM(CASE WHEN kl.tipe IN ('penerimaan_tunai','penerimaan_transfer','kredit_manual') THEN kl.mutasi ELSE 0 END), 0) AS nominal_kredit_masuk
-          FROM public.pembayaran p
-          LEFT JOIN public.pembayaran_alokasi pa ON pa.pembayaran_id = p.id
-          LEFT JOIN public.kredit_ledger kl ON kl.pembayaran_id = p.id
-          WHERE p.dibatalkan_pada IS NULL
-          GROUP BY p.id, p.nominal
-          HAVING COALESCE(SUM(pa.nominal), 0) + COALESCE(SUM(CASE WHEN kl.tipe = 'pembatalan_penerimaan' THEN kl.mutasi ELSE 0 END), 0)
-                 <> p.nominal + COALESCE(SUM(CASE WHEN kl.tipe IN ('penerimaan_tunai','penerimaan_transfer','kredit_manual') THEN kl.mutasi ELSE 0 END), 0)
-        ) s`,
+        WITH allocation_totals AS (
+          SELECT pembayaran_id, SUM(nominal) AS total_alokasi
+          FROM public.pembayaran_alokasi
+          GROUP BY pembayaran_id
+        ),
+        ledger_totals AS (
+          SELECT
+            pembayaran_id,
+            SUM(CASE WHEN tipe = 'pembatalan_penerimaan' THEN mutasi ELSE 0 END) AS kredit_keluar,
+            SUM(CASE WHEN tipe IN ('penerimaan_tunai','penerimaan_transfer','kredit_manual') THEN mutasi ELSE 0 END) AS kredit_masuk
+          FROM public.kredit_ledger
+          WHERE pembayaran_id IS NOT NULL
+          GROUP BY pembayaran_id
+        )
+        SELECT count(*)::int AS n
+        FROM public.pembayaran p
+        LEFT JOIN allocation_totals a ON a.pembayaran_id = p.id
+        LEFT JOIN ledger_totals l ON l.pembayaran_id = p.id
+        WHERE p.dibatalkan_pada IS NULL
+          AND COALESCE(a.total_alokasi, 0) + COALESCE(l.kredit_keluar, 0)
+              <> p.nominal + COALESCE(l.kredit_masuk, 0)
+      `
     },
     {
       invariant: 'I-2 tagihan.dibayar sama dengan total alokasi dari pembayaran aktif',
@@ -160,12 +170,29 @@ export async function checkInvariants(database: CronDatabase = db): Promise<Inva
     {
       invariant: 'I-5 nomor kuitansi unik per tahun tanpa lompatan',
       query: sql`
-        SELECT count(*)::int AS n FROM (
-          SELECT tahun, nomor_urut,
-            LAG(nomor_urut) OVER (PARTITION BY tahun ORDER BY nomor_urut) AS prev
-          FROM public.nomor_urut
-          WHERE entitas = 'kuitansi'
-        ) s WHERE prev IS NOT NULL AND nomor_urut <> prev + 1`,
+        SELECT count(*)::int AS n
+        FROM (
+          SELECT
+            n.periode,
+            n.last_number,
+            COUNT(p.id)::int AS payment_count,
+            MIN(substring(p.nomor_pembayaran FROM '^KW-[0-9]{4}-([0-9]+)$')::int) AS first_number,
+            MAX(substring(p.nomor_pembayaran FROM '^KW-[0-9]{4}-([0-9]+)$')::int) AS last_payment_number
+          FROM public.nomor_urut n
+          LEFT JOIN public.pembayaran p
+            ON p.nomor_pembayaran LIKE 'KW-' || n.periode || '-%'
+          WHERE n.prefix = 'KW'
+          GROUP BY n.periode, n.last_number
+          HAVING n.last_number <> COUNT(p.id)
+            OR (
+              n.last_number > 0
+              AND (
+                MIN(substring(p.nomor_pembayaran FROM '^KW-[0-9]{4}-([0-9]+)$')::int) <> 1
+                OR MAX(substring(p.nomor_pembayaran FROM '^KW-[0-9]{4}-([0-9]+)$')::int) <> n.last_number
+              )
+            )
+        ) s
+      `
     },
     {
       invariant: 'I-6 setiap pembayaran tunai aktif berada tepat di satu setoran',
@@ -182,13 +209,34 @@ export async function checkInvariants(database: CronDatabase = db): Promise<Inva
     {
       invariant: 'I-7 total kas masuk harian = total setoran terverifikasi per tanggal',
       query: sql`
-        SELECT count(*)::int AS n FROM (
-          SELECT k.tanggal, SUM(k.nominal) AS kas_total, SUM(s.total_nominal) AS setoran_total
-          FROM public.kas k
-          LEFT JOIN public.setoran s ON s.tanggal = k.tanggal AND s.status = 'TERVERIFIKASI'
-          GROUP BY k.tanggal
-          HAVING COALESCE(SUM(k.nominal), 0) <> COALESCE(SUM(s.total_nominal), 0)
-        ) s`,
+        WITH cash_by_day AS (
+          SELECT
+            (p.dicatat_pada AT TIME ZONE 'Asia/Jakarta')::date AS tanggal,
+            SUM(p.nominal) AS total
+          FROM public.pembayaran p
+          WHERE p.metode = 'tunai' AND p.dibatalkan_pada IS NULL
+          GROUP BY 1
+        ),
+        verified_deposits_by_day AS (
+          SELECT
+            (p.dicatat_pada AT TIME ZONE 'Asia/Jakarta')::date AS tanggal,
+            SUM(sp.nominal) AS total
+          FROM public.setoran s
+          INNER JOIN public.setoran_pembayaran sp ON sp.setoran_id = s.id
+          INNER JOIN public.pembayaran p ON p.id = sp.pembayaran_id
+          WHERE s.status IN ('diverifikasi', 'selisih')
+            AND p.metode = 'tunai'
+            AND p.dibatalkan_pada IS NULL
+          GROUP BY 1
+        )
+        SELECT count(*)::int AS n
+        FROM (
+          SELECT COALESCE(c.tanggal, d.tanggal) AS tanggal
+          FROM cash_by_day c
+          FULL OUTER JOIN verified_deposits_by_day d ON d.tanggal = c.tanggal
+          WHERE COALESCE(c.total, 0) <> COALESCE(d.total, 0)
+        ) s
+      `
     },
   ];
 
