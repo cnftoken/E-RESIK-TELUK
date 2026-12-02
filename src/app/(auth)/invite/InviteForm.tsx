@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 
-import { UserRole } from '@/lib/domain';
+import { canInviteRole, UserRole } from '@/lib/domain';
 import { inviteUserAction } from '@/server/actions/auth';
 
 interface CustomerOption {
@@ -11,7 +11,7 @@ interface CustomerOption {
   nomorPelanggan: string;
 }
 
-export function InviteForm({ customers }: { customers: CustomerOption[] }) {
+export function InviteForm({ customers, actorRole }: { customers: CustomerOption[]; actorRole: UserRole }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState(UserRole.WARGA);
   const [wilayahId, setWilayahId] = useState('');
@@ -22,6 +22,7 @@ export function InviteForm({ customers }: { customers: CustomerOption[] }) {
   const [isLoading, setIsLoading] = useState(false);
 
   const roleOptions = [
+    { value: UserRole.PELINDUNG, label: 'Pelindung' },
     { value: UserRole.KETUA, label: 'Ketua' },
     { value: UserRole.SEKRETARIS, label: 'Sekretaris' },
     { value: UserRole.BENDAHARA, label: 'Bendahara' },
@@ -29,7 +30,7 @@ export function InviteForm({ customers }: { customers: CustomerOption[] }) {
     { value: UserRole.SEKSI_OPERASIONAL, label: 'Seksi Operasional' },
     { value: UserRole.SEKSI_PENYULUHAN, label: 'Seksi Penyuluhan' },
     { value: UserRole.WARGA, label: 'Warga' },
-  ];
+  ].filter((option) => canInviteRole(actorRole, option.value));
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
