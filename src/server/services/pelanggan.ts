@@ -60,6 +60,23 @@ export interface PelangganListParams {
   kategoriId?: string;
 }
 
+async function assertUniqueCustomerEmail(
+  email: string | null,
+  excludeCustomerId?: string,
+  excludeUserId?: string
+): Promise<void> {
+  if (!email?.trim()) return;
+  const normalizedEmail = email.trim().toLowerCase();
+  const customerConditions = [sql`lower(btrim(${pelanggan.email})) = ${normalizedEmail}`];
+  if (excludeCustomerId) customerConditions.push(ne(pelanggan.id, excludeCustomerId));
+  const [duplicateCustomer] = await db.select({ id: pelanggan.id }).from(pelanggan).where(and(...customerConditions)).limit(1);
+  if (duplicateCustomer) throw new Error('Email sudah tercatat pada data pelanggan lain.');
+  const userConditions = [sql`lower(btrim(${users.email})) = ${normalizedEmail}`];
+  if (excludeUserId) userConditions.push(ne(users.id, excludeUserId));
+  const [duplicateUser] = await db.select({ id: users.id }).from(users).where(and(...userConditions)).limit(1);
+  if (duplicateUser) throw new Error('Email sudah digunakan oleh akun lain.');
+}
+
 async function assertUniqueCustomerIdentity(
   nik: string,
   phone: string | null,
@@ -287,6 +304,7 @@ export async function createPelanggan(
   const encrypted = encryptNIK(input.nik);
   const normalizedPhone = input.noTelp ? normalizePhoneNumber(input.noTelp) : null;
   await assertUniqueCustomerIdentity(input.nik, normalizedPhone);
+  await assertUniqueCustomerEmail(input.email, undefined, input.userId);
 
   const row = await db.transaction(async (tx) => {
     const [inserted] = await tx
@@ -378,14 +396,9 @@ export async function updatePelanggan(
     );
   }
 
-  if (current.userId && input.email !== undefined) {
-    if (!input.email) throw new Error('Email akun pelanggan tidak boleh dikosongkan.');
-    const [duplicateEmail] = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(and(sql`lower(${users.email}) = ${input.email.toLowerCase()}`, ne(users.id, current.userId)))
-      .limit(1);
-    if (duplicateEmail) throw new Error('Email sudah digunakan oleh akun lain.');
+  if (input.email !== undefined) {
+    if (current.userId && !input.email) throw new Error('Email akun pelanggan tidak boleh dikosongkan.');
+    await assertUniqueCustomerEmail(input.email, id, current.userId ?? undefined);
   }
 
   const row = await db.transaction(async (tx) => {
@@ -483,21 +496,9 @@ export async function deletePelanggan(id: string, actorId: string): Promise<void
     throw new Error('Pelanggan tidak ditemukan');
   }
 
-  await db.transaction(async (tx) => {
-    await tx.delete(pelanggan).where(eq(pelanggan.id, id));
-
-    await withAudit(tx, {
-      userId: actorId,
-      aksi: 'PELANGGAN_DELETE',
-      entitas: 'pelanggan',
-      entitasId: id,
-      dataLama: {
-        nomorPelanggan: current.nomorPelanggan,
-        nama: current.nama,
-        status: current.status,
-      },
-    });
-  });
+  throw new Error(
+    'Penghapusan permanen pelanggan dinonaktifkan untuk menjaga riwayat tagihan, pembayaran, dan keluhan. Ubah status pelanggan menjadi nonaktif.'
+  );
 }
 
 export async function updatePelangganStatus(
