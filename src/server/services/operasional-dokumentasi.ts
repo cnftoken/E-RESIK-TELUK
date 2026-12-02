@@ -2,7 +2,7 @@ import 'server-only';
 
 import { randomUUID } from 'node:crypto';
 
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { pengangkutan, penyuluhan } from '@/db/schema';
@@ -69,7 +69,8 @@ async function cleanupUploadedFiles(locations: string[]): Promise<void> {
 export async function uploadTransportDocumentation(
   id: string,
   files: File[],
-  actorId: string
+  actorId: string,
+  wilayahId?: string
 ): Promise<void> {
   const uploadedLocations: string[] = [];
   try {
@@ -78,11 +79,12 @@ export async function uploadTransportDocumentation(
         .select({
           dokumentasi: pengangkutan.dokumentasi,
           realisasiStatus: pengangkutan.realisasiStatus,
+          targetWilayahId: pengangkutan.targetWilayahId,
         })
         .from(pengangkutan)
-        .where(eq(pengangkutan.id, id))
+        .where(and(eq(pengangkutan.id, id), wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined))
         .for('update');
-      if (!current) throw new Error('Jadwal pengangkutan tidak ditemukan');
+      if (!current) throw new Error('Jadwal pengangkutan tidak ditemukan atau di luar cakupan tugas');
       if (!current.realisasiStatus) {
         throw new Error('Catat realisasi sebelum mengunggah dokumentasi.');
       }
@@ -115,7 +117,8 @@ export async function uploadTransportDocumentation(
 export async function uploadEducationDocumentation(
   id: string,
   files: File[],
-  actorId: string
+  actorId: string,
+  _wilayahId?: string
 ): Promise<void> {
   const uploadedLocations: string[] = [];
   try {
