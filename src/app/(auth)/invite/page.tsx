@@ -35,7 +35,8 @@ export default async function InvitePage() {
         <div className="rounded-xl border bg-card p-6 shadow-sm">
           <h2 className="mb-2 text-center text-xl font-semibold">Undang Pengurus Baru</h2>
           <p className="mb-6 text-center text-sm text-muted-foreground">
-            Pendaftaran pelanggan dilakukan melalui formulir pendaftaran mandiri. Undangan ini khusus untuk akun pengurus.
+            Pendaftaran pelanggan dilakukan melalui formulir pendaftaran mandiri. Undangan ini
+            khusus untuk akun pengurus.
           </p>
           <Suspense
             fallback={
