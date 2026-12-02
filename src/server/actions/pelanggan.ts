@@ -15,6 +15,19 @@ import {
   updatePelangganStatus,
 } from '@/server/services/pelanggan';
 
+const createPelangganSchema = z.object({
+  nama: z.string().trim().min(1, 'Nama wajib diisi').max(255),
+  nik: z.string().trim().regex(/^\\d{16}$/, 'NIK harus 16 digit'),
+  alamat: z.string().trim().min(1, 'Alamat wajib diisi'),
+  rt: z.string().trim().min(1, 'RT wajib diisi').max(10),
+  rw: z.string().trim().min(1, 'RW wajib diisi').max(10),
+  wilayahId: z.string().uuid('Wilayah wajib dipilih'),
+  kategoriId: z.string().uuid('Kategori wajib dipilih'),
+  noTelp: z.string().trim().regex(/^08\\d{8,11}$/, 'Nomor telepon harus diawali 08 dan berisi 10–13 digit'),
+  email: z.string().email('Email tidak valid').max(255).optional().nullable(),
+  status: z.nativeEnum(PelangganStatus),
+});
+
 const pelangganSchema = z.object({
   nomorPelanggan: z.string().trim().min(1, 'Nomor pelanggan wajib diisi').max(20),
   nama: z.string().trim().min(1, 'Nama wajib diisi').max(255),
@@ -47,8 +60,7 @@ export async function createPelangganAction(formData: FormData) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const parsed = pelangganSchema.safeParse({
-    nomorPelanggan: formData.get('nomorPelanggan'),
+  const parsed = createPelangganSchema.safeParse({
     nama: formData.get('nama'),
     nik: formData.get('nik'),
     alamat: formData.get('alamat'),
@@ -69,6 +81,7 @@ export async function createPelangganAction(formData: FormData) {
     await createPelanggan(
       {
         ...parsed.data,
+        nomorPelanggan: parsed.data.noTelp,
         status: parsed.data.status as PelangganStatus,
         noTelp: parsed.data.noTelp ?? null,
         email: parsed.data.email ?? null,
