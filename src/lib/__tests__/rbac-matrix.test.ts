@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ALL_PERMISSIONS,
+  canInviteRole,
   ALL_ROLES,
   Permission,
   ROLE_PERMISSIONS,
@@ -142,5 +143,30 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
     expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(true);
     expect(hasPermission(UserRole.KETUA, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(true);
     expect(hasPermission(UserRole.SEKSI_IURAN, Permission.PEMBAYARAN_BATALKAN)).toBe(false);
+  });
+});
+
+
+describe('invitation role assignment', () => {
+  it('allows Ketua to assign any role', () => {
+    for (const role of ALL_ROLES) {
+      expect(canInviteRole(UserRole.KETUA, role)).toBe(true);
+    }
+  });
+
+  it('limits Sekretaris to operational roles and residents', () => {
+    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKSI_IURAN)).toBe(true);
+    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKSI_OPERASIONAL)).toBe(true);
+    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKSI_PENYULUHAN)).toBe(true);
+    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.WARGA)).toBe(true);
+    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.KETUA)).toBe(false);
+    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.PELINDUNG)).toBe(false);
+    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.BENDAHARA)).toBe(false);
+    expect(canInviteRole(UserRole.SEKRETARIS, UserRole.SEKRETARIS)).toBe(false);
+  });
+
+  it('denies role assignment by other roles', () => {
+    expect(canInviteRole(UserRole.BENDAHARA, UserRole.WARGA)).toBe(false);
+    expect(canInviteRole(UserRole.WARGA, UserRole.SEKSI_IURAN)).toBe(false);
   });
 });
