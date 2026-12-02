@@ -64,7 +64,7 @@ export default async function PenggunaPage({
     {
       key: 'role',
       header: 'Peran',
-      render: (row: (typeof penggunaResult)[0]) => <RoleBadge role={row.role as UserRole} />,
+      render: (row: (typeof penggunaResult)[0]) => <RoleBadge role={row.role} />,
     },
     {
       key: 'wilayah',
