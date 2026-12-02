@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { loginAttempt, users } from '@/db/schema';
@@ -12,10 +12,6 @@ export interface LoginCheckResult {
   allowed: boolean;
   reason?: 'locked' | 'inactive';
   retryAfterMs?: number;
-}
-
-function windowExpired(jendelaMulai: Date, now: Date): boolean {
-  return now.getTime() - jendelaMulai.getTime() > WINDOW_MS;
 }
 
 export async function assertLoginAllowed(email: string): Promise<LoginCheckResult> {
@@ -49,31 +45,31 @@ export async function assertLoginAllowed(email: string): Promise<LoginCheckResul
 
 export async function recordLoginFailure(email: string): Promise<void> {
   const now = new Date();
-  const [attempt] = await db
-    .select()
-    .from(loginAttempt)
-    .where(eq(loginAttempt.email, email))
-    .limit(1);
-
-  if (!attempt || windowExpired(attempt.jendelaMulai, now)) {
-    await db
-      .insert(loginAttempt)
-      .values({ email, gagal: 1, jendelaMulai: now })
-      .onConflictDoUpdate({
-        target: loginAttempt.email,
-        set: { gagal: 1, jendelaMulai: now, terkunciSampai: null, updatedAt: now },
-      });
-    return;
-  }
-
-  const gagal = attempt.gagal + 1;
-  const terkunciSampai =
-    gagal >= MAX_FAILURES ? new Date(now.getTime() + WINDOW_MS) : attempt.terkunciSampai;
+  const resetBefore = new Date(now.getTime() - WINDOW_MS);
+  const lockUntil = new Date(now.getTime() + WINDOW_MS);
 
   await db
-    .update(loginAttempt)
-    .set({ gagal, terkunciSampai, updatedAt: now })
-    .where(eq(loginAttempt.email, email));
+    .insert(loginAttempt)
+    .values({ email, gagal: 1, jendelaMulai: now, terkunciSampai: null, updatedAt: now })
+    .onConflictDoUpdate({
+      target: loginAttempt.email,
+      set: {
+        gagal: sql`CASE
+          WHEN ${loginAttempt.jendelaMulai} <= ${resetBefore} THEN 1
+          ELSE ${loginAttempt.gagal} + 1
+        END`,
+        jendelaMulai: sql`CASE
+          WHEN ${loginAttempt.jendelaMulai} <= ${resetBefore} THEN ${now}
+          ELSE ${loginAttempt.jendelaMulai}
+        END`,
+        terkunciSampai: sql`CASE
+          WHEN ${loginAttempt.jendelaMulai} <= ${resetBefore} THEN NULL
+          WHEN ${loginAttempt.gagal} + 1 >= ${MAX_FAILURES} THEN ${lockUntil}
+          ELSE ${loginAttempt.terkunciSampai}
+        END`,
+        updatedAt: now,
+      },
+    });
 }
 
 export async function recordLoginSuccess(email: string): Promise<void> {
