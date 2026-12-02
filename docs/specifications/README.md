@@ -72,9 +72,9 @@ Matriks permission aktual di `src/lib/domain/index.ts` adalah titik awal teknis,
 
 ## Ketetapan alur keuangan yang berlaku lintas modul
 
-1. Seksi Iuran mencatat pembayaran yang benar-benar diterima dari warga; transaksi langsung tercatat pada tagihan/ledger dan kuitansi.
-2. Bendahara tidak melakukan persetujuan pembayaran satu per satu. Bendahara memeriksa rekap penerimaan dan mencocokkannya dengan setoran yang diajukan Seksi Iuran.
-3. Seksi Iuran mengajukan setoran harian atau setelah sesi penagihan. Bendahara mengonfirmasi setoran yang cocok atau mencatat selisih untuk ditindaklanjuti.
+1. **Validasi pembayaran pelanggan adalah tanggung jawab Seksi Iuran.** Sebelum mencatat, Seksi Iuran memastikan pelanggan dan tagihan/periode benar, memeriksa sisa tagihan dan nominal, serta memastikan uang benar-benar diterima. Setelah itu pembayaran langsung tercatat pada tagihan/ledger dan kuitansi.
+2. **Validasi setoran adalah tanggung jawab Bendahara.** Bendahara tidak memvalidasi atau menyetujui pembayaran pelanggan satu per satu. Bendahara memeriksa rekap pembayaran yang sudah dicatat Seksi Iuran dan mencocokkannya dengan uang fisik yang diserahkan.
+3. Seksi Iuran mengajukan setoran harian atau setelah sesi penagihan. Bendahara mengonfirmasi setoran jika jumlah cocok atau mencatat selisih dan keterangannya untuk ditindaklanjuti.
 4. Bendahara mencatat pengeluaran rutin secara langsung selama sesuai anggaran dan batas kewenangan. Hanya pengeluaran khusus di atas ambang yang ditetapkan organisasi yang memerlukan persetujuan Ketua. Ambang nominal masih **Perlu keputusan bisnis**.
 5. Bendahara mengusulkan tarif; Ketua menyetujui atau menolak. Tarif berlaku untuk tagihan baru sesuai tanggal efektif dan tidak mengubah tagihan historis.
 6. Pembatalan pembayaran memerlukan alasan dan persetujuan Ketua. Setelah disetujui, pembalikan dilakukan melalui mekanisme tercatat; transaksi asal tidak dihapus.
