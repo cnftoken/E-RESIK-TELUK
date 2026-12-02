@@ -23,7 +23,7 @@
 | `keluhan.proses`   | Memproses keluhan.        |
 | `laporan.baca`     | Membaca laporan.          |
 
-Total: 11 permission yang tercantum pada matriks role saat ini. Permission eksplisit tidak dengan sendirinya menjamin pembatasan data per wilayah atau jenis keluhan; pembatasan tersebut harus ditegakkan pada query, service, dan server action.
+Total: 11 permission yang tercantum pada matriks role saat ini. Target alur menempatkan pencatatan pembayaran rutin pada Seksi Iuran dan tidak mensyaratkan approval Bendahara per pembayaran. Permission eksplisit tidak dengan sendirinya menjamin pembatasan data per wilayah atau jenis keluhan; pembatasan tersebut harus ditegakkan pada query, service, dan server action.
 
 ## 3. Tugas dan kewenangan yang ditetapkan
 
@@ -38,8 +38,8 @@ Total: 11 permission yang tercantum pada matriks role saat ini. Permission ekspl
 
 ### 3.2 Pencatatan pembayaran
 
-- Mencatat pembayaran yang benar-benar diterima dari warga.
-- Memastikan nominal pembayaran sesuai dengan tagihan dan mencatat informasi transaksi secara akurat.
+- Mencatat pembayaran yang benar-benar diterima dari warga pada saat uang diterima.
+- Memastikan nominal pembayaran sesuai dengan tagihan dan mencatat informasi transaksi secara akurat; pembayaran langsung tercatat pada tagihan/riwayat dan kuitansi tanpa menunggu persetujuan Bendahara.
 - Informasi pembayaran tercermin pada invoice di dashboard pelanggan.
 - Bukti pembayaran tambahan tidak diwajibkan untuk pencatatan rutin karena riwayat/informasi pembayaran tersedia pada invoice dashboard pelanggan.
 - Tidak boleh menghapus atau mengubah riwayat transaksi secara sepihak.
@@ -60,9 +60,9 @@ Total: 11 permission yang tercantum pada matriks role saat ini. Permission ekspl
 
 ### 3.5 Setoran
 
-- Mengajukan setoran atas pembayaran yang telah dikumpulkan kepada Bendahara untuk diverifikasi.
-- Setoran dilakukan setiap hari atau setiap selesai kegiatan penagihan, agar uang organisasi tidak terlalu lama berada di tangan petugas.
-- Mencocokkan jumlah uang yang disetorkan dengan catatan pembayaran yang menjadi dasar setoran.
+- Mengajukan satu setoran atas pembayaran yang telah dikumpulkan kepada Bendahara setiap hari atau setelah sesi penagihan selesai.
+- Mencantumkan nominal uang fisik yang diserahkan; total catatan pembayaran dihitung otomatis oleh sistem.
+- Bendahara mencocokkan rekap dengan uang fisik dan mengonfirmasi setoran jika cocok atau mencatat selisih jika berbeda.
 - Tidak berwenang memverifikasi setoran sendiri atau mencatat/mengelola kas organisasi di luar alur yang diberikan.
 
 ## 4. Cakupan wilayah
@@ -90,11 +90,11 @@ Seksi Iuran tidak berwenang untuk:
 
 1. Seksi Iuran melihat daftar warga dan tagihan di wilayah tugasnya.
 2. Seksi Iuran menjalankan generate tagihan sesuai periode yang berlaku tanpa mengubah tarif.
-3. Seksi Iuran melakukan penagihan dan mencatat pembayaran yang diterima.
+3. Seksi Iuran melakukan penagihan dan langsung mencatat pembayaran yang diterima; tidak menunggu approval Bendahara.
 4. Jika ada keberatan terkait tagihan/pembayaran, Seksi Iuran memproses keluhan tersebut dalam batas kewenangannya. Keluhan lain diteruskan ke bagian terkait.
-5. Seksi Iuran mengajukan setoran setiap hari atau setelah sesi/kegiatan penagihan selesai.
-6. Bendahara memeriksa dan memverifikasi setoran serta melakukan rekonsiliasi pembukuan.
-7. Jika pembayaran perlu dibatalkan, Seksi Iuran mengajukan permohonan; Ketua memberikan persetujuan sesuai prosedur. Seksi Iuran tidak melakukan pembatalan sendiri.
+5. Setelah sesi penagihan atau pada akhir hari, Seksi Iuran mengajukan setoran yang merangkum pembayaran belum disetor.
+6. Bendahara mencocokkan rekap pembayaran dengan uang fisik, lalu mengonfirmasi setoran yang cocok atau mencatat selisih untuk ditindaklanjuti. Tidak ada approval berlapis untuk setoran yang cocok.
+7. Jika pembayaran perlu dibatalkan, Seksi Iuran mengajukan permohonan dengan alasan; Ketua memberikan persetujuan. Pembalikan dilakukan melalui alur tercatat dan Seksi Iuran tidak membatalkan sendiri.
 
 ## 7. Menu sidebar aktual
 
