@@ -286,10 +286,11 @@ export async function acceptInvitationAction(formData: FormData) {
 
     return { success: 'Undangan berhasil diterima. Anda dapat masuk sekarang.' };
   } catch (error) {
-    if (accountCreated && invitationEmail) {
+    const emailForCleanup = invitationEmail;
+    if (accountCreated && emailForCleanup) {
       try {
         const createdUser = await db.query.users.findFirst({
-          where: (table, { eq }) => eq(table.email, invitationEmail),
+          where: (table, { eq }) => eq(table.email, emailForCleanup),
           columns: { id: true },
         });
         if (createdUser) {
