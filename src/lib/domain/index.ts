@@ -278,16 +278,17 @@ export function getPermissions(role: UserRole): Permission[] {
   return [...ROLE_PERMISSIONS[role]];
 }
 
-export function canInviteRole(actorRole: UserRole, targetRole: UserRole): boolean {
+export function canInviteRole(actorRole: string, targetRole: UserRole): boolean {
   if (actorRole === UserRole.KETUA) return true;
   if (actorRole !== UserRole.SEKRETARIS) return false;
 
-  return [
+  const delegatedRoles: UserRole[] = [
     UserRole.SEKSI_IURAN,
     UserRole.SEKSI_OPERASIONAL,
     UserRole.SEKSI_PENYULUHAN,
     UserRole.WARGA,
-  ].includes(targetRole);
+  ];
+  return delegatedRoles.includes(targetRole);
 }
 
 export const ALL_ROLES: UserRole[] = Object.values(UserRole);
