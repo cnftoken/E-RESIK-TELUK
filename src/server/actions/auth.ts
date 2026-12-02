@@ -11,11 +11,7 @@ import { sessions, userInvitation, users } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { generateInvitationToken } from '@/lib/crypto';
-import {
-  canInviteRole,
-  Permission,
-  UserRole,
-} from '@/lib/domain';
+import { canInviteRole, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 
 const inviteSchema = z.object({
@@ -48,7 +44,6 @@ export async function inviteUserAction(formData: FormData) {
   }
 
   try {
-
     // Check if user already exists
     const existingUser = await db.query.users.findFirst({
       where: (table, { eq }) => eq(table.email, parsed.data.email),
@@ -87,7 +82,9 @@ export async function inviteUserAction(formData: FormData) {
       expiresAt,
     });
 
-    const invitationUrl = `${process.env.NEXT_PUBLIC_APP_URL}/invite/accept?token=${encodeURIComponent(token)}`;
+    const invitationUrl = `${process.env.NEXT_PUBLIC_APP_URL}/invite/accept?token=${encodeURIComponent(
+      token
+    )}`;
 
     return {
       success: `Undangan untuk ${parsed.data.email} berhasil dibuat. Bagikan tautan ini kepada penerima sebelum kedaluwarsa.`,
