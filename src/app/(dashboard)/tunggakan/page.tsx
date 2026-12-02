@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/ui/server-data-table';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -172,11 +172,11 @@ export default async function TunggakanPage(
               page: currentPage,
               pageSize: PAGE_SIZE,
               total,
-              onPageChange: (page) => {
+              getPageHref: (page) => {
                 const params = new URLSearchParams({ page: page.toString() });
                 if (search) params.set('search', search);
                 if (status) params.set('status', status);
-                window.location.href = `/tunggakan?${params.toString()}`;
+                return `/tunggakan?${params.toString()}`;
               },
             }}
           />
