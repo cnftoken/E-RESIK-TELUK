@@ -89,14 +89,14 @@ export function RegisterForm({ categories }: RegisterFormProps) {
       </div>
       <div className="space-y-2">
         <label htmlFor="nomorPelanggan" className="text-sm font-medium">
-          Nomor pelanggan
+          Nomor pelanggan (opsional)
         </label>
         <input
           id="nomorPelanggan"
           name="nomorPelanggan"
-          required
           maxLength={20}
           autoComplete="off"
+          placeholder="Isi jika memiliki nomor pelanggan"
           className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           disabled={isLoading}
         />
