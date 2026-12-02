@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-import { normalizePhoneNumber } from '@/lib/crypto';
 import { PelangganStatus, Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import {
@@ -28,7 +27,7 @@ const pelangganSchema = z.object({
   rw: z.string().trim().min(1, 'RW wajib diisi').max(10),
   wilayahId: z.string().uuid('Wilayah wajib dipilih'),
   kategoriId: z.string().uuid('Kategori wajib dipilih'),
-  noTelp: z.string().trim().max(20).optional().nullable().transform((value) => value ? normalizePhoneNumber(value) : null),
+  noTelp: z.string().trim().regex(/^08\d{8,11}$/, 'Nomor telepon harus diawali 08 dan berisi 10–13 digit').optional().nullable(),
   email: z.string().email('Email tidak valid').max(255).optional().nullable(),
   status: z.nativeEnum(PelangganStatus),
 });
