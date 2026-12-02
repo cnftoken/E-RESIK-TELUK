@@ -34,7 +34,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { Permission, UserRole, hasAnyPermission, hasPermission } from '@/lib/domain';
 import { cn } from '@/lib/utils';
 
 const navigation = [
@@ -93,35 +93,45 @@ const navigation = [
     name: 'Tagihan',
     href: '/tagihan',
     icon: CreditCard,
-    permission: Permission.TAGIHAN_GENERATE,
+    permission: [
+      Permission.TAGIHAN_BACA,
+      Permission.TAGIHAN_GENERATE,
+      Permission.TAGIHAN_TERBITKAN,
+      Permission.TAGIHAN_BATALKAN,
+    ],
   },
   {
     section: 'Keuangan',
     name: 'Pembayaran',
     href: '/pembayaran',
     icon: CreditCard,
-    permission: Permission.PEMBAYARAN_CATAT,
+    permission: [
+      Permission.PEMBAYARAN_BACA,
+      Permission.PEMBAYARAN_CATAT,
+      Permission.PEMBAYARAN_BATALKAN,
+      Permission.PEMBAYARAN_SETUJUI_BATAL,
+    ],
   },
   {
     section: 'Keuangan',
     name: 'Tunggakan',
     href: '/tunggakan',
     icon: AlertTriangle,
-    permission: Permission.TAGIHAN_GENERATE,
+    permission: Permission.TUNGGAKAN_BACA,
   },
   {
     section: 'Keuangan',
     name: 'Setoran',
     href: '/setoran',
     icon: Warehouse,
-    permission: Permission.SETORAN_AJUHKAN,
+    permission: [Permission.SETORAN_AJUHKAN, Permission.SETORAN_VERIFIKASI],
   },
   {
     section: 'Keuangan',
     name: 'Kas',
     href: '/kas',
     icon: BookOpen,
-    permission: Permission.KAS_TULIS,
+    permission: [Permission.KAS_BACA, Permission.KAS_TULIS],
   },
   {
     section: 'Operasional',
@@ -186,7 +196,11 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   const filteredNav = navigation.filter(
     (item) =>
       ('wargaOnly' in item && item.wargaOnly && user.role === UserRole.WARGA) ||
-      (!('wargaOnly' in item) && hasPermission(user.role as UserRole, item.permission)) ||
+      (!('wargaOnly' in item) &&
+        hasAnyPermission(
+          user.role as UserRole,
+          Array.isArray(item.permission) ? item.permission : [item.permission]
+        )) ||
       ('allowWarga' in item && item.allowWarga && user.role === UserRole.WARGA)
   );
   const sections = [...new Set(filteredNav.map((item) => item.section))];
