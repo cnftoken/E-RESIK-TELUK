@@ -1,4 +1,4 @@
-import { eq, desc, and } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import { ArrowLeft, BookOpen, Lock, Unlock, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
 import { bukuKas, kasTransaksi, users, setoran } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { BukuKasStatus } from '@/lib/domain';
+import { BukuKasStatus, SetoranStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import {
@@ -77,18 +77,27 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
     .select({
       id: setoran.id,
       nomorSetoran: setoran.nomorSetoran,
-      totalNominal: setoran.totalNominal,
+      totalDisetor: setoran.totalDisetor,
       dicatatPada: setoran.disetorPada,
       petugasNama: users.name,
     })
     .from(setoran)
     .leftJoin(users, eq(setoran.petugasId, users.id))
-    .where(and(eq(setoran.periode, b.periode), eq(setoran.status, 'diterima')))
+    .where(
+      and(
+        eq(setoran.periode, b.periode),
+        inArray(setoran.status, [SetoranStatus.DIVERIFIKASI, SetoranStatus.SELISIH])
+      )
+    )
     .orderBy(desc(setoran.disetorPada));
 
-  const canClose = b.status === BukuKasStatus.DRAFT && canClosePeriod(session.user);
+  const canClose =
+    [BukuKasStatus.DRAFT, BukuKasStatus.DIBUKA_KEMBALI].includes(b.status) &&
+    canClosePeriod(session.user);
   const canReopen = b.status === BukuKasStatus.DITUTUP && canReopenPeriod(session.user);
-  const canAddTransaksi = b.status === BukuKasStatus.DRAFT && canWriteKas(session.user);
+  const canAddTransaksi =
+    [BukuKasStatus.DRAFT, BukuKasStatus.DIBUKA_KEMBALI].includes(b.status) &&
+    canWriteKas(session.user);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -167,7 +176,7 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Setoran Diterima ({setoranResult.length})
+                Setoran Diverifikasi ({setoranResult.length})
               </CardTitle>
             </div>
           </CardHeader>
@@ -175,7 +184,7 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
             <div className="max-h-64 space-y-2 overflow-y-auto">
               {setoranResult.length === 0 ? (
                 <p className="py-4 text-center text-muted-foreground">
-                  Belum ada setoran diterima untuk periode ini
+                  Belum ada setoran terverifikasi untuk periode ini
                 </p>
               ) : (
                 setoranResult.map((s) => (
@@ -190,7 +199,7 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
                       </p>
                     </div>
                     <span className="font-mono font-medium text-green-600">
-                      {formatRupiah(s.totalNominal)}
+                      {formatRupiah(s.totalDisetor ?? 0n)}
                     </span>
                   </div>
                 ))
