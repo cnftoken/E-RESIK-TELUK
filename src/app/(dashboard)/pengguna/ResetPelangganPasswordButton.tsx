@@ -57,7 +57,7 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
       {open ? (
         <form onSubmit={submit} className="w-64 space-y-2 rounded-md border bg-card p-3">
           <label className="block text-xs font-medium" htmlFor={`reset-password-${userId}`}>
-            Password sementara baru
+            Password baru
           </label>
           <input
             id={`reset-password-${userId}`}
