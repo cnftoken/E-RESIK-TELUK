@@ -7,7 +7,7 @@ import { KeluhanStatus, UserRole } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { listPelangganDropdownAction } from '@/server/actions/pelanggan-list';
-import { canProcessKeluhan } from '@/server/auth/page-access';
+import { canProcessKeluhan, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { listKeluhanAdmin, listKeluhanByPelanggan } from '@/server/services/keluhan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
@@ -96,11 +96,8 @@ export default async function KeluhanPage({
   const currentPage = Math.max(1, parseInt(page, 10) || 1);
   const statusFilter = status && status in KeluhanStatus ? (status as KeluhanStatus) : undefined;
 
-  const wilayahId =
-    session.user.role === UserRole.SEKSI_OPERASIONAL
-      ? (session.user.wilayahId ?? undefined)
-      : undefined;
-  if (session.user.role === UserRole.SEKSI_OPERASIONAL && !wilayahId) {
+  const wilayahId = getUserWilayahId(session.user) ?? undefined;
+  if (isFieldOfficer(session.user) && !wilayahId) {
     redirect('/dashboard');
   }
 
