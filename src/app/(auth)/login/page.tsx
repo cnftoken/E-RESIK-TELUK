@@ -54,7 +54,7 @@ export default async function LoginPage() {
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Belum memiliki akun warga?{' '}
           <Link href="/register" className="text-primary hover:underline">
-            Daftar dan tunggu persetujuan
+            Daftar pelanggan baru
           </Link>
         </p>
       </div>
