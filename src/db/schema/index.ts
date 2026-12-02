@@ -141,6 +141,7 @@ export const users = pgTable(
   },
   (table) => ({
     emailIdx: uniqueIndex('users_email_idx').on(table.email),
+    emailLowerIdx: uniqueIndex('users_email_lower_idx').on(sql`lower(btrim(${table.email}))`),
     roleIdx: index('users_role_idx').on(table.role),
     wilayahIdx: index('users_wilayah_idx').on(table.wilayahId),
   })
@@ -285,6 +286,9 @@ export const pelanggan = pgTable(
     noTelpHashIdx: uniqueIndex('pelanggan_no_telp_hash_idx')
       .on(table.noTelpHash)
       .where(sql`${table.noTelpHash} IS NOT NULL`),
+    emailLowerIdx: uniqueIndex('pelanggan_email_lower_idx')
+      .on(sql`lower(btrim(${table.email}))`)
+      .where(sql`${table.email} IS NOT NULL AND length(btrim(${table.email})) > 0`),
   })
 );
 
