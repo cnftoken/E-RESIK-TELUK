@@ -1,7 +1,7 @@
-import { and, count, desc, eq, ilike, sql } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, inArray, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { keluhan, nomorUrut } from '@/db/schema';
+import { keluhan, nomorUrut, pelanggan } from '@/db/schema';
 import { KeluhanStatus } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
@@ -36,11 +36,20 @@ function nomorTiket(periode: string, urut: number): string {
 
 export async function createKeluhan(
   input: CreateKeluhanInput,
-  actorId: string
+  actorId: string,
+  wilayahId?: string
 ): Promise<{ id: string; nomorTiket: string }> {
   const periode = formatWIB(new Date(), 'yyyy');
 
   return db.transaction(async (tx) => {
+    if (wilayahId) {
+      const [customer] = await tx
+        .select({ id: pelanggan.id })
+        .from(pelanggan)
+        .where(and(eq(pelanggan.id, input.pelangganId), eq(pelanggan.wilayahId, wilayahId)))
+        .limit(1);
+      if (!customer) throw new Error('Pelanggan berada di luar cakupan tugas.');
+    }
     const urutRows = await tx
       .insert(nomorUrut)
       .values({ prefix: 'KLH', periode, lastNumber: 1 })
@@ -82,16 +91,26 @@ export async function listKeluhanAdmin({
   pageSize,
   search,
   status,
+  wilayahId,
 }: {
   page: number;
   pageSize: number;
   search?: string;
   status?: KeluhanStatus;
+  wilayahId?: string;
 }): Promise<{ rows: KeluhanRow[]; total: number }> {
   const offset = (page - 1) * pageSize;
   const clauses = [];
   if (search) clauses.push(ilike(keluhan.judul, `%${search}%`));
   if (status) clauses.push(eq(keluhan.status, status));
+  if (wilayahId) {
+    clauses.push(
+      inArray(
+        keluhan.pelangganId,
+        db.select({ id: pelanggan.id }).from(pelanggan).where(eq(pelanggan.wilayahId, wilayahId))
+      )
+    );
+  }
   const where = clauses.length > 0 ? and(...clauses) : undefined;
 
   const [rows, totalRows] = await Promise.all([
@@ -108,8 +127,22 @@ export async function listKeluhanAdmin({
   return { rows, total: totalRows[0]?.value ?? 0 };
 }
 
-export async function getKeluhan(id: string): Promise<KeluhanRow | null> {
-  const rows = await db.select().from(keluhan).where(eq(keluhan.id, id)).limit(1);
+export async function getKeluhan(id: string, wilayahId?: string): Promise<KeluhanRow | null> {
+  const rows = await db
+    .select()
+    .from(keluhan)
+    .where(
+      and(
+        eq(keluhan.id, id),
+        wilayahId
+          ? inArray(
+              keluhan.pelangganId,
+              db.select({ id: pelanggan.id }).from(pelanggan).where(eq(pelanggan.wilayahId, wilayahId))
+            )
+          : undefined
+      )
+    )
+    .limit(1);
   return rows[0] ?? null;
 }
 
@@ -124,11 +157,26 @@ export async function listKeluhanByPelanggan(pelangganId: string): Promise<Keluh
 export async function processKeluhan(
   id: string,
   input: ProcessKeluhanInput,
-  actorId: string
+  actorId: string,
+  wilayahId?: string
 ): Promise<void> {
   const now = new Date();
   await db.transaction(async (tx) => {
-    const current = await tx.select().from(keluhan).where(eq(keluhan.id, id)).limit(1);
+    const current = await tx
+      .select()
+      .from(keluhan)
+      .where(
+        and(
+          eq(keluhan.id, id),
+          wilayahId
+            ? inArray(
+                keluhan.pelangganId,
+                tx.select({ id: pelanggan.id }).from(pelanggan).where(eq(pelanggan.wilayahId, wilayahId))
+              )
+            : undefined
+        )
+      )
+      .limit(1);
     if (current.length === 0) {
       throw new Error('KELUAHAN_TIDAK_DITEMUKAN');
     }
