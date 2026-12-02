@@ -150,8 +150,7 @@ export async function createRouteAction(
   return finishAction(
     Permission.OPERASIONAL_TULIS,
     'Rute berhasil ditambahkan.',
-    (actorId, wilayahId) =>
-    createRoute(parsed.data, actorId, wilayahId)
+    (actorId, wilayahId) => createRoute(parsed.data, actorId, wilayahId)
   );
 }
 
@@ -187,8 +186,7 @@ export async function createFieldStaffAction(
   return finishAction(
     Permission.OPERASIONAL_TULIS,
     'Petugas berhasil ditambahkan.',
-    (actorId, wilayahId) =>
-    createFieldStaff(parsed.data, actorId, wilayahId)
+    (actorId, wilayahId) => createFieldStaff(parsed.data, actorId, wilayahId)
   );
 }
 
@@ -243,8 +241,7 @@ export async function createScheduleAction(
   return finishAction(
     Permission.OPERASIONAL_TULIS,
     'Jadwal disimpan sebagai draf.',
-    (actorId, wilayahId) =>
-    createTransportSchedule(parsed.data, actorId, wilayahId)
+    (actorId, wilayahId) => createTransportSchedule(parsed.data, actorId, wilayahId)
   );
 }
 
@@ -257,8 +254,7 @@ export async function publishScheduleAction(
   return finishAction(
     Permission.OPERASIONAL_TULIS,
     'Jadwal berhasil dipublikasikan.',
-    (actorId, wilayahId) =>
-    publishTransportSchedule(id.data, actorId, wilayahId)
+    (actorId, wilayahId) => publishTransportSchedule(id.data, actorId, wilayahId)
   );
 }
 
@@ -286,13 +282,13 @@ export async function recordRealizationAction(
     Permission.OPERASIONAL_TULIS,
     'Realisasi berhasil dicatat.',
     (actorId, wilayahId) =>
-    recordTransportRealization(
-      parsed.data.id,
-      parsed.data.status,
-      parsed.data.alasanBatal,
-      actorId,
-      wilayahId
-    )
+      recordTransportRealization(
+        parsed.data.id,
+        parsed.data.status,
+        parsed.data.alasanBatal,
+        actorId,
+        wilayahId
+      )
   );
 }
 
@@ -311,8 +307,7 @@ export async function createIssueAction(
   return finishAction(
     Permission.OPERASIONAL_TULIS,
     'Kendala berhasil dicatat.',
-    (actorId, wilayahId) =>
-    createOperationalIssue(parsed.data, actorId, wilayahId)
+    (actorId, wilayahId) => createOperationalIssue(parsed.data, actorId, wilayahId)
   );
 }
 
