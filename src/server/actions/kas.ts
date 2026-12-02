@@ -1,14 +1,14 @@
 'use server';
 
-import { eq, and, desc, sql, count } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { bukuKas, kasTransaksi, setoran, users } from '@/db/schema';
+import { bukuKas, kasTransaksi, setoran } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { BukuKasStatus, Permission } from '@/lib/domain';
+import { BukuKasStatus, Permission, SetoranStatus } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
@@ -91,47 +91,63 @@ export async function closeBukuKas(id: string, _formData: FormData) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const current = await db.select().from(bukuKas).where(eq(bukuKas.id, id)).limit(1);
-  if (current.length === 0) {
-    return { error: 'Buku kas tidak ditemukan' };
-  }
-
-  if (current[0].status === BukuKasStatus.DITUTUP) {
-    return { error: 'Buku kas sudah ditutup' };
-  }
-
-  if (current[0].status !== BukuKasStatus.DRAFT) {
-    return { error: 'Buku kas harus berstatus DRAFT untuk ditutup' };
-  }
-
   try {
-    const setoranResult = await db
-      .select({ totalNominal: setoran.totalNominal })
-      .from(setoran)
-      .where(and(eq(setoran.periode, current[0].periode), eq(setoran.status, 'diterima')));
+    const result = await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select()
+        .from(bukuKas)
+        .where(eq(bukuKas.id, id))
+        .for('update')
+        .limit(1);
 
-    const totalSetoran = setoranResult.reduce((sum, s) => sum + s.totalNominal, 0n);
-
-    const kasTransaksiResult = await db
-      .select({ nominal: kasTransaksi.nominal, jenis: kasTransaksi.jenis })
-      .from(kasTransaksi)
-      .where(eq(kasTransaksi.bukuKasId, id));
-
-    let totalPemasukan = totalSetoran;
-    let totalPengeluaran = 0n;
-
-    for (const t of kasTransaksiResult) {
-      if (t.jenis === 'PEMASUKAN') {
-        totalPemasukan += t.nominal;
-      } else if (t.jenis === 'PENGELUARAN') {
-        totalPengeluaran += t.nominal;
+      if (!current) return { error: 'Buku kas tidak ditemukan' };
+      if (![BukuKasStatus.DRAFT, BukuKasStatus.DIBUKA_KEMBALI].includes(current.status)) {
+        return { error: 'Buku kas harus dalam status draft atau dibuka kembali untuk ditutup' };
       }
-    }
 
-    const saldoAwal = current[0].saldoAwal;
-    const saldoAkhir = saldoAwal + totalPemasukan - totalPengeluaran;
+      const [pendingDeposit] = await tx
+        .select({ id: setoran.id })
+        .from(setoran)
+        .where(
+          and(
+            eq(setoran.periode, current.periode),
+            eq(setoran.status, SetoranStatus.DIAJUKAN)
+          )
+        )
+        .limit(1);
+      if (pendingDeposit) {
+        return { error: 'Masih ada setoran yang menunggu verifikasi pada periode ini.' };
+      }
 
-    await db.transaction(async (tx) => {
+      const verifiedDeposits = await tx
+        .select({ totalDisetor: setoran.totalDisetor })
+        .from(setoran)
+        .where(
+          and(
+            eq(setoran.periode, current.periode),
+            inArray(setoran.status, [SetoranStatus.DIVERIFIKASI, SetoranStatus.SELISIH])
+          )
+        );
+
+      const manualTransactions = await tx
+        .select({ nominal: kasTransaksi.nominal, jenis: kasTransaksi.jenis })
+        .from(kasTransaksi)
+        .where(eq(kasTransaksi.bukuKasId, id));
+
+      const totalSetoran = verifiedDeposits.reduce(
+        (sum, deposit) => sum + (deposit.totalDisetor ?? 0n),
+        0n
+      );
+      let totalPemasukan = totalSetoran;
+      let totalPengeluaran = 0n;
+
+      for (const transaction of manualTransactions) {
+        if (transaction.jenis === 'PEMASUKAN') totalPemasukan += transaction.nominal;
+        if (transaction.jenis === 'PENGELUARAN') totalPengeluaran += transaction.nominal;
+      }
+
+      const saldoAkhir = current.saldoAwal + totalPemasukan - totalPengeluaran;
+      const now = new Date();
       await tx
         .update(bukuKas)
         .set({
@@ -140,7 +156,8 @@ export async function closeBukuKas(id: string, _formData: FormData) {
           totalPengeluaran,
           saldoAkhir,
           ditutupOleh: session.user.id,
-          ditutupPada: new Date(),
+          ditutupPada: now,
+          updatedAt: now,
         })
         .where(eq(bukuKas.id, id));
 
@@ -150,10 +167,10 @@ export async function closeBukuKas(id: string, _formData: FormData) {
         entitas: 'buku_kas',
         entitasId: id,
         dataLama: {
-          status: current[0].status,
-          totalPemasukan: current[0].totalPemasukan.toString(),
-          totalPengeluaran: current[0].totalPengeluaran.toString(),
-          saldoAkhir: current[0].saldoAkhir.toString(),
+          status: current.status,
+          totalPemasukan: current.totalPemasukan.toString(),
+          totalPengeluaran: current.totalPengeluaran.toString(),
+          saldoAkhir: current.saldoAkhir.toString(),
         },
         dataBaru: {
           status: BukuKasStatus.DITUTUP,
@@ -162,12 +179,14 @@ export async function closeBukuKas(id: string, _formData: FormData) {
           saldoAkhir: saldoAkhir.toString(),
         },
       });
+
+      return { success: true as const };
     });
 
+    if ('error' in result) return result;
     revalidatePath('/kas');
     revalidatePath(`/kas/${id}`);
-
-    return { success: true };
+    return result;
   } catch {
     return { error: 'Gagal menutup buku kas' };
   }
@@ -224,15 +243,6 @@ export async function addKasTransaksi(bukuKasId: string, formData: FormData) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const current = await db.select().from(bukuKas).where(eq(bukuKas.id, bukuKasId)).limit(1);
-  if (current.length === 0) {
-    return { error: 'Buku kas tidak ditemukan' };
-  }
-
-  if (current[0].status !== BukuKasStatus.DRAFT) {
-    return { error: 'Buku kas harus berstatus DRAFT untuk menambah transaksi' };
-  }
-
   const jenis = formData.get('jenis');
   const nominal = formData.get('nominal');
   const keterangan = formData.get('keterangan');
@@ -250,7 +260,18 @@ export async function addKasTransaksi(bukuKasId: string, formData: FormData) {
   }
 
   try {
-    await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ status: bukuKas.status })
+        .from(bukuKas)
+        .where(eq(bukuKas.id, bukuKasId))
+        .for('update')
+        .limit(1);
+      if (!current) return { error: 'Buku kas tidak ditemukan' };
+      if (![BukuKasStatus.DRAFT, BukuKasStatus.DIBUKA_KEMBALI].includes(current.status)) {
+        return { error: 'Buku kas harus berstatus draft atau dibuka kembali untuk menambah transaksi' };
+      }
+
       await tx.insert(kasTransaksi).values({
         bukuKasId,
         jenis: jenis.toString(),
@@ -272,131 +293,16 @@ export async function addKasTransaksi(bukuKasId: string, formData: FormData) {
           keterangan: keterangan.trim(),
         },
       });
+      return { success: true as const };
     });
 
+    if ('error' in result) return result;
     revalidatePath('/kas');
     revalidatePath(`/kas/${bukuKasId}`);
 
-    return { success: true };
+    return result;
   } catch {
     return { error: 'Gagal menambah transaksi' };
   }
 }
 
-export async function getBukuKasList(searchParams: {
-  page?: number;
-  search?: string;
-  status?: string;
-}) {
-  const session = await getServerSession();
-  if (!session?.user || !userHasPermission(session.user, Permission.KAS_BACA)) {
-    return { error: 'Tidak berhak mengakses buku kas.' };
-  }
-
-  const PAGE_SIZE = 25;
-  const { page = 1, search = '', status = '' } = searchParams;
-  const offset = (page - 1) * PAGE_SIZE;
-
-  const conditions = [];
-  if (search) {
-    conditions.push(sql`${bukuKas.periode} ILIKE ${'%' + search + '%'}`);
-  }
-  if (status) {
-    conditions.push(eq(bukuKas.status, status as BukuKasStatus));
-  }
-
-  const whereClause =
-    conditions.length > 0
-      ? conditions.reduce((acc, c) => (acc ? sql`${acc} AND ${c}` : c))
-      : undefined;
-
-  const [bukuKasResult, totalResult] = await Promise.all([
-    db
-      .select({
-        id: bukuKas.id,
-        periode: bukuKas.periode,
-        saldoAwal: bukuKas.saldoAwal,
-        totalPemasukan: bukuKas.totalPemasukan,
-        totalPengeluaran: bukuKas.totalPengeluaran,
-        saldoAkhir: bukuKas.saldoAkhir,
-        status: bukuKas.status,
-        ditutupPada: bukuKas.ditutupPada,
-        dibukaPada: bukuKas.dibukaPada,
-      })
-      .from(bukuKas)
-      .where(whereClause)
-      .orderBy(desc(bukuKas.periode))
-      .limit(PAGE_SIZE)
-      .offset(offset),
-    db.select({ count: count() }).from(bukuKas).where(whereClause),
-  ]);
-
-  return {
-    data: bukuKasResult,
-    total: totalResult[0]?.count ?? 0,
-  };
-}
-
-export async function getBukuKasDetail(id: string) {
-  const session = await getServerSession();
-  if (!session?.user || !userHasPermission(session.user, Permission.KAS_BACA)) {
-    return null;
-  }
-
-  const bukuKasResult = await db
-    .select({
-      id: bukuKas.id,
-      periode: bukuKas.periode,
-      saldoAwal: bukuKas.saldoAwal,
-      totalPemasukan: bukuKas.totalPemasukan,
-      totalPengeluaran: bukuKas.totalPengeluaran,
-      saldoAkhir: bukuKas.saldoAkhir,
-      status: bukuKas.status,
-      ditutupOleh: bukuKas.ditutupOleh,
-      ditutupPada: bukuKas.ditutupPada,
-      dibukaOleh: bukuKas.dibukaOleh,
-      dibukaPada: bukuKas.dibukaPada,
-      catatan: bukuKas.catatan,
-    })
-    .from(bukuKas)
-    .where(eq(bukuKas.id, id))
-    .limit(1);
-
-  if (bukuKasResult.length === 0) {
-    return null;
-  }
-
-  const b = bukuKasResult[0];
-
-  const transaksiResult = await db
-    .select({
-      id: kasTransaksi.id,
-      jenis: kasTransaksi.jenis,
-      nominal: kasTransaksi.nominal,
-      keterangan: kasTransaksi.keterangan,
-      referensiId: kasTransaksi.referensiId,
-      referensiTipe: kasTransaksi.referensiTipe,
-      dicatatOleh: kasTransaksi.dicatatOleh,
-      dicatatPada: kasTransaksi.dicatatPada,
-      petugasNama: users.name,
-    })
-    .from(kasTransaksi)
-    .leftJoin(users, eq(kasTransaksi.dicatatOleh, users.id))
-    .where(eq(kasTransaksi.bukuKasId, id))
-    .orderBy(desc(kasTransaksi.dicatatPada));
-
-  const setoranResult = await db
-    .select({
-      id: setoran.id,
-      nomorSetoran: setoran.nomorSetoran,
-      totalNominal: setoran.totalNominal,
-      dicatatPada: setoran.disetorPada,
-      petugasNama: users.name,
-    })
-    .from(setoran)
-    .leftJoin(users, eq(setoran.petugasId, users.id))
-    .where(and(eq(setoran.periode, b.periode), eq(setoran.status, 'diterima')))
-    .orderBy(desc(setoran.disetorPada));
-
-  return { ...b, transaksi: transaksiResult, setoran: setoranResult };
-}
