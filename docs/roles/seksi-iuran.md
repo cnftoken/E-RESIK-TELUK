@@ -39,7 +39,8 @@ Total: 11 permission yang tercantum pada matriks role saat ini. Target alur mene
 ### 3.2 Pencatatan pembayaran
 
 - Mencatat pembayaran yang benar-benar diterima dari warga pada saat uang diterima.
-- Memastikan nominal pembayaran sesuai dengan tagihan dan mencatat informasi transaksi secara akurat; pembayaran langsung tercatat pada tagihan/riwayat dan kuitansi tanpa menunggu persetujuan Bendahara.
+- Memvalidasi pembayaran pelanggan sebelum pencatatan: memastikan pelanggan dan tagihan/periode benar, memeriksa sisa tagihan serta nominal yang diterima, dan memastikan uang benar-benar sudah diterima.
+- Setelah validasi tersebut, mencatat informasi transaksi secara akurat; pembayaran langsung tercatat pada tagihan/riwayat dan kuitansi tanpa menunggu pemeriksaan atau persetujuan Bendahara.
 - Informasi pembayaran tercermin pada invoice di dashboard pelanggan.
 - Bukti pembayaran tambahan tidak diwajibkan untuk pencatatan rutin karena riwayat/informasi pembayaran tersedia pada invoice dashboard pelanggan.
 - Tidak boleh menghapus atau mengubah riwayat transaksi secara sepihak.
@@ -62,7 +63,7 @@ Total: 11 permission yang tercantum pada matriks role saat ini. Target alur mene
 
 - Mengajukan satu setoran atas pembayaran yang telah dikumpulkan kepada Bendahara setiap hari atau setelah sesi penagihan selesai.
 - Mencantumkan nominal uang fisik yang diserahkan; total catatan pembayaran dihitung otomatis oleh sistem.
-- Bendahara mencocokkan rekap dengan uang fisik dan mengonfirmasi setoran jika cocok atau mencatat selisih jika berbeda.
+- Bendahara memvalidasi setoran dengan mencocokkan rekap pembayaran yang sudah dicatat dengan uang fisik; Bendahara mengonfirmasi setoran jika cocok atau mencatat selisih jika berbeda. Ini bukan validasi ulang atau persetujuan pembayaran pelanggan satu per satu.
 - Tidak berwenang memverifikasi setoran sendiri atau mencatat/mengelola kas organisasi di luar alur yang diberikan.
 
 ## 4. Cakupan wilayah
@@ -90,7 +91,7 @@ Seksi Iuran tidak berwenang untuk:
 
 1. Seksi Iuran melihat daftar warga dan tagihan di wilayah tugasnya.
 2. Seksi Iuran menjalankan generate tagihan sesuai periode yang berlaku tanpa mengubah tarif.
-3. Seksi Iuran melakukan penagihan dan langsung mencatat pembayaran yang diterima; tidak menunggu approval Bendahara.
+3. Seksi Iuran memvalidasi pembayaran terhadap tagihan dan memastikan uang diterima, lalu langsung mencatat pembayaran; tidak menunggu approval Bendahara.
 4. Jika ada keberatan terkait tagihan/pembayaran, Seksi Iuran memproses keluhan tersebut dalam batas kewenangannya. Keluhan lain diteruskan ke bagian terkait.
 5. Setelah sesi penagihan atau pada akhir hari, Seksi Iuran mengajukan setoran yang merangkum pembayaran belum disetor.
 6. Bendahara mencocokkan rekap pembayaran dengan uang fisik, lalu mengonfirmasi setoran yang cocok atau mencatat selisih untuk ditindaklanjuti. Tidak ada approval berlapis untuk setoran yang cocok.
