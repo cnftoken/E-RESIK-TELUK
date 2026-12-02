@@ -37,7 +37,7 @@ export function WilayahEditForm({ wilayah, parents }: { wilayah: WilayahValue; p
     startTransition(async () => {
       try {
         const result = await updateWilayahAction(wilayah.id, formData);
-        if ('error' in result) { setError(result.error); return; }
+        if ('error' in result) { setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.'); return; }
         router.push('/wilayah');
         router.refresh();
       } catch (cause) {
