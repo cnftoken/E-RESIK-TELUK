@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 
 import { and, asc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 
@@ -14,7 +14,6 @@ import {
 import { env } from '@/env';
 import { auth } from '@/lib/auth';
 import { RATE_LIMIT } from '@/lib/config';
-import { decryptNIK } from '@/lib/crypto';
 import { PendaftaranWargaStatus, PelangganStatus, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
@@ -24,7 +23,6 @@ export interface ResidentRegistrationInput {
   email: string;
   password: string;
   nomorPelanggan: string;
-  nik: string;
 }
 
 export interface PendingResidentRegistration {
@@ -40,7 +38,7 @@ export interface PendingResidentRegistration {
 }
 
 const INVALID_REGISTRATION =
-  'Data pendaftaran tidak dapat diverifikasi. Periksa kembali nomor pelanggan dan NIK, lalu coba lagi.';
+  'Nomor pelanggan tidak dapat diverifikasi. Periksa kembali nomor pelanggan, lalu coba lagi.';
 const PENDING_REGISTRATION_EXISTS =
   'Permohonan untuk data pelanggan ini sedang menunggu persetujuan administrator.';
 
@@ -97,31 +95,12 @@ export async function submitResidentRegistration(
       id: pelanggan.id,
       userId: pelanggan.userId,
       status: pelanggan.status,
-      nikEncrypted: pelanggan.nikEncrypted,
-      nikIv: pelanggan.nikIv,
-      nikAuthTag: pelanggan.nikAuthTag,
-      nikKeyVersion: pelanggan.nikKeyVersion,
     })
     .from(pelanggan)
     .where(eq(pelanggan.nomorPelanggan, input.nomorPelanggan))
     .limit(1);
 
   if (!customer || customer.userId || customer.status !== PelangganStatus.AKTIF) {
-    return { error: INVALID_REGISTRATION };
-  }
-
-  const storedNik = decryptNIK({
-    ciphertext: customer.nikEncrypted,
-    iv: customer.nikIv,
-    authTag: customer.nikAuthTag,
-    keyVersion: customer.nikKeyVersion,
-  });
-  const suppliedNik = Buffer.from(input.nik, 'utf8');
-  const storedNikBuffer = Buffer.from(storedNik, 'utf8');
-  if (
-    suppliedNik.length !== storedNikBuffer.length ||
-    !timingSafeEqual(suppliedNik, storedNikBuffer)
-  ) {
     return { error: INVALID_REGISTRATION };
   }
 
