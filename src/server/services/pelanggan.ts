@@ -420,7 +420,10 @@ export async function updatePelanggan(
       userUpdateData.wilayahId = input.wilayahId;
     }
     if (input.kategoriId !== undefined) updateData.kategoriId = input.kategoriId;
-    if (input.status !== undefined) updateData.status = input.status;
+    if (input.status !== undefined) {
+      updateData.status = input.status;
+      userUpdateData.isActive = input.status === PelangganStatus.AKTIF;
+    }
     if (input.noTelp !== undefined) {
       const normalizedPhone = input.noTelp ? normalizePhoneNumber(input.noTelp) : null;
       updateData.noTelp = normalizedPhone;
@@ -440,6 +443,9 @@ export async function updatePelanggan(
         .update(users)
         .set({ ...userUpdateData, updatedAt: new Date() })
         .where(eq(users.id, current.userId));
+      if (userUpdateData.isActive === false) {
+        await tx.delete(sessions).where(eq(sessions.userId, current.userId));
+      }
     }
 
     const [updated] = await tx
@@ -510,6 +516,16 @@ export async function updatePelangganStatus(
       .set({ status, updatedAt: new Date() })
       .where(eq(pelanggan.id, id))
       .returning();
+
+    if (current.userId) {
+      await tx
+        .update(users)
+        .set({ isActive: status === PelangganStatus.AKTIF, updatedAt: new Date() })
+        .where(eq(users.id, current.userId));
+      if (status !== PelangganStatus.AKTIF) {
+        await tx.delete(sessions).where(eq(sessions.userId, current.userId));
+      }
+    }
 
     await withAudit(tx, {
       userId: actorId,
