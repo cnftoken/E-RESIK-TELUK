@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         message:
-          'Gunakan halaman pendaftaran warga untuk membuat permohonan. Akun pengurus memerlukan undangan.',
+          'Gunakan formulir pendaftaran pelanggan untuk membuat akun warga. Akun pengurus memerlukan undangan.',
       },
       { status: 403 }
     );
