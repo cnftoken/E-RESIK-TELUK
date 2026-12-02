@@ -30,7 +30,7 @@ export function KategoriEditForm({ kategori }: { kategori: KategoriValue }) {
     startTransition(async () => {
       try {
         const result = await updateKategoriAction(kategori.id, formData);
-        if ('error' in result) { setError(result.error); return; }
+        if ('error' in result) { setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.'); return; }
         router.push('/kategori');
         router.refresh();
       } catch (cause) {
