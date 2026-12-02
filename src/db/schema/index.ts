@@ -250,6 +250,7 @@ export const pelanggan = pgTable(
     nikIv: varchar('nik_iv', { length: 88 }).notNull(),
     nikAuthTag: varchar('nik_auth_tag', { length: 88 }).notNull(),
     nikKeyVersion: integer('nik_key_version').notNull().default(1),
+    nikHash: varchar('nik_hash', { length: 64 }),
     alamat: text('alamat').notNull(),
     rt: varchar('rt', { length: 10 }).notNull(),
     rw: varchar('rw', { length: 10 }).notNull(),
@@ -257,6 +258,7 @@ export const pelanggan = pgTable(
     kategoriId: uuid('kategori_id').notNull(),
     status: pelangganStatusEnum('status').notNull().default(PelangganStatus.AKTIF),
     noTelp: varchar('no_telp', { length: 20 }),
+    noTelpHash: varchar('no_telp_hash', { length: 64 }),
     email: varchar('email', { length: 255 }),
     userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
     tanggalDaftar: timestamp('tanggal_daftar', { withTimezone: true }).notNull().defaultNow(),
@@ -273,6 +275,8 @@ export const pelanggan = pgTable(
     kategoriIdx: index('pelanggan_kategori_idx').on(table.kategoriId),
     statusIdx: index('pelanggan_status_idx').on(table.status),
     userIdx: uniqueIndex('pelanggan_user_id_idx').on(table.userId),
+    nikHashIdx: uniqueIndex('pelanggan_nik_hash_idx').on(table.nikHash).where(sql`${table.nikHash} IS NOT NULL`),
+    noTelpHashIdx: uniqueIndex('pelanggan_no_telp_hash_idx').on(table.noTelpHash).where(sql`${table.noTelpHash} IS NOT NULL`),
   })
 );
 
