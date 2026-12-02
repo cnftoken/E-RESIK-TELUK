@@ -9,13 +9,13 @@
 
 ## 2. Permission eksplisit
 
-| Permission | Fungsi |
-|---|---|
-| `dashboard.baca` | Membaca dashboard. |
-| `pelanggan.baca` | Membaca data pelanggan. |
+| Permission         | Fungsi                         |
+| ------------------ | ------------------------------ |
+| `dashboard.baca`   | Membaca dashboard.             |
+| `pelanggan.baca`   | Membaca data pelanggan.        |
 | `penyuluhan.tulis` | Mengelola kegiatan penyuluhan. |
-| `pengumuman.tulis` | Membuat/mengelola pengumuman. |
-| `laporan.baca` | Membaca laporan. |
+| `pengumuman.tulis` | Membuat/mengelola pengumuman.  |
+| `laporan.baca`     | Membaca laporan.               |
 
 Total: 5 permission.
 
