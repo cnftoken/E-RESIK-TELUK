@@ -144,18 +144,18 @@ export default async function PenggunaPage({
                     <p className="font-medium">{request.name}</p>
                     <p className="text-sm text-muted-foreground">{request.email}</p>
                     <p className="text-sm">
-                      Pelanggan: {request.nomorPelanggan} · {request.namaPelanggan}
+                      Nomor pelanggan: {request.nomorPelanggan ?? 'Tidak dicantumkan'}{request.namaPelanggan ? ` · ${request.namaPelanggan}` : ''}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Diajukan {formatWIB(new Date(request.requestedAt), 'dd MMM yyyy HH:mm')}
-                      {request.statusPelanggan !== PelangganStatus.AKTIF
+                      {request.pelangganId && request.statusPelanggan !== PelangganStatus.AKTIF
                         ? ' · Pelanggan tidak aktif'
-                        : ''}
+                        : ' · Menunggu verifikasi administrator'}
                     </p>
                   </div>
                   <ReviewWargaRegistrationButtons
                     requestId={request.id}
-                    canApprove={request.statusPelanggan === PelangganStatus.AKTIF}
+                    canApprove={!request.pelangganId || request.statusPelanggan === PelangganStatus.AKTIF}
                   />
                 </div>
               ))}
