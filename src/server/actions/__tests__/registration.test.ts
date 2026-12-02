@@ -36,7 +36,8 @@ const validRegistration = {
   email: 'WARGA@EXAMPLE.TEST',
   password: 'secure-password',
   confirmPassword: 'secure-password',
-  nomorPelanggan: 'plg-001',
+  nomorPelanggan: 'nomor-bebas',
+  kategoriId: 'b08b4f3e-01b5-48c4-8e38-0fa2bcb5bcab',
 };
 
 beforeEach(() => {
@@ -48,13 +49,21 @@ beforeEach(() => {
 });
 
 describe('resident registration actions', () => {
-  it('rejects a missing customer number before creating an account', async () => {
+  it('allows registration without a customer number', async () => {
     const result = await registerWargaAction(
       registrationForm({ ...validRegistration, nomorPelanggan: '' })
     );
 
-    expect(result).toHaveProperty('error');
-    expect(mocks.submitResidentRegistration).not.toHaveBeenCalled();
+    expect(result).toEqual({ success: 'Menunggu persetujuan' });
+    expect(mocks.submitResidentRegistration).toHaveBeenCalledWith(
+      {
+        name: 'Warga Teluk',
+        email: 'warga@example.test',
+        password: 'secure-password',
+        kategoriId: 'b08b4f3e-01b5-48c4-8e38-0fa2bcb5bcab',
+      },
+      expect.any(Headers)
+    );
   });
 
   it('does not allow an authenticated user to submit a public registration', async () => {
@@ -66,7 +75,7 @@ describe('resident registration actions', () => {
     expect(mocks.submitResidentRegistration).not.toHaveBeenCalled();
   });
 
-  it('normalizes email and customer number before submitting the request', async () => {
+  it('normalizes email and passes customer number as optional information', async () => {
     const result = await registerWargaAction(registrationForm(validRegistration));
 
     expect(result).toEqual({ success: 'Menunggu persetujuan' });
@@ -75,7 +84,8 @@ describe('resident registration actions', () => {
         name: 'Warga Teluk',
         email: 'warga@example.test',
         password: 'secure-password',
-        nomorPelanggan: 'PLG-001',
+        nomorPelanggan: 'NOMOR-BEBAS',
+        kategoriId: 'b08b4f3e-01b5-48c4-8e38-0fa2bcb5bcab',
       },
       expect.any(Headers)
     );
