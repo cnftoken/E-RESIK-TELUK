@@ -30,6 +30,7 @@ Akun Ketua pertama dibuat terpisah dari migrasi melalui `pnpm db:bootstrap-admin
    - `DATABASE_URL`: pooled URL untuk runtime aplikasi.
    - `DATABASE_URL_UNPOOLED`: direct/unpooled URL untuk migrasi.
 4. Periksa host, nama database, branch, dan TLS kedua URL. URL pooled biasanya memiliki penanda pooler; jangan menyimpulkan hanya dari nama variabel.
+   - Pastikan URL pooled tidak membawa parameter `options` untuk `statement_timeout` atau parameter startup PostgreSQL lain yang tidak didukung PgBouncer. Gunakan konfigurasi yang kompatibel dengan transaction pooling.
 5. Masukkan pooled dan direct URL ke environment Vercel yang sesuai setelah branch Neon non-production dipastikan benar. Jangan menyalin URL atau secret Production ke Preview.
 6. `STORAGE_DRIVER=blob` dan `BLOB_READ_WRITE_TOKEN` sudah dikonfigurasi melalui private Blob store Vercel. Tetapkan environment non-rahasia lain:
    - `DB_DRIVER=neon`

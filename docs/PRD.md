@@ -886,7 +886,6 @@ const pool =
   new Pool({
     connectionString: process.env.DATABASE_URL,
     max: 5,
-    options: '-c statement_timeout=15000',
   });
 
 if (process.env.NODE_ENV !== 'production') globalForDb.pool = pool;
@@ -898,7 +897,7 @@ Aturan koneksi:
 
 - Runtime memakai DATABASE\_URL yang memiliki host pooler. Migrasi memakai DATABASE\_URL\_UNPOOLED.
 - Pool dibuat sekali per instance dan dipakai ulang. Nilai max kecil (5) mencegah lonjakan koneksi saat banyak fungsi berjalan bersamaan.
-- Statement timeout 15 detik melindungi database dari query yang berjalan terlalu lama.
+- Jangan mengirim `options=-c statement_timeout=...` pada koneksi pooled. Neon PgBouncer menolak parameter startup yang tidak didukung; timeout tersebut harus ditangani dengan mekanisme yang kompatibel dengan transaction pooling, bukan melalui startup options.
 - Node.js 22 menyediakan WebSocket secara global, sehingga driver berjalan tanpa konfigurasi tambahan. Jika runtime lain dipakai, konstruktor WebSocket harus diatur secara eksplisit.
 - Jangan menyimpan koneksi transaksi di luar blok db.transaction.
 - Tanggal disimpan dalam UTC. Semua konversi ke WIB dilakukan di lapisan utilitas (src/lib/wib.ts).
@@ -1188,6 +1187,8 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | 1.0   | 1 Desember 2026  | Menetapkan batas satu permintaan ekspor per pengguna setiap 15 menit, dengan pencatatan jendela limit yang persisten dan atomik di PostgreSQL (ADR-13).                                                                                                               | Pemilik produk |
 | 1.0   | 1 Desember 2026  | Mencatat ADR-11: seluruh penjadwalan cron otomatis dinonaktifkan atas instruksi pemilik produk. Handler tetap tersedia, tetapi tidak dijalankan sampai ada instruksi aktivasi baru. | Pemilik produk |
 | 1.0   | 1 Desember 2026  | Menghapus 2FA/TOTP, OTP WhatsApp, penjadwalan otomatis, dan notifikasi otomatis dari ruang lingkup. Generate tagihan dan penerbitan pengumuman dilakukan manual; status dilihat melalui halaman terkait. | Pemilik produk |
+
+| 1.0   | 2 Desember 2026  | Memperbaiki koneksi Neon pooled dengan menghapus startup option `statement_timeout` yang ditolak PgBouncer; mempertahankan batas pool dan timeout koneksi. Acuan: ADR-14. | Tim pengembang |
 
 ### D. Sumber teknis yang diverifikasi
 
