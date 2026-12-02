@@ -39,7 +39,11 @@ export async function GET(
     parsedJenis.data === 'pengangkutan' && session.user.role === 'seksi_operasional'
       ? (session.user.wilayahId ?? undefined)
       : undefined;
-  if (parsedJenis.data === 'pengangkutan' && session.user.role === 'seksi_operasional' && !wilayahId) {
+  if (
+    parsedJenis.data === 'pengangkutan' &&
+    session.user.role === 'seksi_operasional' &&
+    !wilayahId
+  ) {
     return NextResponse.json(
       { error: 'Wilayah belum ditetapkan untuk akun petugas ini' },
       { status: 403 }
