@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { getServerSession } from '@/lib/auth-server';
 import { KeluhanStatus, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
+import { getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { createKeluhan, processKeluhan } from '@/server/services/keluhan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
@@ -50,11 +51,8 @@ export async function createKeluhanAction(formData: FormData) {
 
   let id: string;
   try {
-    const wilayahId =
-      session.user.role === UserRole.SEKSI_OPERASIONAL
-        ? (session.user.wilayahId ?? undefined)
-        : undefined;
-    if (session.user.role === UserRole.SEKSI_OPERASIONAL && !wilayahId) {
+    const wilayahId = getUserWilayahId(session.user) ?? undefined;
+    if (isFieldOfficer(session.user) && !wilayahId) {
       return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
     }
     ({ id } = await createKeluhan(parsed.data, session.user.id, wilayahId));
@@ -83,11 +81,8 @@ export async function processKeluhanAction(id: string, formData: FormData): Prom
     redirect(`/keluhan/${id}?error=invalid`);
   }
 
-  const wilayahId =
-    session.user.role === UserRole.SEKSI_OPERASIONAL
-      ? (session.user.wilayahId ?? undefined)
-      : undefined;
-  if (session.user.role === UserRole.SEKSI_OPERASIONAL && !wilayahId) {
+  const wilayahId = getUserWilayahId(session.user) ?? undefined;
+  if (isFieldOfficer(session.user) && !wilayahId) {
     redirect('/dashboard');
   }
 
