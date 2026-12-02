@@ -171,7 +171,7 @@ export async function submitResidentRegistration(
   if (existingCustomerEmail || existingEmail)
     return {
       error:
-        'Akun dengan email ini sudah terdaftar. Silakan login; jika lupa password, hubungi admin.',
+        'Email sudah tercatat pada data pelanggan atau akun. Silakan login jika sudah memiliki akun; jika belum atau lupa password, hubungi admin.',
     };
 
   const created = await auth.api.signUpEmail({
