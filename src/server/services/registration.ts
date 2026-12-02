@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 
-import { and, asc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
@@ -39,8 +39,6 @@ export interface PendingResidentRegistration {
   requestedAt: Date;
 }
 
-const PENDING_REGISTRATION_EXISTS =
-  'Permohonan untuk data pelanggan ini sedang menunggu persetujuan administrator.';
 
 function hasConstraint(error: unknown, constraint: string): boolean {
   return (
@@ -57,10 +55,10 @@ function customerKeyHash(nomorPelanggan: string): string {
     .digest('hex');
 }
 
-async function consumeRegistrationAttempt(nomorPelanggan: string): Promise<boolean> {
+async function consumeRegistrationAttempt(registrationKey: string): Promise<boolean> {
   const now = new Date();
   const resetBefore = new Date(now.getTime() - RATE_LIMIT.register.windowMs);
-  const keyHash = customerKeyHash(nomorPelanggan);
+  const keyHash = customerKeyHash(registrationKey);
 
   await db
     .delete(registrationAttempt)
