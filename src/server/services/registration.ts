@@ -273,12 +273,6 @@ export async function reviewResidentRegistration(
 
     const now = new Date();
     if (decision === PendaftaranWargaStatus.APPROVED) {
-      const [customer] = await tx
-        .select({ userId: pelanggan.userId, status: pelanggan.status })
-        .from(pelanggan)
-        .where(eq(pelanggan.id, request.pelangganId))
-        .for('update')
-        .limit(1);
       const [user] = await tx
         .select({ isActive: users.isActive, role: users.role })
         .from(users)
@@ -286,26 +280,26 @@ export async function reviewResidentRegistration(
         .for('update')
         .limit(1);
 
-      if (
-        !customer ||
-        customer.userId ||
-        customer.status !== PelangganStatus.AKTIF ||
-        !user ||
-        user.isActive ||
-        user.role !== UserRole.WARGA
-      ) {
+      if (!user || user.isActive || user.role !== UserRole.WARGA) {
         throw new Error('Data permohonan tidak lagi memenuhi syarat untuk disetujui');
       }
 
-      await tx
-        .update(pelanggan)
-        .set({
-          userId: request.userId,
-          verifiedAt: now,
-          verifiedBy: actorId,
-          updatedAt: now,
-        })
-        .where(eq(pelanggan.id, request.pelangganId));
+      if (request.pelangganId) {
+        const [customer] = await tx
+          .select({ userId: pelanggan.userId, status: pelanggan.status })
+          .from(pelanggan)
+          .where(eq(pelanggan.id, request.pelangganId))
+          .for('update')
+          .limit(1);
+        if (!customer || customer.userId || customer.status !== PelangganStatus.AKTIF) {
+          throw new Error('Data pelanggan tidak lagi memenuhi syarat untuk ditautkan');
+        }
+        await tx
+          .update(pelanggan)
+          .set({ userId: request.userId, verifiedAt: now, verifiedBy: actorId, updatedAt: now })
+          .where(eq(pelanggan.id, request.pelangganId));
+      }
+
       await tx
         .update(users)
         .set({ isActive: true, updatedAt: now })
