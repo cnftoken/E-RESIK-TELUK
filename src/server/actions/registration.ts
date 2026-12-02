@@ -28,9 +28,9 @@ const registrationSchema = z
     nomorPelanggan: z
       .string()
       .trim()
-      .min(1, 'Nomor pelanggan wajib diisi')
       .max(20)
-      .transform((value) => value.toUpperCase()),
+      .transform((value) => value.toUpperCase())
+      .optional(),
   })
   .refine((value) => value.password === value.confirmPassword, {
     message: 'Konfirmasi kata sandi tidak cocok',
@@ -64,7 +64,7 @@ export async function registerWargaAction(
         name: parsed.data.name,
         email: parsed.data.email,
         password: parsed.data.password,
-        nomorPelanggan: parsed.data.nomorPelanggan,
+        ...(parsed.data.nomorPelanggan ? { nomorPelanggan: parsed.data.nomorPelanggan } : {}),
         kategoriId: parsed.data.kategoriId,
       },
       await headers()
