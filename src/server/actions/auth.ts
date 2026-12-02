@@ -11,7 +11,13 @@ import { pelanggan, sessions, userInvitation, users } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { generateInvitationToken } from '@/lib/crypto';
-import { canInviteRole, PendaftaranWargaStatus, Permission, UserRole } from '@/lib/domain';
+import {
+  canInviteRole,
+  PelangganStatus,
+  PendaftaranWargaStatus,
+  Permission,
+  UserRole,
+} from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 
 const inviteSchema = z.object({
@@ -89,8 +95,8 @@ export async function inviteUserAction(formData: FormData) {
       const customer = await db.query.pelanggan.findFirst({
         where: (table, { eq }) => eq(table.id, pelangganId),
       });
-      if (!customer || customer.userId) {
-        return { error: 'Pelanggan tidak tersedia untuk ditautkan' };
+      if (!customer || customer.userId || customer.status !== PelangganStatus.AKTIF) {
+        return { error: 'Pelanggan aktif tidak tersedia untuk ditautkan' };
       }
       const pendingRegistration = await db.query.userRegistrationRequest.findFirst({
         where: (table, { eq, and }) =>
@@ -188,8 +194,8 @@ export async function acceptInvitationAction(formData: FormData) {
       const customer = await db.query.pelanggan.findFirst({
         where: (table, { eq }) => eq(table.id, invitedCustomerId),
       });
-      if (!customer || customer.userId) {
-        return { error: 'Pelanggan sudah tertaut ke akun lain' };
+      if (!customer || customer.userId || customer.status !== PelangganStatus.AKTIF) {
+        return { error: 'Pelanggan tidak aktif atau sudah tertaut ke akun lain' };
       }
     }
 
@@ -246,7 +252,13 @@ export async function acceptInvitationAction(formData: FormData) {
         const [linkedCustomer] = await tx
           .update(pelanggan)
           .set({ userId: userResult.id, updatedAt: new Date() })
-          .where(and(eq(pelanggan.id, currentInvitation.pelangganId), isNull(pelanggan.userId)))
+          .where(
+            and(
+              eq(pelanggan.id, currentInvitation.pelangganId),
+              isNull(pelanggan.userId),
+              eq(pelanggan.status, PelangganStatus.AKTIF)
+            )
+          )
           .returning({ id: pelanggan.id });
 
         if (!linkedCustomer) {
