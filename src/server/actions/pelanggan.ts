@@ -1,8 +1,14 @@
 'use server';
 
+import { randomBytes } from 'node:crypto';
+
+import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
+import { db } from '@/db';
+import { users } from '@/db/schema';
+import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { PelangganStatus, Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
@@ -27,7 +33,12 @@ const createPelangganSchema = z.object({
     .string()
     .trim()
     .regex(/^08\d{8,11}$/, 'Nomor telepon harus diawali 08 dan berisi 10–13 digit'),
-  email: z.string().email('Email tidak valid').max(255).optional().nullable(),
+  email: z
+    .string()
+    .trim()
+    .email('Email tidak valid')
+    .max(255)
+    .transform((value) => value.toLowerCase()),
   status: z.nativeEnum(PelangganStatus),
 });
 
@@ -80,20 +91,45 @@ export async function createPelangganAction(formData: FormData) {
     return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
   }
 
+  let createdUserId: string | null = null;
   try {
+    const [existingEmail] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, parsed.data.email))
+      .limit(1);
+    if (existingEmail) {
+      return { error: 'Email sudah terdaftar. Pelanggan harus menggunakan akun yang sudah tersedia.' };
+    }
+
+    const account = await auth.api.signUpEmail({
+      body: {
+        name: parsed.data.nama,
+        email: parsed.data.email,
+        password: randomBytes(32).toString('base64url'),
+      },
+      headers: new Headers(),
+    });
+    createdUserId = account.user.id;
+
     await createPelanggan(
       {
         ...parsed.data,
         nomorPelanggan: parsed.data.noTelp,
         status: parsed.data.status as PelangganStatus,
-        noTelp: parsed.data.noTelp ?? null,
-        email: parsed.data.email ?? null,
+        noTelp: parsed.data.noTelp,
+        email: parsed.data.email,
+        userId: createdUserId,
       },
       session.user.id
     );
     revalidatePath('/pelanggan');
-    return { success: true };
+    revalidatePath('/pengguna');
+    return { success: true, nomorPelanggan: parsed.data.noTelp };
   } catch (error) {
+    if (createdUserId) {
+      await db.delete(users).where(eq(users.id, createdUserId)).catch(() => undefined);
+    }
     if (error instanceof Error) {
       return { error: error.message };
     }
