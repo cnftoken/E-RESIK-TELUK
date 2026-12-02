@@ -4,7 +4,6 @@ import { db } from '@/db';
 import { sessions, users } from '@/db/schema';
 import {
   canManageUserRole,
-  PendaftaranWargaStatus,
   Permission,
   UserRole,
   hasPermission,
