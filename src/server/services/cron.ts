@@ -21,7 +21,7 @@ async function withJob(
   database: CronDatabase,
   nama: string,
   periode: string | null,
-  body: () => Promise<{ jumlahDiproses: number; catatan?: string }>
+  body: () => Promise<{ jumlahDiproses: number; catatan?: string; status?: JobRunStatus }>
 ): Promise<JobResult> {
   const [run] = await database
     .insert(jobRun)
@@ -30,16 +30,17 @@ async function withJob(
 
   try {
     const result = await body();
+    const status = result.status ?? JobRunStatus.SELESAI;
     await database
       .update(jobRun)
       .set({
-        status: JobRunStatus.SELESAI,
+        status,
         selesai: new Date(),
         jumlahDiproses: result.jumlahDiproses,
         catatan: result.catatan ?? null,
       })
       .where(eq(jobRun.id, run.id));
-    return { nama, status: JobRunStatus.SELESAI, ...result };
+    return { ...result, nama, status };
   } catch (error) {
     await database
       .update(jobRun)
@@ -114,7 +115,9 @@ export interface InvariantReport {
 
 export async function checkInvariants(database: CronDatabase = db): Promise<InvariantReport> {
   const periode = periodeWib(new Date());
-  const checks: Array<{ invariant: string; query: ReturnType<typeof sql> }> = [
+  let violations: Array<{ invariant: string; jumlah: number }> = [];
+  const job = await withJob(database, 'periksa-invariant', periode, async () => {
+    const checks: Array<{ invariant: string; query: ReturnType<typeof sql> }> = [
     {
       invariant: 'I-1 pembayaran aktif: total alokasi + kredit keluar = nominal + kredit masuk',
       query: sql`
@@ -240,24 +243,23 @@ export async function checkInvariants(database: CronDatabase = db): Promise<Inva
     },
   ];
 
-  const violations: Array<{ invariant: string; jumlah: number }> = [];
-  for (const check of checks) {
-    const result = await database.execute(check.query);
-    const rows = result.rows as Array<{ n: number }>;
-    const jumlah = rows[0]?.n ?? 0;
-    if (jumlah > 0) violations.push({ invariant: check.invariant, jumlah });
-  }
+    const found: Array<{ invariant: string; jumlah: number }> = [];
+    for (const check of checks) {
+      const result = await database.execute(check.query);
+      const rows = result.rows as Array<{ n: number }>;
+      const jumlah = rows[0]?.n ?? 0;
+      if (jumlah > 0) found.push({ invariant: check.invariant, jumlah });
+    }
 
-  const status = violations.length === 0 ? JobRunStatus.SELESAI : JobRunStatus.GAGAL;
-  await database.insert(jobRun).values({
-    nama: 'periksa-invariant',
-    periode,
-    status,
-    selesai: new Date(),
-    jumlahDiproses: violations.length,
-    catatan: violations.length === 0 ? 'semua invariant lolos' : 'ada pelanggaran invariant',
+    violations = found;
+    const status = found.length === 0 ? JobRunStatus.SELESAI : JobRunStatus.GAGAL;
+    return {
+      jumlahDiproses: found.length,
+      catatan: found.length === 0 ? 'semua invariant lolos' : 'ada pelanggaran invariant',
+      status,
+    };
   });
 
-  return { nama: 'periksa-invariant', status, violations };
+  return { nama: job.nama, status: job.status, violations };
 }
 
