@@ -1,8 +1,8 @@
 import { and, count, desc, eq, ilike, or } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { kategori, pelanggan, wilayah } from '@/db/schema';
-import { encryptNIK } from '@/lib/crypto';
+import { kategori, pelanggan, users, wilayah } from '@/db/schema';
+import { encryptNIK, hashNIK, hashPhoneNumber, normalizePhoneNumber } from '@/lib/crypto';
 import { PelangganStatus, UserRole, Permission, hasPermission } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
@@ -41,6 +41,7 @@ export interface PelangganRow {
   wilayahNama: string | null;
   wilayahKode: string | null;
   kategoriNama: string | null;
+  userId?: string | null;
 }
 
 export interface PelangganListParams {
@@ -145,6 +146,7 @@ export async function getPelangganById(id: string): Promise<PelangganRow | null>
       status: pelanggan.status,
       noTelp: pelanggan.noTelp,
       email: pelanggan.email,
+      userId: pelanggan.userId,
       createdAt: pelanggan.createdAt,
       updatedAt: pelanggan.updatedAt,
       wilayahNama: wilayah.nama,
@@ -200,6 +202,7 @@ export async function createPelanggan(
   }
 
   const encrypted = encryptNIK(input.nik);
+  const normalizedPhone = input.noTelp ? normalizePhoneNumber(input.noTelp) : null;
 
   const row = await db.transaction(async (tx) => {
     const [inserted] = await tx
@@ -211,13 +214,15 @@ export async function createPelanggan(
         nikIv: encrypted.iv,
         nikAuthTag: encrypted.authTag,
         nikKeyVersion: encrypted.keyVersion,
+        nikHash: hashNIK(input.nik),
         alamat: input.alamat,
         rt: input.rt,
         rw: input.rw,
         wilayahId: input.wilayahId,
         kategoriId: input.kategoriId,
         status: input.status,
-        noTelp: input.noTelp,
+        noTelp: normalizedPhone,
+        noTelpHash: normalizedPhone ? hashPhoneNumber(normalizedPhone) : null,
         email: input.email,
       })
       .returning();
@@ -245,7 +250,7 @@ export async function createPelanggan(
 
 export async function updatePelanggan(
   id: string,
-  input: Partial<PelangganInput>,
+  input: Partial<Omit<PelangganInput, 'nomorPelanggan'>>, 
   actorId: string
 ): Promise<PelangganRow> {
   const current = await getPelangganById(id);
@@ -253,16 +258,8 @@ export async function updatePelanggan(
     throw new Error('Pelanggan tidak ditemukan');
   }
 
-  if (input.nomorPelanggan && input.nomorPelanggan !== current.nomorPelanggan) {
-    const existing = await getPelangganByNomor(input.nomorPelanggan);
-    if (existing) {
-      throw new Error('Nomor pelanggan sudah digunakan');
-    }
-  }
-
   const row = await db.transaction(async (tx) => {
     const updateData: Record<string, unknown> = {};
-    if (input.nomorPelanggan !== undefined) updateData.nomorPelanggan = input.nomorPelanggan;
     if (input.nama !== undefined) updateData.nama = input.nama;
     if (input.nik !== undefined) {
       const encrypted = encryptNIK(input.nik);
@@ -270,6 +267,7 @@ export async function updatePelanggan(
       updateData.nikIv = encrypted.iv;
       updateData.nikAuthTag = encrypted.authTag;
       updateData.nikKeyVersion = encrypted.keyVersion;
+      updateData.nikHash = hashNIK(input.nik);
     }
     if (input.alamat !== undefined) updateData.alamat = input.alamat;
     if (input.rt !== undefined) updateData.rt = input.rt;
@@ -277,7 +275,14 @@ export async function updatePelanggan(
     if (input.wilayahId !== undefined) updateData.wilayahId = input.wilayahId;
     if (input.kategoriId !== undefined) updateData.kategoriId = input.kategoriId;
     if (input.status !== undefined) updateData.status = input.status;
-    if (input.noTelp !== undefined) updateData.noTelp = input.noTelp;
+    if (input.noTelp !== undefined) {
+      const normalizedPhone = input.noTelp ? normalizePhoneNumber(input.noTelp) : null;
+      updateData.noTelp = normalizedPhone;
+      updateData.noTelpHash = normalizedPhone ? hashPhoneNumber(normalizedPhone) : null;
+      if (current.userId) {
+        await tx.update(users).set({ phone: normalizedPhone, updatedAt: new Date() }).where(eq(users.id, current.userId));
+      }
+    }
     if (input.email !== undefined) updateData.email = input.email;
     updateData.updatedAt = new Date();
 
