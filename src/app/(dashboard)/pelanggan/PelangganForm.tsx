@@ -90,7 +90,10 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
               defaultValue={value?.nomorPelanggan}
               maxLength={20}
               required
+              readOnly={mode === 'edit'}
+              aria-readonly={mode === 'edit'}
             />
+            {mode === 'edit' ? <p className="text-xs text-muted-foreground">Nomor pelanggan permanen dan tidak dapat diubah.</p> : null}
             {fieldErrors.nomorPelanggan?.map((message) => (
               <p key={message} className="text-sm text-destructive">
                 {message}
