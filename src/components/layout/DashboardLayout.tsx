@@ -34,7 +34,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Permission, UserRole, hasAnyPermission, hasPermission } from '@/lib/domain';
+import { Permission, UserRole, hasAnyPermission } from '@/lib/domain';
 import { cn } from '@/lib/utils';
 
 const navigation = [
