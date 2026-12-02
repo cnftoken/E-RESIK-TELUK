@@ -23,7 +23,7 @@ export function ReviewWargaRegistrationButtons({
   function review(decision: PendaftaranWargaStatus.APPROVED | PendaftaranWargaStatus.REJECTED) {
     const confirmation =
       decision === PendaftaranWargaStatus.APPROVED
-        ? 'Setujui permohonan dan tautkan akun ke data pelanggan ini?'
+        ? 'Setujui permohonan dan aktifkan akun warga ini?'
         : 'Tolak permohonan dan hapus akun yang belum aktif?';
     if (!window.confirm(confirmation)) return;
 
