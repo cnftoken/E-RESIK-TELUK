@@ -26,7 +26,7 @@ export function KategoriCreateForm() {
     startTransition(async () => {
       const result = await createKategoriAction(formData);
       if ('error' in result) {
-        setError(result.error);
+        setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.');
         if ('details' in result && result.details) {
           setFieldErrors(result.details);
         }
