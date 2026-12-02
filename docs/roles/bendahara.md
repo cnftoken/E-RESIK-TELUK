@@ -50,13 +50,16 @@ Total: 18 permission.
 - Dashboard
 - Pelanggan
 - Tarif
+- Tagihan
 - Pembayaran
+- Tunggakan
+- Setoran
 - Kas
 - Laporan
 - Audit
 - Pengaturan
 
-Menu Tagihan tidak tampil karena sidebar memakai `tagihan.generate`, sementara Bendahara memiliki `tagihan.terbitkan` dan `tagihan.baca`. Menu Tunggakan memakai `tagihan.generate`, bukan `tunggakan.baca`. Menu Setoran memakai `setoran.ajukan`, sehingga Bendahara yang hanya memiliki `setoran.verifikasi` tidak melihat menu tersebut pada sidebar.
+Menu Tagihan, Tunggakan, dan Setoran kini tampil berdasarkan permission baca/verifikasi yang dimiliki Bendahara. Tindakan mengajukan setoran tetap tidak tersedia bagi Bendahara; ia hanya dapat memverifikasi.
 
 ## 5. Batasan
 
