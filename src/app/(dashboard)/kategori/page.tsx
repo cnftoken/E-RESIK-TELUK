@@ -107,10 +107,12 @@ export default async function KategoriPage({
           <h1 className="text-3xl font-bold tracking-tight">Manajemen Kategori Pelanggan</h1>
           <p className="text-muted-foreground">Kelola kategori pelanggan untuk penentuan tarif</p>
         </div>
-        <Link href="/kategori/tambah" className="btn btn-primary">
-          <Plus className="mr-2 size-4" />
-          Tambah Kategori
-        </Link>
+        <Button asChild>
+          <Link href="/kategori/tambah">
+            <Plus className="mr-2 size-4" />
+            Tambah Kategori
+          </Link>
+        </Button>
       </div>
 
       <Card>
