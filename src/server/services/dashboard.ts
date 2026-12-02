@@ -248,7 +248,7 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
       .where(overdueFilter)
       .groupBy(wilayah.id, wilayah.nama, wilayah.kode)
-      .orderBy(sql`total_arrears DESC`)
+      .orderBy(desc(sql`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)`))
       .limit(10),
 
     db
