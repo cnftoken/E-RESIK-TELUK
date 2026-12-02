@@ -6,9 +6,7 @@ import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
 
-import {
-  submitResidentRegistration,
-} from '@/server/services/registration';
+import { submitResidentRegistration } from '@/server/services/registration';
 
 const registrationSchema = z
   .object({
