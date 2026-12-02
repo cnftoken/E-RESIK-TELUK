@@ -2,7 +2,14 @@ import { and, eq } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { pelanggan, sessions, userRegistrationRequest, users } from '@/db/schema';
-import { canManageUserRole, PendaftaranWargaStatus, PelangganStatus, Permission, UserRole, hasPermission } from '@/lib/domain';
+import {
+  canManageUserRole,
+  PendaftaranWargaStatus,
+  PelangganStatus,
+  Permission,
+  UserRole,
+  hasPermission,
+} from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
 export async function setPenggunaActive(
