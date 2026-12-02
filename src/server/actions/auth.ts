@@ -3,7 +3,7 @@
 import { createHash } from 'crypto';
 
 import { addMinutes } from 'date-fns';
-import { and, eq, isNull, lte, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { db } from '@/db';
