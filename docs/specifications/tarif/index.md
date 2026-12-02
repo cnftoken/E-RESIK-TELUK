@@ -23,7 +23,7 @@ Cari kode/kategori; filter status, masa berlaku, kategori; sorting nominal/tangg
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
 ## 6. Tombol dan tindakan
-Buat usulan; ubah draft; ajukan; setujui/tolak oleh Ketua; nonaktifkan sesuai kebijakan. Pengusul tidak boleh menyetujui usulannya sendiri bila pemisahan tugas diwajibkan.
+Bendahara membuat/mengubah usulan dan mengirimkannya kepada Ketua. Ketua menyetujui atau menolak. Setelah disetujui, tarif aktif otomatis dipakai untuk generate tagihan baru sesuai tanggal berlaku. Tidak ada tahapan review tambahan untuk usulan tarif.
 
 Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
 
@@ -33,7 +33,7 @@ Form: kategori, nominal rupiah integer positif, berlaku mulai, berlaku sampai op
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
 ## 8. Aturan bisnis dan alur
-Status: draft, menunggu persetujuan, disetujui, ditolak, tidak aktif. Hanya tarif disetujui dan berlaku yang dapat dipakai generate tagihan. Keputusan menyimpan aktor, waktu, alasan. Tarif yang sudah dipakai tagihan tidak diubah retroaktif; perubahan membuat versi/rentang baru.
+Status: draft, menunggu persetujuan Ketua, disetujui, ditolak, tidak aktif. Bendahara cukup mengajukan usulan; Ketua menjadi satu-satunya approver. Hanya tarif disetujui dan berlaku yang dapat dipakai generate tagihan. Keputusan menyimpan aktor, waktu, alasan. Tarif yang sudah dipakai tagihan tidak diubah retroaktif; perubahan membuat versi/rentang baru.
 
 ## 9. Keamanan, privasi, dan audit
 Bendahara tidak dapat menyetujui tarif; Ketua menjadi approver. Seksi Iuran hanya baca dan tidak boleh mengusulkan/mengubah. Audit seluruh usulan dan keputusan.
