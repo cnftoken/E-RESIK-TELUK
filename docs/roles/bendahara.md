@@ -15,7 +15,7 @@
 1. Seksi Iuran menerima uang dari warga dan langsung mencatat pembayaran pada sistem.
 2. Pembayaran langsung tercermin pada tagihan/riwayat pembayaran dan kuitansi.
 3. Bendahara melihat rekap pembayaran untuk pemantauan dan rekonsiliasi.
-4. Bendahara tidak melakukan approval per transaksi pembayaran. Pemeriksaan dilakukan melalui pencocokan rekap pembayaran dengan setoran yang diserahkan petugas.
+4. Bendahara tidak memvalidasi pembayaran pelanggan terhadap tagihan, tidak menerima pembayaran dari pelanggan sebagai proses rutin, dan tidak melakukan approval per transaksi. Validasi pembayaran pelanggan merupakan tanggung jawab Seksi Iuran. Tugas Bendahara adalah memvalidasi setoran melalui pencocokan rekap pembayaran yang sudah dicatat Seksi Iuran dengan uang fisik yang diserahkan petugas.
 
 ### B. Setoran Seksi Iuran
 
@@ -65,7 +65,7 @@ Bendahara memeriksa rekap pembayaran, setoran, pengeluaran, dan saldo sebelum me
 | Data pelanggan | Membaca seperlunya untuk rekonsiliasi |
 | Tarif | Membuat dan mengajukan usulan; tidak menyetujui |
 | Tagihan | Memantau tagihan dan hasil penerbitan |
-| Pembayaran | Membaca rekap/detail; tidak menyetujui pembayaran rutin |
+| Pembayaran | Membaca rekap/detail untuk rekonsiliasi; tidak memvalidasi atau menyetujui pembayaran pelanggan satu per satu |
 | Tunggakan | Memantau rekap tunggakan |
 | Setoran | Memeriksa rekap, mengonfirmasi setoran cocok, mencatat selisih |
 | Kas | Mencatat pengeluaran rutin sesuai anggaran, mengelola buku kas, dan menutup periode |
@@ -91,7 +91,8 @@ Bendahara tidak berwenang untuk:
 | Aktivitas | Penanggung jawab |
 |---|---|
 | Menerima dan mencatat pembayaran warga | Seksi Iuran |
-| Memeriksa rekap pembayaran melalui setoran | Bendahara |
+| Memvalidasi pembayaran pelanggan terhadap tagihan dan uang yang diterima | Seksi Iuran |
+| Memvalidasi setoran dengan mencocokkan rekap dan uang fisik | Bendahara |
 | Mengajukan setoran | Seksi Iuran |
 | Mengonfirmasi setoran cocok / mencatat selisih | Bendahara |
 | Mencatat pengeluaran rutin sesuai anggaran | Bendahara |
@@ -106,7 +107,8 @@ Bendahara tidak berwenang untuk:
 
 - Semua pembayaran dicatat oleh petugas penerima uang saat transaksi terjadi.
 - Setoran diajukan setelah sesi penagihan atau setiap hari.
-- Bendahara memeriksa rekap dan uang fisik melalui satu alur setoran sederhana.
+- Seksi Iuran bertanggung jawab memvalidasi pembayaran pelanggan terhadap tagihan dan memastikan uang benar-benar diterima sebelum pencatatan.
+- Bendahara bertanggung jawab memvalidasi setoran dengan mencocokkan rekap pembayaran yang sudah tercatat dengan uang fisik melalui satu alur setoran sederhana.
 - Setoran cocok cukup dikonfirmasi satu kali oleh Bendahara.
 - Pengeluaran rutin dalam anggaran dicatat langsung; hanya pengeluaran khusus di atas ambang yang memerlukan persetujuan Ketua.
 - Semua mutasi keuangan mencatat aktor, waktu, nominal, referensi, dan keterangan.
@@ -140,7 +142,7 @@ Permission Bendahara yang tercatat di repository pada saat dokumen ini diperbaru
 | `dashboard.baca` | Membaca dashboard |
 | `pelanggan.baca` | Membaca pelanggan |
 | `tarif.baca` | Membaca tarif |
-| `pembayaran.baca` | Membaca pembayaran |
+| `pembayaran.baca` | Membaca rekap/detail pembayaran untuk rekonsiliasi (bukan validasi transaksi pelanggan) |
 | `tagihan.baca` | Membaca tagihan |
 | `tunggakan.baca` | Membaca tunggakan |
 | `tarif.usul` | Mengusulkan tarif |
