@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getServerSession } from '@/lib/auth-server';
+import { PelangganStatus } from '@/lib/domain';
+import { STATUS_LABELS } from '@/lib/domain/labels';
 import { listPelangganAction } from '@/server/actions/pelanggan-list';
 import { canAccessDashboard } from '@/server/auth/page-access';
 
@@ -14,9 +16,11 @@ import { PelangganTable, type PelangganRow } from './PelangganTable';
 
 const PAGE_SIZE = 25;
 
-export default async function PelangganPage(
-  searchParams: Promise<{ page?: string; search?: string; status?: string }>
-) {
+export default async function PelangganPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; search?: string; status?: string }>;
+}) {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
@@ -40,9 +44,10 @@ export default async function PelangganPage(
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
-    { value: 'AKTIF', label: 'Aktif' },
-    { value: 'NONAKTIF', label: 'Nonaktif' },
-    { value: 'MENUNGGU_VERIFIKASI', label: 'Menunggu Verifikasi' },
+    ...Object.values(PelangganStatus).map((value) => ({
+      value,
+      label: STATUS_LABELS[value] ?? value,
+    })),
   ];
 
   return (

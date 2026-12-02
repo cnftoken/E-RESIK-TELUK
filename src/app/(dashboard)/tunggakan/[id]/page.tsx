@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { ArrowLeft, AlertTriangle, Users, AlertCircle, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
@@ -9,10 +9,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
 import { tunggakan, tagihan, pelanggan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TunggakanStatus, TagihanStatus } from '@/lib/domain';
+import { Permission, TunggakanStatus, TagihanStatus, UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
+import { userHasPermission } from '@/server/auth/access';
+import { canCancelPembayaran, canViewTunggakan } from '@/server/auth/page-access';
 
 interface TunggakanDetailPageProps {
   params: Promise<{ id: string }>;
@@ -22,6 +23,15 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
   const session = await getServerSession();
   if (!session?.user) {
     redirect('/login');
+  }
+
+  if (!canViewTunggakan(session.user)) {
+    redirect('/dashboard');
+  }
+  const wilayahId =
+    session.user.role === UserRole.SEKSI_IURAN ? (session.user.wilayahId ?? undefined) : undefined;
+  if (session.user.role === UserRole.SEKSI_IURAN && !wilayahId) {
+    redirect('/dashboard');
   }
 
   const { id } = await params;
@@ -49,7 +59,7 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
     .from(tunggakan)
     .leftJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
     .leftJoin(users, eq(tunggakan.ditagihOleh, users.id))
-    .where(eq(tunggakan.id, id))
+    .where(and(eq(tunggakan.id, id), wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined))
     .limit(1);
 
   if (tunggakanResult.length === 0) {
@@ -57,12 +67,6 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
   }
 
   const t = tunggakanResult[0];
-
-  if (isFieldOfficer(session.user) && t.ditagihOleh !== session.user.id) {
-    redirect('/dashboard');
-  } else if (!canAccessDashboard(session.user)) {
-    redirect('/dashboard');
-  }
 
   const tagihanIds = t.tagihanIds as string[];
   const tagihanResult =
@@ -83,9 +87,10 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
       : [];
 
   const canStartPenagihan =
-    canAccessDashboard(session.user) && t.status === TunggakanStatus.TERBUKA;
+    userHasPermission(session.user, Permission.TAGIHAN_GENERATE) &&
+    t.status === TunggakanStatus.TERBUKA;
   const canCancel =
-    canAccessDashboard(session.user) &&
+    canCancelPembayaran(session.user) &&
     t.status !== TunggakanStatus.LUNAS &&
     t.status !== TunggakanStatus.DIBATALKAN;
 

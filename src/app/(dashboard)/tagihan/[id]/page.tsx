@@ -18,11 +18,13 @@ import {
   pembayaranAlokasi,
 } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TagihanStatus, StatusPembayaran } from '@/lib/domain';
+import { Permission, TagihanStatus, StatusPembayaran, UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { publishTagihanAction, cancelTagihanAction } from '@/server/actions/tagihan';
-import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
+import { userHasPermission } from '@/server/auth/access';
+import { canViewTagihan } from '@/server/auth/page-access';
+import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 async function handlePublish(formData: FormData): Promise<void> {
   await publishTagihanAction(formData);
@@ -41,8 +43,28 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
   if (!session?.user) {
     redirect('/login');
   }
+  const isResident = session.user.role === UserRole.WARGA;
+  const residentPelangganId = isResident ? await getPelangganIdForUser(session.user.id) : null;
+  const wilayahId =
+    session.user.role === UserRole.SEKSI_IURAN ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isResident) {
+    if (!residentPelangganId) notFound();
+  } else if (
+    !canViewTagihan(session.user) ||
+    (session.user.role === UserRole.SEKSI_IURAN && !wilayahId)
+  ) {
+    redirect('/dashboard');
+  }
 
   const { id } = await params;
+  const conditions = [eq(tagihan.id, id)];
+  if (residentPelangganId) {
+    conditions.push(eq(tagihan.pelangganId, residentPelangganId));
+  }
+  if (wilayahId) {
+    conditions.push(eq(pelanggan.wilayahId, wilayahId));
+  }
+
   const tagihanResult = await db
     .select({
       id: tagihan.id,
@@ -76,7 +98,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
     .leftJoin(tarif, eq(tagihan.tarifId, tarif.id))
     .leftJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
     .leftJoin(users, eq(tagihan.dibatalkanOleh, users.id))
-    .where(eq(tagihan.id, id))
+    .where(and(...conditions))
     .limit(1);
 
   if (tagihanResult.length === 0) {
@@ -85,20 +107,10 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
 
   const t = tagihanResult[0];
 
-  if (isFieldOfficer(session.user)) {
-    const petugasWilayah = await db
-      .select({ wilayahId: users.wilayahId })
-      .from(users)
-      .where(eq(users.id, session.user.id))
-      .limit(1);
-    if (petugasWilayah.length > 0 && petugasWilayah[0].wilayahId !== t.pelangganWilayahId) {
-      redirect('/dashboard');
-    }
-  } else if (!canAccessDashboard(session.user)) {
-    redirect('/dashboard');
-  }
-
   const sisaTagihan = t.nominal - t.dibayar;
+  const canPublish = userHasPermission(session.user, Permission.TAGIHAN_TERBITKAN);
+  const canCancel = userHasPermission(session.user, Permission.TAGIHAN_BATALKAN);
+  const canRecordPayment = userHasPermission(session.user, Permission.PEMBAYARAN_CATAT);
 
   const pembayaranResult = await db
     .select({
@@ -143,7 +155,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
             <Download className="mr-2 size-4" />
             Unduh Kuitansi
           </Link>
-          {t.status === TagihanStatus.DRAFT && (
+          {canPublish && t.status === TagihanStatus.DRAFT && (
             <form action={handlePublish} className="inline">
               <input type="hidden" name="id" value={t.id} />
               <Button type="submit" className="btn btn-primary">
@@ -152,7 +164,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
               </Button>
             </form>
           )}
-          {t.status === TagihanStatus.TERBIT && (
+          {canCancel && t.status === TagihanStatus.TERBIT && (
             <form action={handleCancel} className="inline">
               <input type="hidden" name="id" value={t.id} />
               <Input name="alasan" placeholder="Alasan pembatalan" className="w-48 text-xs" />
@@ -274,7 +286,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             Riwayat Pembayaran
-            {(t.status === 'terbit' || t.status === 'sebagian') && (
+            {canRecordPayment && (t.status === 'terbit' || t.status === 'sebagian') && (
               <Link href={`/pembayaran/tambah?tagihan=${t.id}`} className="btn btn-sm btn-primary">
                 <RotateCcw className="mr-2 size-4" />
                 Catat Pembayaran

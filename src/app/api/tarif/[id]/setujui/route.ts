@@ -11,8 +11,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const result = await approveTarif(id);
 
   if (!result || 'error' in result) {
-    return NextResponse.json({ error: result?.error }, { status: 400 });
+    if (request.headers.get('accept')?.includes('application/json')) {
+      return NextResponse.json({ error: result?.error }, { status: 400 });
+    }
+    return NextResponse.redirect(
+      new URL(
+        `/tarif/${id}?error=${encodeURIComponent(result?.error ?? 'Gagal menyetujui tarif')}`,
+        request.url
+      ),
+      303
+    );
   }
 
-  return NextResponse.redirect(new URL(`/tarif/${id}`, request.url));
+  if (request.headers.get('accept')?.includes('application/json')) {
+    return NextResponse.json({ success: true });
+  }
+  return NextResponse.redirect(new URL(`/tarif/${id}`, request.url), 303);
 }

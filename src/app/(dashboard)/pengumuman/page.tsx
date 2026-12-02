@@ -14,7 +14,11 @@ import { PengumumanForm } from './PengumumanForm';
 
 const PAGE_SIZE = 25;
 
-export default async function PengumumanPage(searchParams: Promise<{ page?: string }>) {
+export default async function PengumumanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
   const session = await getServerSession();
   if (!session?.user || !canWritePengumuman(session.user)) {
     redirect('/dashboard');

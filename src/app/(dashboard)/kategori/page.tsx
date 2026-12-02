@@ -124,7 +124,7 @@ export default async function KategoriPage({
                 id="search"
                 name="search"
                 placeholder="Cari kode, nama, atau deskripsi..."
-                value={search}
+                defaultValue={search}
                 className="max-w-xs"
               />
             </div>

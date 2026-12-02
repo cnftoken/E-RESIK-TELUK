@@ -143,7 +143,7 @@ export default async function WilayahPage({
                 id="search"
                 name="search"
                 placeholder="Cari kode atau nama wilayah..."
-                value={search}
+                defaultValue={search}
                 className="max-w-xs"
               />
             </div>

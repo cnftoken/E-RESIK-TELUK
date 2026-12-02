@@ -14,7 +14,13 @@ function csvCell(value: string | number | bigint | null): string {
 
 export async function GET(request: NextRequest) {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
+  if (
+    !session?.user ||
+    !(
+      hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN) ||
+      hasPermission(session.user.role as UserRole, Permission.SETORAN_VERIFIKASI)
+    )
+  ) {
     return NextResponse.json({ error: 'Tidak berhak mengakses' }, { status: 403 });
   }
 

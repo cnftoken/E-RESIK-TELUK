@@ -24,9 +24,11 @@ import { formatWIB, getCurrentPeriod } from '@/lib/wib';
 
 import { SetoranCustomerFilter } from './customer-filter';
 
-export default async function SetoranTambahPage(
-  searchParams: Promise<{ pelanggan?: string; periode?: string }>
-) {
+export default async function SetoranTambahPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ pelanggan?: string; periode?: string }>;
+}) {
   const session = await getServerSession();
   if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
     redirect('/dashboard');

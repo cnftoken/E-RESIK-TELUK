@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
+import { Permission } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
 import { listAuditLogs } from '@/server/services/audit';
 
 function csvCell(value: string | number | Date | null): string {
@@ -13,10 +14,7 @@ function csvCell(value: string | number | Date | null): string {
 
 export async function GET(request: Request) {
   const session = await getServerSession();
-  if (
-    !session?.user ||
-    ![UserRole.KETUA, UserRole.BENDAHARA].includes(session.user.role as UserRole)
-  ) {
+  if (!session?.user || !userHasPermission(session.user, Permission.AUDIT_BACA)) {
     return NextResponse.json({ error: 'Tidak berwenang mengekspor audit' }, { status: 403 });
   }
 

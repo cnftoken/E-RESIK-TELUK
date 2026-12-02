@@ -12,6 +12,46 @@ export function canAccessDashboard(user: RoleCarrier | null | undefined): boolea
   return userHasPermission(user, Permission.DASHBOARD_BACA);
 }
 
+export function canViewPembayaran(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.PEMBAYARAN_BACA);
+}
+
+export function canRecordPembayaran(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.PEMBAYARAN_CATAT);
+}
+
+export function canViewTagihan(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.TAGIHAN_BACA);
+}
+
+export function canViewTarif(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.TARIFF_BACA);
+}
+
+export function canViewTunggakan(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.TUNGGAKAN_BACA);
+}
+
+export function canViewBukuKas(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.KAS_BACA);
+}
+
+export function canWriteKas(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.KAS_TULIS);
+}
+
+export function canClosePeriod(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.PERIODE_TUTUP);
+}
+
+export function canReopenPeriod(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.PERIODE_BUKA);
+}
+
+export function canCancelPembayaran(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.PEMBAYARAN_BATALKAN);
+}
+
 export function canManageUsers(user: RoleCarrier | null | undefined): boolean {
   return userHasPermission(user, Permission.PENGGUNA_KELOLA);
 }

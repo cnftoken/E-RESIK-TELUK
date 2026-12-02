@@ -15,9 +15,11 @@ import { KeluhanForm } from './KeluhanForm';
 
 const PAGE_SIZE = 25;
 
-export default async function KeluhanPage(
-  searchParams: Promise<{ page?: string; search?: string; status?: string }>
-) {
+export default async function KeluhanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; search?: string; status?: string }>;
+}) {
   const session = await getServerSession();
   if (!session?.user) {
     redirect('/login');

@@ -1,21 +1,25 @@
-import { format } from 'date-fns';
 import { ArrowLeft, Calculator } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { getServerSession } from '@/lib/auth-server';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { getCurrentPeriod } from '@/lib/wib';
+import { canWriteKas } from '@/server/auth/page-access';
 
 import { KasTambahForm } from './KasTambahForm';
 
-export default async function KasTambahPage(searchParams: Promise<{ periode?: string }>) {
+export default async function KasTambahPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ periode?: string }>;
+}) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canWriteKas(session.user)) {
     redirect('/dashboard');
   }
 
   const { periode: periodeParam } = await searchParams;
-  const selectedPeriode = periodeParam || format(new Date(), 'yyyy-MM');
+  const selectedPeriode = periodeParam || getCurrentPeriod();
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">

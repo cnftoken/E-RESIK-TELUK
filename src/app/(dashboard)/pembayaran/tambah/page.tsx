@@ -17,7 +17,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { listActivePelangganAction, listOpenTagihanAction } from '@/server/actions/pembayaran';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { canRecordPembayaran } from '@/server/auth/page-access';
 
 import { PaymentPreviewEnhancer } from './payment-preview-enhancer';
 import { PelangganSelector } from './pelanggan-selector';
@@ -32,31 +32,36 @@ type TagihanRow = {
   status: string;
 };
 
-export default async function PembayaranTambahPage(
-  searchParams: Promise<{ tagihan?: string; pelanggan?: string }>
-) {
+export default async function PembayaranTambahPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tagihan?: string; pelanggan?: string }>;
+}) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canRecordPembayaran(session.user)) {
     redirect('/dashboard');
   }
 
-  const { tagihan: tagihanIdParam, pelanggan: pelangganIdParam } = await searchParams;
+  const { pelanggan: pelangganIdParam } = await searchParams;
 
-  const allPelanggan = await listActivePelangganAction();
+  const pelangganResult = await listActivePelangganAction();
+  if ('error' in pelangganResult) {
+    redirect('/dashboard');
+  }
+  const allPelanggan = pelangganResult;
 
   let selectedPelanggan: (typeof allPelanggan)[number] | null = allPelanggan[0] ?? null;
   if (pelangganIdParam) {
     selectedPelanggan = allPelanggan.find((item) => item.id === pelangganIdParam) ?? null;
-  } else if (tagihanIdParam) {
-    const openTagihan = await listOpenTagihanAction(pelangganIdParam || '');
-    if (openTagihan.length > 0) {
-      selectedPelanggan = allPelanggan.find((item) => item.id === pelangganIdParam) ?? null;
-    }
   }
 
   let openTagihan: TagihanRow[] = [];
   if (selectedPelanggan) {
-    openTagihan = await listOpenTagihanAction(selectedPelanggan.id);
+    const tagihanResult = await listOpenTagihanAction(selectedPelanggan.id);
+    if ('error' in tagihanResult) {
+      redirect('/dashboard');
+    }
+    openTagihan = tagihanResult;
   }
 
   const totalSisa = openTagihan.reduce(

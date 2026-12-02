@@ -1,6 +1,6 @@
 'use server';
 
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -40,6 +40,14 @@ const createPembayaranSchema = z.object({
   dicatatPada: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
 });
 
+const listPembayaranSchema = z.object({
+  page: z.number().int().min(1).max(100_000).optional(),
+  pageSize: z.number().int().min(1).max(100).optional(),
+  search: z.string().trim().max(100).optional(),
+  metode: z.nativeEnum(PembayaranMetode).optional(),
+  pelangganId: z.string().uuid().optional(),
+});
+
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error && error.message === 'PAYMENT_LEGACY_REKONSILIASI_REQUIRED') {
     return 'Pembayaran historis belum direkonsiliasi. Pembatalan ditolak untuk melindungi saldo tagihan.';
@@ -73,6 +81,12 @@ export async function createPembayaran(formData: FormData) {
   }
 
   const { pelangganId, nominal, metode, referensi, idempotencyKey, dicatatPada } = parsed.data;
+  const isFieldOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFieldOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFieldOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
+
   if (['transfer', 'ewallet'].includes(metode) && !referensi) {
     return { error: 'Referensi wajib diisi untuk pembayaran transfer dan e-wallet.' };
   }
@@ -99,7 +113,8 @@ export async function createPembayaran(formData: FormData) {
         idempotencyKey,
         dicatatPada: new Date(`${dicatatPada}:00+07:00`),
         dicatatOleh: session.user.id,
-        isFieldOfficer: session.user.role === UserRole.SEKSI_IURAN,
+        isFieldOfficer,
+        wilayahId,
       })
     );
     pembayaranId = result.id;
@@ -470,34 +485,52 @@ export async function listPembayaranAction(params: {
   pelangganId?: string;
 }) {
   const session = await getServerSession();
-  if (!session?.user) {
-    return { rows: [], total: 0 };
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_BACA)) {
+    return { error: 'Tidak berhak mengakses pembayaran.' };
   }
 
   const isFieldOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFieldOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFieldOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
+
+  const parsedParams = listPembayaranSchema.safeParse(params);
+  if (!parsedParams.success) {
+    return { error: 'Filter pembayaran tidak valid.' };
+  }
 
   return listPembayaran({
-    page: params.page,
-    pageSize: params.pageSize,
-    search: params.search,
-    metode: params.metode,
-    pelangganId: isFieldOfficer ? undefined : params.pelangganId,
+    ...parsedParams.data,
+    wilayahId,
   });
 }
 
 export async function getPembayaranDetailAction(id: string) {
   const session = await getServerSession();
-  if (!session?.user) {
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_BACA)) {
     return null;
   }
 
-  return getPembayaranDetail(id);
+  const isFieldOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFieldOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFieldOfficer && !wilayahId) {
+    return null;
+  }
+
+  return getPembayaranDetail(id, wilayahId);
 }
 
 export async function listActivePelangganAction() {
   const session = await getServerSession();
-  if (!session?.user) {
-    return [];
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_CATAT)) {
+    return { error: 'Tidak berhak mencatat pembayaran.' };
+  }
+
+  const isFieldOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFieldOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFieldOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
   }
 
   const result = await db
@@ -507,7 +540,11 @@ export async function listActivePelangganAction() {
       nomorPelanggan: pelanggan.nomorPelanggan,
     })
     .from(pelanggan)
-    .where(eq(pelanggan.status, PelangganStatus.AKTIF))
+    .where(
+      wilayahId
+        ? and(eq(pelanggan.status, PelangganStatus.AKTIF), eq(pelanggan.wilayahId, wilayahId))
+        : eq(pelanggan.status, PelangganStatus.AKTIF)
+    )
     .orderBy(pelanggan.nama);
 
   return result;
@@ -515,8 +552,19 @@ export async function listActivePelangganAction() {
 
 export async function listOpenTagihanAction(pelangganId: string) {
   const session = await getServerSession();
-  if (!session?.user) {
-    return [];
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_CATAT)) {
+    return { error: 'Tidak berhak mencatat pembayaran.' };
+  }
+
+  const pelangganIdResult = z.string().uuid().safeParse(pelangganId);
+  if (!pelangganIdResult.success) {
+    return { error: 'ID pelanggan tidak valid.' };
+  }
+
+  const isFieldOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFieldOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFieldOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
   }
 
   const result = await db
@@ -530,7 +578,14 @@ export async function listOpenTagihanAction(pelangganId: string) {
       status: tagihan.status,
     })
     .from(tagihan)
-    .where(and(eq(tagihan.pelangganId, pelangganId), eq(tagihan.status, TagihanStatus.TERBIT)))
+    .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+    .where(
+      and(
+        eq(tagihan.pelangganId, pelangganIdResult.data),
+        inArray(tagihan.status, [TagihanStatus.TERBIT, TagihanStatus.SEBAGIAN]),
+        wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined
+      )
+    )
     .orderBy(tagihan.jatuhTempo);
 
   return result;

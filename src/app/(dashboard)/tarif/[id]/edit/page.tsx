@@ -19,15 +19,17 @@ import { Textarea } from '@/components/ui/textarea';
 import { db } from '@/db';
 import { tarif, kategori } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { Permission } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
 
 interface TarifEditPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
 }
 
-export default async function TarifEditPage({ params }: TarifEditPageProps) {
+export default async function TarifEditPage({ params, searchParams }: TarifEditPageProps) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TARIFF_USUL)) {
     redirect('/dashboard');
   }
 
@@ -57,6 +59,7 @@ export default async function TarifEditPage({ params }: TarifEditPageProps) {
   }
 
   const t = tarifResult[0];
+  const { error } = await searchParams;
 
   if (t.status !== 'DRAFT' && t.status !== 'DITOLAK') {
     redirect(`/tarif/${t.id}`);
@@ -83,6 +86,12 @@ export default async function TarifEditPage({ params }: TarifEditPageProps) {
         </div>
       </div>
 
+      {error && (
+        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -94,7 +103,7 @@ export default async function TarifEditPage({ params }: TarifEditPageProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={`/tarif/${t.id}/edit`} method="POST" className="space-y-6">
+          <form action={`/api/tarif/${t.id}/edit`} method="POST" className="space-y-6">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
                 <Label htmlFor="kode" className="sr-only">

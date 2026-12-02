@@ -47,8 +47,9 @@ export async function createPengumumanAction(formData: FormData) {
 
   const input = parsed.data;
 
+  let id: string;
   try {
-    const id = await db.transaction(async (tx) => {
+    id = await db.transaction(async (tx) => {
       const newId = await createPengumuman({
         judul: input.judul,
         konten: input.konten,
@@ -76,12 +77,11 @@ export async function createPengumumanAction(formData: FormData) {
 
       return newId;
     });
-
-    revalidatePath('/pengumuman');
-    redirect(`/pengumuman/${id}`);
   } catch {
     return { error: 'Gagal menyimpan pengumuman' };
   }
+  revalidatePath('/pengumuman');
+  redirect(`/pengumuman/${id}`);
 }
 
 export async function publishPengumumanAction(id: string): Promise<void> {

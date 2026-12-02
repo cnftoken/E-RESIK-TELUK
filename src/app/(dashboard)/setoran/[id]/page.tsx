@@ -26,6 +26,12 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
   if (!session?.user) {
     redirect('/login');
   }
+  const role = session.user.role as UserRole;
+  const canSubmit = hasPermission(role, Permission.SETORAN_AJUHKAN);
+  const canVerifyRole = hasPermission(role, Permission.SETORAN_VERIFIKASI);
+  if (!canSubmit && !canVerifyRole) {
+    redirect('/dashboard');
+  }
 
   const { id } = await params;
 
@@ -58,9 +64,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
 
   const s = setoranResult[0];
 
-  if (session.user.role === UserRole.SEKSI_IURAN && s.petugasId !== session.user.id) {
-    redirect('/dashboard');
-  } else if (!hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN)) {
+  if (role === UserRole.SEKSI_IURAN && s.petugasId !== session.user.id) {
     redirect('/dashboard');
   }
 
@@ -266,7 +270,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
         </CardHeader>
         <CardContent className="flex gap-4">
           <Button variant="outline" asChild>
-            <Link href={`/setoran/${id}/cetak`} target="_blank">
+            <Link href={`/api/setoran/${id}/cetak`} target="_blank">
               <Download className="mr-2 size-4" />
               Cetak Bukti Setoran
             </Link>

@@ -1,7 +1,8 @@
-import { FileText, Plus, Lock, Unlock } from 'lucide-react';
+import { FileText, Plus, Lock, Search, Unlock } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,7 +19,7 @@ import { BukuKasStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { listBukuKasAction } from '@/server/actions/buku-kas-list';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { canViewBukuKas, canWriteKas } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -28,7 +29,7 @@ export default async function KasPage({
   searchParams: Promise<{ page?: string; search?: string; status?: string }>;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canViewBukuKas(session.user)) {
     redirect('/dashboard');
   }
 
@@ -49,7 +50,6 @@ export default async function KasPage({
   const { rows: bukuKasResult, total } = result;
 
   const statusOptions = [
-    { value: '', label: 'Semua Status' },
     { value: BukuKasStatus.DRAFT, label: 'Draft' },
     { value: BukuKasStatus.DITUTUP, label: 'Ditutup' },
     { value: BukuKasStatus.DIBUKA_KEMBALI, label: 'Dibuka Kembali' },
@@ -62,10 +62,12 @@ export default async function KasPage({
           <h1 className="text-3xl font-bold tracking-tight">Buku Kas</h1>
           <p className="text-muted-foreground">Kelola buku kas kelurahan per periode</p>
         </div>
-        <Link href="/kas/tambah" className="btn btn-primary">
-          <Plus className="mr-2 size-4" />
-          Tambah Periode
-        </Link>
+        {canWriteKas(session.user) && (
+          <Link href="/kas/tambah" className="btn btn-primary">
+            <Plus className="mr-2 size-4" />
+            Tambah Periode
+          </Link>
+        )}
       </div>
 
       <Card>
@@ -73,7 +75,7 @@ export default async function KasPage({
           <CardTitle className="text-sm font-medium">Daftar Buku Kas</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="mb-4 flex flex-col gap-4 sm:flex-row">
+          <form method="GET" className="mb-4 flex flex-col gap-4 sm:flex-row">
             <div className="flex-1">
               <Label htmlFor="search" className="sr-only">
                 Cari
@@ -81,18 +83,14 @@ export default async function KasPage({
               <Input
                 id="search"
                 placeholder="Cari periode (YYYY-MM)..."
-                value={search}
+                defaultValue={search}
                 name="search"
               />
             </div>
             <div className="w-56">
-              <Select
-                name="status"
-                value={status}
-                onValueChange={(v) => (window.location.href = `/kas?status=${v}`)}
-              >
+              <Select name="status" defaultValue={status}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Status" />
+                  <SelectValue placeholder="Semua Status" />
                 </SelectTrigger>
                 <SelectContent>
                   {statusOptions.map((opt) => (
@@ -103,7 +101,16 @@ export default async function KasPage({
                 </SelectContent>
               </Select>
             </div>
-          </div>
+            <Button type="submit">
+              <Search className="mr-2 size-4" />
+              Cari
+            </Button>
+            {(search || status) && (
+              <a href="/kas" className="btn btn-outline">
+                Reset
+              </a>
+            )}
+          </form>
 
           <DataTable
             columns={[

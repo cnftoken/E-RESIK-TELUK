@@ -12,12 +12,12 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function ResetPasswordPage(
-  _props: object,
-  context: { searchParams?: Promise<{ token?: string }> }
-) {
-  const searchParams = context.searchParams;
-  const params = searchParams ? await searchParams : { token: undefined };
+export default async function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string }>;
+}) {
+  const params = await searchParams;
   const token = params.token ?? '';
 
   return (

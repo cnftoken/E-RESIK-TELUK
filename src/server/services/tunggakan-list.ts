@@ -24,8 +24,7 @@ export interface TunggakanListParams {
   pageSize?: number;
   search?: string;
   status?: string;
-  isFieldOfficer?: boolean;
-  userId?: string;
+  wilayahId?: string;
 }
 
 export interface TunggakanListResult {
@@ -36,7 +35,7 @@ export interface TunggakanListResult {
 export async function listTunggakan(
   params: TunggakanListParams = {}
 ): Promise<TunggakanListResult> {
-  const { page = 1, pageSize = 25, search, status, isFieldOfficer = false, userId } = params;
+  const { page = 1, pageSize = 25, search, status, wilayahId } = params;
   const offset = (page - 1) * pageSize;
 
   const conditions = [];
@@ -52,8 +51,8 @@ export async function listTunggakan(
   if (status) {
     conditions.push(eq(tunggakan.status, status as TunggakanStatus));
   }
-  if (isFieldOfficer && userId) {
-    conditions.push(eq(tunggakan.ditagihOleh, userId));
+  if (wilayahId) {
+    conditions.push(eq(pelanggan.wilayahId, wilayahId));
   }
 
   const whereClause =
@@ -82,7 +81,11 @@ export async function listTunggakan(
       .orderBy(desc(tunggakan.createdAt))
       .limit(pageSize)
       .offset(offset),
-    db.select({ count: count() }).from(tunggakan).where(whereClause),
+    db
+      .select({ count: count() })
+      .from(tunggakan)
+      .leftJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
+      .where(whereClause),
   ]);
 
   return {

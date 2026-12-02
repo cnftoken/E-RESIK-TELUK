@@ -16,9 +16,11 @@ import {
 } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { decryptNIK } from '@/lib/crypto';
+import { UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { canViewTagihan } from '@/server/auth/page-access';
+import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 interface TagihanKuitansiPageProps {
   params: Promise<{ id: string }>;
@@ -29,8 +31,28 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
   if (!session?.user) {
     redirect('/login');
   }
+  const isResident = session.user.role === UserRole.WARGA;
+  const residentPelangganId = isResident ? await getPelangganIdForUser(session.user.id) : null;
+  const wilayahId =
+    session.user.role === UserRole.SEKSI_IURAN ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isResident) {
+    if (!residentPelangganId) notFound();
+  } else if (
+    !canViewTagihan(session.user) ||
+    (session.user.role === UserRole.SEKSI_IURAN && !wilayahId)
+  ) {
+    redirect('/dashboard');
+  }
 
   const { id } = await params;
+  const conditions = [eq(tagihan.id, id)];
+  if (residentPelangganId) {
+    conditions.push(eq(tagihan.pelangganId, residentPelangganId));
+  }
+  if (wilayahId) {
+    conditions.push(eq(pelanggan.wilayahId, wilayahId));
+  }
+
   const tagihanResult = await db
     .select({
       id: tagihan.id,
@@ -62,7 +84,7 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
     .leftJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
     .leftJoin(tarif, eq(tagihan.tarifId, tarif.id))
     .leftJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-    .where(eq(tagihan.id, id))
+    .where(and(...conditions))
     .limit(1);
 
   if (tagihanResult.length === 0) {
@@ -70,10 +92,6 @@ export default async function TagihanKuitansiPage({ params }: TagihanKuitansiPag
   }
 
   const t = tagihanResult[0];
-
-  if (!canAccessDashboard(session.user)) {
-    redirect('/dashboard');
-  }
 
   const snapshot = t.pengaturanSnapshot as {
     kopSurat?: string;

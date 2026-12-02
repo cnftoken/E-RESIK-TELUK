@@ -10,7 +10,7 @@ import { db } from '@/db';
 import { tunggakan, tagihan, pelanggan, nomorUrut, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, TunggakanStatus, TagihanStatus, UserRole } from '@/lib/domain';
-import { userHasAnyPermission, userHasPermission } from '@/server/auth/access';
+import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
 const createTunggakanSchema = z.object({
@@ -39,15 +39,24 @@ export async function createTunggakan(formData: FormData) {
     tagihanIds: validatedTagihanIds,
     catatan: validatedCatatan,
   } = parsed.data;
+  const isFeeOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFeeOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFeeOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
 
+  let tunggakanId: string;
   try {
     const pelangganResult = await db
-      .select({ id: pelanggan.id })
+      .select({ id: pelanggan.id, wilayahId: pelanggan.wilayahId })
       .from(pelanggan)
       .where(eq(pelanggan.id, validatedPelangganId))
       .limit(1);
     if (pelangganResult.length === 0) {
       return { error: 'Pelanggan tidak ditemukan' };
+    }
+    if (wilayahId && pelangganResult[0].wilayahId !== wilayahId) {
+      return { error: 'Pelanggan berada di luar wilayah tugas.' };
     }
 
     const tagihanResult = await db
@@ -58,7 +67,9 @@ export async function createTunggakan(formData: FormData) {
         status: tagihan.status,
       })
       .from(tagihan)
-      .where(inArray(tagihan.id, validatedTagihanIds));
+      .where(
+        and(inArray(tagihan.id, validatedTagihanIds), eq(tagihan.pelangganId, validatedPelangganId))
+      );
 
     if (tagihanResult.length !== validatedTagihanIds.length) {
       return { error: 'Beberapa tagihan tidak ditemukan' };
@@ -135,16 +146,12 @@ export async function createTunggakan(formData: FormData) {
       return { success: true, tunggakanId: newTunggakan.id, nomorTunggakan };
     });
 
-    if ('error' in result) {
-      return { error: result.error };
-    }
-
+    tunggakanId = result.tunggakanId;
     revalidatePath('/tunggakan');
-
-    redirect(`/tunggakan/${result.tunggakanId}`);
   } catch {
     return { error: 'Gagal membuat tunggakan' };
   }
+  redirect(`/tunggakan/${tunggakanId}`);
 }
 
 export async function startPenagihan(id: string, _formData: FormData) {
@@ -153,7 +160,18 @@ export async function startPenagihan(id: string, _formData: FormData) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const current = await db.select().from(tunggakan).where(eq(tunggakan.id, id)).limit(1);
+  const isFeeOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFeeOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFeeOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
+
+  const current = await db
+    .select({ id: tunggakan.id, status: tunggakan.status, wilayahId: pelanggan.wilayahId })
+    .from(tunggakan)
+    .innerJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
+    .where(and(eq(tunggakan.id, id), wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined))
+    .limit(1);
   if (current.length === 0) {
     return { error: 'Tunggakan tidak ditemukan' };
   }
@@ -250,19 +268,15 @@ export async function getTunggakanList(searchParams: {
   status?: string;
 }) {
   const session = await getServerSession();
-  if (
-    !session?.user ||
-    !userHasAnyPermission(session.user, [
-      Permission.TAGIHAN_GENERATE,
-      Permission.TAGIHAN_TERBITKAN,
-      Permission.PEMBAYARAN_CATAT,
-      Permission.PEMBAYARAN_BATALKAN,
-      Permission.LAPORAN_BACA,
-    ])
-  ) {
-    return { data: [], total: 0 };
+  if (!session?.user || !userHasPermission(session.user, Permission.TUNGGAKAN_BACA)) {
+    return { error: 'Tidak berhak mengakses tunggakan.' };
   }
 
+  const isFeeOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFeeOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFeeOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
   const PAGE_SIZE = 25;
   const { page = 1, search = '', status = '' } = searchParams;
   const offset = (page - 1) * PAGE_SIZE;
@@ -280,8 +294,8 @@ export async function getTunggakanList(searchParams: {
   if (status) {
     conditions.push(eq(tunggakan.status, status as TunggakanStatus));
   }
-  if (session.user.role === UserRole.SEKSI_IURAN) {
-    conditions.push(eq(tunggakan.ditagihOleh, session.user.id));
+  if (wilayahId) {
+    conditions.push(eq(pelanggan.wilayahId, wilayahId));
   }
 
   const whereClause =
@@ -312,7 +326,11 @@ export async function getTunggakanList(searchParams: {
       .orderBy(desc(tunggakan.createdAt))
       .limit(PAGE_SIZE)
       .offset(offset),
-    db.select({ count: count() }).from(tunggakan).where(whereClause),
+    db
+      .select({ count: count() })
+      .from(tunggakan)
+      .leftJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
+      .where(whereClause),
   ]);
 
   return {
@@ -323,7 +341,13 @@ export async function getTunggakanList(searchParams: {
 
 export async function getTunggakanDetail(id: string) {
   const session = await getServerSession();
-  if (!session?.user) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TUNGGAKAN_BACA)) {
+    return null;
+  }
+
+  const isFeeOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFeeOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFeeOfficer && !wilayahId) {
     return null;
   }
 
@@ -344,12 +368,13 @@ export async function getTunggakanDetail(id: string) {
       pelangganAlamat: pelanggan.alamat,
       pelangganRt: pelanggan.rt,
       pelangganRw: pelanggan.rw,
+      pelangganWilayahId: pelanggan.wilayahId,
       petugasNama: users.name,
     })
     .from(tunggakan)
     .leftJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
     .leftJoin(users, eq(tunggakan.ditagihOleh, users.id))
-    .where(eq(tunggakan.id, id))
+    .where(and(eq(tunggakan.id, id), wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined))
     .limit(1);
 
   if (tunggakanResult.length === 0) {
@@ -357,10 +382,6 @@ export async function getTunggakanDetail(id: string) {
   }
 
   const t = tunggakanResult[0];
-
-  if (session.user.role === UserRole.SEKSI_IURAN && t.ditagihOleh !== session.user.id) {
-    return null;
-  }
 
   const tagihanIds = t.tagihanIds as string[];
   const tagihanResult =
@@ -387,6 +408,22 @@ export async function checkAndUpdateTunggakanStatus(pelangganId: string) {
   const session = await getServerSession();
   if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_GENERATE)) {
     return { error: 'Tidak berhak mengakses' };
+  }
+  const wilayahId =
+    session.user.role === UserRole.SEKSI_IURAN ? (session.user.wilayahId ?? undefined) : undefined;
+  if (session.user.role === UserRole.SEKSI_IURAN && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
+
+  if (wilayahId) {
+    const customer = await db
+      .select({ id: pelanggan.id })
+      .from(pelanggan)
+      .where(and(eq(pelanggan.id, pelangganId), eq(pelanggan.wilayahId, wilayahId)))
+      .limit(1);
+    if (!customer[0]) {
+      return { error: 'Pelanggan berada di luar wilayah tugas.' };
+    }
   }
 
   const openTunggakan = await db

@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-import { Permission } from '@/lib/domain';
+import { Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { generateTagihanForPeriod } from '@/server/services/tagihan';
 import { createTagihanDraft, publishTagihan, cancelTagihan } from '@/server/services/tagihan';
@@ -13,7 +13,7 @@ const generateTagihanSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
   jatuhTempo: z
     .string()
-    .regex(/^\\d{4}-\\d{2}-\\d{2}$/)
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
   wilayahId: z.string().uuid().optional().nullable(),
   kategoriId: z.string().uuid().optional().nullable(),
@@ -37,12 +37,17 @@ export async function generateTagihan(formData: FormData) {
   }
 
   const { periode, jatuhTempo, wilayahId, kategoriId } = parsed.data;
+  const isFeeOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const assignedWilayahId = isFeeOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFeeOfficer && !assignedWilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
 
   try {
     const result = await generateTagihanForPeriod({
       periode,
       jatuhTempo,
-      wilayahId,
+      wilayahId: assignedWilayahId ?? wilayahId,
       kategoriId,
       actorId: session.user.id,
     });
@@ -87,12 +92,18 @@ export async function createTagihanDraftAction(formData: FormData) {
   if (!parsed.success) {
     return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
   }
+  const isFeeOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFeeOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFeeOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
 
   try {
     await createTagihanDraft({
       ...parsed.data,
       jatuhTempo: new Date(parsed.data.jatuhTempo),
       actorId: session.user.id,
+      wilayahId,
     });
 
     revalidatePath('/tagihan');
@@ -117,9 +128,14 @@ export async function publishTagihanAction(formData: FormData) {
   if (typeof id !== 'string') {
     return { error: 'ID tagihan tidak valid' };
   }
+  const isFeeOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFeeOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFeeOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
 
   try {
-    await publishTagihan({ id, actorId: session.user.id });
+    await publishTagihan({ id, actorId: session.user.id, wilayahId });
 
     revalidatePath('/tagihan');
     revalidatePath('/dashboard');

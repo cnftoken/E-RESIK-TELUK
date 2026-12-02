@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
@@ -19,7 +19,7 @@ import { decryptNIK } from '@/lib/crypto';
 import { UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { canViewPembayaran } from '@/server/auth/page-access';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 interface PembayaranKuitansiPageProps {
@@ -32,7 +32,28 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
     redirect('/login');
   }
 
+  const isResident = session.user.role === UserRole.WARGA;
+  const pelangganId = isResident ? await getPelangganIdForUser(session.user.id) : null;
+  const wilayahId =
+    session.user.role === UserRole.SEKSI_IURAN ? (session.user.wilayahId ?? null) : null;
+  if (isResident) {
+    if (!pelangganId) notFound();
+  } else if (
+    !canViewPembayaran(session.user) ||
+    (session.user.role === UserRole.SEKSI_IURAN && !wilayahId)
+  ) {
+    redirect('/dashboard');
+  }
+
   const { id } = await params;
+  const conditions = [eq(pembayaran.id, id)];
+  if (pelangganId) {
+    conditions.push(eq(pembayaran.pelangganId, pelangganId));
+  }
+  if (wilayahId) {
+    conditions.push(eq(pelanggan.wilayahId, wilayahId));
+  }
+
   const pembayaranResult = await db
     .select({
       id: pembayaran.id,
@@ -61,7 +82,7 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
     .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
     .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
     .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
-    .where(eq(pembayaran.id, id))
+    .where(and(...conditions))
     .limit(1);
 
   if (pembayaranResult.length === 0) {
@@ -69,15 +90,6 @@ export default async function PembayaranKuitansiPage({ params }: PembayaranKuita
   }
 
   const p = pembayaranResult[0];
-
-  if (session.user.role === UserRole.WARGA) {
-    const pelangganId = await getPelangganIdForUser(session.user.id);
-    if (!pelangganId || pembayaranResult[0].pelangganId !== pelangganId) {
-      notFound();
-    }
-  } else if (!canAccessDashboard(session.user)) {
-    redirect('/dashboard');
-  }
 
   const allocations = await db
     .select({

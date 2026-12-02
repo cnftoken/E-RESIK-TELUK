@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { Calendar, ArrowLeft, Play } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -18,22 +18,27 @@ import {
 import { db } from '@/db';
 import { tarif, wilayah, kategori } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TarifStatus } from '@/lib/domain';
+import { Permission, TarifStatus, UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { userHasPermission } from '@/server/auth/access';
 import { getPengaturanUmum } from '@/server/services/pengaturan';
 
 export default async function TagihanGeneratePage() {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_GENERATE)) {
+    redirect('/dashboard');
+  }
+  const wilayahId =
+    session.user.role === UserRole.SEKSI_IURAN ? (session.user.wilayahId ?? undefined) : undefined;
+  if (session.user.role === UserRole.SEKSI_IURAN && !wilayahId) {
     redirect('/dashboard');
   }
 
   const allWilayah = await db
     .select({ id: wilayah.id, nama: wilayah.nama, kode: wilayah.kode })
     .from(wilayah)
-    .where(eq(wilayah.isActive, true))
+    .where(and(eq(wilayah.isActive, true), wilayahId ? eq(wilayah.id, wilayahId) : undefined))
     .orderBy(wilayah.nama);
 
   const allKategori = await db
@@ -113,19 +118,15 @@ export default async function TagihanGeneratePage() {
               </div>
 
               <div>
-                <Label htmlFor="wilayahId">Filter Wilayah (Opsional)</Label>
-                <Select name="wilayahId">
-                  <SelectTrigger>
-                    <SelectValue placeholder="Semua Wilayah" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {allWilayah.map((w) => (
-                      <SelectItem key={w.id} value={w.id}>
-                        {w.nama} ({w.kode})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="wilayahId">Wilayah Tugas</Label>
+                {allWilayah.map((w) => (
+                  <div key={w.id}>
+                    <input type="hidden" name="wilayahId" value={w.id} />
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {w.nama} ({w.kode})
+                    </p>
+                  </div>
+                ))}
               </div>
 
               <div>

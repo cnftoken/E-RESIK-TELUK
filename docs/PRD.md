@@ -1152,17 +1152,22 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | ------------------------- | -------------------------------- |
 | pelanggan.baca            | PL, KT, SK, BD, SI, SO, SP       |
 | pelanggan.ubah            | SK                               |
+| tarif.baca                | PL, KT, SK, BD, SI               |
 | tarif.usul                | BD                               |
 | tarif.setujui             | KT                               |
 | tagihan.generate          | SI                               |
+| tagihan.baca              | PL, KT, SK, BD, SI               |
 | tagihan.terbitkan         | SI, BD                           |
 | tagihan.batalkan          | SK                               |
+| pembayaran.baca           | PL, KT, SK, BD, SI               |
 | pembayaran.catat          | SI, BD                           |
 | pembayaran.batalkan       | BD                               |
 | pembayaran.setujui\_batal | BD (bukan pengusul), KT          |
+| tunggakan.baca            | PL, KT, SK, BD, SI               |
 | setoran.ajukan            | SI                               |
 | setoran.verifikasi        | BD                               |
 | kas.tulis                 | BD                               |
+| kas.baca                  | PL, KT, BD                       |
 | periode.tutup             | BD                               |
 | periode.buka              | KT                               |
 | operasional.tulis         | SO                               |
@@ -1183,6 +1188,7 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | 1.0   | 1 Desember 2026  | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                                                                                   | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Mengubah frekuensi pemrosesan outbox dari setiap 5 menit menjadi setiap jam (menit ke-0) atas permintaan pemilik produk.                                                                                                                                              | Pemilik produk |
 | 1.0   | 1 Desember 2026  | Memperbaiki login agar meneruskan cookie Better Auth dan menambahkan lockout; menghubungkan Vercel ke Neon melalui koneksi pooled runtime dan direct migration.                                                                                                       | Tim pengembang |
+| 1.0   | 2 Desember 2026  | Memodelkan permission baca tarif, pembayaran, tagihan, tunggakan, dan buku kas secara eksplisit sesuai matriks hak akses Bagian 4.2.                                                                                                                                 | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Menyelaraskan dokumentasi bootstrap akun Ketua pertama: dipisahkan dari seed data domain dan hanya berjalan dengan flag eksplisit. Tidak mengubah aturan bisnis.                                                                                                      | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Mencatat ADR-10: `pembayaran.catat` diberikan kepada SI dan BD untuk menyelaraskan matriks modul dengan kebutuhan tugas Bendahara. Lampiran B diperbarui agar keputusan ini menjadi bagian PRD; tidak mengubah BR-11 atau alur maker-checker.                         | Tim pengembang |
 | 1.0   | 1 Desember 2026  | Menetapkan batas satu permintaan ekspor per pengguna setiap 15 menit, dengan pencatatan jendela limit yang persisten dan atomik di PostgreSQL (ADR-13).                                                                                                               | Pemilik produk |

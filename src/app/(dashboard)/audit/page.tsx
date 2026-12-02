@@ -24,7 +24,11 @@ interface AuditSearchParams {
   to?: string;
 }
 
-export default async function AuditPage(searchParams: Promise<AuditSearchParams>) {
+export default async function AuditPage({
+  searchParams,
+}: {
+  searchParams: Promise<AuditSearchParams>;
+}) {
   const session = await getServerSession();
   if (!session?.user || !canViewAudit(session.user)) {
     redirect('/dashboard');

@@ -10,18 +10,22 @@ import { Label } from '@/components/ui/label';
 import { db } from '@/db';
 import { tarif, kategori } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TarifStatus } from '@/lib/domain';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { Permission, TarifStatus } from '@/lib/domain';
+import { STATUS_LABELS } from '@/lib/domain/labels';
+import { userHasPermission } from '@/server/auth/access';
+import { canViewTarif } from '@/server/auth/page-access';
 
 import { TarifTable, type TarifRow } from './TarifTable';
 
 const PAGE_SIZE = 25;
 
-export default async function TarifPage(
-  searchParams: Promise<{ page?: string; search?: string; status?: string }>
-) {
+export default async function TarifPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; search?: string; status?: string }>;
+}) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canViewTarif(session.user)) {
     redirect('/dashboard');
   }
 
@@ -69,6 +73,8 @@ export default async function TarifPage(
   ]);
 
   const total = totalResult[0]?.count ?? 0;
+  const canEdit = userHasPermission(session.user, Permission.TARIFF_USUL);
+  const canApprove = userHasPermission(session.user, Permission.TARIFF_SETUJUI);
 
   const rows: TarifRow[] = tarifResult.map((row) => ({
     id: row.id,
@@ -83,11 +89,10 @@ export default async function TarifPage(
 
   const statusOptions = [
     { value: '', label: 'Semua Status' },
-    { value: 'DRAFT', label: 'Draft' },
-    { value: 'MENUNGGU_PERSETUJUAN', label: 'Menunggu Persetujuan' },
-    { value: 'disetujui', label: 'Disetujui' },
-    { value: 'DITOLAK', label: 'Ditolak' },
-    { value: 'TIDAK_AKTIF', label: 'Tidak Aktif' },
+    ...Object.values(TarifStatus).map((value) => ({
+      value,
+      label: STATUS_LABELS[value] ?? value,
+    })),
   ];
 
   return (
@@ -99,10 +104,12 @@ export default async function TarifPage(
             Kelola tarif retribusi per kategori dengan alur persetujuan
           </p>
         </div>
-        <Link href="/tarif/tambah" className="btn btn-primary">
-          <Plus className="mr-2 size-4" />
-          Usulkan Tarif Baru
-        </Link>
+        {canEdit && (
+          <Link href="/tarif/tambah" className="btn btn-primary">
+            <Plus className="mr-2 size-4" />
+            Usulkan Tarif Baru
+          </Link>
+        )}
       </div>
 
       <Card>
@@ -165,6 +172,8 @@ export default async function TarifPage(
             pageSize={PAGE_SIZE}
             search={search}
             status={status}
+            canEdit={canEdit}
+            canApprove={canApprove}
           />
         </CardContent>
       </Card>

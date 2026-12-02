@@ -1,27 +1,33 @@
 import { eq } from 'drizzle-orm';
-import { Tag, ArrowLeft, Edit, History, CheckCircle, XCircle } from 'lucide-react';
+import { Tag, ArrowLeft, Edit, CheckCircle, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { db } from '@/db';
 import { tarif, kategori, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { TarifStatus } from '@/lib/domain';
+import { Permission, TarifStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { userHasPermission } from '@/server/auth/access';
+import { canViewTarif } from '@/server/auth/page-access';
 
 interface TarifDetailPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
 }
 
-export default async function TarifDetailPage({ params }: TarifDetailPageProps) {
+export default async function TarifDetailPage({ params, searchParams }: TarifDetailPageProps) {
   const session = await getServerSession();
   if (!session?.user) {
     redirect('/login');
+  }
+  if (!canViewTarif(session.user)) {
+    redirect('/dashboard');
   }
 
   const { id } = await params;
@@ -55,10 +61,10 @@ export default async function TarifDetailPage({ params }: TarifDetailPageProps) 
   }
 
   const t = tarifResult[0];
+  const { error } = await searchParams;
 
-  if (!canAccessDashboard(session.user)) {
-    redirect('/dashboard');
-  }
+  const canEdit = userHasPermission(session.user, Permission.TARIFF_USUL);
+  const canApprove = userHasPermission(session.user, Permission.TARIFF_SETUJUI);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -75,16 +81,20 @@ export default async function TarifDetailPage({ params }: TarifDetailPageProps) 
           <p className="text-muted-foreground">Kode: {t.kode}</p>
         </div>
         <div className="flex gap-2">
-          <Link href={`/tarif/${t.id}/edit`} className="btn btn-outline">
-            <Edit className="mr-2 size-4" />
-            Edit
-          </Link>
-          <Link href={`/tarif/${t.id}/riwayat`} className="btn btn-outline">
-            <History className="mr-2 size-4" />
-            Riwayat
-          </Link>
+          {canEdit && (
+            <Link href={`/tarif/${t.id}/edit`} className="btn btn-outline">
+              <Edit className="mr-2 size-4" />
+              Edit
+            </Link>
+          )}
         </div>
       </div>
+
+      {error && (
+        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
@@ -158,16 +168,16 @@ export default async function TarifDetailPage({ params }: TarifDetailPageProps) 
                   </div>
                 </>
               )}
-              {(t.status === 'DRAFT' || t.status === 'DITOLAK') && (
-                <form action={`/tarif/${t.id}/ajukan`} method="POST" className="border-t pt-2">
+              {canEdit && (t.status === 'DRAFT' || t.status === 'DITOLAK') && (
+                <form action={`/api/tarif/${t.id}/ajukan`} method="POST" className="border-t pt-2">
                   <Button type="submit" className="btn-primary">
                     Ajukan Persetujuan
                   </Button>
                 </form>
               )}
-              {t.status === 'MENUNGGU_PERSETUJUAN' && (
+              {canApprove && t.status === 'MENUNGGU_PERSETUJUAN' && (
                 <div className="flex gap-2 border-t pt-2">
-                  <form action={`/tarif/${t.id}/setujui`} method="POST">
+                  <form action={`/api/tarif/${t.id}/setujui`} method="POST">
                     <Button
                       type="submit"
                       variant="default"
@@ -177,7 +187,8 @@ export default async function TarifDetailPage({ params }: TarifDetailPageProps) 
                       Setujui
                     </Button>
                   </form>
-                  <form action={`/tarif/${t.id}/tolak`} method="POST">
+                  <form action={`/api/tarif/${t.id}/tolak`} method="POST" className="flex gap-2">
+                    <Input name="alasan" required minLength={1} placeholder="Alasan penolakan" />
                     <Button type="submit" variant="destructive" className="btn-destructive">
                       <XCircle className="mr-2 size-4" />
                       Tolak

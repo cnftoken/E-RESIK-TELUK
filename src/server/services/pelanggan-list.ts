@@ -35,7 +35,7 @@ export interface PelangganListResult {
 export async function listPelanggan(
   params: PelangganListParams = {}
 ): Promise<PelangganListResult> {
-  const { page = 1, pageSize = 25, search, status } = params;
+  const { page = 1, pageSize = 25, search, status, wilayahId } = params;
   const offset = (page - 1) * pageSize;
 
   const conditions = [];
@@ -51,6 +51,9 @@ export async function listPelanggan(
   }
   if (status) {
     conditions.push(eq(pelanggan.status, status as PelangganStatus));
+  }
+  if (wilayahId) {
+    conditions.push(eq(pelanggan.wilayahId, wilayahId));
   }
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
@@ -115,9 +118,12 @@ export interface PelangganDropdown {
   nama: string;
 }
 
-export async function listPelangganDropdown(): Promise<PelangganDropdown[]> {
+export async function listPelangganDropdown(
+  params: { wilayahId?: string } = {}
+): Promise<PelangganDropdown[]> {
   return db
     .select({ id: pelanggan.id, nama: pelanggan.nama })
     .from(pelanggan)
+    .where(params.wilayahId ? eq(pelanggan.wilayahId, params.wilayahId) : undefined)
     .orderBy(pelanggan.nama);
 }

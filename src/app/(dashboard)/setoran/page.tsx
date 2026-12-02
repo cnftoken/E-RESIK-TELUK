@@ -1,4 +1,4 @@
-import { Plus, Download } from 'lucide-react';
+import { Plus, Download, Search } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { DataTable } from '@/components/ui/server-data-table';
 import { getServerSession } from '@/lib/auth-server';
-import { SetoranStatus } from '@/lib/domain';
+import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { listSetoranAction } from '@/server/actions/setoran-list';
@@ -32,6 +32,7 @@ export default async function SetoranPage({
   if (!session?.user || !canAccessDashboard(session.user)) {
     redirect('/dashboard');
   }
+  const canSubmit = hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN);
 
   const { page = '1', search = '', status = '', periode = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
@@ -51,11 +52,9 @@ export default async function SetoranPage({
   const { rows: setoranResult, total, periodeOptions } = result;
 
   const statusOptions = [
-    { value: '', label: 'Semua Status' },
     { value: SetoranStatus.DIAJUKAN, label: 'Menunggu' },
     { value: SetoranStatus.DIVERIFIKASI, label: 'Diterima' },
     { value: SetoranStatus.SELISIH, label: 'Selisih' },
-    { value: SetoranStatus.SELISIH, label: 'Ditolak' },
   ];
 
   return (
@@ -67,10 +66,12 @@ export default async function SetoranPage({
             Kelola setoran pembayaran petugas ke kas kelurahan
           </p>
         </div>
-        <Link href="/setoran/tambah" className="btn btn-primary">
-          <Plus className="mr-2 size-4" />
-          Tambah Setoran
-        </Link>
+        {canSubmit && (
+          <Link href="/setoran/tambah" className="btn btn-primary">
+            <Plus className="mr-2 size-4" />
+            Tambah Setoran
+          </Link>
+        )}
       </div>
 
       <Card>
@@ -89,7 +90,7 @@ export default async function SetoranPage({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="mb-4 flex flex-col gap-4 sm:flex-row">
+          <form method="GET" className="mb-4 flex flex-col gap-4 sm:flex-row">
             <div className="flex-1">
               <Label htmlFor="search" className="sr-only">
                 Cari
@@ -97,20 +98,14 @@ export default async function SetoranPage({
               <Input
                 id="search"
                 placeholder="Cari nomor setoran, nama petugas..."
-                value={search}
+                defaultValue={search}
                 name="search"
               />
             </div>
             <div className="w-48">
-              <Select
-                name="status"
-                value={status}
-                onValueChange={(v) =>
-                  (window.location.href = `/setoran?status=${v}&periode=${periode}`)
-                }
-              >
+              <Select name="status" defaultValue={status}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Status" />
+                  <SelectValue placeholder="Semua Status" />
                 </SelectTrigger>
                 <SelectContent>
                   {statusOptions.map((opt) => (
@@ -122,18 +117,11 @@ export default async function SetoranPage({
               </Select>
             </div>
             <div className="w-48">
-              <Select
-                name="periode"
-                value={periode}
-                onValueChange={(v) =>
-                  (window.location.href = `/setoran?status=${status}&periode=${v}`)
-                }
-              >
+              <Select name="periode" defaultValue={periode}>
                 <SelectTrigger>
                   <SelectValue placeholder="Periode" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Semua Periode</SelectItem>
                   {periodeOptions.map((p) => (
                     <SelectItem key={p.periode} value={p.periode}>
                       {p.periode}
@@ -142,7 +130,16 @@ export default async function SetoranPage({
                 </SelectContent>
               </Select>
             </div>
-          </div>
+            <Button type="submit">
+              <Search className="mr-2 size-4" />
+              Cari
+            </Button>
+            {(search || status || periode) && (
+              <a href="/setoran" className="btn btn-outline">
+                Reset
+              </a>
+            )}
+          </form>
 
           <DataTable
             columns={[

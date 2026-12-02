@@ -141,7 +141,7 @@ export default async function PenggunaPage({
                 id="search"
                 name="search"
                 placeholder="Cari nama, email, atau telepon..."
-                value={search}
+                defaultValue={search}
                 className="max-w-xs"
               />
             </div>

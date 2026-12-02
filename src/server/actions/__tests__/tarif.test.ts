@@ -1,0 +1,77 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { getServerSession } from '@/lib/auth-server';
+import { UserRole } from '@/lib/domain';
+import { createTarif } from '@/server/actions/tarif';
+import { withAudit } from '@/server/services/audit';
+
+const mocks = vi.hoisted(() => ({
+  select: vi.fn(),
+  transaction: vi.fn(),
+  withAudit: vi.fn(),
+}));
+
+vi.mock('@/db', () => ({
+  db: {
+    select: mocks.select,
+    transaction: mocks.transaction,
+  },
+}));
+vi.mock('@/lib/auth-server', () => ({ getServerSession: vi.fn() }));
+vi.mock('@/server/services/audit', () => ({ withAudit: mocks.withAudit }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+
+const sessionMock = vi.mocked(getServerSession);
+const withAuditMock = vi.mocked(withAudit);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('createTarif', () => {
+  it('uses the transactionally allocated code and accepts date-input values', async () => {
+    const categoryId = 'c4f4e3c2-c0d5-4c1a-8ae6-a281e47419b6';
+    const selectQuery = {
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue([{ id: categoryId }]),
+    };
+    const sequenceQuery = {
+      values: vi.fn().mockReturnThis(),
+      onConflictDoUpdate: vi.fn().mockReturnThis(),
+      returning: vi.fn().mockResolvedValue([{ lastNumber: 2 }]),
+    };
+    const tariffQuery = {
+      values: vi.fn().mockReturnThis(),
+      returning: vi.fn().mockResolvedValue([{ id: 'tarif-id' }]),
+    };
+    const transaction = {
+      insert: vi.fn().mockReturnValueOnce(sequenceQuery).mockReturnValueOnce(tariffQuery),
+    };
+
+    sessionMock.mockResolvedValue({
+      user: { id: 'bendahara-id', role: UserRole.BENDAHARA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    mocks.select.mockReturnValue(selectQuery);
+    mocks.transaction.mockImplementation(async (callback) => callback(transaction));
+    withAuditMock.mockResolvedValue(undefined);
+
+    const formData = new FormData();
+    formData.set('nama', 'Tarif Rumah Tangga');
+    formData.set('kategoriId', categoryId);
+    formData.set('nominal', '25000');
+    formData.set('berlakuMulai', '2026-02-01');
+    formData.set('berlakuSampai', '');
+
+    await expect(createTarif(formData)).resolves.toEqual({ success: true, id: 'tarif-id' });
+    expect(tariffQuery.values).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kode: 'TRF-0002',
+        berlakuMulai: new Date('2026-02-01'),
+        berlakuSampai: null,
+      })
+    );
+    expect(sequenceQuery.onConflictDoUpdate).toHaveBeenCalledOnce();
+    expect(withAuditMock).toHaveBeenCalledOnce();
+  });
+});

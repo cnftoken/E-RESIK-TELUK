@@ -115,6 +115,31 @@ afterAll(async () => {
 });
 
 describe('recordPayment concurrency (TC-01/TC-02)', () => {
+  it('TC-09: prevents field officers from recording payments outside their assigned region', async () => {
+    const idempotencyKey = `it-${ids.tagihan}-region`;
+    await expect(
+      db.transaction((tx) =>
+        recordPayment(tx, {
+          pelangganId: ids.pelanggan,
+          nominal: 10000n,
+          metode: PembayaranMetode.TUNAI,
+          referensi: null,
+          idempotencyKey,
+          dicatatPada: new Date('2026-12-15T02:00:00Z'),
+          dicatatOleh: ids.user,
+          isFieldOfficer: true,
+          wilayahId: randomUUID(),
+        })
+      )
+    ).rejects.toThrow('Pelanggan tidak ditemukan atau tidak aktif.');
+
+    const payments = await db
+      .select({ id: schema.pembayaran.id })
+      .from(schema.pembayaran)
+      .where(eq(schema.pembayaran.idempotencyKey, idempotencyKey));
+    expect(payments).toHaveLength(0);
+  });
+
   it('serializes two parallel payments so the invoice is never over-allocated', async () => {
     const baseInput = {
       pelangganId: ids.pelanggan,

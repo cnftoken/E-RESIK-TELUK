@@ -9,7 +9,12 @@ import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { getPembayaranDetailAction } from '@/server/actions/pembayaran';
-import { canAccessDashboard, isFieldOfficer } from '@/server/auth/page-access';
+import {
+  canCancelPembayaran,
+  canViewPembayaran,
+  getWilayahFilter,
+  isFieldOfficer,
+} from '@/server/auth/page-access';
 
 interface PembayaranDetailPageProps {
   params: Promise<{ id: string }>;
@@ -20,6 +25,12 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
   if (!session?.user) {
     redirect('/login');
   }
+  if (!canViewPembayaran(session.user)) {
+    redirect('/dashboard');
+  }
+  if (isFieldOfficer(session.user) && !getWilayahFilter(session.user)) {
+    redirect('/dashboard');
+  }
 
   const { id } = await params;
 
@@ -27,12 +38,6 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
 
   if (!p) {
     notFound();
-  }
-
-  if (isFieldOfficer(session.user)) {
-    if (session.user.id !== p.dicatatOleh) redirect('/dashboard');
-  } else if (!canAccessDashboard(session.user)) {
-    redirect('/dashboard');
   }
 
   return (
@@ -198,7 +203,7 @@ export default async function PembayaranDetailPage({ params }: PembayaranDetailP
         </Card>
       )}
 
-      {p.status === 'aktif' && !p.requiresReconciliation && (
+      {canCancelPembayaran(session.user) && p.status === 'aktif' && !p.requiresReconciliation && (
         <Card className="border-yellow-200 bg-yellow-50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-yellow-800">

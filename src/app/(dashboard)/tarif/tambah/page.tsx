@@ -19,11 +19,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { db } from '@/db';
 import { kategori, nomorUrut } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { Permission } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
 
-export default async function TarifTambahPage() {
+export default async function TarifTambahPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TARIFF_USUL)) {
     redirect('/dashboard');
   }
 
@@ -39,8 +44,9 @@ export default async function TarifTambahPage() {
     .where(and(eq(nomorUrut.prefix, 'TRF'), eq(nomorUrut.periode, 'TARIF')))
     .limit(1);
 
-  const nextNomorUrut = nextNomorUrutResult[0]?.value ?? 1;
+  const nextNomorUrut = (nextNomorUrutResult[0]?.value ?? 0) + 1;
   const nextKode = `TRF-${String(nextNomorUrut).padStart(4, '0')}`;
+  const { error } = await searchParams;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -57,6 +63,12 @@ export default async function TarifTambahPage() {
         </div>
       </div>
 
+      {error && (
+        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -69,19 +81,13 @@ export default async function TarifTambahPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action="/tarif/tambah" method="POST" className="space-y-6">
+          <form action="/api/tarif" method="POST" className="space-y-6">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
                 <Label htmlFor="kode" className="sr-only">
                   Kode
                 </Label>
-                <Input
-                  id="kode"
-                  name="kode"
-                  value={nextKode}
-                  readOnly
-                  className="bg-muted font-mono"
-                />
+                <Input id="kode" value={nextKode} readOnly className="bg-muted font-mono" />
                 <p className="mt-1 text-xs text-muted-foreground">
                   Kode akan digenerate otomatis: {nextKode}
                 </p>

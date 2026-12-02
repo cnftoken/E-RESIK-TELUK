@@ -1,6 +1,8 @@
+import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,7 +19,7 @@ import { TunggakanStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { listTunggakanAction } from '@/server/actions/tunggakan-list';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { canViewTunggakan } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -27,7 +29,7 @@ export default async function TunggakanPage({
   searchParams: Promise<{ page?: string; search?: string; status?: string }>;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canViewTunggakan(session.user)) {
     redirect('/dashboard');
   }
 
@@ -48,7 +50,6 @@ export default async function TunggakanPage({
   const { rows: tunggakanResult, total } = result;
 
   const statusOptions = [
-    { value: '', label: 'Semua Status' },
     { value: TunggakanStatus.TERBUKA, label: 'Terbuka' },
     { value: TunggakanStatus.DALAM_PENAGIHAN, label: 'Dalam Penagihan' },
     { value: TunggakanStatus.LUNAS, label: 'Lunas' },
@@ -69,7 +70,7 @@ export default async function TunggakanPage({
           <CardTitle className="text-sm font-medium">Daftar Tunggakan</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="mb-4 flex flex-col gap-4 sm:flex-row">
+          <form method="GET" className="mb-4 flex flex-col gap-4 sm:flex-row">
             <div className="flex-1">
               <Label htmlFor="search" className="sr-only">
                 Cari
@@ -77,18 +78,14 @@ export default async function TunggakanPage({
               <Input
                 id="search"
                 placeholder="Cari nomor tunggakan, nama, atau kode pelanggan..."
-                value={search}
+                defaultValue={search}
                 name="search"
               />
             </div>
             <div className="w-56">
-              <Select
-                name="status"
-                value={status}
-                onValueChange={(v) => (window.location.href = `/tunggakan?status=${v}`)}
-              >
+              <Select name="status" defaultValue={status}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Status" />
+                  <SelectValue placeholder="Semua Status" />
                 </SelectTrigger>
                 <SelectContent>
                   {statusOptions.map((opt) => (
@@ -99,7 +96,16 @@ export default async function TunggakanPage({
                 </SelectContent>
               </Select>
             </div>
-          </div>
+            <Button type="submit">
+              <Search className="mr-2 size-4" />
+              Cari
+            </Button>
+            {(search || status) && (
+              <a href="/tunggakan" className="btn btn-outline">
+                Reset
+              </a>
+            )}
+          </form>
 
           <DataTable
             columns={[

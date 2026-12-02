@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle, Edit, Eye, History, XCircle } from 'lucide-react';
+import { CheckCircle, Edit, Eye, XCircle } from 'lucide-react';
 import Link from 'next/link';
 
 import { DataTable } from '@/components/ui/data-table';
@@ -25,6 +25,8 @@ interface TarifTableProps {
   pageSize: number;
   search: string;
   status: string;
+  canEdit: boolean;
+  canApprove: boolean;
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -51,13 +53,34 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function confirmAction(id: string, action: 'setujui' | 'tolak', message: string) {
+async function submitTarifAction(
+  id: string,
+  action: 'setujui' | 'tolak',
+  message: string
+): Promise<void> {
+  const formData = new FormData();
   if (action === 'tolak') {
     const alasan = prompt('Alasan penolakan (wajib):');
     if (!alasan) return;
-    window.location.href = `/tarif/${id}/tolak?alasan=${encodeURIComponent(alasan)}`;
-  } else if (confirm(message)) {
-    window.location.href = `/tarif/${id}/setujui`;
+    formData.set('alasan', alasan);
+  } else if (!confirm(message)) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/tarif/${id}/${action}`, {
+      method: 'POST',
+      body: formData,
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) {
+      const result = (await response.json()) as { error?: string };
+      window.alert(result.error ?? 'Permintaan tarif gagal diproses.');
+      return;
+    }
+    window.location.assign(`/tarif/${id}`);
+  } catch (error) {
+    window.alert(error instanceof Error ? error.message : 'Permintaan tarif gagal diproses.');
   }
 }
 
@@ -68,6 +91,8 @@ export function TarifTable({
   pageSize,
   search,
   status,
+  canEdit,
+  canApprove,
 }: TarifTableProps) {
   const columns = [
     {
@@ -114,38 +139,35 @@ export function TarifTable({
           >
             <Eye className="size-4" />
           </Link>
-          <Link
-            href={`/tarif/${row.id}/edit`}
-            className="btn btn-sm btn-ghost hover:text-primary"
-            title="Edit"
-          >
-            <Edit className="size-4" />
-          </Link>
-          {row.status === 'MENUNGGU_PERSETUJUAN' && (
+          {canEdit && (
+            <Link
+              href={`/tarif/${row.id}/edit`}
+              className="btn btn-sm btn-ghost hover:text-primary"
+              title="Edit"
+            >
+              <Edit className="size-4" />
+            </Link>
+          )}
+          {canApprove && row.status === 'MENUNGGU_PERSETUJUAN' && (
             <>
               <button
                 className="btn btn-sm btn-ghost hover:text-green-600"
                 title="Setujui"
-                onClick={() => confirmAction(row.id, 'setujui', 'Setujui tarif ini?')}
+                onClick={() => submitTarifAction(row.id, 'setujui', 'Setujui tarif ini?')}
               >
                 <CheckCircle className="size-4 text-green-600" />
               </button>
               <button
                 className="btn btn-sm btn-ghost hover:text-red-600"
                 title="Tolak"
-                onClick={() => confirmAction(row.id, 'tolak', 'Tolak tarif ini? Wajib isi alasan.')}
+                onClick={() =>
+                  submitTarifAction(row.id, 'tolak', 'Tolak tarif ini? Wajib isi alasan.')
+                }
               >
                 <XCircle className="size-4 text-red-600" />
               </button>
             </>
           )}
-          <Link
-            href={`/tarif/${row.id}/riwayat`}
-            className="btn btn-sm btn-ghost hover:text-primary"
-            title="Riwayat"
-          >
-            <History className="size-4" />
-          </Link>
         </div>
       ),
     },

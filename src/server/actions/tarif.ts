@@ -2,7 +2,6 @@
 
 import { eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { db } from '@/db';
@@ -13,12 +12,11 @@ import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
 const createTarifSchema = z.object({
-  kode: z.string().min(1),
   nama: z.string().min(1).max(100),
   kategoriId: z.string().uuid(),
   nominal: z.coerce.number().int().nonnegative(),
-  berlakuMulai: z.string().datetime(),
-  berlakuSampai: z.string().datetime().optional().nullable(),
+  berlakuMulai: z.iso.date(),
+  berlakuSampai: z.iso.date().optional().nullable(),
   catatan: z.string().max(1000).optional().nullable(),
 });
 
@@ -26,8 +24,8 @@ const editTarifSchema = z.object({
   nama: z.string().min(1).max(100),
   kategoriId: z.string().uuid(),
   nominal: z.coerce.number().int().nonnegative(),
-  berlakuMulai: z.string().datetime(),
-  berlakuSampai: z.string().datetime().optional().nullable(),
+  berlakuMulai: z.iso.date(),
+  berlakuSampai: z.iso.date().optional().nullable(),
   catatan: z.string().max(1000).optional().nullable(),
 });
 
@@ -42,7 +40,6 @@ export async function createTarif(formData: FormData) {
   }
 
   const parsed = createTarifSchema.safeParse({
-    kode: formData.get('kode'),
     nama: formData.get('nama'),
     kategoriId: formData.get('kategoriId'),
     nominal: formData.get('nominal'),
@@ -55,17 +52,7 @@ export async function createTarif(formData: FormData) {
     return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
   }
 
-  const { kode, nama, kategoriId, nominal, berlakuMulai, berlakuSampai, catatan } = parsed.data;
-
-  const existingKode = await db
-    .select({ id: tarif.id })
-    .from(tarif)
-    .where(eq(tarif.kode, kode))
-    .limit(1);
-
-  if (existingKode.length > 0) {
-    return { error: 'Kode tarif sudah digunakan' };
-  }
+  const { nama, kategoriId, nominal, berlakuMulai, berlakuSampai, catatan } = parsed.data;
 
   const kat = await db
     .select({ id: kategori.id })
@@ -77,8 +64,23 @@ export async function createTarif(formData: FormData) {
     return { error: 'Kategori tidak ditemukan' };
   }
 
+  let newId: string;
   try {
-    await db.transaction(async (tx) => {
+    newId = await db.transaction(async (tx) => {
+      const [sequence] = await tx
+        .insert(nomorUrut)
+        .values({
+          prefix: 'TRF',
+          periode: 'TARIF',
+          lastNumber: 1,
+        })
+        .onConflictDoUpdate({
+          target: [nomorUrut.prefix, nomorUrut.periode],
+          set: { lastNumber: sql`${nomorUrut.lastNumber} + 1` },
+        })
+        .returning({ lastNumber: nomorUrut.lastNumber });
+      const kode = `TRF-${String(sequence.lastNumber).padStart(4, '0')}`;
+
       const result = await tx
         .insert(tarif)
         .values({
@@ -95,18 +97,6 @@ export async function createTarif(formData: FormData) {
 
       const newId = result[0].id;
 
-      await tx
-        .insert(nomorUrut)
-        .values({
-          prefix: 'TRF',
-          periode: 'TARIF',
-          lastNumber: 1,
-        })
-        .onConflictDoUpdate({
-          target: [nomorUrut.prefix, nomorUrut.periode],
-          set: { lastNumber: sql`${nomorUrut.lastNumber} + 1` },
-        });
-
       await withAudit(tx, {
         userId: session.user.id,
         aksi: 'TARIF_CREATE',
@@ -115,12 +105,13 @@ export async function createTarif(formData: FormData) {
         dataBaru: { kode, nama, kategoriId, nominal, berlakuMulai, berlakuSampai, catatan },
       });
 
-      revalidatePath('/tarif');
-      redirect(`/tarif/${newId}`);
+      return newId;
     });
   } catch {
     return { error: 'Gagal menyimpan tarif' };
   }
+  revalidatePath('/tarif');
+  return { success: true, id: newId };
 }
 
 export async function updateTarif(id: string, formData: FormData) {
@@ -204,14 +195,13 @@ export async function updateTarif(id: string, formData: FormData) {
           status: TarifStatus.DRAFT,
         },
       });
-
-      revalidatePath('/tarif');
-      revalidatePath(`/tarif/${id}`);
-      redirect(`/tarif/${id}`);
     });
   } catch {
     return { error: 'Gagal memperbarui tarif' };
   }
+  revalidatePath('/tarif');
+  revalidatePath(`/tarif/${id}`);
+  return { success: true };
 }
 
 export async function approveTarif(id: string) {
@@ -258,7 +248,7 @@ export async function approveTarif(id: string) {
     return { error: 'Gagal menyetujui tarif' };
   }
 
-  redirect(`/tarif/${id}`);
+  return { success: true };
 }
 
 export async function rejectTarif(id: string, formData: FormData) {
@@ -315,7 +305,7 @@ export async function rejectTarif(id: string, formData: FormData) {
     return { error: 'Gagal menolak tarif' };
   }
 
-  redirect(`/tarif/${id}`);
+  return { success: true };
 }
 
 export async function submitForApproval(id: string) {
@@ -360,5 +350,5 @@ export async function submitForApproval(id: string) {
     return { error: 'Gagal mengajukan tarif' };
   }
 
-  redirect(`/tarif/${id}`);
+  return { success: true };
 }

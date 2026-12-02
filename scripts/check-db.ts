@@ -5,12 +5,15 @@ import { Pool } from 'pg';
 
 import {
   BukuKasStatus,
+  KendalaOperasionalStatus,
   JobRunStatus,
   KeluhanStatus,
   PembayaranMetode,
   PelangganStatus,
   PengangkutanStatus,
   PengumumanJenis,
+  PengangkutanRealisasiStatus,
+  PenyuluhanJenis,
   PenyuluhanStatus,
   PermintaanPersetujuanStatus,
   SetoranStatus,
@@ -29,6 +32,7 @@ const expectedTables = [
   'sessions',
   'accounts',
   'verifications',
+  'user_invitation',
   'wilayah',
   'kategori',
   'pelanggan',
@@ -60,6 +64,11 @@ const expectedTables = [
   'login_attempt',
   'report_export_job',
   'report_export_rate_limit',
+  'rute',
+  'kendaraan',
+  'petugas_lapangan',
+  'kendala_operasional',
+  'kegiatan_peserta',
 ];
 
 const expectedMigrations = [
@@ -82,6 +91,9 @@ const expectedMigrations = [
   '0016_report_export_jobs.sql',
   '0017_report_export_rate_limit.sql',
   '0018_audit_log_entity_id_text.sql',
+  '0019_warga_account_link.sql',
+  '0020_transport_region.sql',
+  '0021_operasional_and_penyuluhan.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -97,6 +109,9 @@ const expectedEnums: Record<string, string[]> = {
   keluhan_status: Object.values(KeluhanStatus),
   pengumuman_jenis: Object.values(PengumumanJenis),
   pengangkutan_status: Object.values(PengangkutanStatus),
+  pengangkutan_realisasi_status: Object.values(PengangkutanRealisasiStatus),
+  kendala_operasional_status: Object.values(KendalaOperasionalStatus),
+  penyuluhan_jenis: Object.values(PenyuluhanJenis),
   penyuluhan_status: Object.values(PenyuluhanStatus),
   permintaan_persetujuan_status: Object.values(PermintaanPersetujuanStatus),
   job_run_status: Object.values(JobRunStatus),
@@ -123,6 +138,9 @@ const expectedConstraints = [
   'report_export_job_row_count_check',
   'report_export_job_attempts_check',
   'report_export_rate_limit_count_check',
+  'kendaraan_kapasitas_check',
+  'pengangkutan_dokumentasi_check',
+  'penyuluhan_dokumentasi_check',
 ];
 
 const expectedIndexes = [
@@ -143,6 +161,24 @@ const expectedIndexes = [
   'report_export_job_user_requested_idx',
   'report_export_job_status_requested_idx',
   'report_export_job_expires_idx',
+  'user_invitation_email_idx',
+  'user_invitation_token_hash_idx',
+  'user_invitation_expires_idx',
+  'user_invitation_accepted_idx',
+  'pelanggan_user_id_idx',
+  'user_invitation_pending_pelanggan_idx',
+  'pengangkutan_target_wilayah_idx',
+  'rute_wilayah_idx',
+  'rute_aktif_idx',
+  'kendaraan_aktif_idx',
+  'petugas_lapangan_wilayah_idx',
+  'petugas_lapangan_aktif_idx',
+  'pengangkutan_kendaraan_jadwal_unique',
+  'kendala_operasional_status_wilayah_idx',
+  'kendala_operasional_pengangkutan_idx',
+  'kegiatan_peserta_kegiatan_idx',
+  'kegiatan_peserta_pelanggan_idx',
+  'kegiatan_peserta_unique_customer_idx',
 ];
 
 function requireDisposableLocalDatabase(): string {
@@ -560,7 +596,10 @@ async function verifyMigration(connectionString: string): Promise<void> {
     const actualEnums = new Map(enumResult.rows.map((row) => [row.typname, row.labels]));
     for (const [enumName, expectedValues] of Object.entries(expectedEnums)) {
       const actualValues = actualEnums.get(enumName);
-      if (!actualValues || JSON.stringify(actualValues) !== JSON.stringify(expectedValues)) {
+      if (
+        !actualValues ||
+        JSON.stringify([...actualValues].sort()) !== JSON.stringify([...expectedValues].sort())
+      ) {
         throw new Error(
           `Enum ${enumName} tidak cocok dengan domain. Expected ${JSON.stringify(expectedValues)}, received ${JSON.stringify(actualValues ?? [])}.`
         );
@@ -585,7 +624,10 @@ async function verifyMigration(connectionString: string): Promise<void> {
          'public.tagihan_saldo_historis'::regclass,
          'public.pembayaran_alokasi_reversal'::regclass,
          'public.report_export_job'::regclass,
-         'public.report_export_rate_limit'::regclass
+         'public.report_export_rate_limit'::regclass,
+         'public.kendaraan'::regclass,
+         'public.pengangkutan'::regclass,
+         'public.penyuluhan'::regclass
        )`
     );
     const actualConstraints = new Set(constraintResult.rows.map((row) => row.conname));

@@ -11,8 +11,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const result = await submitForApproval(id);
 
   if (!result || 'error' in result) {
-    return NextResponse.json({ error: result?.error }, { status: 400 });
+    return NextResponse.redirect(
+      new URL(
+        `/tarif/${id}?error=${encodeURIComponent(result?.error ?? 'Gagal mengajukan tarif')}`,
+        request.url
+      ),
+      303
+    );
   }
 
-  return NextResponse.redirect(new URL(`/tarif/${id}`, request.url));
+  return NextResponse.redirect(new URL(`/tarif/${id}`, request.url), 303);
 }

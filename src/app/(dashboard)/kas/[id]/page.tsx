@@ -12,7 +12,12 @@ import { getServerSession } from '@/lib/auth-server';
 import { BukuKasStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import {
+  canViewBukuKas,
+  canWriteKas,
+  canClosePeriod,
+  canReopenPeriod,
+} from '@/server/auth/page-access';
 
 interface KasDetailPageProps {
   params: Promise<{ id: string }>;
@@ -20,7 +25,7 @@ interface KasDetailPageProps {
 
 export default async function KasDetailPage({ params }: KasDetailPageProps) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canViewBukuKas(session.user)) {
     redirect('/dashboard');
   }
 
@@ -81,9 +86,9 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
     .where(and(eq(setoran.periode, b.periode), eq(setoran.status, 'diterima')))
     .orderBy(desc(setoran.disetorPada));
 
-  const canClose = b.status === BukuKasStatus.DRAFT;
-  const canReopen = b.status === BukuKasStatus.DITUTUP;
-  const canAddTransaksi = b.status === BukuKasStatus.DRAFT;
+  const canClose = b.status === BukuKasStatus.DRAFT && canClosePeriod(session.user);
+  const canReopen = b.status === BukuKasStatus.DITUTUP && canReopenPeriod(session.user);
+  const canAddTransaksi = b.status === BukuKasStatus.DRAFT && canWriteKas(session.user);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">

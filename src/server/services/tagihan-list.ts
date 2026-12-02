@@ -28,8 +28,6 @@ export interface TagihanListParams {
   status?: string;
   periode?: string;
   wilayahId?: string;
-  isFieldOfficer?: boolean;
-  userId?: string;
 }
 
 export interface TagihanListResult {
@@ -39,16 +37,7 @@ export interface TagihanListResult {
 }
 
 export async function listTagihan(params: TagihanListParams = {}): Promise<TagihanListResult> {
-  const {
-    page = 1,
-    pageSize = 25,
-    search,
-    status,
-    periode,
-    wilayahId,
-    isFieldOfficer = false,
-    userId,
-  } = params;
+  const { page = 1, pageSize = 25, search, status, periode, wilayahId } = params;
   const offset = (page - 1) * pageSize;
 
   const conditions = [];
@@ -70,17 +59,6 @@ export async function listTagihan(params: TagihanListParams = {}): Promise<Tagih
   }
   if (wilayahId) {
     conditions.push(eq(pelanggan.wilayahId, wilayahId));
-  }
-
-  if (isFieldOfficer && userId) {
-    const [petugasWilayah] = await db
-      .select({ wilayahId: pelanggan.wilayahId })
-      .from(pelanggan)
-      .where(eq(pelanggan.id, userId))
-      .limit(1);
-    if (petugasWilayah?.wilayahId) {
-      conditions.push(eq(pelanggan.wilayahId, petugasWilayah.wilayahId));
-    }
   }
 
   const whereClause =
@@ -112,7 +90,11 @@ export async function listTagihan(params: TagihanListParams = {}): Promise<Tagih
       .orderBy(desc(tagihan.diterbitkanPada))
       .limit(pageSize)
       .offset(offset),
-    db.select({ count: count() }).from(tagihan).where(whereClause),
+    db
+      .select({ count: count() })
+      .from(tagihan)
+      .leftJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+      .where(whereClause),
   ]);
 
   const allPeriodes = await db

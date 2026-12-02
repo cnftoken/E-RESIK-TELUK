@@ -19,7 +19,11 @@ import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { listPembayaranAction } from '@/server/actions/pembayaran';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import {
+  canCancelPembayaran,
+  canRecordPembayaran,
+  canViewPembayaran,
+} from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -29,7 +33,7 @@ export default async function PembayaranPage({
   searchParams: Promise<{ page?: string; search?: string; metode?: string }>;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canViewPembayaran(session.user)) {
     redirect('/dashboard');
   }
 
@@ -43,11 +47,14 @@ export default async function PembayaranPage({
     metode: metode || undefined,
   });
 
+  if ('error' in result) {
+    redirect('/dashboard');
+  }
+
   const pembayaranResult = result.rows;
   const total = result.total;
 
   const metodeOptions = [
-    { value: '', label: 'Semua Metode' },
     { value: 'tunai', label: 'Tunai' },
     { value: 'transfer', label: 'Transfer' },
     { value: 'qris', label: 'QRIS' },
@@ -148,7 +155,9 @@ export default async function PembayaranPage({
           >
             <Download className="size-4" />
           </Link>
-          {!row.dibatalkanPada && <CancelPaymentForm paymentId={row.id} />}
+          {canCancelPembayaran(session.user) && !row.dibatalkanPada && (
+            <CancelPaymentForm paymentId={row.id} />
+          )}
         </div>
       ),
     },
@@ -163,10 +172,12 @@ export default async function PembayaranPage({
             Kelola pencatatan pembayaran retribusi dengan alokasi FIFO
           </p>
         </div>
-        <Link href="/pembayaran/tambah" className="btn btn-primary">
-          <Plus className="mr-2 size-4" />
-          Catat Pembayaran
-        </Link>
+        {canRecordPembayaran(session.user) && (
+          <Link href="/pembayaran/tambah" className="btn btn-primary">
+            <Plus className="mr-2 size-4" />
+            Catat Pembayaran
+          </Link>
+        )}
       </div>
 
       <Card>
@@ -180,7 +191,7 @@ export default async function PembayaranPage({
                 id="search"
                 name="search"
                 placeholder="Cari nomor pembayaran, nama, atau kode pelanggan..."
-                value={search}
+                defaultValue={search}
                 className="max-w-xs"
               />
             </div>
@@ -188,7 +199,7 @@ export default async function PembayaranPage({
               <Label htmlFor="metode" className="sr-only">
                 Filter Metode
               </Label>
-              <Select name="metode" value={metode}>
+              <Select name="metode" defaultValue={metode}>
                 <SelectTrigger>
                   <SelectValue placeholder="Semua Metode" />
                 </SelectTrigger>

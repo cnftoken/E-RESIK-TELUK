@@ -15,11 +15,13 @@ import {
 } from '@/components/ui/select';
 import { DataTable } from '@/components/ui/server-data-table';
 import { getServerSession } from '@/lib/auth-server';
-import { TagihanStatus } from '@/lib/domain';
+import { Permission, TagihanStatus } from '@/lib/domain';
+import { getStatusLabel } from '@/lib/domain/labels';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { listTagihanAction } from '@/server/actions/tagihan-list';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { userHasPermission } from '@/server/auth/access';
+import { canViewTagihan } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -29,7 +31,7 @@ export default async function TagihanPage({
   searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canViewTagihan(session.user)) {
     redirect('/dashboard');
   }
 
@@ -49,9 +51,10 @@ export default async function TagihanPage({
   }
 
   const { rows: tagihanResult, total, allPeriodes } = result;
+  const canGenerateTagihan = userHasPermission(session.user, Permission.TAGIHAN_GENERATE);
+  const canCreateDraft = userHasPermission(session.user, Permission.TAGIHAN_GENERATE);
 
   const statusOptions = [
-    { value: '', label: 'Semua Status' },
     { value: 'draft', label: 'Draf' },
     { value: 'terbit', label: 'Terbit' },
     { value: 'sebagian', label: 'Sebagian' },
@@ -135,9 +138,10 @@ export default async function TagihanPage({
           >
             <Eye className="size-4" />
           </Link>
-          {row.status === 'terbit' || row.status === 'sebagian' ? (
+          {(row.status === 'terbit' || row.status === 'sebagian') &&
+          userHasPermission(session.user, Permission.PEMBAYARAN_CATAT) ? (
             <Link
-              href={`/pembayaran/tambah?tagihan=${row.id}`}
+              href={`/pembayaran/tambah?pelanggan=${row.pelangganId}`}
               className="btn btn-sm btn-ghost hover:text-green-600"
               title="Bayar"
             >
@@ -166,14 +170,18 @@ export default async function TagihanPage({
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href="/tagihan/generate" className="btn btn-primary">
-            <Plus className="mr-2 size-4" />
-            Generate Tagihan
-          </Link>
-          <Link href="/tagihan/draft" className="btn btn-outline">
-            <Plus className="mr-2 size-4" />
-            Buat Draf
-          </Link>
+          {canGenerateTagihan && (
+            <Link href="/tagihan/generate" className="btn btn-primary">
+              <Plus className="mr-2 size-4" />
+              Generate Tagihan
+            </Link>
+          )}
+          {canCreateDraft && (
+            <Link href="/tagihan/draft" className="btn btn-outline">
+              <Plus className="mr-2 size-4" />
+              Buat Draf
+            </Link>
+          )}
         </div>
       </div>
 
@@ -188,7 +196,7 @@ export default async function TagihanPage({
                 id="search"
                 name="search"
                 placeholder="Cari nomor tagihan, nama, atau kode pelanggan..."
-                value={search}
+                defaultValue={search}
                 className="max-w-xs"
               />
             </div>
@@ -196,12 +204,11 @@ export default async function TagihanPage({
               <Label htmlFor="periode" className="sr-only">
                 Periode
               </Label>
-              <Select name="periode" value={periode}>
+              <Select name="periode" defaultValue={periode}>
                 <SelectTrigger>
                   <SelectValue placeholder="Semua Periode" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Semua Periode</SelectItem>
                   {allPeriodes.map((p) => (
                     <SelectItem key={p.periode} value={p.periode}>
                       {p.periode}
@@ -214,7 +221,7 @@ export default async function TagihanPage({
               <Label htmlFor="status" className="sr-only">
                 Filter Status
               </Label>
-              <Select name="status" value={status}>
+              <Select name="status" defaultValue={status}>
                 <SelectTrigger>
                   <SelectValue placeholder="Semua Status" />
                 </SelectTrigger>
@@ -273,24 +280,19 @@ export default async function TagihanPage({
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
-  const colors: Record<string, string> = {
-    belum_bayar: 'bg-red-100 text-red-800',
-    sebagian: 'bg-yellow-100 text-yellow-800',
-    lunas: 'bg-green-100 text-green-800',
-    dibatalkan: 'bg-slate-100 text-slate-800',
-  };
-  const labels: Record<string, string> = {
-    belum_bayar: 'Belum Bayar',
-    sebagian: 'Sebagian',
-    lunas: 'Lunas',
-    dibatalkan: 'Dibatalkan',
+function StatusBadge({ status }: { status: TagihanStatus }) {
+  const colors: Record<TagihanStatus, string> = {
+    [TagihanStatus.DRAFT]: 'bg-slate-100 text-slate-800',
+    [TagihanStatus.TERBIT]: 'bg-red-100 text-red-800',
+    [TagihanStatus.SEBAGIAN]: 'bg-yellow-100 text-yellow-800',
+    [TagihanStatus.LUNAS]: 'bg-green-100 text-green-800',
+    [TagihanStatus.DIBATALKAN]: 'bg-slate-100 text-slate-800',
   };
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[status] || colors.belum_bayar}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[status]}`}
     >
-      {labels[status] || status}
+      {getStatusLabel(status)}
     </span>
   );
 }

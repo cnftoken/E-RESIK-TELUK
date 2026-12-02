@@ -9,7 +9,7 @@ import { db } from '@/db';
 import { bukuKas, kasTransaksi, setoran, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { BukuKasStatus, Permission } from '@/lib/domain';
-import { userHasAnyPermission, userHasPermission } from '@/server/auth/access';
+import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
 const createBukuKasSchema = z.object({
@@ -39,6 +39,7 @@ export async function createBukuKas(formData: FormData) {
     catatan: validatedCatatan,
   } = parsed.data;
 
+  let bukuKasId: string;
   try {
     const existing = await db
       .select({ id: bukuKas.id })
@@ -49,7 +50,7 @@ export async function createBukuKas(formData: FormData) {
       return { error: 'Periode buku kas sudah ada' };
     }
 
-    const result = await db.transaction(async (tx) => {
+    bukuKasId = await db.transaction(async (tx) => {
       const [newBukuKas] = await tx
         .insert(bukuKas)
         .values({
@@ -75,19 +76,13 @@ export async function createBukuKas(formData: FormData) {
         },
       });
 
-      return { success: true, bukuKasId: newBukuKas.id };
+      return newBukuKas.id;
     });
-
-    if ('error' in result) {
-      return { error: result.error };
-    }
-
-    revalidatePath('/kas');
-
-    redirect(`/kas/${result.bukuKasId}`);
   } catch {
     return { error: 'Gagal membuat buku kas' };
   }
+  revalidatePath('/kas');
+  redirect(`/kas/${bukuKasId}`);
 }
 
 export async function closeBukuKas(id: string, _formData: FormData) {
@@ -294,15 +289,8 @@ export async function getBukuKasList(searchParams: {
   status?: string;
 }) {
   const session = await getServerSession();
-  if (
-    !session?.user ||
-    !userHasAnyPermission(session.user, [
-      Permission.KAS_TULIS,
-      Permission.PERIODE_TUTUP,
-      Permission.PERIODE_BUKA,
-    ])
-  ) {
-    return { data: [], total: 0 };
+  if (!session?.user || !userHasPermission(session.user, Permission.KAS_BACA)) {
+    return { error: 'Tidak berhak mengakses buku kas.' };
   }
 
   const PAGE_SIZE = 25;
@@ -351,14 +339,7 @@ export async function getBukuKasList(searchParams: {
 
 export async function getBukuKasDetail(id: string) {
   const session = await getServerSession();
-  if (
-    !session?.user ||
-    !userHasAnyPermission(session.user, [
-      Permission.KAS_TULIS,
-      Permission.PERIODE_TUTUP,
-      Permission.PERIODE_BUKA,
-    ])
-  ) {
+  if (!session?.user || !userHasPermission(session.user, Permission.KAS_BACA)) {
     return null;
   }
 

@@ -36,6 +36,7 @@ export interface RecordPaymentInput {
   dicatatPada: Date;
   dicatatOleh: string;
   isFieldOfficer: boolean;
+  wilayahId?: string;
 }
 
 export interface RecordPaymentResult {
@@ -67,21 +68,49 @@ export async function recordPayment(
   input: RecordPaymentInput
 ): Promise<RecordPaymentResult> {
   const { pelangganId, nominal, metode, referensi, idempotencyKey, dicatatPada } = input;
+  const fieldOfficerWilayahId = input.isFieldOfficer ? input.wilayahId : undefined;
+  if (input.isFieldOfficer && !fieldOfficerWilayahId) {
+    throw new Error('Wilayah belum ditetapkan untuk akun petugas ini.');
+  }
 
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${idempotencyKey}, 0))`);
   const existing = await tx
-    .select({ id: pembayaran.id, nomorPembayaran: pembayaran.nomorPembayaran })
+    .select({
+      id: pembayaran.id,
+      nomorPembayaran: pembayaran.nomorPembayaran,
+      pelangganId: pembayaran.pelangganId,
+    })
     .from(pembayaran)
     .where(eq(pembayaran.idempotencyKey, idempotencyKey))
     .limit(1);
   if (existing[0]) {
+    if (existing[0].pelangganId !== pelangganId) {
+      throw new Error('IDEMPOTENCY_KEY_CONFLICT');
+    }
+    if (fieldOfficerWilayahId) {
+      const scopedCustomer = await tx
+        .select({ id: pelanggan.id })
+        .from(pelanggan)
+        .where(and(eq(pelanggan.id, pelangganId), eq(pelanggan.wilayahId, fieldOfficerWilayahId)))
+        .limit(1);
+      if (!scopedCustomer[0]) {
+        throw new Error('Pelanggan tidak ditemukan atau di luar wilayah tugas.');
+      }
+    }
     return { id: existing[0].id, nomorKuitansi: existing[0].nomorPembayaran };
   }
 
+  const customerConditions = [
+    eq(pelanggan.id, pelangganId),
+    eq(pelanggan.status, PelangganStatus.AKTIF),
+  ];
+  if (fieldOfficerWilayahId) {
+    customerConditions.push(eq(pelanggan.wilayahId, fieldOfficerWilayahId));
+  }
   const customer = await tx
     .select({ id: pelanggan.id, nama: pelanggan.nama })
     .from(pelanggan)
-    .where(and(eq(pelanggan.id, pelangganId), eq(pelanggan.status, PelangganStatus.AKTIF)))
+    .where(and(...customerConditions))
     .for('update')
     .limit(1);
   if (!customer[0]) throw new Error('Pelanggan tidak ditemukan atau tidak aktif.');
@@ -277,13 +306,14 @@ export interface PembayaranListParams {
   search?: string;
   metode?: string;
   pelangganId?: string;
+  wilayahId?: string;
 }
 
 export async function listPembayaran(params: PembayaranListParams = {}): Promise<{
   rows: PembayaranRow[];
   total: number;
 }> {
-  const { page = 1, pageSize = 25, search, metode, pelangganId } = params;
+  const { page = 1, pageSize = 25, search, metode, pelangganId, wilayahId } = params;
   const offset = (page - 1) * pageSize;
 
   const conditions = [];
@@ -301,6 +331,9 @@ export async function listPembayaran(params: PembayaranListParams = {}): Promise
   }
   if (pelangganId) {
     conditions.push(eq(pembayaran.pelangganId, pelangganId));
+  }
+  if (wilayahId) {
+    conditions.push(eq(pelanggan.wilayahId, wilayahId));
   }
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
@@ -331,7 +364,11 @@ export async function listPembayaran(params: PembayaranListParams = {}): Promise
       .orderBy(desc(pembayaran.dicatatPada))
       .limit(pageSize)
       .offset(offset),
-    db.select({ count: count() }).from(pembayaran).where(whereClause),
+    db
+      .select({ count: count() })
+      .from(pembayaran)
+      .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+      .where(whereClause),
   ]);
 
   return {
@@ -403,7 +440,10 @@ export interface PembayaranDetail {
   requiresReconciliation: boolean;
 }
 
-export async function getPembayaranDetail(id: string): Promise<PembayaranDetail | null> {
+export async function getPembayaranDetail(
+  id: string,
+  wilayahId?: string
+): Promise<PembayaranDetail | null> {
   const dibatalkanOlehUser = users;
 
   const [row] = await db
@@ -437,7 +477,11 @@ export async function getPembayaranDetail(id: string): Promise<PembayaranDetail 
     .leftJoin(tagihan, eq(pembayaran.tagihanId, tagihan.id))
     .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
     .leftJoin(dibatalkanOlehUser, eq(pembayaran.dibatalkanOleh, dibatalkanOlehUser.id))
-    .where(eq(pembayaran.id, id))
+    .where(
+      wilayahId
+        ? and(eq(pembayaran.id, id), eq(pelanggan.wilayahId, wilayahId))
+        : eq(pembayaran.id, id)
+    )
     .limit(1);
 
   if (!row) return null;

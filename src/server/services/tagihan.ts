@@ -35,11 +35,13 @@ export interface CreateTagihanDraftInput {
   jatuhTempo: Date;
   sumber?: 'otomatis' | 'manual' | 'migrasi';
   actorId: string;
+  wilayahId?: string;
 }
 
 export interface PublishTagihanInput {
   id: string;
   actorId: string;
+  wilayahId?: string;
 }
 
 export interface CancelTagihanInput {
@@ -274,9 +276,24 @@ export async function createTagihanDraft(
   input: CreateTagihanDraftInput,
   executor?: TagihanExecutor
 ): Promise<typeof tagihan.$inferSelect> {
-  const { pelangganId, tarifId, periode, nominal, jatuhTempo, sumber, actorId } = input;
+  const { pelangganId, tarifId, periode, nominal, jatuhTempo, sumber, actorId, wilayahId } = input;
 
   const run = async (tx: TagihanExecutor): Promise<typeof tagihan.$inferSelect> => {
+    const customer = await tx
+      .select({ id: pelanggan.id })
+      .from(pelanggan)
+      .where(
+        and(
+          eq(pelanggan.id, pelangganId),
+          wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined
+        )
+      )
+      .for('update')
+      .limit(1);
+    if (!customer[0]) {
+      throw new AppError('TIDAK_BERHAK');
+    }
+
     const [settingsRow] = await tx
       .select({ value: settings.value })
       .from(settings)
@@ -349,13 +366,14 @@ export async function publishTagihan(
   input: PublishTagihanInput,
   executor?: TagihanExecutor
 ): Promise<typeof tagihan.$inferSelect> {
-  const { id, actorId } = input;
+  const { id, actorId, wilayahId } = input;
 
   const run = async (tx: TagihanExecutor): Promise<typeof tagihan.$inferSelect> => {
     const [current] = await tx
       .select({ id: tagihan.id, status: tagihan.status, dibayar: tagihan.dibayar })
       .from(tagihan)
-      .where(eq(tagihan.id, id))
+      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+      .where(and(eq(tagihan.id, id), wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined))
       .limit(1);
 
     if (!current) {

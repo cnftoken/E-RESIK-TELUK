@@ -1,7 +1,7 @@
 'use server';
 
 import { getServerSession } from '@/lib/auth-server';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { canViewBukuKas } from '@/server/auth/page-access';
 import { listBukuKas } from '@/server/services/buku-kas-list';
 
 export interface BukuKasListActionResult {
@@ -16,7 +16,7 @@ export async function listBukuKasAction(params: {
   status?: string;
 }): Promise<BukuKasListActionResult | { error: string }> {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canViewBukuKas(session.user)) {
     return { error: 'Tidak berhak mengakses' };
   }
 

@@ -1,7 +1,8 @@
 'use server';
 
 import { getServerSession } from '@/lib/auth-server';
-import { isFieldOfficer } from '@/server/auth/page-access';
+import { Permission, UserRole } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
 import { listTagihan } from '@/server/services/tagihan-list';
 
 export interface TagihanListActionResult {
@@ -18,11 +19,15 @@ export async function listTagihanAction(params: {
   periode?: string;
 }): Promise<TagihanListActionResult | { error: string }> {
   const session = await getServerSession();
-  if (!session?.user) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_BACA)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const officer = isFieldOfficer(session.user);
+  const isFeeOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFeeOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFeeOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
 
   return listTagihan({
     page: params.page,
@@ -30,7 +35,6 @@ export async function listTagihanAction(params: {
     search: params.search,
     status: params.status,
     periode: params.periode,
-    isFieldOfficer: officer,
-    userId: officer ? session.user.id : undefined,
+    wilayahId,
   });
 }

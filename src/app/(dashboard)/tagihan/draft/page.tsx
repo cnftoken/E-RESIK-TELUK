@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { ArrowLeft, Play } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -16,9 +17,10 @@ import {
 import { db } from '@/db';
 import { pelanggan, tarif } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
+import { Permission, UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { createTagihanDraftAction } from '@/server/actions/tagihan';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { userHasPermission } from '@/server/auth/access';
 
 async function handleCreateDraft(formData: FormData): Promise<void> {
   await createTagihanDraftAction(formData);
@@ -26,13 +28,19 @@ async function handleCreateDraft(formData: FormData): Promise<void> {
 
 export default async function TagihanDraftPage() {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_GENERATE)) {
+    redirect('/dashboard');
+  }
+  const wilayahId =
+    session.user.role === UserRole.SEKSI_IURAN ? (session.user.wilayahId ?? undefined) : undefined;
+  if (session.user.role === UserRole.SEKSI_IURAN && !wilayahId) {
     redirect('/dashboard');
   }
 
   const allPelanggan = await db
     .select({ id: pelanggan.id, nomorPelanggan: pelanggan.nomorPelanggan, nama: pelanggan.nama })
     .from(pelanggan)
+    .where(wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined)
     .orderBy(pelanggan.nama);
 
   const activeTarif = await db
@@ -83,7 +91,6 @@ export default async function TagihanDraftPage() {
                     <SelectValue placeholder="Pilih pelanggan" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Pilih pelanggan</SelectItem>
                     {allPelanggan.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
                         {p.nomorPelanggan} - {p.nama}
@@ -100,7 +107,6 @@ export default async function TagihanDraftPage() {
                     <SelectValue placeholder="Pilih tarif" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Pilih tarif</SelectItem>
                     {activeTarif.map((t) => (
                       <SelectItem key={t.id} value={t.id}>
                         {t.kode} - {t.nama} ({formatRupiah(t.nominal)})

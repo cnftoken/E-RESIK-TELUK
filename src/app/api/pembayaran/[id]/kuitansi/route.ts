@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { NextResponse } from 'next/server';
@@ -32,11 +32,21 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }
 
   const isWarga = session.user.role === UserRole.WARGA;
-  if (!isWarga && !hasPermission(session.user.role as UserRole, Permission.PEMBAYARAN_CATAT)) {
+  if (!isWarga && !hasPermission(session.user.role as UserRole, Permission.PEMBAYARAN_BACA)) {
     return NextResponse.json({ error: 'Tidak berhak mengakses' }, { status: 403 });
   }
 
+  const isSeksiIuran = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isSeksiIuran ? session.user.wilayahId : null;
+  if (isSeksiIuran && !wilayahId) {
+    return NextResponse.json({ error: 'Wilayah petugas belum ditetapkan' }, { status: 403 });
+  }
+
   const { id } = await params;
+  const pelangganId = isWarga ? await getPelangganIdForUser(session.user.id) : null;
+  if (isWarga && !pelangganId) {
+    return NextResponse.json({ error: 'Pembayaran tidak ditemukan' }, { status: 404 });
+  }
 
   const [record] = await db
     .select({
@@ -55,16 +65,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .from(pembayaran)
     .leftJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
     .leftJoin(users, eq(pembayaran.dicatatOleh, users.id))
-    .where(eq(pembayaran.id, id))
+    .where(
+      and(
+        eq(pembayaran.id, id),
+        pelangganId ? eq(pembayaran.pelangganId, pelangganId) : undefined,
+        wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined
+      )
+    )
     .limit(1);
 
   if (!record) {
     return NextResponse.json({ error: 'Pembayaran tidak ditemukan' }, { status: 404 });
   }
-  if (isWarga && (await getPelangganIdForUser(session.user.id)) !== record.pelangganId) {
-    return NextResponse.json({ error: 'Pembayaran tidak ditemukan' }, { status: 404 });
-  }
-
   const allocations = await db
     .select({
       nomorTagihan: tagihan.nomorTagihan,
