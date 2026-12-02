@@ -44,6 +44,8 @@ Total: 9 permission. Role ini tidak diberi permission tulis, persetujuan, pengel
 Berdasarkan filter navigasi di `DashboardLayout.tsx`, menu yang ditampilkan untuk role ini adalah:
 - Dashboard
 - Pelanggan
+- Wilayah (lihat saja)
+- Kategori (lihat saja)
 - Tarif
 - Tagihan
 - Pembayaran
@@ -57,7 +59,7 @@ Menu keuangan ditampilkan berdasarkan permission baca yang dimiliki Pelindung. A
 ## 5. Batasan
 
 - Tidak memiliki kewenangan mengubah data pelanggan.
-- Tidak dapat mengelola wilayah/kategori.
+- Hanya dapat melihat data wilayah/kategori; tidak dapat mengelolanya.
 - Tidak dapat mengusulkan/menyetujui tarif.
 - Tidak dapat membuat, menerbitkan, atau membatalkan tagihan.
 - Tidak dapat mencatat atau membatalkan pembayaran maupun menyetujui pembatalannya.
