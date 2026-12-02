@@ -101,7 +101,7 @@ export async function closeBukuKas(id: string, _formData: FormData) {
         .limit(1);
 
       if (!current) return { error: 'Buku kas tidak ditemukan' };
-      if (![BukuKasStatus.DRAFT, BukuKasStatus.DIBUKA_KEMBALI].includes(current.status)) {
+      if (current.status !== BukuKasStatus.DRAFT && current.status !== BukuKasStatus.DIBUKA_KEMBALI) {
         return { error: 'Buku kas harus dalam status draft atau dibuka kembali untuk ditutup' };
       }
 
