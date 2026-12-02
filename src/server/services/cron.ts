@@ -201,7 +201,7 @@ export async function checkInvariants(database: CronDatabase = db): Promise<Inva
           SELECT p.id, COUNT(sp.setoran_id) AS cnt
           FROM public.pembayaran p
           LEFT JOIN public.setoran_pembayaran sp ON sp.pembayaran_id = p.id
-          WHERE p.metode = 'TUNAI' AND p.dibatalkan_pada IS NULL
+          WHERE p.metode = 'tunai' AND p.dibatalkan_pada IS NULL
           GROUP BY p.id
           HAVING COUNT(sp.setoran_id) <> 1
         ) s`,
