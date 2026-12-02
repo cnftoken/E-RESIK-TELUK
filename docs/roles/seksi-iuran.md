@@ -63,6 +63,6 @@ Petugas mengajukan setoran berdasarkan pembayaran yang dikumpulkan. Bendahara me
 
 ## 8. Sumber implementasi
 
-- `src/lib/domain/index.ts` — `ROLE_PERMISSIONS[UserRole.SEksi_IURAN]`.
+- `src/lib/domain/index.ts` — `ROLE_PERMISSIONS[UserRole.SEKSI_IURAN]`.
 - `src/server/auth/page-access.ts` — filter wilayah petugas.
 - `src/server/actions/tagihan.ts`, `pembayaran.ts`, `setoran.ts`, `keluhan.ts`.
