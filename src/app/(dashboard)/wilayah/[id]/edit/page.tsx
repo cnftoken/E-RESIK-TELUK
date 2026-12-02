@@ -19,7 +19,7 @@ export default async function EditWilayahPage({ params }: { params: Promise<{ id
   if ('error' in result) redirect('/wilayah');
 
   const parents = result.rows
-    .filter((row) => row.id !== id && row.isActive && row.level < 3)
+    .filter((row) => row.id !== id && (row.isActive || row.id === wilayah.parentId) && row.level < 3)
     .map(({ id: parentId, kode, nama, level }) => ({ id: parentId, kode, nama, level }));
 
   return (
