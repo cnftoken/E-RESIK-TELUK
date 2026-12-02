@@ -14,9 +14,22 @@ import { withAudit } from '@/server/services/audit';
 
 const createBukuKasSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
-  saldoAwal: z.coerce.number().int().nonnegative(),
+  saldoAwal: z.string().regex(/^\d{1,15}$/, 'Saldo awal harus berupa angka bulat maksimal 15 digit'),
   catatan: z.string().max(500).optional().nullable(),
 });
+
+const kasTransaksiSchema = z
+  .object({
+    jenis: z.enum(['PEMASUKAN', 'PENGELUARAN']),
+    nominal: z.string().regex(/^[1-9]\d{0,14}$/, 'Nominal harus berupa angka bulat positif maksimal 15 digit'),
+    keterangan: z.string().trim().min(1).max(500),
+    referensiId: z.string().uuid().nullable(),
+    referensiTipe: z.string().trim().min(1).max(50).nullable(),
+  })
+  .refine(
+    (value) => Boolean(value.referensiId) === Boolean(value.referensiTipe),
+    'Referensi transaksi harus diisi berpasangan'
+  );
 
 export async function createBukuKas(formData: FormData) {
   const session = await getServerSession();
@@ -247,21 +260,18 @@ export async function addKasTransaksi(bukuKasId: string, formData: FormData) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const jenis = formData.get('jenis');
-  const nominal = formData.get('nominal');
-  const keterangan = formData.get('keterangan');
-  const referensiId = formData.get('referensiId')?.toString() || null;
-  const referensiTipe = formData.get('referensiTipe')?.toString() || null;
+  const parsed = kasTransaksiSchema.safeParse({
+    jenis: formData.get('jenis'),
+    nominal: formData.get('nominal'),
+    keterangan: formData.get('keterangan'),
+    referensiId: formData.get('referensiId')?.toString() || null,
+    referensiTipe: formData.get('referensiTipe')?.toString().trim() || null,
+  });
+  if (!parsed.success) {
+    return { error: 'Data transaksi tidak valid', details: parsed.error.flatten().fieldErrors };
+  }
 
-  if (!jenis || !['PEMASUKAN', 'PENGELUARAN'].includes(jenis.toString())) {
-    return { error: 'Jenis transaksi tidak valid' };
-  }
-  if (!nominal || Number(nominal) <= 0) {
-    return { error: 'Nominal harus lebih dari 0' };
-  }
-  if (!keterangan || typeof keterangan !== 'string' || keterangan.trim().length === 0) {
-    return { error: 'Keterangan wajib diisi' };
-  }
+  const { jenis, nominal, keterangan, referensiId, referensiTipe } = parsed.data;
 
   try {
     const result = await db.transaction(async (tx) => {
@@ -284,10 +294,10 @@ export async function addKasTransaksi(bukuKasId: string, formData: FormData) {
       await tx.insert(kasTransaksi).values({
         bukuKasId,
         jenis: jenis.toString(),
-        nominal: BigInt(nominal.toString()),
-        keterangan: keterangan.trim(),
-        referensiId: referensiId ? referensiId : null,
-        referensiTipe: referensiTipe ? referensiTipe : null,
+        nominal: BigInt(nominal),
+        keterangan,
+        referensiId,
+        referensiTipe,
         dicatatOleh: session.user.id,
       });
 
@@ -297,9 +307,9 @@ export async function addKasTransaksi(bukuKasId: string, formData: FormData) {
         entitas: 'kas_transaksi',
         entitasId: bukuKasId,
         dataBaru: {
-          jenis: jenis.toString(),
-          nominal: nominal.toString(),
-          keterangan: keterangan.trim(),
+          jenis,
+          nominal,
+          keterangan,
         },
       });
       return { success: true as const };
