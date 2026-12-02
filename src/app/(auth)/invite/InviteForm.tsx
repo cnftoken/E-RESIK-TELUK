@@ -11,7 +11,7 @@ interface CustomerOption {
   nomorPelanggan: string;
 }
 
-export function InviteForm({ customers, actorRole }: { customers: CustomerOption[]; actorRole: UserRole }) {
+export function InviteForm({ customers, actorRole }: { customers: CustomerOption[]; actorRole: string }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState(UserRole.WARGA);
   const [wilayahId, setWilayahId] = useState('');
