@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 
-import { and, asc, eq, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
@@ -8,6 +8,7 @@ import {
   pelanggan,
   registrationAttempt,
   sessions,
+  userInvitation,
   userRegistrationRequest,
   users,
 } from '@/db/schema';
@@ -86,6 +87,37 @@ export async function submitResidentRegistration(
     return { error: 'Terlalu banyak percobaan. Silakan coba kembali dalam 15 menit.' };
   }
 
+  // Matching is best-effort only: an unknown, inactive, or already-linked
+  // customer number never prevents the resident from submitting an account request.
+  const [candidateCustomer] = input.nomorPelanggan
+    ? await db
+        .select({ id: pelanggan.id, userId: pelanggan.userId, status: pelanggan.status })
+        .from(pelanggan)
+        .where(eq(pelanggan.nomorPelanggan, input.nomorPelanggan.trim().toUpperCase()))
+        .limit(1)
+    : [undefined];
+  let linkedCustomerId: string | null = null;
+  if (candidateCustomer && !candidateCustomer.userId && candidateCustomer.status === PelangganStatus.AKTIF) {
+    const [pendingRequest] = await db
+      .select({ id: userRegistrationRequest.id })
+      .from(userRegistrationRequest)
+      .where(and(
+        eq(userRegistrationRequest.pelangganId, candidateCustomer.id),
+        eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
+      ))
+      .limit(1);
+    const [pendingInvitation] = await db
+      .select({ id: userInvitation.id })
+      .from(userInvitation)
+      .where(and(
+        eq(userInvitation.pelangganId, candidateCustomer.id),
+        isNull(userInvitation.acceptedAt),
+        gt(userInvitation.expiresAt, new Date())
+      ))
+      .limit(1);
+    if (!pendingRequest && !pendingInvitation) linkedCustomerId = candidateCustomer.id;
+  }
+
   const [existingUser] = await db
     .select({ id: users.id })
     .from(users)
@@ -106,9 +138,42 @@ export async function submitResidentRegistration(
 
   try {
     await db.transaction(async (tx) => {
+      let finalCustomerId: string | null = null;
+      if (linkedCustomerId) {
+        const [currentCustomer] = await tx
+          .select({ id: pelanggan.id, userId: pelanggan.userId, status: pelanggan.status })
+          .from(pelanggan)
+          .where(eq(pelanggan.id, linkedCustomerId))
+          .for('update')
+          .limit(1);
+        const [pendingRequest] = await tx
+          .select({ id: userRegistrationRequest.id })
+          .from(userRegistrationRequest)
+          .where(and(
+            eq(userRegistrationRequest.pelangganId, linkedCustomerId),
+            eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
+          ))
+          .limit(1);
+        const [pendingInvitation] = await tx
+          .select({ id: userInvitation.id })
+          .from(userInvitation)
+          .where(and(
+            eq(userInvitation.pelangganId, linkedCustomerId),
+            isNull(userInvitation.acceptedAt),
+            gt(userInvitation.expiresAt, new Date())
+          ))
+          .limit(1);
+        if (currentCustomer && !currentCustomer.userId && currentCustomer.status === PelangganStatus.AKTIF && !pendingRequest && !pendingInvitation) {
+          finalCustomerId = currentCustomer.id;
+          await tx.update(pelanggan)
+            .set({ kategoriId: input.kategoriId, updatedAt: new Date() })
+            .where(eq(pelanggan.id, currentCustomer.id));
+        }
+      }
+
       await tx.insert(userRegistrationRequest).values({
         userId: created.user.id,
-        pelangganId: null,
+        pelangganId: finalCustomerId,
         nomorPelanggan: input.nomorPelanggan?.trim() || null,
         kategoriId: input.kategoriId,
         status: PendaftaranWargaStatus.PENDING,
