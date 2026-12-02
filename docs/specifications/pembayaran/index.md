@@ -10,9 +10,8 @@
 Mencatat penerimaan uang dari pelanggan serta menjaga ledger dan kuitansi.
 
 ## 3. Aktor dan hak akses
-Bendahara dan Seksi Iuran mencatat sesuai permission; Ketua menyetujui pembatalan; Pelindung dan role terkait baca.
 
-Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
+Seksi Iuran mencatat pembayaran yang diterima di wilayah tugasnya. Bendahara membaca rekap dan memeriksa kesesuaian penerimaan melalui setoran; tidak ada persetujuan Bendahara per transaksi. Ketua menangani persetujuan pembatalan. Pelindung dan role terkait hanya membaca sesuai permission.
 
 ## 4. Ringkasan tampilan dan data
 Daftar: nomor transaksi, pelanggan, nomor tagihan, tanggal, nominal, metode, pencatat, status. Detail: alokasi ke tagihan, kuitansi, histori pembatalan/koreksi.
@@ -23,9 +22,8 @@ Cari nomor transaksi/nama pelanggan; filter tanggal, metode, status, wilayah; so
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
 ## 6. Tombol dan tindakan
-Catat pembayaran; lihat detail; cetak kuitansi; ajukan pembatalan; setujui/tolak pembatalan oleh Ketua; eksekusi pembalikan oleh role yang diberi kewenangan setelah persetujuan.
 
-Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
+Seksi Iuran: catat pembayaran, lihat detail, cetak kuitansi, ajukan pembatalan dengan alasan. Bendahara: lihat dan filter rekap pembayaran, buka detail untuk pemeriksaan, serta ajukan pembatalan bila diperlukan; tidak ada tombol setujui pembayaran rutin. Ketua: setujui/tolak permohonan pembatalan. Pembalikan setelah persetujuan dijalankan melalui workflow tercatat oleh role yang diberi kewenangan.
 
 ## 7. Formulir dan validasi
 Form: pelanggan/tagihan, nominal, tanggal penerimaan, metode (tunai/transfer/QRIS/e-wallet/lainnya), referensi/catatan bila relevan. Validasi nominal positif, tagihan valid dan belum dibatalkan, batas nominal terhadap sisa atau mekanisme kredit yang disahkan, tanggal valid, idempotency key.
@@ -33,10 +31,11 @@ Form: pelanggan/tagihan, nominal, tanggal penerimaan, metode (tunai/transfer/QRI
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
 ## 8. Aturan bisnis dan alur
-Status pembayaran aktif/dibatalkan. Pencatatan mengalokasikan pembayaran ke tagihan dan memperbarui status secara transaksional. Pembatalan bukan delete/update langsung: permohonan beralasan, persetujuan Ketua, reversal ledger, pembaruan saldo tagihan, audit lengkap. Bukti tambahan tidak diwajibkan untuk pencatatan rutin Seksi Iuran; informasi tercermin di invoice.
+
+Status pembayaran aktif/dibatalkan. Seksi Iuran mencatat uang yang benar-benar diterima; transaksi langsung tercatat pada tagihan/ledger dan kuitansi tanpa menunggu persetujuan Bendahara. Bendahara memeriksa rekap penerimaan saat mencocokkan setoran, bukan menyetujui transaksi satu per satu. Pembatalan memerlukan alasan dan persetujuan Ketua, kemudian dilakukan reversal ledger yang mempertahankan transaksi asal, alokasi, saldo tagihan, pelaku, waktu, dan audit. Bukti tambahan tidak diwajibkan untuk pencatatan rutin Seksi Iuran karena informasi tercermin pada invoice.
 
 ## 9. Keamanan, privasi, dan audit
-Seksi Iuran hanya data wilayah tugas dan tidak boleh menyetujui atau mengeksekusi pembatalan sendiri. Ketua menyetujui. Dilarang mengubah transaksi final tanpa reversal. Data pembayaran warga dibatasi ke akun tertaut.
+Seksi Iuran hanya data wilayah tugas dan tidak boleh menyetujui atau mengeksekusi pembatalan sendiri. Bendahara tidak melakukan approval pembayaran rutin dan tidak boleh menyetujui pembatalan. Ketua menyetujui pembatalan. Dilarang mengubah transaksi final tanpa reversal. Data pembayaran warga dibatasi ke akun tertaut.
 
 ## 10. Relasi modul
 Relasi: tagihan, pelanggan, tunggakan, setoran, kas, kuitansi, audit.
@@ -53,7 +52,7 @@ Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut 
 - **Konflik data:** tampilkan bahwa data berubah atau status tidak lagi memenuhi syarat; minta pengguna memuat ulang.
 
 ## 12. Kriteria penerimaan
-Nomor transaksi unik; ledger dan saldo konsisten; reversal mempertahankan transaksi asal; tanpa persetujuan tidak ada pembatalan; kuitansi menampilkan data benar.
+Nomor transaksi unik; pembayaran yang dicatat Seksi Iuran langsung tercermin pada ledger/tagihan; Bendahara tidak perlu menyetujui pembayaran satu per satu; reversal mempertahankan transaksi asal; tanpa persetujuan Ketua tidak ada pembatalan; kuitansi menampilkan data benar.
 
 Tambahan wajib:
 - Uji role yang diizinkan dan role yang ditolak, termasuk akses langsung ke URL/action.
