@@ -48,9 +48,9 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const filteredNav = navigation.filter((item) =>
-    (item.wargaOnly && user.role === UserRole.WARGA) ||
-    (!item.wargaOnly && hasPermission(user.role as UserRole, item.permission)) ||
-    (item.allowWarga && user.role === UserRole.WARGA)
+    (('wargaOnly' in item && item.wargaOnly) && user.role === UserRole.WARGA) ||
+    (!('wargaOnly' in item) && hasPermission(user.role as UserRole, item.permission)) ||
+    (('allowWarga' in item && item.allowWarga) && user.role === UserRole.WARGA)
   );
   const sections = [...new Set(filteredNav.map((item) => item.section))];
 
