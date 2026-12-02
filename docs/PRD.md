@@ -948,7 +948,7 @@ File vercel.json:
   "framework": "nextjs",
   "regions": ["sin1"],
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm db:migrate && pnpm db:bootstrap-admin && pnpm build"
+  "buildCommand": "pnpm db:migrate && pnpm build"
 }
 ```
 
@@ -1189,6 +1189,8 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 | 1.0   | 1 Desember 2026  | Menghapus 2FA/TOTP, OTP WhatsApp, penjadwalan otomatis, dan notifikasi otomatis dari ruang lingkup. Generate tagihan dan penerbitan pengumuman dilakukan manual; status dilihat melalui halaman terkait. | Pemilik produk |
 
 | 1.0   | 2 Desember 2026  | Memperbaiki koneksi Neon pooled dengan menghapus startup option `statement_timeout` yang ditolak PgBouncer; mempertahankan batas pool dan timeout koneksi. Acuan: ADR-14. | Tim pengembang |
+
+| 1.0   | 2 Desember 2026  | Menghapus bootstrap akun Ketua dari build Vercel; akun pertama dibuat secara eksplisit melalui `/setup` atau perintah bootstrap offline, bukan saat setiap deployment. | Tim pengembang |
 
 ### D. Sumber teknis yang diverifikasi
 
