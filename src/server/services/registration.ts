@@ -141,7 +141,7 @@ export async function submitResidentRegistration(
   if (existingPhone || (await hasLegacyPhone(phone))) {
     return {
       error:
-        'Akun pelanggan sudah terdaftar. Silakan login menggunakan akun yang sudah tersedia. Jika lupa password, hubungi admin.',
+        'Nomor telepon sudah tercatat pada data pelanggan. Silakan login jika sudah memiliki akun; jika belum atau lupa password, hubungi admin.',
     };
   }
 
@@ -153,7 +153,7 @@ export async function submitResidentRegistration(
   if (existingNIK || (await hasLegacyNIK(input.nik))) {
     return {
       error:
-        'Data pelanggan sudah terdaftar dan akun sudah tersedia. Silakan login; jika lupa password, hubungi admin.',
+        'Data pelanggan dengan NIK ini sudah tercatat. Silakan login jika sudah memiliki akun; jika belum atau lupa password, hubungi admin.',
     };
   }
 
@@ -240,7 +240,7 @@ export async function submitResidentRegistration(
       .catch(() => undefined);
     if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
       throw new Error(
-        'Data pelanggan sudah terdaftar. Silakan login; jika lupa password, hubungi admin.'
+        'Data pelanggan sudah tercatat. Silakan login jika sudah memiliki akun; jika belum atau lupa password, hubungi admin.'
       );
     }
     throw error;
