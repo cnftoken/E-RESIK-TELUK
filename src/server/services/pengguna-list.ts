@@ -1,8 +1,8 @@
-import { and, count, desc, eq, ilike, isNull, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { pelanggan, userRegistrationRequest, users, wilayah } from '@/db/schema';
-import { PendaftaranWargaStatus, PelangganStatus, UserRole } from '@/lib/domain';
+import { PendaftaranWargaStatus, UserRole } from '@/lib/domain';
 
 export interface PenggunaRow {
   id: string;
@@ -79,14 +79,3 @@ export async function listPengguna(params: PenggunaListParams = {}): Promise<Pen
   };
 }
 
-export async function listAvailableResidentCustomers() {
-  return db
-    .select({
-      id: pelanggan.id,
-      nama: pelanggan.nama,
-      nomorPelanggan: pelanggan.nomorPelanggan,
-    })
-    .from(pelanggan)
-    .where(and(eq(pelanggan.status, PelangganStatus.AKTIF), isNull(pelanggan.userId)))
-    .orderBy(pelanggan.nama);
-}
