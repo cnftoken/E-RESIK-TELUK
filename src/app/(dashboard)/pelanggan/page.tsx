@@ -11,6 +11,7 @@ import { PelangganStatus } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { listPelangganAction } from '@/server/actions/pelanggan-list';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { canManagePelanggan } from '@/server/services/pelanggan';
 
 import { PelangganTable, type PelangganRow } from './PelangganTable';
 
@@ -138,6 +139,7 @@ export default async function PelangganPage({
             pageSize={PAGE_SIZE}
             search={search}
             status={status}
+            canEdit={canManagePelanggan(session.user.role)}
           />
         </CardContent>
       </Card>
