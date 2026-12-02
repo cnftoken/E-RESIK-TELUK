@@ -9,6 +9,7 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
+  const [identityVerified, setIdentityVerified] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -18,13 +19,14 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
     setError(null);
     setMessage(null);
     startTransition(async () => {
-      const result = await resetPasswordPelangganAction(userId, password, confirmation);
+      const result = await resetPasswordPelangganAction(userId, password, confirmation, identityVerified);
       if ('error' in result) {
         setError(result.error);
         return;
       }
       setPassword('');
       setConfirmation('');
+      setIdentityVerified(false);
       setMessage('Password berhasil direset. Sampaikan password sementara secara langsung setelah verifikasi identitas pelanggan.');
       setOpen(false);
     });
@@ -69,11 +71,15 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
             className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
             disabled={pending}
           />
-          <p className="text-xs text-muted-foreground">Pastikan identitas pelanggan diverifikasi sebelum reset. Semua sesi login pelanggan akan dicabut.</p>
+          <label className="flex items-start gap-2 text-xs text-muted-foreground">
+            <input type="checkbox" checked={identityVerified} onChange={(event) => setIdentityVerified(event.target.checked)} required disabled={pending} />
+            Saya sudah memverifikasi identitas pelanggan.
+          </label>
+          <p className="text-xs text-muted-foreground">Semua sesi login pelanggan akan dicabut setelah password direset.</p>
           {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
           <div className="flex justify-end gap-2">
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setOpen(false)} disabled={pending}>Batal</button>
-            <button type="submit" className="btn btn-sm btn-primary" disabled={pending}>{pending ? 'Mereset...' : 'Simpan password'}</button>
+            <button type="submit" className="btn btn-sm btn-primary" disabled={pending || !identityVerified}>{pending ? 'Mereset...' : 'Simpan password'}</button>
           </div>
         </form>
       ) : null}
