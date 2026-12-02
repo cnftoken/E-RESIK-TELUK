@@ -118,3 +118,9 @@ Dokumen ini adalah catatan audit implementasi, bukan pengganti spesifikasi produ
 - Tabel pelanggan tidak lagi mengarahkan tombol nonaktifkan ke route `/pelanggan/[id]/nonaktifkan` yang tidak tersedia. Tombol memanggil `updatePelangganStatusAction` secara langsung, menampilkan konfirmasi, lalu memperbarui daftar setelah server mengonfirmasi keberhasilan.
 - Konfirmasi menjelaskan bahwa akun Warga tertaut ikut dinonaktifkan dan seluruh sesi login dicabut. Kegagalan aksi ditampilkan kepada operator; tombol dinonaktifkan selama permintaan berjalan.
 - Tidak ada aksi hapus permanen di antarmuka. Server action dan service penghapusan yang selalu menolak telah dihapus agar kontrak API tidak menawarkan operasi yang tidak didukung. Pelanggan dipertahankan melalui perubahan status menjadi nonaktif.
+
+
+## 3.5 Penyempitan tipe hasil pembuatan pelanggan (3 Desember 2026)
+
+- Pemeriksaan properti `nomorPelanggan` pada hasil server action tidak cukup hanya dengan operator `in`, karena TypeScript tetap menganggap nilainya `unknown`.
+- Navigasi setelah pembuatan pelanggan kini juga memvalidasi `typeof result.nomorPelanggan === 'string'` sebelum nilai diberikan ke `encodeURIComponent`. Ini menghilangkan argumen bertipe `unknown` pada pemeriksaan TypeScript tanpa mengubah alur hasil aksi.
