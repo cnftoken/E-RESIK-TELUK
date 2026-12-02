@@ -1,296 +1,194 @@
 'use client';
 
 import {
-  LayoutDashboard,
-  Home,
-  Users,
-  FileText,
-  CreditCard,
-  AlertTriangle,
-  Warehouse,
-  BookOpen,
-  Settings,
-  LogOut,
-  Menu,
-  X,
-  ChevronDown,
-  Truck,
-  Megaphone,
-  Bell,
-  MapPin,
-  Tag,
+  LayoutDashboard, Home, Users, FileText, CreditCard, AlertTriangle, Warehouse,
+  BookOpen, Settings, LogOut, Menu, X, ChevronDown, Truck, Megaphone, Bell, MapPin, Tag,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ReactNode, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { BrandWordmark } from '@/components/branding/BrandWordmark';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { cn } from '@/lib/utils';
 
 const navigation = [
-  {
-    name: 'Portal Warga',
-    href: '/portal',
-    icon: Home,
-    permission: Permission.PELANGGAN_BACA,
-    wargaOnly: true,
-  },
-  {
-    name: 'Dashboard',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-    permission: Permission.DASHBOARD_BACA,
-  },
-  {
-    name: 'Pengguna',
-    href: '/pengguna',
-    icon: Users,
-    permission: Permission.PENGGUNA_KELOLA,
-  },
-  {
-    name: 'Pelanggan',
-    href: '/pelanggan',
-    icon: Users,
-    permission: Permission.PELANGGAN_BACA,
-  },
-  { name: 'Tarif', href: '/tarif', icon: FileText, permission: Permission.TARIFF_BACA },
-  { name: 'Wilayah', href: '/wilayah', icon: MapPin, permission: Permission.WILAYAH_KELOLA },
-  { name: 'Kategori', href: '/kategori', icon: Tag, permission: Permission.WILAYAH_KELOLA },
-  {
-    name: 'Tagihan',
-    href: '/tagihan',
-    icon: CreditCard,
-    permission: Permission.TAGIHAN_GENERATE,
-  },
-  {
-    name: 'Pembayaran',
-    href: '/pembayaran',
-    icon: CreditCard,
-    permission: Permission.PEMBAYARAN_CATAT,
-  },
-  {
-    name: 'Tunggakan',
-    href: '/tunggakan',
-    icon: AlertTriangle,
-    permission: Permission.TAGIHAN_GENERATE,
-  },
-  {
-    name: 'Setoran',
-    href: '/setoran',
-    icon: Warehouse,
-    permission: Permission.SETORAN_AJUHKAN,
-  },
-  { name: 'Kas', href: '/kas', icon: BookOpen, permission: Permission.KAS_TULIS },
-  { name: 'Laporan', href: '/laporan', icon: FileText, permission: Permission.LAPORAN_BACA },
-  {
-    name: 'Keluhan',
-    href: '/keluhan',
-    icon: Megaphone,
-    permission: Permission.KELUAHAN_PROSES,
-    allowWarga: true,
-  },
-  {
-    name: 'Pengangkutan',
-    href: '/pengangkutan',
-    icon: Truck,
-    permission: Permission.OPERASIONAL_TULIS,
-  },
-  {
-    name: 'Penyuluhan',
-    href: '/penyuluhan',
-    icon: Megaphone,
-    permission: Permission.PENYULUHAN_TULIS,
-  },
-  {
-    name: 'Pengumuman',
-    href: '/pengumuman',
-    icon: Bell,
-    permission: Permission.PENGUMUMAN_TULIS,
-  },
-  { name: 'Audit', href: '/audit', icon: FileText, permission: Permission.AUDIT_BACA },
-  {
-    name: 'Pengaturan',
-    href: '/settings',
-    icon: Settings,
-    permission: Permission.PENGATURAN_UBAH,
-  },
+  { section: 'Utama', name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, permission: Permission.DASHBOARD_BACA },
+  { section: 'Utama', name: 'Portal Warga', href: '/portal', icon: Home, permission: Permission.PELANGGAN_BACA, wargaOnly: true },
+  { section: 'Data & Administrasi', name: 'Pengguna', href: '/pengguna', icon: Users, permission: Permission.PENGGUNA_KELOLA },
+  { section: 'Data & Administrasi', name: 'Pelanggan', href: '/pelanggan', icon: Users, permission: Permission.PELANGGAN_BACA },
+  { section: 'Data & Administrasi', name: 'Wilayah', href: '/wilayah', icon: MapPin, permission: Permission.WILAYAH_KELOLA },
+  { section: 'Data & Administrasi', name: 'Kategori', href: '/kategori', icon: Tag, permission: Permission.WILAYAH_KELOLA },
+  { section: 'Keuangan', name: 'Tarif', href: '/tarif', icon: FileText, permission: Permission.TARIFF_BACA },
+  { section: 'Keuangan', name: 'Tagihan', href: '/tagihan', icon: CreditCard, permission: Permission.TAGIHAN_GENERATE },
+  { section: 'Keuangan', name: 'Pembayaran', href: '/pembayaran', icon: CreditCard, permission: Permission.PEMBAYARAN_CATAT },
+  { section: 'Keuangan', name: 'Tunggakan', href: '/tunggakan', icon: AlertTriangle, permission: Permission.TAGIHAN_GENERATE },
+  { section: 'Keuangan', name: 'Setoran', href: '/setoran', icon: Warehouse, permission: Permission.SETORAN_AJUHKAN },
+  { section: 'Keuangan', name: 'Kas', href: '/kas', icon: BookOpen, permission: Permission.KAS_TULIS },
+  { section: 'Operasional', name: 'Keluhan', href: '/keluhan', icon: Megaphone, permission: Permission.KELUAHAN_PROSES, allowWarga: true },
+  { section: 'Operasional', name: 'Pengangkutan', href: '/pengangkutan', icon: Truck, permission: Permission.OPERASIONAL_TULIS },
+  { section: 'Operasional', name: 'Penyuluhan', href: '/penyuluhan', icon: Megaphone, permission: Permission.PENYULUHAN_TULIS },
+  { section: 'Operasional', name: 'Pengumuman', href: '/pengumuman', icon: Bell, permission: Permission.PENGUMUMAN_TULIS },
+  { section: 'Sistem', name: 'Laporan', href: '/laporan', icon: FileText, permission: Permission.LAPORAN_BACA },
+  { section: 'Sistem', name: 'Audit', href: '/audit', icon: FileText, permission: Permission.AUDIT_BACA },
+  { section: 'Sistem', name: 'Pengaturan', href: '/settings', icon: Settings, permission: Permission.PENGATURAN_UBAH },
 ];
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  user: {
-    name: string;
-    email: string;
-    role: string;
-  };
+  user: { name: string; email: string; role: string };
 }
 
 export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  const filteredNav = navigation.filter(
-    (item) =>
-      ('wargaOnly' in item && item.wargaOnly === true && user.role === UserRole.WARGA) ||
-      (!('wargaOnly' in item) && hasPermission(user.role as UserRole, item.permission)) ||
-      ('allowWarga' in item && item.allowWarga === true && user.role === UserRole.WARGA)
+  const filteredNav = navigation.filter((item) =>
+    (item.wargaOnly && user.role === UserRole.WARGA) ||
+    (!item.wargaOnly && hasPermission(user.role as UserRole, item.permission)) ||
+    (item.allowWarga && user.role === UserRole.WARGA)
   );
+  const sections = [...new Set(filteredNav.map((item) => item.section))];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#f5f5f7] text-slate-900">
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm lg:hidden"
+        <button
+          type="button"
+          className="fixed inset-0 z-40 bg-slate-950/25 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
-          aria-hidden="true"
+          aria-label="Tutup navigasi"
         />
       )}
 
       <aside
+        id="dashboard-sidebar"
         className={cn(
-          'fixed top-0 left-0 z-50 h-screen w-64 border-r bg-card transition-transform duration-200 lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[276px] flex-col border-r border-slate-200/80 bg-white/95 shadow-[12px_0_48px_-32px_rgba(15,23,42,0.2)] backdrop-blur-2xl transition-transform duration-300 ease-out lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
         aria-label="Navigasi utama"
       >
-        <div className="flex h-full flex-col">
-          <div className="flex h-16 items-center justify-between border-b px-4">
-            <Link href="/dashboard" className="flex items-center gap-2">
-              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                  />
-                </svg>
+        <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-slate-100 px-5">
+          <Link href={user.role === UserRole.WARGA ? '/portal' : '/dashboard'} className="flex min-w-0 items-center gap-3" onClick={() => setSidebarOpen(false)}>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-emerald-700 text-white shadow-sm shadow-emerald-900/15">
+              <LeafMark />
+            </span>
+            <BrandWordmark
+              nameClassName="text-[14px] font-semibold tracking-[-0.035em] text-slate-950"
+              byClassName="mt-0.5 text-[8px] font-medium tracking-[0.09em] text-slate-400"
+            />
+          </Link>
+          <Button variant="ghost" size="icon" className="size-9 rounded-full text-slate-500 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Tutup menu">
+            <X className="size-4" />
+          </Button>
+        </div>
+
+        <nav className="scrollbar-hide flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="Menu navigasi">
+          {sections.map((section) => (
+            <section key={section} aria-label={section}>
+              <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.14em] text-slate-400 uppercase">{section}</p>
+              <div className="space-y-1">
+                {filteredNav.filter((item) => item.section === section).map((item) => {
+                  const active = pathname === item.href || pathname.startsWith(item.href + '/');
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      onClick={() => setSidebarOpen(false)}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'group flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-all duration-150',
+                        active
+                          ? 'bg-emerald-50 text-emerald-800 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.10)]'
+                          : 'text-slate-500 hover:bg-slate-50 hover:text-slate-950'
+                      )}
+                    >
+                      <Icon className={cn('size-[17px] shrink-0 transition-colors', active ? 'text-emerald-700' : 'text-slate-400 group-hover:text-slate-600')} strokeWidth={1.8} aria-hidden="true" />
+                      <span>{item.name}</span>
+                      {active && <span className="ml-auto size-1.5 rounded-full bg-emerald-600" />}
+                    </Link>
+                  );
+                })}
               </div>
-              <BrandWordmark
-                nameClassName="text-sm font-bold tracking-tight text-foreground"
-                byClassName="mt-0.5 text-[8px] font-medium tracking-[0.04em] text-muted-foreground"
-              />
-            </Link>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden"
-              onClick={() => setSidebarOpen(false)}
-              aria-label="Tutup menu"
-            >
-              <X className="size-5" />
-            </Button>
-          </div>
+            </section>
+          ))}
+        </nav>
 
-          <nav className="flex-1 space-y-1 overflow-y-auto p-4" aria-label="Menu navigasi">
-            {filteredNav.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                  )}
-                  aria-current={isActive ? 'page' : undefined}
-                >
-                  <Icon className="size-5" aria-hidden="true" />
-                  {item.name}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="border-t p-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start gap-2"
-                  aria-label="Menu pengguna"
-                >
-                  <Avatar className="size-8">
-                    <AvatarImage
-                      src={`https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}`}
-                      alt=""
-                    />
-                    <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 truncate text-left">
-                    <p className="truncate text-sm font-medium">{user.name}</p>
-                    <p className="truncate text-xs text-muted-foreground capitalize">
-                      {user.role.toLowerCase()}
-                    </p>
-                  </div>
-                  <ChevronDown className="size-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <div className="px-2 py-1 text-xs text-muted-foreground">{user.email}</div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/profile" className="w-full">
-                    Profil
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-destructive focus:text-destructive"
-                  onClick={() => {
-                    fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' });
-                    window.location.href = '/login';
-                  }}
-                >
-                  <LogOut className="mr-2 size-4" aria-hidden="true" />
-                  Keluar
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+        <div className="shrink-0 border-t border-slate-100 p-3">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-auto w-full justify-start gap-3 rounded-xl px-3 py-3 text-left hover:bg-slate-50">
+                <Avatar className="size-9 rounded-full bg-emerald-100 text-emerald-800">
+                  <AvatarFallback className="rounded-full bg-emerald-100 text-xs font-semibold text-emerald-800">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold text-slate-800">{user.name}</span>
+                  <span className="mt-0.5 block truncate text-[11px] font-medium text-slate-400">{user.role.replaceAll('_', ' ')}</span>
+                </span>
+                <ChevronDown className="size-4 text-slate-400" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" side="top" className="mb-2 w-60 rounded-2xl border-slate-200 p-2 shadow-xl">
+              <p className="truncate px-2 py-2 text-xs text-slate-500">{user.email}</p>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild className="rounded-lg"><Link href="/profile" className="w-full">Profil</Link></DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="rounded-lg text-red-600 focus:text-red-600"
+                onClick={async () => {
+                  await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' });
+                  window.location.href = '/login';
+                }}
+              >
+                <LogOut className="mr-2 size-4" aria-hidden="true" /> Keluar
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </aside>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 lg:px-6">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Buka menu"
-            aria-expanded={sidebarOpen}
-            aria-controls="sidebar"
-          >
-            <Menu className="size-6" />
+      <div className="min-h-screen lg:pl-[276px]">
+        <header className="sticky top-0 z-30 flex h-[76px] items-center gap-4 border-b border-slate-200/70 bg-white/80 px-4 backdrop-blur-2xl sm:px-7 lg:px-9">
+          <Button variant="ghost" size="icon" className="size-10 rounded-full text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Buka menu" aria-expanded={sidebarOpen} aria-controls="dashboard-sidebar">
+            <Menu className="size-5" />
           </Button>
-
-          <div className="flex-1" />
-
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-muted-foreground lg:block">
-              {user.name} &middot; <span className="capitalize">{user.role.toLowerCase()}</span>
-            </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-semibold tracking-[0.15em] text-slate-400 uppercase">KPP Mulia Sejati</p>
+            <p className="mt-0.5 truncate text-sm font-semibold tracking-[-0.02em] text-slate-800">{navigation.find((item) => pathname === item.href || pathname.startsWith(item.href + '/'))?.name ?? 'Ruang kerja'}</p>
           </div>
+          <div className="hidden items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3.5 py-2 sm:flex">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span className="text-[11px] font-medium text-slate-500">Sistem aktif</span>
+          </div>
+          <div className="hidden h-8 w-px bg-slate-200 sm:block" />
+          <div className="hidden text-right sm:block">
+            <p className="text-xs font-semibold text-slate-700">{user.name}</p>
+            <p className="mt-0.5 text-[10px] text-slate-400">{user.role.replaceAll('_', ' ')}</p>
+          </div>
+          <Avatar className="size-9 bg-emerald-100 text-emerald-800 sm:hidden">
+            <AvatarFallback className="bg-emerald-100 text-xs font-semibold text-emerald-800">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+          </Avatar>
         </header>
 
-        <main className="p-4 lg:p-6" id="main-content" role="main">
+        <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:px-9 lg:py-8" id="main-content" role="main">
           {children}
         </main>
       </div>
     </div>
+  );
+}
+
+function LeafMark() {
+  return (
+    <svg className="size-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20.5 3.5C12 3.5 5 6.2 5 13.2c0 3.3 2.3 5.3 5.3 5.3 6.9 0 9.5-7.1 10.2-15Z" />
+      <path d="M3.5 21c2.5-5.2 6.1-8.5 11-11" />
+    </svg>
   );
 }
