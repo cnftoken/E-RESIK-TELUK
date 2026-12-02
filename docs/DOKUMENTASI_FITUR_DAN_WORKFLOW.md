@@ -33,6 +33,7 @@ Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disem
 - Role menentukan himpunan permission melalui matriks `ROLE_PERMISSIONS`.
 - Pemeriksaan akses halaman dilakukan di lapisan server; server action juga memvalidasi sesi dan permission.
 - Data pelanggan tertentu dibatasi berdasarkan keterkaitan akun warga.
+- Seksi Iuran dan Seksi Operasional wajib memiliki wilayah tugas; daftar dan operasi yang relevan memvalidasi cakupan wilayah pada server. Data keluhan dan operasional pengangkutan untuk Seksi Operasional juga dibatasi ke wilayah akun.
 - Akun warga hasil pendaftaran mandiri langsung aktif; data pelanggan dan akun dibuat bersamaan.
 - Akun pengurus dibuat melalui undangan, bukan pendaftaran mandiri.
 
