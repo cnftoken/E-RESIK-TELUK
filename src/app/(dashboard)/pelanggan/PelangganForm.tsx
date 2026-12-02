@@ -19,6 +19,7 @@ interface Option {
 }
 export interface PelangganFormValue {
   id?: string;
+  userId?: string | null;
   nomorPelanggan: string;
   nama: string;
   alamat: string;
@@ -230,7 +231,7 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
               autoComplete="email"
               defaultValue={value?.email ?? ''}
               maxLength={255}
-              required={mode === 'create'}
+              required={mode === 'create' || Boolean(value?.userId)}
             />
             {fieldErrors.email?.map((message) => (
               <p key={message} className="text-sm text-destructive">
