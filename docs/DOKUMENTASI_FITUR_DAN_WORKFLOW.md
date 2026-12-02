@@ -46,7 +46,6 @@ Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disem
 | `/login` | Login menggunakan email dan kata sandi. |
 | `/register` | Pengajuan akun warga. |
 | `/forgot-password` | Menampilkan informasi bahwa pemulihan melalui email belum tersedia. |
-| `/reset-password` | Halaman untuk menetapkan kata sandi baru jika token reset yang valid tersedia. |
 | `/invite` | Alur undangan akun untuk pengurus. |
 | `/invite/accept` | Menerima undangan dan menyelesaikan pembuatan akun. |
 | `/setup` | Membuat akun Ketua pertama ketika belum ada pengguna. |
@@ -437,7 +436,7 @@ Migrasi database disimpan di folder `migrations/`; setiap migrasi baru harus dit
 | Lokasi | Tanggung jawab |
 | --- | --- |
 | `src/app/` | Halaman Next.js, route API, layout, dan komposisi antarmuka. |
-| `src/app/(auth)/` | Halaman autentikasi, registrasi, undangan, dan reset kata sandi. |
+| `src/app/(auth)/` | Halaman autentikasi, registrasi, dan undangan. |
 | `src/app/(dashboard)/` | Dashboard pengurus, portal warga, dan seluruh modul administrasi. |
 | `src/server/actions/` | Server actions: validasi input, pemeriksaan sesi/permission, pemanggilan layanan. |
 | `src/server/services/` | Aturan bisnis, transaksi database, query, audit, dan workflow. |
