@@ -50,7 +50,7 @@ export async function registerWargaAction(
     email: formData.get('email'),
     password: formData.get('password'),
     confirmPassword: formData.get('confirmPassword'),
-    nomorPelanggan: formData.get('nomorPelanggan'),
+    nomorPelanggan: formData.get('nomorPelanggan') || undefined,
     kategoriId: formData.get('kategoriId'),
   });
 
