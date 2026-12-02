@@ -239,7 +239,7 @@ export async function listPendingResidentRegistrations(): Promise<PendingResiden
     })
     .from(userRegistrationRequest)
     .innerJoin(users, eq(userRegistrationRequest.userId, users.id))
-    .innerJoin(pelanggan, eq(userRegistrationRequest.pelangganId, pelanggan.id))
+    .leftJoin(pelanggan, eq(userRegistrationRequest.pelangganId, pelanggan.id))
     .where(eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING))
     .orderBy(asc(userRegistrationRequest.requestedAt));
 }
