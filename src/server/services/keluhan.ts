@@ -107,10 +107,7 @@ export async function listKeluhanAdmin({
     clauses.push(
       inArray(
         keluhan.pelangganId,
-        db
-          .select({ id: pelanggan.id })
-          .from(pelanggan)
-          .where(eq(pelanggan.wilayahId, wilayahId))
+        db.select({ id: pelanggan.id }).from(pelanggan).where(eq(pelanggan.wilayahId, wilayahId))
       )
     );
   }
