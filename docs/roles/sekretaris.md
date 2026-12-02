@@ -9,22 +9,22 @@
 
 ## 2. Permission eksplisit
 
-| Permission | Fungsi |
-|---|---|
-| `dashboard.baca` | Membaca dashboard. |
-| `pelanggan.baca` | Membaca pelanggan. |
-| `tarif.baca` | Membaca tarif. |
-| `pembayaran.baca` | Membaca pembayaran. |
-| `tagihan.baca` | Membaca tagihan. |
-| `tunggakan.baca` | Membaca tunggakan. |
-| `pelanggan.ubah` | Mengubah/mengelola data pelanggan. |
-| `wilayah.kelola` | Mengelola wilayah dan kategori. |
+| Permission         | Fungsi                                     |
+| ------------------ | ------------------------------------------ |
+| `dashboard.baca`   | Membaca dashboard.                         |
+| `pelanggan.baca`   | Membaca pelanggan.                         |
+| `tarif.baca`       | Membaca tarif.                             |
+| `pembayaran.baca`  | Membaca pembayaran.                        |
+| `tagihan.baca`     | Membaca tagihan.                           |
+| `tunggakan.baca`   | Membaca tunggakan.                         |
+| `pelanggan.ubah`   | Mengubah/mengelola data pelanggan.         |
+| `wilayah.kelola`   | Mengelola wilayah dan kategori.            |
 | `tagihan.batalkan` | Membatalkan tagihan sesuai aturan service. |
-| `keluhan.proses` | Memproses keluhan. |
-| `pengumuman.tulis` | Membuat/mengelola pengumuman. |
-| `pengguna.kelola` | Mengelola pengguna sesuai batas delegasi. |
-| `pengaturan.ubah` | Mengubah pengaturan sistem. |
-| `laporan.baca` | Membaca laporan. |
+| `keluhan.proses`   | Memproses keluhan.                         |
+| `pengumuman.tulis` | Membuat/mengelola pengumuman.              |
+| `pengguna.kelola`  | Mengelola pengguna sesuai batas delegasi.  |
+| `pengaturan.ubah`  | Mengubah pengaturan sistem.                |
+| `laporan.baca`     | Membaca laporan.                           |
 
 Total: 14 permission.
 
