@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { pelanggan, sessions, userRegistrationRequest, users } from '@/db/schema';
+import { sessions, userRegistrationRequest, users } from '@/db/schema';
 import {
   canManageUserRole,
   PendaftaranWargaStatus,
