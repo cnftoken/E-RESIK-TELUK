@@ -37,7 +37,6 @@ const validRegistration = {
   password: 'secure-password',
   confirmPassword: 'secure-password',
   nomorPelanggan: 'plg-001',
-  nik: '1234567890123456',
 };
 
 beforeEach(() => {
@@ -49,9 +48,9 @@ beforeEach(() => {
 });
 
 describe('resident registration actions', () => {
-  it('rejects invalid identity input before creating an account', async () => {
+  it('rejects a missing customer number before creating an account', async () => {
     const result = await registerWargaAction(
-      registrationForm({ ...validRegistration, nik: '1234' })
+      registrationForm({ ...validRegistration, nomorPelanggan: '' })
     );
 
     expect(result).toHaveProperty('error');
@@ -77,7 +76,6 @@ describe('resident registration actions', () => {
         email: 'warga@example.test',
         password: 'secure-password',
         nomorPelanggan: 'PLG-001',
-        nik: '1234567890123456',
       },
       expect.any(Headers)
     );
