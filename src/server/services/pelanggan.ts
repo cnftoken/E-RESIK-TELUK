@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, isNull, ne, or } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, isNull, ne, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { kategori, pelanggan, sessions, users, wilayah } from '@/db/schema';
@@ -378,9 +378,23 @@ export async function updatePelanggan(
     );
   }
 
+  if (current.userId && input.email !== undefined) {
+    if (!input.email) throw new Error('Email akun pelanggan tidak boleh dikosongkan.');
+    const [duplicateEmail] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(sql`lower(${users.email}) = ${input.email.toLowerCase()}`, ne(users.id, current.userId)))
+      .limit(1);
+    if (duplicateEmail) throw new Error('Email sudah digunakan oleh akun lain.');
+  }
+
   const row = await db.transaction(async (tx) => {
     const updateData: Record<string, unknown> = {};
-    if (input.nama !== undefined) updateData.nama = input.nama;
+    const userUpdateData: Record<string, unknown> = {};
+    if (input.nama !== undefined) {
+      updateData.nama = input.nama;
+      userUpdateData.name = input.nama;
+    }
     if (input.nik !== undefined) {
       const encrypted = encryptNIK(input.nik);
       updateData.nikEncrypted = encrypted.ciphertext;
@@ -389,25 +403,44 @@ export async function updatePelanggan(
       updateData.nikKeyVersion = encrypted.keyVersion;
       updateData.nikHash = hashNIK(input.nik);
     }
-    if (input.alamat !== undefined) updateData.alamat = input.alamat;
-    if (input.rt !== undefined) updateData.rt = input.rt;
-    if (input.rw !== undefined) updateData.rw = input.rw;
-    if (input.wilayahId !== undefined) updateData.wilayahId = input.wilayahId;
+    if (input.alamat !== undefined) {
+      updateData.alamat = input.alamat;
+      userUpdateData.address = input.alamat;
+    }
+    if (input.rt !== undefined) {
+      updateData.rt = input.rt;
+      userUpdateData.rt = input.rt;
+    }
+    if (input.rw !== undefined) {
+      updateData.rw = input.rw;
+      userUpdateData.rw = input.rw;
+    }
+    if (input.wilayahId !== undefined) {
+      updateData.wilayahId = input.wilayahId;
+      userUpdateData.wilayahId = input.wilayahId;
+    }
     if (input.kategoriId !== undefined) updateData.kategoriId = input.kategoriId;
     if (input.status !== undefined) updateData.status = input.status;
     if (input.noTelp !== undefined) {
       const normalizedPhone = input.noTelp ? normalizePhoneNumber(input.noTelp) : null;
       updateData.noTelp = normalizedPhone;
       updateData.noTelpHash = normalizedPhone ? hashPhoneNumber(normalizedPhone) : null;
+      userUpdateData.phone = normalizedPhone;
+    }
+    if (input.email !== undefined) {
+      updateData.email = input.email;
       if (current.userId) {
-        await tx
-          .update(users)
-          .set({ phone: normalizedPhone, updatedAt: new Date() })
-          .where(eq(users.id, current.userId));
+        userUpdateData.email = input.email;
+        userUpdateData.emailVerified = false;
       }
     }
-    if (input.email !== undefined) updateData.email = input.email;
     updateData.updatedAt = new Date();
+    if (current.userId && Object.keys(userUpdateData).length > 0) {
+      await tx
+        .update(users)
+        .set({ ...userUpdateData, updatedAt: new Date() })
+        .where(eq(users.id, current.userId));
+    }
 
     const [updated] = await tx
       .update(pelanggan)
