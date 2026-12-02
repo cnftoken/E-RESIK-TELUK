@@ -498,17 +498,6 @@ export async function updatePelanggan(
   return row as unknown as PelangganRow;
 }
 
-export async function deletePelanggan(id: string, actorId: string): Promise<void> {
-  const current = await getPelangganById(id);
-  if (!current) {
-    throw new Error('Pelanggan tidak ditemukan');
-  }
-
-  throw new Error(
-    'Penghapusan permanen pelanggan dinonaktifkan untuk menjaga riwayat tagihan, pembayaran, dan keluhan. Ubah status pelanggan menjadi nonaktif.'
-  );
-}
-
 export async function updatePelangganStatus(
   id: string,
   status: PelangganStatus,
