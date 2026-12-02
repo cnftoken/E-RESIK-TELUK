@@ -5,7 +5,11 @@ import { FormEvent, useState } from 'react';
 
 import { registerWargaAction } from '@/server/actions/registration';
 
-export function RegisterForm() {
+interface RegisterFormProps {
+  categories: Array<{ id: string; nama: string }>;
+}
+
+export function RegisterForm({ categories }: RegisterFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -96,6 +100,27 @@ export function RegisterForm() {
           className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           disabled={isLoading}
         />
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="kategoriId" className="text-sm font-medium">
+          Kategori warga
+        </label>
+        <select
+          id="kategoriId"
+          name="kategoriId"
+          required
+          defaultValue=""
+          disabled={isLoading || categories.length === 0}
+          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+        >
+          <option value="" disabled>Pilih kategori</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>{category.nama}</option>
+          ))}
+        </select>
+        {categories.length === 0 ? (
+          <p className="text-sm text-destructive">Belum ada kategori aktif. Hubungi administrator.</p>
+        ) : null}
       </div>
       <div className="space-y-2">
         <label htmlFor="password" className="text-sm font-medium">
