@@ -41,7 +41,9 @@ export async function setPenggunaActive(
       throw new Error('Pengguna tidak ditemukan');
     }
     if (!canManageUserRole(actorRole, current.role as UserRole)) {
-      throw new Error('Sekretaris hanya dapat mengelola akun warga dan seksi iuran, operasional, atau penyuluhan.');
+      throw new Error(
+        'Sekretaris hanya dapat mengelola akun warga dan seksi iuran, operasional, atau penyuluhan.'
+      );
     }
     if (current.isActive === isActive) return;
     if (isActive) {

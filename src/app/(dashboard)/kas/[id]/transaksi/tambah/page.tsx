@@ -32,10 +32,7 @@ export default async function KasTransaksiTambahPage({ params }: KasTransaksiTam
     .limit(1);
 
   if (!cashBook) notFound();
-  if (
-    cashBook.status !== BukuKasStatus.DRAFT &&
-    cashBook.status !== BukuKasStatus.DIBUKA_KEMBALI
-  ) {
+  if (cashBook.status !== BukuKasStatus.DRAFT && cashBook.status !== BukuKasStatus.DIBUKA_KEMBALI) {
     redirect(`/kas/${id}`);
   }
 

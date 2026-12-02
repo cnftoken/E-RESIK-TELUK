@@ -14,14 +14,18 @@ import { withAudit } from '@/server/services/audit';
 
 const createBukuKasSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
-  saldoAwal: z.string().regex(/^\d{1,15}$/, 'Saldo awal harus berupa angka bulat maksimal 15 digit'),
+  saldoAwal: z
+    .string()
+    .regex(/^\d{1,15}$/, 'Saldo awal harus berupa angka bulat maksimal 15 digit'),
   catatan: z.string().max(500).optional().nullable(),
 });
 
 const kasTransaksiSchema = z
   .object({
     jenis: z.enum(['PEMASUKAN', 'PENGELUARAN']),
-    nominal: z.string().regex(/^[1-9]\d{0,14}$/, 'Nominal harus berupa angka bulat positif maksimal 15 digit'),
+    nominal: z
+      .string()
+      .regex(/^[1-9]\d{0,14}$/, 'Nominal harus berupa angka bulat positif maksimal 15 digit'),
     keterangan: z.string().trim().min(1).max(500),
     referensiId: z.string().uuid().nullable(),
     referensiTipe: z.string().trim().min(1).max(50).nullable(),
