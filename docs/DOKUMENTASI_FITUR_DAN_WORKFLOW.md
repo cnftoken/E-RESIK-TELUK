@@ -72,7 +72,7 @@ Portal menampilkan informasi yang relevan bagi warga yang sudah login dan memili
 - Pengumuman aktif yang sesuai target wilayah/kategori.
 - Keluhan yang pernah dibuat warga dan status penanganannya.
 
-Jika akun warga belum tertaut dengan data pelanggan, fitur yang membutuhkan identitas pelanggan tidak dapat menampilkan data pelanggan. Persetujuan akun tidak otomatis menjamin penautan pelanggan apabila nomor pelanggan tidak cocok atau tidak dapat ditautkan saat pendaftaran.
+Akun hasil pendaftaran mandiri selalu dibuat bersamaan dengan data pelanggan. Akun historis yang belum memiliki relasi pelanggan tidak dapat melihat tagihan atau riwayat pembayaran; proses penautan manual tidak lagi disediakan.
 
 ### 3.4 Pengguna dan pendaftaran warga
 
@@ -393,11 +393,11 @@ Route API internal untuk autentikasi, ekspor, kas, pembayaran, setoran, tagihan,
 1. **Pembayaran:** aplikasi mencatat pembayaran yang diterima petugas. Tidak ada indikasi integrasi payment gateway aktif pada alur yang didokumentasikan.
 2. **Notifikasi eksternal:** konfigurasi yang didokumentasikan menggunakan `NOTIF_DRIVER=dry-run`. Jangan menganggap email/WhatsApp operasional benar-benar dikirim sampai adapter provider tersedia dan diuji.
 3. **Ekspor laporan besar:** pemrosesan job memakai worker dan storage privat. Scheduler otomatis dinonaktifkan; job dipicu oleh permintaan ekspor atau worker manual yang terautentikasi.
-4. **Pendaftaran warga:** nomor pelanggan opsional dan bukan validasi penghalang. Penautan otomatis hanya best-effort untuk pelanggan aktif yang belum tertaut dan tidak memiliki permohonan/undangan aktif.
-5. **Akun tanpa tautan pelanggan:** akun dapat disetujui dan aktif tanpa relasi pelanggan. Data portal yang mensyaratkan pelanggan tertaut tidak akan tersedia sampai proses penautan dilakukan melalui mekanisme administrasi yang sesuai.
+4. **Pendaftaran pelanggan:** pendaftaran mandiri membuat data pelanggan dan akun aktif sekaligus. Nomor pelanggan dibuat dari nomor telepon pertama berformat `08` dan tidak berubah ketika nomor kontak diperbarui.
+5. **Pelanggan lama:** pelanggan yang sudah memiliki data/akun tidak mendaftar ulang. Jika lupa password, Ketua atau Sekretaris memverifikasi identitas dan melakukan reset melalui manajemen pengguna; semua sesi lama dicabut.
 6. **Data awal:** migrasi tidak mengisi data contoh/domain. Organisasi perlu menyiapkan wilayah, kategori, pelanggan, tarif, serta akun pengurus.
 7. **Cron:** endpoint cron memerlukan `CRON_SECRET`; jangan membuka endpoint worker tanpa autentikasi.
-8. **Pemulihan kata sandi:** provider email dan callback pengiriman reset belum dikonfigurasi. Halaman lupa kata sandi menyampaikan keterbatasan ini dan mengarahkan pengguna menghubungi administrator.
+8. **Pemulihan kata sandi:** reset pelanggan dilakukan oleh Ketua atau Sekretaris setelah verifikasi identitas. Admin menetapkan password sementara melalui Better Auth dan seluruh sesi pelanggan dicabut; reset mandiri melalui email belum diaktifkan.
 
 ## 9. Operasi dan pemeliharaan teknis
 
