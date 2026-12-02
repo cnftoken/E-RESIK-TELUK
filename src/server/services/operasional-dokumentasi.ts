@@ -82,9 +82,16 @@ export async function uploadTransportDocumentation(
           targetWilayahId: pengangkutan.targetWilayahId,
         })
         .from(pengangkutan)
-        .where(and(eq(pengangkutan.id, id), wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined))
+        .where(
+          and(
+            eq(pengangkutan.id, id),
+            wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined
+          )
+        )
         .for('update');
-      if (!current) throw new Error('Jadwal pengangkutan tidak ditemukan atau di luar cakupan tugas');
+      if (!current) {
+        throw new Error('Jadwal pengangkutan tidak ditemukan atau di luar cakupan tugas');
+      }
       if (!current.realisasiStatus) {
         throw new Error('Catat realisasi sebelum mengunggah dokumentasi.');
       }
@@ -166,7 +173,12 @@ export async function getStoredDocumentation(
       ? await db
           .select({ dokumentasi: pengangkutan.dokumentasi })
           .from(pengangkutan)
-          .where(and(eq(pengangkutan.id, parentId), wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined))
+          .where(
+          and(
+            eq(pengangkutan.id, parentId),
+            wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined
+          )
+        )
           .limit(1)
       : await db
           .select({ dokumentasi: penyuluhan.dokumentasi })
