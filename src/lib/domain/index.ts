@@ -186,6 +186,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
   [UserRole.KETUA]: [
     Permission.DASHBOARD_BACA,
     Permission.PELANGGAN_BACA,
+    Permission.PELANGGAN_UBAH,
     Permission.TARIFF_BACA,
     Permission.PEMBAYARAN_BACA,
     Permission.TAGIHAN_BACA,
