@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { CancelPaymentForm } from '@/components/payments/cancel-payment-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/ui/server-data-table';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -230,12 +230,12 @@ export default async function PembayaranPage(searchParams: {
               page: currentPage,
               pageSize: PAGE_SIZE,
               total,
-              onPageChange: (newPage) => {
+              getPageHref: (newPage) => {
                 const params = new URLSearchParams();
                 params.set('page', newPage.toString());
                 if (search) params.set('search', search);
                 if (metode) params.set('metode', metode);
-                window.location.href = `/pembayaran?${params.toString()}`;
+                return `/pembayaran?${params.toString()}`;
               },
             }}
             emptyMessage="Belum ada pembayaran"
