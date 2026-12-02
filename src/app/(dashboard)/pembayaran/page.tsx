@@ -5,7 +5,6 @@ import { redirect } from 'next/navigation';
 import { CancelPaymentForm } from '@/components/payments/cancel-payment-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DataTable } from '@/components/ui/server-data-table';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -15,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { DataTable } from '@/components/ui/server-data-table';
 import { getServerSession } from '@/lib/auth-server';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';

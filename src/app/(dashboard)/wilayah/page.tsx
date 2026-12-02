@@ -4,9 +4,9 @@ import { redirect } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DataTable } from '@/components/ui/server-data-table';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { DataTable } from '@/components/ui/server-data-table';
 import { getServerSession } from '@/lib/auth-server';
 import { formatWIB } from '@/lib/wib';
 import { listWilayahAction } from '@/server/actions/wilayah-list';

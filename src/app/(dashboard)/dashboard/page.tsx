@@ -9,8 +9,8 @@ import {
 } from 'lucide-react';
 import { redirect } from 'next/navigation';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DashboardFilters } from '@/components/dashboard/dashboard-filters';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { getRoleLabel, getStatusLabel } from '@/lib/domain/labels';
