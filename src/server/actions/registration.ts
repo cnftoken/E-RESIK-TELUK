@@ -5,7 +5,6 @@ import { headers } from 'next/headers';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-
 import { submitResidentRegistration } from '@/server/services/registration';
 
 const registrationSchema = z
