@@ -58,7 +58,7 @@ Batas tersebut tidak mengurangi kewenangan Sekretaris untuk mengelola akun pengg
 
 ### Keuangan
 
-Sekretaris hanya memiliki akses baca untuk administrasi keuangan. Sekretaris tidak berwenang:
+Sekretaris hanya memiliki akses baca untuk administrasi keuangan. Sekretaris tidak menjadi bagian dari alur pemeriksaan setoran, pencatatan pengeluaran, atau persetujuan pengeluaran. Sekretaris tidak berwenang:
 
 1. Mencatat atau mengubah pembayaran.
 2. Memverifikasi pembayaran atau setoran.
