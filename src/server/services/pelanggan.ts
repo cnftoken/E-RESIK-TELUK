@@ -1,7 +1,7 @@
 import { and, count, desc, eq, ilike, isNull, ne, or } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { kategori, pelanggan, users, wilayah } from '@/db/schema';
+import { kategori, pelanggan, sessions, users, wilayah } from '@/db/schema';
 import {
   decryptNIK,
   encryptNIK,
@@ -24,6 +24,7 @@ export interface PelangganInput {
   noTelp: string | null;
   email: string | null;
   status: PelangganStatus;
+  userId?: string;
 }
 
 export interface PelangganRow {
@@ -307,8 +308,26 @@ export async function createPelanggan(
         noTelp: normalizedPhone,
         noTelpHash: normalizedPhone ? hashPhoneNumber(normalizedPhone) : null,
         email: input.email,
+        userId: input.userId ?? null,
       })
       .returning();
+
+    if (input.userId) {
+      await tx
+        .update(users)
+        .set({
+          role: UserRole.WARGA,
+          phone: normalizedPhone,
+          address: input.alamat,
+          rt: input.rt,
+          rw: input.rw,
+          wilayahId: input.wilayahId,
+          isActive: input.status === PelangganStatus.AKTIF,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, input.userId));
+      await tx.delete(sessions).where(eq(sessions.userId, input.userId));
+    }
 
     await withAudit(tx, {
       userId: actorId,
