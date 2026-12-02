@@ -46,6 +46,7 @@ or use `db:push` to force a schema change on production data.
   Operational photos are private, limited to five JPEG/PNG/WebP files per record, and limited to 5 MB each.
 - `0026` adds keyed hashes for NIK and phone numbers so self-registration can reject duplicate identities without storing searchable plaintext NIK values. Legacy rows without hashes are checked through the encrypted NIK and existing phone fields at registration time.
 - `0027` adds Better Auth Admin plugin fields to users and sessions. The plugin is restricted to Ketua and Sekretaris roles and enables administrator-assisted customer password resets.
+- `0028` enforces case-insensitive unique email indexes for user accounts and customer records. Apply it only through `pnpm db:migrate`, which records the migration checksum in `_e_resik_migrations`.
 
 ## Run
 
