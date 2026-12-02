@@ -1,0 +1,159 @@
+'use client';
+
+import Link from 'next/link';
+import { FormEvent, useState } from 'react';
+
+import { registerWargaAction } from '@/server/actions/registration';
+
+export function RegisterForm() {
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formSuccess, setFormSuccess] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFormError(null);
+    setIsLoading(true);
+    const form = event.currentTarget;
+
+    try {
+      const result = await registerWargaAction(new FormData(form));
+      if ('success' in result) {
+        setFormSuccess(result.success);
+        form.reset();
+      } else {
+        setFormError(result.error);
+      }
+    } catch {
+      setFormError('Pendaftaran tidak dapat diproses. Silakan coba kembali.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (formSuccess) {
+    return (
+      <div className="space-y-4 text-center">
+        <p className="text-sm text-emerald-700" role="status">
+          {formSuccess}
+        </p>
+        <Link
+          href="/login"
+          className="inline-flex w-full justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+        >
+          Kembali ke masuk
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {formError ? (
+        <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+          {formError}
+        </p>
+      ) : null}
+      <div className="space-y-2">
+        <label htmlFor="name" className="text-sm font-medium">
+          Nama lengkap
+        </label>
+        <input
+          id="name"
+          name="name"
+          autoComplete="name"
+          required
+          maxLength={255}
+          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          disabled={isLoading}
+        />
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="email" className="text-sm font-medium">
+          Email
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          maxLength={255}
+          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          disabled={isLoading}
+        />
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="nomorPelanggan" className="text-sm font-medium">
+          Nomor pelanggan
+        </label>
+        <input
+          id="nomorPelanggan"
+          name="nomorPelanggan"
+          required
+          maxLength={20}
+          autoComplete="off"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          disabled={isLoading}
+        />
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="nik" className="text-sm font-medium">
+          NIK sesuai data pelanggan
+        </label>
+        <input
+          id="nik"
+          name="nik"
+          type="password"
+          inputMode="numeric"
+          autoComplete="off"
+          required
+          minLength={16}
+          maxLength={16}
+          pattern="[0-9]{16}"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          disabled={isLoading}
+        />
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="password" className="text-sm font-medium">
+          Kata sandi
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          maxLength={128}
+          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          disabled={isLoading}
+        />
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="confirmPassword" className="text-sm font-medium">
+          Konfirmasi kata sandi
+        </label>
+        <input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          maxLength={128}
+          className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          disabled={isLoading}
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={isLoading}
+        className="w-full rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+      >
+        {isLoading ? 'Mengirim permohonan...' : 'Ajukan pendaftaran'}
+      </button>
+    </form>
+  );
+}

@@ -1,4 +1,4 @@
-import { Users, Plus, Search, Edit, Eye, MapPin } from 'lucide-react';
+import { Users, Plus, Search, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -8,12 +8,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DataTable } from '@/components/ui/server-data-table';
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
+import { PelangganStatus, UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
+import { listPendingWargaRegistrationsAction } from '@/server/actions/registration';
 import { canManageUsers } from '@/server/auth/page-access';
 
 import { PenggunaStatusButton } from './PenggunaStatusButton';
+import { ReviewWargaRegistrationButtons } from './ReviewWargaRegistrationButtons';
 
 const PAGE_SIZE = 25;
 
@@ -30,13 +32,16 @@ export default async function PenggunaPage({
   const { page = '1', search = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
 
-  const result = await listPenggunaAction({
-    page: currentPage,
-    pageSize: PAGE_SIZE,
-    search: search || undefined,
-  });
+  const [result, pendingRegistrations] = await Promise.all([
+    listPenggunaAction({
+      page: currentPage,
+      pageSize: PAGE_SIZE,
+      search: search || undefined,
+    }),
+    listPendingWargaRegistrationsAction(),
+  ]);
 
-  if ('error' in result) {
+  if ('error' in result || 'error' in pendingRegistrations) {
     redirect('/dashboard');
   }
 
@@ -82,7 +87,12 @@ export default async function PenggunaPage({
     {
       key: 'status',
       header: 'Status',
-      render: (row: (typeof penggunaResult)[0]) => <StatusBadge isActive={row.isActive} />,
+      render: (row: (typeof penggunaResult)[0]) =>
+        row.pendingRegistration ? (
+          <span className="text-sm font-medium text-amber-700">Menunggu persetujuan</span>
+        ) : (
+          <StatusBadge isActive={row.isActive} />
+        ),
     },
     {
       key: 'createdAt',
@@ -95,21 +105,7 @@ export default async function PenggunaPage({
       header: 'Aksi',
       render: (row: (typeof penggunaResult)[0]) => (
         <div className="flex items-center gap-2">
-          <Link
-            href={`/pengguna/${row.id}`}
-            className="btn btn-sm btn-ghost hover:text-primary"
-            title="Lihat detail"
-          >
-            <Eye className="size-4" />
-          </Link>
-          <Link
-            href={`/pengguna/${row.id}/edit`}
-            className="btn btn-sm btn-ghost hover:text-primary"
-            title="Edit"
-          >
-            <Edit className="size-4" />
-          </Link>
-          {row.id !== session.user.id && (
+          {row.id !== session.user.id && !row.pendingRegistration && (
             <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
           )}
         </div>
@@ -122,13 +118,51 @@ export default async function PenggunaPage({
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Manajemen Pengguna</h1>
-          <p className="text-muted-foreground">Kelola akun pengurus dan petugas</p>
+          <p className="text-muted-foreground">Kelola akun dan permohonan pendaftaran warga</p>
         </div>
-        <Link href="/pengguna/tambah" className="btn btn-primary">
+        <Link href="/invite" className="btn btn-primary">
           <Plus className="mr-2 size-4" />
-          Tambah Pengguna
+          Undang Pengguna
         </Link>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Permohonan Pendaftaran Warga ({pendingRegistrations.rows.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {pendingRegistrations.rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Tidak ada permohonan yang menunggu.</p>
+          ) : (
+            <div className="divide-y">
+              {pendingRegistrations.rows.map((request) => (
+                <div
+                  key={request.id}
+                  className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0 md:flex-row md:items-center md:justify-between"
+                >
+                  <div className="space-y-1">
+                    <p className="font-medium">{request.name}</p>
+                    <p className="text-sm text-muted-foreground">{request.email}</p>
+                    <p className="text-sm">
+                      Pelanggan: {request.nomorPelanggan} · {request.namaPelanggan}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Diajukan {formatWIB(new Date(request.requestedAt), 'dd MMM yyyy HH:mm')}
+                      {request.statusPelanggan !== PelangganStatus.AKTIF
+                        ? ' · Pelanggan tidak aktif'
+                        : ''}
+                    </p>
+                  </div>
+                  <ReviewWargaRegistrationButtons
+                    requestId={request.id}
+                    canApprove={request.statusPelanggan === PelangganStatus.AKTIF}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="pt-6">

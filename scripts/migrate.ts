@@ -40,6 +40,8 @@ const applicationTables = [
   'outbox_notifikasi',
   'settings',
   'report_export_job',
+  'user_registration_request',
+  'registration_attempt',
 ];
 
 async function migrate() {
@@ -74,6 +76,7 @@ async function migrate() {
             'pengumuman_jenis',
             'pengangkutan_status',
             'penyuluhan_status',
+            'pendaftaran_warga_status',
           ],
         ]
       );

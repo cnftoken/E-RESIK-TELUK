@@ -10,7 +10,10 @@ export const GET = handlers.GET;
 export async function POST(request: Request) {
   if (/\/sign-up(?:\/|$)/.test(new URL(request.url).pathname)) {
     return NextResponse.json(
-      { message: 'Pendaftaran publik dinonaktifkan. Gunakan setup awal atau undangan.' },
+      {
+        message:
+          'Gunakan halaman pendaftaran warga untuk membuat permohonan. Akun pengurus memerlukan undangan.',
+      },
       { status: 403 }
     );
   }

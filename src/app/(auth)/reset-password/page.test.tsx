@@ -13,7 +13,8 @@ describe('reset password page', () => {
       })
     );
 
-    expect(document.querySelector('input[name="token"]')).toHaveValue('valid-reset-token');
+    const tokenField = document.querySelector<HTMLInputElement>('input[name="token"]');
+    expect(tokenField?.value).toBe('valid-reset-token');
     expect(screen.queryByText(/token reset tidak ditemukan/i)).toBeNull();
   });
 });

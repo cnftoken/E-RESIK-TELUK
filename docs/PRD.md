@@ -184,7 +184,7 @@ Penegakan hak akses: seluruh pembatasan wajib ditegakkan di server melalui pemer
 | BR-20 | Nominal uang disimpan sebagai bilangan bulat Rupiah tanpa desimal. Tampilan menggunakan awalan Rp dan pemisah ribuan titik, misalnya Rp 75.000.                                                                                                          |
 | BR-21 | Timestamp disimpan dalam UTC (timestamptz). Tanggal bisnis seperti jatuh tempo, tanggal bayar, dan periode dihitung dan ditampilkan dalam WIB.                                                                                                           |
 | BR-22 | NIK disimpan terenkripsi di database. Di antarmuka hanya empat digit terakhir yang ditampilkan. NIK tidak dicantumkan di kuitansi atau ekspor laporan, kecuali laporan khusus yang disetujui Sekretaris.                                                 |
-| BR-23 | Keluhan warga memiliki siklus status: baru, diproses, selesai, atau ditolak. Warga melihat status terkini saat membuka detail keluhannya; sistem tidak mengirim notifikasi otomatis.                                                                       |
+| BR-23 | Keluhan warga memiliki siklus status: baru, diproses, selesai, atau ditolak. Warga melihat status terkini saat membuka detail keluhannya; sistem tidak mengirim notifikasi otomatis.                                                                     |
 | BR-24 | Tutup buku bulanan mengunci seluruh transaksi keuangan dan operasional pada periode tersebut. Pembukaan kunci hanya dapat dilakukan Ketua dengan alasan tertulis dan tercatat di audit log.                                                              |
 | BR-25 | Pembatalan atau perubahan yang memerlukan persetujuan menggunakan antrean permintaan persetujuan. Pengusul tidak boleh menyetujui permintaannya sendiri.                                                                                                 |
 
@@ -203,7 +203,7 @@ Penegakan hak akses: seluruh pembatasan wajib ditegakkan di server melalui pemer
 | ORM                | Drizzle ORM dan drizzle-kit                                          | –                                   | Ringan untuk serverless dan migrasi SQL yang transparan                                                                                                       |
 | Database           | Neon Serverless Postgres                                             | Dipasang melalui Vercel Marketplace | Branching database, scale-to-zero, point-in-time restore, dan integrasi native dengan Vercel                                                                  |
 | Driver             | @neondatabase/serverless                                             | –                                   | Mendukung transaksi dan koneksi pooled dari fungsi serverless                                                                                                 |
-| Autentikasi        | Better Auth                                                          | –                                   | Kontrol penuh atas sesi dan peran. Data pengguna disimpan di Neon.                                                                                           |
+| Autentikasi        | Better Auth                                                          | –                                   | Kontrol penuh atas sesi dan peran. Data pengguna disimpan di Neon.                                                                                            |
 | Penyimpanan berkas | Vercel Blob                                                          | –                                   | Bukti transfer, foto dokumentasi, dan lampiran keluhan                                                                                                        |
 | PDF                | @react-pdf/renderer                                                  | –                                   | Kuitansi dan laporan berbasis komponen React                                                                                                                  |
 | Excel              | exceljs                                                              | –                                   | Ekspor XLSX dengan format angka dan tanggal                                                                                                                   |
@@ -236,14 +236,14 @@ Aturan tambahan: perhitungan total keuangan hanya dilakukan di lapisan layanan. 
 
 ### 6.4 Keputusan arsitektur
 
-| ID     | Keputusan                                    | Alternatif yang ditolak                | Alasan                                                                                                        |
-| ------ | -------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| ADR-01 | Monolit modular di Next.js                   | Microservices                          | Tim kecil, beban pengguna sedang, dan biaya operasi rendah                                                    |
-| ADR-02 | Single tenant untuk satu kelurahan           | Multi-tenant sejak awal                | Menambah kompleksitas isolasi data tanpa kebutuhan saat ini                                                   |
-| ADR-03 | Uang disimpan sebagai integer Rupiah         | numeric atau float                     | Menghindari kesalahan pembulatan                                                                              |
-| ADR-04 | Better Auth dengan data di Neon              | Auth0, Clerk, atau Neon Auth terkelola | Kontrol atas peran dan sesi dengan biaya rendah. Neon Auth tetap dapat dievaluasi ulang sebelum fase 4.         |
-| ADR-05 | Drizzle ORM                                  | Prisma                                 | Jejak kecil di serverless dan SQL yang eksplisit untuk operasi keuangan                                       |
-| ADR-06 | SELECT FOR UPDATE untuk transaksi pembayaran | Optimistic locking saja                | Pembayaran bersamaan untuk pelanggan yang sama harus berjalan berurutan                                       |
+| ID     | Keputusan                                    | Alternatif yang ditolak                | Alasan                                                                                                  |
+| ------ | -------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| ADR-01 | Monolit modular di Next.js                   | Microservices                          | Tim kecil, beban pengguna sedang, dan biaya operasi rendah                                              |
+| ADR-02 | Single tenant untuk satu kelurahan           | Multi-tenant sejak awal                | Menambah kompleksitas isolasi data tanpa kebutuhan saat ini                                             |
+| ADR-03 | Uang disimpan sebagai integer Rupiah         | numeric atau float                     | Menghindari kesalahan pembulatan                                                                        |
+| ADR-04 | Better Auth dengan data di Neon              | Auth0, Clerk, atau Neon Auth terkelola | Kontrol atas peran dan sesi dengan biaya rendah. Neon Auth tetap dapat dievaluasi ulang sebelum fase 4. |
+| ADR-05 | Drizzle ORM                                  | Prisma                                 | Jejak kecil di serverless dan SQL yang eksplisit untuk operasi keuangan                                 |
+| ADR-06 | SELECT FOR UPDATE untuk transaksi pembayaran | Optimistic locking saja                | Pembayaran bersamaan untuk pelanggan yang sama harus berjalan berurutan                                 |
 
 ## 7. Model Data
 
@@ -431,16 +431,17 @@ Prioritas memakai skala M (Must, wajib pada rilis 1.0), S (Should, diharapkan), 
 
 ### 8.1 Autentikasi dan akun (FR-AUT)
 
-| ID        | Kebutuhan                                                       | Prioritas | Kriteria penerimaan                                                                                                                                                               |
-| --------- | --------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FR-AUT-01 | Pengguna masuk dengan email dan kata sandi                      | M         | Login berhasil mengarah ke dashboard sesuai peran. Kredensial salah menampilkan pesan generik.                                                                                    |
-| FR-AUT-02 | Sekretaris membuat akun pengurus, menetapkan peran, dan wilayah | M         | Akun baru belum bisa masuk sebelum diaktifkan. Perubahan peran tercatat di audit log.                                                                                             |
-| FR-AUT-03 | Warga diaktifkan melalui undangan setelah pelanggan ditautkan   | M         | Tautan sekali pakai kedaluwarsa 7 hari, ditampilkan sekali kepada Sekretaris untuk dibagikan manual, dan hanya berlaku untuk satu pelanggan. Tidak ada email undangan otomatis. |
-| FR-AUT-04 | Reset kata sandi melalui email                                  | M         | Tautan kedaluwarsa dalam 30 menit dan tidak bisa dipakai dua kali.                                                                                                                |
-| FR-AUT-05 | Akun dapat dinonaktifkan, dan sesi aktif langsung dicabut       | M         | Permintaan dengan sesi lama ditolak setelah penonaktifan.                                                                                                                         |
-| FR-AUT-06 | Pembatasan percobaan login                                      | M         | Lima kegagalan berturut-turut mengunci akun sementara selama 15 menit.                                                                                                            |
-| FR-AUT-07 | Riwayat login disimpan                                          | S         | Login berhasil dan gagal tercatat dengan waktu, IP, dan agen pengguna.                                                                                                            |
-| FR-AUT-08 | Setup Ketua pertama saat belum ada pengguna                    | M         | `/setup` hanya tersedia saat tabel pengguna kosong, membuat akun berperan Ketua secara atomik, dan ditutup setelah akun pertama dibuat. Signup publik tetap ditolak.               |
+| ID        | Kebutuhan                                                       | Prioritas | Kriteria penerimaan                                                                                                                                                                                                                                                                                                     |
+| --------- | --------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-AUT-01 | Pengguna masuk dengan email dan kata sandi                      | M         | Login berhasil mengarah ke dashboard sesuai peran. Kredensial salah menampilkan pesan generik.                                                                                                                                                                                                                          |
+| FR-AUT-02 | Sekretaris membuat akun pengurus, menetapkan peran, dan wilayah | M         | Akun baru belum bisa masuk sebelum diaktifkan. Perubahan peran tercatat di audit log.                                                                                                                                                                                                                                   |
+| FR-AUT-03 | Warga diaktifkan melalui undangan setelah pelanggan ditautkan   | M         | Undangan sekali pakai kedaluwarsa 7 hari, hanya berlaku untuk satu pelanggan, dan dibagikan manual. Warga juga dapat mengajukan pendaftaran mandiri sesuai FR-AUT-09. Tidak ada email undangan otomatis.                                                                                                                |
+| FR-AUT-04 | Reset kata sandi melalui email                                  | M         | Tautan kedaluwarsa dalam 30 menit dan tidak bisa dipakai dua kali.                                                                                                                                                                                                                                                      |
+| FR-AUT-05 | Akun dapat dinonaktifkan, dan sesi aktif langsung dicabut       | M         | Permintaan dengan sesi lama ditolak setelah penonaktifan.                                                                                                                                                                                                                                                               |
+| FR-AUT-06 | Pembatasan percobaan login                                      | M         | Lima kegagalan berturut-turut mengunci akun sementara selama 15 menit.                                                                                                                                                                                                                                                  |
+| FR-AUT-07 | Riwayat login disimpan                                          | S         | Login berhasil dan gagal tercatat dengan waktu, IP, dan agen pengguna.                                                                                                                                                                                                                                                  |
+| FR-AUT-08 | Setup Ketua pertama saat belum ada pengguna                     | M         | `/setup` hanya tersedia saat tabel pengguna kosong, membuat akun berperan Ketua secara atomik, dan ditutup setelah akun pertama dibuat. Endpoint signup Better Auth langsung tetap ditolak.                                                                                                                             |
+| FR-AUT-09 | Warga mengajukan pendaftaran mandiri dan menunggu persetujuan   | M         | Pendaftar mengisi email, kata sandi, nomor pelanggan, dan NIK yang cocok dengan data pelanggan aktif. Akun dibuat nonaktif dan tidak ditautkan ke pelanggan sebelum Sekretaris/Ketua menyetujui. Persetujuan menautkan satu akun ke satu pelanggan secara atomik; penolakan menghapus kredensial akun yang belum aktif. |
 
 ### 8.2 Dashboard (FR-DSB)
 
@@ -464,23 +465,23 @@ Data dashboard dibatasi sesuai hak akses (BR-18, BR-19). Hasil di-cache 60 detik
 
 ### 8.4 Warga dan pelanggan (FR-PEL)
 
-| ID        | Kebutuhan                                                                    | Prioritas | Kriteria penerimaan                                                                                                                          |
-| --------- | ---------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| FR-PEL-01 | Tambah, ubah, dan lihat data pelanggan                                       | M         | Kode dibuat otomatis dengan format PLG-KODEWILAYAH-NNNNNN. NIK harus 16 digit dan disimpan terenkripsi (BR-22).                              |
-| FR-PEL-02 | Cari pelanggan berdasarkan nama, kode, alamat, atau empat digit NIK terakhir | M         | Hasil muncul dalam 500 ms (p95) untuk 20.000 pelanggan. Paginasi cursor 25 baris.                                                            |
-| FR-PEL-03 | Ubah status pelanggan dengan tanggal berhenti                                | M         | Status nonaktif menghentikan tagihan baru mulai periode berikutnya (BR-07). Riwayat status tersimpan.                                        |
-| FR-PEL-04 | Deteksi duplikat berdasarkan NIK dan nomor HP                                | M         | NIK yang sama tidak dapat disimpan dua kali. Duplikat nomor HP memerlukan konfirmasi.                                                        |
-| FR-PEL-05 | Impor pelanggan dari CSV memakai templat resmi                               | S         | Impor memvalidasi setiap baris dan menampilkan daftar error. Impor batal jika ada error, kecuali pengguna memilih melewati baris bermasalah. |
-| FR-PEL-06 | Tautkan pelanggan dengan akun warga                                          | S         | Satu pelanggan hanya memiliki satu akun warga. Undangan dikirim sesuai FR-AUT-03.                                                            |
-| FR-PEL-07 | Hapus logis pelanggan tanpa riwayat keuangan                                 | M         | Pelanggan yang memiliki tagihan atau pembayaran hanya dapat dinonaktifkan (BR-16).                                                           |
-| FR-PEL-08 | Ekspor daftar pelanggan (CSV atau XLSX) tanpa NIK                            | S         | File tidak memuat NIK dan ekspor tercatat di audit log.                                                                                      |
+| ID        | Kebutuhan                                                                    | Prioritas | Kriteria penerimaan                                                                                                                                                |
+| --------- | ---------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| FR-PEL-01 | Tambah, ubah, dan lihat data pelanggan                                       | M         | Kode dibuat otomatis dengan format PLG-KODEWILAYAH-NNNNNN. NIK harus 16 digit dan disimpan terenkripsi (BR-22).                                                    |
+| FR-PEL-02 | Cari pelanggan berdasarkan nama, kode, alamat, atau empat digit NIK terakhir | M         | Hasil muncul dalam 500 ms (p95) untuk 20.000 pelanggan. Paginasi cursor 25 baris.                                                                                  |
+| FR-PEL-03 | Ubah status pelanggan dengan tanggal berhenti                                | M         | Status nonaktif menghentikan tagihan baru mulai periode berikutnya (BR-07). Riwayat status tersimpan.                                                              |
+| FR-PEL-04 | Deteksi duplikat berdasarkan NIK dan nomor HP                                | M         | NIK yang sama tidak dapat disimpan dua kali. Duplikat nomor HP memerlukan konfirmasi.                                                                              |
+| FR-PEL-05 | Impor pelanggan dari CSV memakai templat resmi                               | S         | Impor memvalidasi setiap baris dan menampilkan daftar error. Impor batal jika ada error, kecuali pengguna memilih melewati baris bermasalah.                       |
+| FR-PEL-06 | Tautkan pelanggan dengan akun warga                                          | S         | Satu pelanggan hanya memiliki satu akun warga. Penautan melalui undangan atau pendaftaran mandiri hanya selesai setelah alur verifikasi/approval terkait berhasil. |
+| FR-PEL-07 | Hapus logis pelanggan tanpa riwayat keuangan                                 | M         | Pelanggan yang memiliki tagihan atau pembayaran hanya dapat dinonaktifkan (BR-16).                                                                                 |
+| FR-PEL-08 | Ekspor daftar pelanggan (CSV atau XLSX) tanpa NIK                            | S         | File tidak memuat NIK dan ekspor tercatat di audit log.                                                                                                            |
 
 ### 8.5 Tarif (FR-TRF)
 
 | ID        | Kebutuhan                                                                                      | Prioritas | Kriteria penerimaan                                                                          |
 | --------- | ---------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------- |
 | FR-TRF-01 | Bendahara mengusulkan tarif baru per kategori dan opsional per wilayah, dengan tanggal berlaku | M         | Status awal menunggu persetujuan. Usulan belum memengaruhi tagihan.                          |
-| FR-TRF-02 | Ketua menyetujui atau menolak usulan tarif                                                     | M         | Penolakan wajib disertai alasan. Keputusan dan alasannya tampil pada riwayat tarif.            |
+| FR-TRF-02 | Ketua menyetujui atau menolak usulan tarif                                                     | M         | Penolakan wajib disertai alasan. Keputusan dan alasannya tampil pada riwayat tarif.          |
 | FR-TRF-03 | Riwayat tarif per kategori ditampilkan kronologis                                              | M         | Tarif yang sudah disetujui tidak dapat diubah. Perubahan selalu berupa versi baru (BR-02).   |
 | FR-TRF-04 | Simulasi total tagihan periode berjalan jika tarif baru berlaku                                | C         | Simulasi tidak menulis data. Hasil menampilkan jumlah pelanggan terdampak dan selisih total. |
 | FR-TRF-05 | Setiap tarif menyimpan dasar hukum dan lampiran SK jika tersedia                               | S         | Dasar hukum tampil di riwayat tarif.                                                         |
@@ -544,14 +545,14 @@ Data dashboard dibatasi sesuai hak akses (BR-18, BR-19). Hasil di-cache 60 detik
 
 ### 8.11 Operasional pengangkutan (FR-OPS)
 
-| ID        | Kebutuhan                                                                       | Prioritas | Kriteria penerimaan                                                                                    |
-| --------- | ------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| FR-OPS-01 | Kelola rute, kendaraan, dan petugas lapangan                                    | M         | Hanya kendaraan berstatus aktif yang dapat dijadwalkan.                                                |
-| FR-OPS-02 | Buat jadwal pengangkutan per wilayah: hari, jam, frekuensi, rute, dan kendaraan | M         | Jadwal dibuat manual; sistem menolak kendaraan yang sama pada tanggal dan jam WIB yang sama.           |
+| ID        | Kebutuhan                                                                       | Prioritas | Kriteria penerimaan                                                                                              |
+| --------- | ------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
+| FR-OPS-01 | Kelola rute, kendaraan, dan petugas lapangan                                    | M         | Hanya kendaraan berstatus aktif yang dapat dijadwalkan.                                                          |
+| FR-OPS-02 | Buat jadwal pengangkutan per wilayah: hari, jam, frekuensi, rute, dan kendaraan | M         | Jadwal dibuat manual; sistem menolak kendaraan yang sama pada tanggal dan jam WIB yang sama.                     |
 | FR-OPS-03 | Catat realisasi harian: selesai, sebagian, atau batal, beserta foto             | M         | Maksimum 5 foto per realisasi, masing-masing 5 MB (JPEG, PNG, atau WebP). Realisasi batal wajib disertai alasan. |
-| FR-OPS-04 | Catat kendala operasional                                                       | M         | Kendala memiliki status buka, ditangani, dan selesai. Kendala terbuka tampil di dashboard operasional. |
-| FR-OPS-05 | Laporan realisasi per wilayah dan bulan                                         | S         | Menampilkan jadwal, realisasi selesai/sebagian/batal, dokumentasi, dan persentase jadwal terlaksana.   |
-| FR-OPS-06 | Warga melihat jadwal pengangkutan di wilayahnya                                 | M         | Hanya jadwal untuk wilayah pelanggan yang tertaut (BR-18).                                             |
+| FR-OPS-04 | Catat kendala operasional                                                       | M         | Kendala memiliki status buka, ditangani, dan selesai. Kendala terbuka tampil di dashboard operasional.           |
+| FR-OPS-05 | Laporan realisasi per wilayah dan bulan                                         | S         | Menampilkan jadwal, realisasi selesai/sebagian/batal, dokumentasi, dan persentase jadwal terlaksana.             |
+| FR-OPS-06 | Warga melihat jadwal pengangkutan di wilayahnya                                 | M         | Hanya jadwal untuk wilayah pelanggan yang tertaut (BR-18).                                                       |
 
 ### 8.12 Penyuluhan dan kesehatan (FR-PKS)
 
@@ -576,31 +577,31 @@ Data dashboard dibatasi sesuai hak akses (BR-18, BR-19). Hasil di-cache 60 detik
 
 ### 8.14 Keluhan (FR-KLH)
 
-| ID        | Kebutuhan                                                                       | Prioritas | Kriteria penerimaan                                                     |
-| --------- | ------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
-| FR-KLH-01 | Warga mengajukan keluhan: kategori, judul, isi, dan foto opsional               | M         | Keluhan baru berstatus baru dan memiliki nomor tiket KLH-YYYY-NNNNNN.   |
+| ID        | Kebutuhan                                                                       | Prioritas | Kriteria penerimaan                                                                    |
+| --------- | ------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------- |
+| FR-KLH-01 | Warga mengajukan keluhan: kategori, judul, isi, dan foto opsional               | M         | Keluhan baru berstatus baru dan memiliki nomor tiket KLH-YYYY-NNNNNN.                  |
 | FR-KLH-02 | Pengurus memproses keluhan: ubah status, tugaskan ke seksi, dan catat tanggapan | M         | Mengikuti siklus status BR-23. Status dan tanggapan tampil pada riwayat keluhan warga. |
-| FR-KLH-03 | Keluhan dapat dikaitkan dengan tagihan atau pembayaran                          | S         | Tautan ke data terkait dapat diklik oleh pengurus.                      |
-| FR-KLH-04 | Warga melihat riwayat keluhannya                                                | M         | Hanya keluhan milik warga tersebut.                                     |
+| FR-KLH-03 | Keluhan dapat dikaitkan dengan tagihan atau pembayaran                          | S         | Tautan ke data terkait dapat diklik oleh pengurus.                                     |
+| FR-KLH-04 | Warga melihat riwayat keluhannya                                                | M         | Hanya keluhan milik warga tersebut.                                                    |
 
 ### 8.15 Pengumuman (FR-PGM)
 
-| ID        | Kebutuhan                                                                              | Prioritas | Kriteria penerimaan                                               |
-| --------- | -------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
-| FR-PGM-01 | Buat dan terbitkan pengumuman untuk semua warga, wilayah, atau kategori              | M         | Pengumuman tampil di portal setelah diterbitkan oleh pengurus. Penayangan terjadwal tidak tersedia. |
-| FR-PGM-02 | Arsipkan pengumuman                                                                    | M         | Pengumuman arsip tidak tampil di portal, tetapi tetap tersimpan.  |
+| ID        | Kebutuhan                                                               | Prioritas | Kriteria penerimaan                                                                                 |
+| --------- | ----------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| FR-PGM-01 | Buat dan terbitkan pengumuman untuk semua warga, wilayah, atau kategori | M         | Pengumuman tampil di portal setelah diterbitkan oleh pengurus. Penayangan terjadwal tidak tersedia. |
+| FR-PGM-02 | Arsipkan pengumuman                                                     | M         | Pengumuman arsip tidak tampil di portal, tetapi tetap tersimpan.                                    |
 
 ### 8.16 Laporan dan analitik (FR-LAP)
 
-| ID        | Kebutuhan                                                              | Prioritas | Kriteria penerimaan                                                                              |
-| --------- | ---------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------ |
-| FR-LAP-01 | Laporan pendapatan per periode, wilayah, dan kategori                  | M         | Mengikuti rumus realisasi di Bagian 9.7.                                                         |
-| FR-LAP-02 | Laporan tunggakan dengan umur dan wilayah                              | M         | Sesuai BR-14.                                                                                    |
-| FR-LAP-03 | Laporan pembayaran harian dan bulanan per metode                       | M         | Total sama dengan pembayaran aktif pada rentang tanggal.                                         |
-| FR-LAP-04 | Laporan pelanggan per wilayah, kategori, dan status                    | M         | Pelanggan dihapus logis tidak ikut dihitung.                                                     |
-| FR-LAP-05 | Laporan setoran dan penagihan per petugas                              | M         | Sesuai data setoran dan tindak lanjut.                                                           |
-| FR-LAP-06 | Laporan operasional dan kegiatan penyuluhan                            | M         | Sesuai data realisasi dan kegiatan.                                                              |
-| FR-LAP-07 | Ekspor PDF, XLSX, dan CSV                                              | M         | Ekspor di atas 10.000 baris diproses sebagai job dan tautan unduhannya kedaluwarsa dalam 24 jam. |
+| ID        | Kebutuhan                                             | Prioritas | Kriteria penerimaan                                                                              |
+| --------- | ----------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------ |
+| FR-LAP-01 | Laporan pendapatan per periode, wilayah, dan kategori | M         | Mengikuti rumus realisasi di Bagian 9.7.                                                         |
+| FR-LAP-02 | Laporan tunggakan dengan umur dan wilayah             | M         | Sesuai BR-14.                                                                                    |
+| FR-LAP-03 | Laporan pembayaran harian dan bulanan per metode      | M         | Total sama dengan pembayaran aktif pada rentang tanggal.                                         |
+| FR-LAP-04 | Laporan pelanggan per wilayah, kategori, dan status   | M         | Pelanggan dihapus logis tidak ikut dihitung.                                                     |
+| FR-LAP-05 | Laporan setoran dan penagihan per petugas             | M         | Sesuai data setoran dan tindak lanjut.                                                           |
+| FR-LAP-06 | Laporan operasional dan kegiatan penyuluhan           | M         | Sesuai data realisasi dan kegiatan.                                                              |
+| FR-LAP-07 | Ekspor PDF, XLSX, dan CSV                             | M         | Ekspor di atas 10.000 baris diproses sebagai job dan tautan unduhannya kedaluwarsa dalam 24 jam. |
 
 ### 8.17 Pengaturan, pengguna, dan audit (FR-SYS)
 
@@ -852,17 +853,17 @@ Keputusan: gunakan Vercel-managed. Alasannya, penagihan terpusat, variabel konek
 
 ### 11.4 Variabel lingkungan
 
-| Nama                     | Lingkungan             | Sumber                                        | Fungsi                                                                                      |
-| ------------------------ | ---------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| DATABASE\_URL            | Semua                  | Neon integration, otomatis                    | Koneksi pooled untuk runtime aplikasi. Tipe Sensitive.                                      |
-| DATABASE\_URL\_UNPOOLED  | Semua                  | Neon integration, otomatis bila tersedia      | Koneksi langsung untuk migrasi dan drizzle-kit. Tipe Sensitive.                             |
-| BETTER\_AUTH\_SECRET     | Semua                  | Manual, dibuat dengan openssl rand -base64 32 | Penandatanganan sesi. Minimal 32 karakter dan berbeda di setiap lingkungan. Tipe Sensitive. |
-| BETTER\_AUTH\_URL        | Per lingkungan         | Manual                                        | URL dasar aplikasi.                                                                         |
-| NEXT\_PUBLIC\_APP\_URL   | Per lingkungan         | Manual                                        | URL yang dipakai di email dan tautan kuitansi.                                              |
-| ENCRYPTION\_KEY          | Per lingkungan         | Manual, 32 byte dalam base64                  | Enkripsi NIK. Tipe Sensitive. Kunci preview harus berbeda dari production.                  |
-| BLOB\_READ\_WRITE\_TOKEN | Semua                  | Otomatis saat Blob store dihubungkan          | Akses penyimpanan berkas.                                                                   |
-| APP\_TIMEZONE            | Semua                  | Manual, nilai Asia/Jakarta                    | Zona waktu bisnis.                                                                          |
-| SENTRY\_DSN              | Opsional               | Manual                                        | Pelacakan error.                                                                            |
+| Nama                     | Lingkungan     | Sumber                                        | Fungsi                                                                                      |
+| ------------------------ | -------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| DATABASE\_URL            | Semua          | Neon integration, otomatis                    | Koneksi pooled untuk runtime aplikasi. Tipe Sensitive.                                      |
+| DATABASE\_URL\_UNPOOLED  | Semua          | Neon integration, otomatis bila tersedia      | Koneksi langsung untuk migrasi dan drizzle-kit. Tipe Sensitive.                             |
+| BETTER\_AUTH\_SECRET     | Semua          | Manual, dibuat dengan openssl rand -base64 32 | Penandatanganan sesi. Minimal 32 karakter dan berbeda di setiap lingkungan. Tipe Sensitive. |
+| BETTER\_AUTH\_URL        | Per lingkungan | Manual                                        | URL dasar aplikasi.                                                                         |
+| NEXT\_PUBLIC\_APP\_URL   | Per lingkungan | Manual                                        | URL yang dipakai di email dan tautan kuitansi.                                              |
+| ENCRYPTION\_KEY          | Per lingkungan | Manual, 32 byte dalam base64                  | Enkripsi NIK. Tipe Sensitive. Kunci preview harus berbeda dari production.                  |
+| BLOB\_READ\_WRITE\_TOKEN | Semua          | Otomatis saat Blob store dihubungkan          | Akses penyimpanan berkas.                                                                   |
+| APP\_TIMEZONE            | Semua          | Manual, nilai Asia/Jakarta                    | Zona waktu bisnis.                                                                          |
+| SENTRY\_DSN              | Opsional       | Manual                                        | Pelacakan error.                                                                            |
 
 Aturan pengelolaan variabel:
 
@@ -1082,7 +1083,7 @@ Estimasi berikut bersifat indikatif dan bergantung pada jumlah pengembang.
 | --------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------- |
 | Fase 0: Fondasi       | Setup Vercel dan Neon, repositori, CI, desain UI dasar, keputusan terbuka penting                              | Lingkungan siap. PRD disetujui.                   | 2 minggu                  |
 | Fase 1: Inti keuangan | Autentikasi, RBAC, wilayah, pelanggan, tarif, tagihan, pembayaran, kuitansi, audit, dashboard dasar, tunggakan | MVP keuangan yang bisa dipakai operasional        | 8 minggu                  |
-| Fase 2: Warga dan kas | Setoran, kas, tutup buku, laporan lengkap, portal warga, keluhan, dan pengumuman | Warga dan bendahara dapat bekerja penuh di sistem | 6 minggu                  |
+| Fase 2: Warga dan kas | Setoran, kas, tutup buku, laporan lengkap, portal warga, keluhan, dan pengumuman                               | Warga dan bendahara dapat bekerja penuh di sistem | 6 minggu                  |
 | Fase 3: Operasional   | Pengangkutan, penyuluhan dan kesehatan, mode offline ringan untuk petugas                                      | Modul operasional lengkap                         | 5 minggu                  |
 | Fase 4: Ekspansi      | Gateway pembayaran online, peta GIS, evaluasi ulang Neon Auth, analitik lanjutan                               | Keputusan lanjutan berdasarkan hasil fase 3       | Ditetapkan setelah fase 3 |
 
@@ -1115,21 +1116,21 @@ Definisi selesai untuk setiap fase:
 
 Setiap keputusan memiliki usulan default. Default berlaku jika pemilik keputusan belum memberikan jawaban pada batas waktu fase terkait.
 
-| No  | Pertanyaan                                                         | Usulan default                                                  | Pemilik keputusan | Diperlukan sebelum               |
-| --- | ------------------------------------------------------------------ | --------------------------------------------------------------- | ----------------- | -------------------------------- |
-| 1   | Nominal tarif per kategori dan wilayah                             | Diusulkan Bendahara, disetujui Ketua                            | Ketua             | Fase 1, sebelum generate pertama |
-| 2   | Tanggal jatuh tempo                                                | Tanggal 10 setiap bulan                                         | Bendahara         | Fase 1                           |
-| 3   | Denda keterlambatan: ada atau tidak, bentuk, dan batas maksimum    | Nonaktif                                                        | Ketua             | Fase 1                           |
-| 4   | Pembayaran online (QRIS dinamis, e-wallet) pada rilis 1.0          | Tidak. Pencatatan manual dulu.                                  | Ketua             | Fase 1 (keputusan awal)          |
-| 5   | Ambang persetujuan Ketua untuk pembatalan pembayaran               | Rp 500.000                                                      | Ketua             | Fase 1                           |
-| 6   | Masa retensi data keuangan                                         | 10 tahun                                                        | Sekretaris        | Fase 1                           |
-| 7   | Penanda tangan kuitansi dan laporan                                | Bendahara untuk kuitansi, Ketua untuk laporan                   | Ketua             | Fase 1                           |
-| 8   | NIK wajib atau opsional                                            | Wajib untuk warga, opsional untuk usaha                         | Sekretaris        | Fase 1                           |
-| 9   | Pemilik akun Vercel dan Neon                                       | Akun atas nama organisasi, bukan pribadi                        | Ketua             | Fase 0                           |
-| 10  | Paket Vercel                                                       | Pro                                                             | Ketua             | Fase 0                           |
-| 11  | Data preview: anonim atau seed                                     | Anonim (Bagian 11.8)                                            | Ketua             | Fase 0                           |
-| 12  | Alur penerbitan tagihan                                            | Generate dan terbitkan manual oleh Bendahara                     | Bendahara         | Fase 1                           |
-| 13  | Pejabat pengendali data pribadi sesuai UU Pelindungan Data Pribadi | Ditetapkan Ketua                                                | Ketua             | Sebelum go-live                  |
+| No  | Pertanyaan                                                         | Usulan default                                | Pemilik keputusan | Diperlukan sebelum               |
+| --- | ------------------------------------------------------------------ | --------------------------------------------- | ----------------- | -------------------------------- |
+| 1   | Nominal tarif per kategori dan wilayah                             | Diusulkan Bendahara, disetujui Ketua          | Ketua             | Fase 1, sebelum generate pertama |
+| 2   | Tanggal jatuh tempo                                                | Tanggal 10 setiap bulan                       | Bendahara         | Fase 1                           |
+| 3   | Denda keterlambatan: ada atau tidak, bentuk, dan batas maksimum    | Nonaktif                                      | Ketua             | Fase 1                           |
+| 4   | Pembayaran online (QRIS dinamis, e-wallet) pada rilis 1.0          | Tidak. Pencatatan manual dulu.                | Ketua             | Fase 1 (keputusan awal)          |
+| 5   | Ambang persetujuan Ketua untuk pembatalan pembayaran               | Rp 500.000                                    | Ketua             | Fase 1                           |
+| 6   | Masa retensi data keuangan                                         | 10 tahun                                      | Sekretaris        | Fase 1                           |
+| 7   | Penanda tangan kuitansi dan laporan                                | Bendahara untuk kuitansi, Ketua untuk laporan | Ketua             | Fase 1                           |
+| 8   | NIK wajib atau opsional                                            | Wajib untuk warga, opsional untuk usaha       | Sekretaris        | Fase 1                           |
+| 9   | Pemilik akun Vercel dan Neon                                       | Akun atas nama organisasi, bukan pribadi      | Ketua             | Fase 0                           |
+| 10  | Paket Vercel                                                       | Pro                                           | Ketua             | Fase 0                           |
+| 11  | Data preview: anonim atau seed                                     | Anonim (Bagian 11.8)                          | Ketua             | Fase 0                           |
+| 12  | Alur penerbitan tagihan                                            | Generate dan terbitkan manual oleh Bendahara  | Bendahara         | Fase 1                           |
+| 13  | Pejabat pengendali data pribadi sesuai UU Pelindungan Data Pribadi | Ditetapkan Ketua                              | Ketua             | Sebelum go-live                  |
 
 ## 17. Lampiran
 
@@ -1181,23 +1182,24 @@ Mutasi data utama dilakukan melalui Server Actions, bukan route handler.
 
 ### C. Changelog
 
-| Versi | Tanggal          | Perubahan                                                                                                                                                                                                                                                             | Pemohon        |
-| ----- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| 1.0   | 30 November 2026 | Draf awal PRD sebagai sumber kebenaran pengembangan                                                                                                                                                                                                                   | Tim pengembang |
-| 1.0   | 30 November 2026 | Mencatat ADR-08: PostgreSQL lokal untuk pengembangan dan test; Neon tetap menjadi database deploy. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                                                                                                              | Tim pengembang |
-| 1.0   | 1 Desember 2026  | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                                                                                   | Tim pengembang |
-| 1.0   | 1 Desember 2026  | Mengubah frekuensi pemrosesan outbox dari setiap 5 menit menjadi setiap jam (menit ke-0) atas permintaan pemilik produk.                                                                                                                                              | Pemilik produk |
-| 1.0   | 1 Desember 2026  | Memperbaiki login agar meneruskan cookie Better Auth dan menambahkan lockout; menghubungkan Vercel ke Neon melalui koneksi pooled runtime dan direct migration.                                                                                                       | Tim pengembang |
-| 1.0   | 2 Desember 2026  | Memodelkan permission baca tarif, pembayaran, tagihan, tunggakan, dan buku kas secara eksplisit sesuai matriks hak akses Bagian 4.2.                                                                                                                                 | Tim pengembang |
-| 1.0   | 1 Desember 2026  | Menyelaraskan dokumentasi bootstrap akun Ketua pertama: dipisahkan dari seed data domain dan hanya berjalan dengan flag eksplisit. Tidak mengubah aturan bisnis.                                                                                                      | Tim pengembang |
-| 1.0   | 1 Desember 2026  | Mencatat ADR-10: `pembayaran.catat` diberikan kepada SI dan BD untuk menyelaraskan matriks modul dengan kebutuhan tugas Bendahara. Lampiran B diperbarui agar keputusan ini menjadi bagian PRD; tidak mengubah BR-11 atau alur maker-checker.                         | Tim pengembang |
-| 1.0   | 1 Desember 2026  | Menetapkan batas satu permintaan ekspor per pengguna setiap 15 menit, dengan pencatatan jendela limit yang persisten dan atomik di PostgreSQL (ADR-13).                                                                                                               | Pemilik produk |
-| 1.0   | 1 Desember 2026  | Mencatat ADR-11: seluruh penjadwalan cron otomatis dinonaktifkan atas instruksi pemilik produk. Handler tetap tersedia, tetapi tidak dijalankan sampai ada instruksi aktivasi baru. | Pemilik produk |
-| 1.0   | 1 Desember 2026  | Menghapus 2FA/TOTP, OTP WhatsApp, penjadwalan otomatis, dan notifikasi otomatis dari ruang lingkup. Generate tagihan dan penerbitan pengumuman dilakukan manual; status dilihat melalui halaman terkait. | Pemilik produk |
+| Versi | Tanggal          | Perubahan                                                                                                                                                                                                                                     | Pemohon        |
+| ----- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| 1.0   | 30 November 2026 | Draf awal PRD sebagai sumber kebenaran pengembangan                                                                                                                                                                                           | Tim pengembang |
+| 1.0   | 30 November 2026 | Mencatat ADR-08: PostgreSQL lokal untuk pengembangan dan test; Neon tetap menjadi database deploy. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                                                                                      | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Mencatat ADR-09: satu jalur custom SQL migration runner dengan checksum, advisory lock, baseline guard, dan koneksi unpooled. Tidak mengubah kebutuhan pengguna atau aturan bisnis.                                                           | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Mengubah frekuensi pemrosesan outbox dari setiap 5 menit menjadi setiap jam (menit ke-0) atas permintaan pemilik produk.                                                                                                                      | Pemilik produk |
+| 1.0   | 1 Desember 2026  | Memperbaiki login agar meneruskan cookie Better Auth dan menambahkan lockout; menghubungkan Vercel ke Neon melalui koneksi pooled runtime dan direct migration.                                                                               | Tim pengembang |
+| 1.0   | 2 Desember 2026  | Memodelkan permission baca tarif, pembayaran, tagihan, tunggakan, dan buku kas secara eksplisit sesuai matriks hak akses Bagian 4.2.                                                                                                          | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Menyelaraskan dokumentasi bootstrap akun Ketua pertama: dipisahkan dari seed data domain dan hanya berjalan dengan flag eksplisit. Tidak mengubah aturan bisnis.                                                                              | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Mencatat ADR-10: `pembayaran.catat` diberikan kepada SI dan BD untuk menyelaraskan matriks modul dengan kebutuhan tugas Bendahara. Lampiran B diperbarui agar keputusan ini menjadi bagian PRD; tidak mengubah BR-11 atau alur maker-checker. | Tim pengembang |
+| 1.0   | 1 Desember 2026  | Menetapkan batas satu permintaan ekspor per pengguna setiap 15 menit, dengan pencatatan jendela limit yang persisten dan atomik di PostgreSQL (ADR-13).                                                                                       | Pemilik produk |
+| 1.0   | 1 Desember 2026  | Mencatat ADR-11: seluruh penjadwalan cron otomatis dinonaktifkan atas instruksi pemilik produk. Handler tetap tersedia, tetapi tidak dijalankan sampai ada instruksi aktivasi baru.                                                           | Pemilik produk |
+| 1.0   | 1 Desember 2026  | Menghapus 2FA/TOTP, OTP WhatsApp, penjadwalan otomatis, dan notifikasi otomatis dari ruang lingkup. Generate tagihan dan penerbitan pengumuman dilakukan manual; status dilihat melalui halaman terkait.                                      | Pemilik produk |
 
-| 1.0   | 2 Desember 2026  | Memperbaiki koneksi Neon pooled dengan menghapus startup option `statement_timeout` yang ditolak PgBouncer; mempertahankan batas pool dan timeout koneksi. Acuan: ADR-14. | Tim pengembang |
+| 1.0 | 2 Desember 2026 | Memperbaiki koneksi Neon pooled dengan menghapus startup option `statement_timeout` yang ditolak PgBouncer; mempertahankan batas pool dan timeout koneksi. Acuan: ADR-14. | Tim pengembang |
 
-| 1.0   | 2 Desember 2026  | Menghapus bootstrap akun Ketua dari build Vercel; akun pertama dibuat secara eksplisit melalui `/setup` atau perintah bootstrap offline, bukan saat setiap deployment. | Tim pengembang |
+| 1.0 | 2 Desember 2026 | Menghapus bootstrap akun Ketua dari build Vercel; akun pertama dibuat secara eksplisit melalui `/setup` atau perintah bootstrap offline, bukan saat setiap deployment. | Tim pengembang |
+| 1.0 | 2 Desember 2026 | Atas permintaan pengguna, menambahkan pendaftaran mandiri warga dengan pencocokan nomor pelanggan/NIK, akun nonaktif sampai persetujuan admin, audit keputusan, dan penautan pelanggan atomik. Signup pengurus dan endpoint signup langsung tetap dibatasi. | Pemilik produk |
 
 ### D. Sumber teknis yang diverifikasi
 

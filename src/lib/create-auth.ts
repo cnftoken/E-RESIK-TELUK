@@ -89,7 +89,7 @@ export function createAuth(database: Db) {
         isActive: {
           type: 'boolean',
           required: true,
-          defaultValue: true,
+          defaultValue: false,
           input: false,
         },
       },

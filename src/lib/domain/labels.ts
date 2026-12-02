@@ -11,6 +11,7 @@ import {
   PenyuluhanJenis,
   PenyuluhanStatus,
   PermintaanPersetujuanStatus,
+  PendaftaranWargaStatus,
   SetoranStatus,
   StatusPembayaran,
   TagihanStatus,
@@ -133,6 +134,12 @@ const JOB_RUN_LABELS: Record<string, string> = {
   [JobRunStatus.GAGAL]: 'Gagal',
 };
 
+const PENDAFTARAN_WARGA_LABELS: Record<string, string> = {
+  [PendaftaranWargaStatus.PENDING]: 'Menunggu persetujuan',
+  [PendaftaranWargaStatus.APPROVED]: 'Disetujui',
+  [PendaftaranWargaStatus.REJECTED]: 'Ditolak',
+};
+
 export const STATUS_LABELS: Record<string, string> = Object.assign(
   {},
   PELANGGAN_LABELS,
@@ -148,7 +155,8 @@ export const STATUS_LABELS: Record<string, string> = Object.assign(
   PENYULUHAN_JENIS_LABELS,
   PENYULUHAN_LABELS,
   PERMINTAAN_LABELS,
-  JOB_RUN_LABELS
+  JOB_RUN_LABELS,
+  PENDAFTARAN_WARGA_LABELS
 );
 
 export type StatusColor =
@@ -210,6 +218,11 @@ export const STATUS_COLORS: Record<string, StatusColor> = Object.assign(
     [JobRunStatus.BERJALAN]: 'info',
     [JobRunStatus.SELESAI]: 'success',
     [JobRunStatus.GAGAL]: 'destructive',
+  },
+  {
+    [PendaftaranWargaStatus.PENDING]: 'warning',
+    [PendaftaranWargaStatus.APPROVED]: 'success',
+    [PendaftaranWargaStatus.REJECTED]: 'destructive',
   }
 );
 
@@ -227,6 +240,7 @@ export function getRoleLabel(role: string): string {
 
 export const ENTITY_LABELS: Record<string, string> = {
   user: 'Pengguna',
+  user_registration_request: 'Pendaftaran warga',
   wilayah: 'Wilayah',
   kategori: 'Kategori',
   pelanggan: 'Pelanggan',

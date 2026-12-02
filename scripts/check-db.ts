@@ -16,6 +16,7 @@ import {
   PenyuluhanJenis,
   PenyuluhanStatus,
   PermintaanPersetujuanStatus,
+  PendaftaranWargaStatus,
   SetoranStatus,
   StatusPembayaran,
   TagihanStatus,
@@ -33,6 +34,8 @@ const expectedTables = [
   'accounts',
   'verifications',
   'user_invitation',
+  'user_registration_request',
+  'registration_attempt',
   'wilayah',
   'kategori',
   'pelanggan',
@@ -94,6 +97,7 @@ const expectedMigrations = [
   '0019_warga_account_link.sql',
   '0020_transport_region.sql',
   '0021_operasional_and_penyuluhan.sql',
+  '0022_warga_self_registration.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -115,6 +119,7 @@ const expectedEnums: Record<string, string[]> = {
   penyuluhan_status: Object.values(PenyuluhanStatus),
   permintaan_persetujuan_status: Object.values(PermintaanPersetujuanStatus),
   job_run_status: Object.values(JobRunStatus),
+  pendaftaran_warga_status: Object.values(PendaftaranWargaStatus),
 };
 
 const expectedConstraints = [
@@ -141,6 +146,8 @@ const expectedConstraints = [
   'kendaraan_kapasitas_check',
   'pengangkutan_dokumentasi_check',
   'penyuluhan_dokumentasi_check',
+  'user_registration_review_fields_check',
+  'registration_attempt_count_check',
 ];
 
 const expectedIndexes = [
@@ -167,6 +174,11 @@ const expectedIndexes = [
   'user_invitation_accepted_idx',
   'pelanggan_user_id_idx',
   'user_invitation_pending_pelanggan_idx',
+  'user_registration_request_user_idx',
+  'user_registration_request_status_idx',
+  'user_registration_request_pending_customer_idx',
+  'user_registration_request_pending_user_idx',
+  'registration_attempt_window_started_idx',
   'pengangkutan_target_wilayah_idx',
   'rute_wilayah_idx',
   'rute_aktif_idx',

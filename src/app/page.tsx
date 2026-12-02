@@ -61,6 +61,12 @@ export default async function HomePage() {
             >
               Masuk
             </Link>
+            <Link
+              href="/register"
+              className="rounded-full bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+            >
+              Daftar
+            </Link>
           </nav>
         </div>
       </header>
@@ -92,6 +98,12 @@ export default async function HomePage() {
                 Masuk ke layanan
                 <ArrowRightIcon />
               </Link>
+              <Link
+                href="/register"
+                className="inline-flex min-h-14 items-center justify-center rounded-full border border-emerald-200 px-7 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+              >
+                Daftar akun warga
+              </Link>
               {initialAdminSetupAvailable ? (
                 <Link
                   href="/setup"
@@ -102,7 +114,7 @@ export default async function HomePage() {
               ) : null}
             </div>
             <p className="mt-4 text-sm text-slate-500">
-              Akun warga diberikan melalui undangan pengurus Kelurahan Teluk.
+              Akun aktif setelah data pelanggan diverifikasi dan disetujui administrator.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-medium text-slate-500 lg:justify-start">
@@ -255,6 +267,12 @@ export default async function HomePage() {
               >
                 Buka portal warga <ArrowRightIcon />
               </Link>
+              <Link
+                href="/register"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:outline-none"
+              >
+                Daftar akun warga
+              </Link>
               {initialAdminSetupAvailable ? (
                 <Link
                   href="/setup"
@@ -265,7 +283,7 @@ export default async function HomePage() {
               ) : null}
             </div>
             <p className="mt-4 text-sm text-slate-400">
-              Akun warga diberikan melalui undangan pengurus Kelurahan Teluk.
+              Akun aktif setelah data pelanggan diverifikasi dan disetujui administrator.
             </p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
@@ -51,7 +52,10 @@ export default async function LoginPage() {
           </Suspense>
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Akun diberikan oleh administrator.
+          Belum memiliki akun warga?{' '}
+          <Link href="/register" className="text-primary hover:underline">
+            Daftar dan tunggu persetujuan
+          </Link>
         </p>
       </div>
     </main>

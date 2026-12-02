@@ -26,14 +26,12 @@ describe('sendResetPasswordAction', () => {
     const result = await sendResetPasswordAction(formData);
 
     expect(result).toHaveProperty('success');
-    expect(mocks.requestPasswordReset).toHaveBeenCalledWith(
-      {
-        body: {
-          email: 'resident@example.com',
-          redirectTo: 'https://eresik.example/reset-password',
-        },
-        headers: {},
-      }
-    );
+    expect(mocks.requestPasswordReset).toHaveBeenCalledWith({
+      body: {
+        email: 'resident@example.com',
+        redirectTo: 'https://eresik.example/reset-password',
+      },
+      headers: {},
+    });
   });
 });

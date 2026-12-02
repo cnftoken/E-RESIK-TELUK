@@ -62,7 +62,7 @@ pnpm db:migrate
 
 ### 5. Setup Akun Ketua Pertama
 
-Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil dan development server berjalan, buka `/setup` untuk membuat akun Ketua pertama. Halaman ini hanya tersedia jika belum ada pengguna; setelah akun pertama terdaftar, halaman akan ditutup dan signup publik tetap dinonaktifkan.
+Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil dan development server berjalan, buka `/setup` untuk membuat akun Ketua pertama. Halaman ini hanya tersedia jika belum ada pengguna. Warga dapat mengajukan akun melalui `/register` memakai nomor pelanggan dan NIK yang cocok; akun tetap nonaktif sampai disetujui administrator. Pendaftaran melalui endpoint Better Auth langsung tetap ditolak, dan akun pengurus tetap dibuat melalui undangan.
 
 Untuk setup offline, bootstrap CLI tetap tersedia sebagai alternatif eksplisit. Atur variabel berikut hanya pada environment lokal yang dituju:
 
@@ -217,21 +217,21 @@ src/
 
 ## 🔧 Scripts Tersedia
 
-| Script                    | Deskripsi                                                        |
-| ------------------------- | ---------------------------------------------------------------- |
-| `pnpm dev`                | Jalankan development server                                      |
-| `pnpm build`              | Build untuk production                                           |
-| `pnpm start`              | Jalankan production server                                       |
-| `pnpm lint`               | Jalankan ESLint                                                  |
-| `pnpm typecheck`          | Jalankan TypeScript check                                        |
-| `pnpm format:check`       | Cek format dengan Prettier                                       |
-| `pnpm format:write`       | Perbaiki format dengan Prettier                                  |
-| `pnpm test`               | Jalankan Vitest                                                  |
-| `pnpm test:e2e`           | Jalankan Playwright E2E                                          |
-| `pnpm db:up`              | Start PostgreSQL lokal                                           |
-| `pnpm db:down`            | Stop PostgreSQL lokal                                            |
-| `pnpm db:studio`          | Buka Drizzle Studio                                              |
-| `pnpm db:migrate`         | Jalankan SQL migration dengan checksum dan koneksi unpooled      |
+| Script                    | Deskripsi                                                           |
+| ------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`                | Jalankan development server                                         |
+| `pnpm build`              | Build untuk production                                              |
+| `pnpm start`              | Jalankan production server                                          |
+| `pnpm lint`               | Jalankan ESLint                                                     |
+| `pnpm typecheck`          | Jalankan TypeScript check                                           |
+| `pnpm format:check`       | Cek format dengan Prettier                                          |
+| `pnpm format:write`       | Perbaiki format dengan Prettier                                     |
+| `pnpm test`               | Jalankan Vitest                                                     |
+| `pnpm test:e2e`           | Jalankan Playwright E2E                                             |
+| `pnpm db:up`              | Start PostgreSQL lokal                                              |
+| `pnpm db:down`            | Stop PostgreSQL lokal                                               |
+| `pnpm db:studio`          | Buka Drizzle Studio                                                 |
+| `pnpm db:migrate`         | Jalankan SQL migration dengan checksum dan koneksi unpooled         |
 | `pnpm db:bootstrap-admin` | Alternatif setup offline akun Ketua pertama; bukan seed data domain |
 
 ## 🌍 Environment Variables

@@ -1,7 +1,8 @@
-import { count, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { users, wilayah } from '@/db/schema';
+import { userRegistrationRequest, users, wilayah } from '@/db/schema';
+import { PendaftaranWargaStatus } from '@/lib/domain';
 
 export interface PenggunaRow {
   id: string;
@@ -13,6 +14,7 @@ export interface PenggunaRow {
   isActive: boolean;
   createdAt: Date;
   wilayahNama: string | null;
+  pendingRegistration: boolean;
 }
 
 export interface PenggunaListParams {
@@ -50,9 +52,17 @@ export async function listPengguna(params: PenggunaListParams = {}): Promise<Pen
         isActive: users.isActive,
         createdAt: users.createdAt,
         wilayahNama: wilayah.nama,
+        pendingRegistration: sql<boolean>`${userRegistrationRequest.id} IS NOT NULL`,
       })
       .from(users)
       .leftJoin(wilayah, eq(users.wilayahId, wilayah.id))
+      .leftJoin(
+        userRegistrationRequest,
+        and(
+          eq(userRegistrationRequest.userId, users.id),
+          eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
+        )
+      )
       .where(whereClause)
       .orderBy(desc(users.createdAt))
       .limit(pageSize)

@@ -46,6 +46,8 @@ describe('public home page', () => {
     expect(
       screen.getByRole('link', { name: /periksa informasi layanan/i }).getAttribute('href')
     ).toBe('/login?callbackUrl=%2Fportal');
+    expect(screen.getByRole('link', { name: 'Daftar' }).getAttribute('href')).toBe('/register');
+    expect(screen.getAllByRole('link', { name: /daftar akun warga/i })).toHaveLength(2);
     expect(screen.getAllByRole('link', { name: 'Setup admin pertama' })).toHaveLength(2);
   });
 

@@ -34,6 +34,7 @@ import {
   PenyuluhanStatus,
   PermintaanPersetujuanStatus,
   JobRunStatus,
+  PendaftaranWargaStatus,
 } from '@/lib/domain';
 import type { StoredDocumentation } from '@/lib/domain';
 
@@ -105,6 +106,10 @@ export const permintaanPersetujuanStatusEnum = pgEnum(
 export const jobRunStatusEnum = pgEnum(
   'job_run_status',
   Object.values(JobRunStatus) as [string, ...string[]]
+);
+export const pendaftaranWargaStatusEnum = pgEnum(
+  'pendaftaran_warga_status',
+  Object.values(PendaftaranWargaStatus) as [string, ...string[]]
 );
 
 export const users = pgTable(
@@ -1082,6 +1087,49 @@ export const userInvitation = pgTable(
     pendingPelangganIdx: uniqueIndex('user_invitation_pending_pelanggan_idx')
       .on(table.pelangganId)
       .where(sql`${table.acceptedAt} IS NULL AND ${table.pelangganId} IS NOT NULL`),
+  })
+);
+
+export const userRegistrationRequest = pgTable(
+  'user_registration_request',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    pelangganId: uuid('pelanggan_id')
+      .notNull()
+      .references(() => pelanggan.id, { onDelete: 'restrict' }),
+    status: pendaftaranWargaStatusEnum('status').notNull().default(PendaftaranWargaStatus.PENDING),
+    reviewedBy: uuid('reviewed_by').references(() => users.id, { onDelete: 'set null' }),
+    requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  },
+  (table) => ({
+    userIdx: index('user_registration_request_user_idx').on(table.userId),
+    statusIdx: index('user_registration_request_status_idx').on(table.status),
+    pendingCustomerIdx: uniqueIndex('user_registration_request_pending_customer_idx')
+      .on(table.pelangganId)
+      .where(sql`${table.status} = 'pending'`),
+    pendingUserIdx: uniqueIndex('user_registration_request_pending_user_idx')
+      .on(table.userId)
+      .where(sql`${table.status} = 'pending' AND ${table.userId} IS NOT NULL`),
+    reviewFieldsCheck: check(
+      'user_registration_review_fields_check',
+      sql`(${table.status} = 'pending' AND ${table.userId} IS NOT NULL AND ${table.reviewedBy} IS NULL AND ${table.reviewedAt} IS NULL) OR (${table.status} = 'approved' AND ${table.userId} IS NOT NULL AND ${table.reviewedBy} IS NOT NULL AND ${table.reviewedAt} IS NOT NULL) OR (${table.status} = 'rejected' AND ${table.userId} IS NULL AND ${table.reviewedBy} IS NOT NULL AND ${table.reviewedAt} IS NOT NULL)`
+    ),
+  })
+);
+
+export const registrationAttempt = pgTable(
+  'registration_attempt',
+  {
+    customerKeyHash: varchar('customer_key_hash', { length: 64 }).primaryKey(),
+    attempts: integer('attempts').notNull().default(0),
+    windowStartedAt: timestamp('window_started_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    windowStartedAtIdx: index('registration_attempt_window_started_idx').on(table.windowStartedAt),
+    attemptsCheck: check('registration_attempt_count_check', sql`${table.attempts} >= 0`),
   })
 );
 

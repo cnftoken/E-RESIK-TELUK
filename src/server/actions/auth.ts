@@ -7,11 +7,11 @@ import { and, eq, isNull, lte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { pelanggan, userInvitation, users } from '@/db/schema';
+import { pelanggan, sessions, userInvitation, users } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { generateInvitationToken } from '@/lib/crypto';
-import { Permission, UserRole } from '@/lib/domain';
+import { PendaftaranWargaStatus, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 
 const inviteSchema = z.object({
@@ -88,6 +88,14 @@ export async function inviteUserAction(formData: FormData) {
       });
       if (!customer || customer.userId) {
         return { error: 'Pelanggan tidak tersedia untuk ditautkan' };
+      }
+      const pendingRegistration = await db.query.userRegistrationRequest.findFirst({
+        where: (table, { eq, and }) =>
+          and(eq(table.pelangganId, pelangganId), eq(table.status, PendaftaranWargaStatus.PENDING)),
+        columns: { id: true },
+      });
+      if (pendingRegistration) {
+        return { error: 'Pelanggan sedang menunggu persetujuan pendaftaran warga' };
       }
 
       const pendingCustomerInvitation = await db.query.userInvitation.findFirst({
@@ -223,6 +231,7 @@ export async function acceptInvitationAction(formData: FormData) {
         }
       }
 
+      await tx.delete(sessions).where(eq(sessions.userId, userResult.id));
       await tx
         .update(users)
         .set({

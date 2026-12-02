@@ -9,6 +9,12 @@ export enum UserRole {
   WARGA = 'warga',
 }
 
+export enum PendaftaranWargaStatus {
+  PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+}
+
 export enum PelangganStatus {
   AKTIF = 'aktif',
   NONAKTIF = 'nonaktif',
