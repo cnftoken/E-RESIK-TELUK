@@ -1095,9 +1095,7 @@ export const userRegistrationRequest = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
-    pelangganId: uuid('pelanggan_id')
-      .notNull()
-      .references(() => pelanggan.id, { onDelete: 'restrict' }),
+    pelangganId: uuid('pelanggan_id').references(() => pelanggan.id, { onDelete: 'restrict' }),
     status: pendaftaranWargaStatusEnum('status').notNull().default(PendaftaranWargaStatus.PENDING),
     reviewedBy: uuid('reviewed_by').references(() => users.id, { onDelete: 'set null' }),
     requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
