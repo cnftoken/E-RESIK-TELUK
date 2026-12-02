@@ -13,9 +13,6 @@ import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
 import { listPendingWargaRegistrationsAction } from '@/server/actions/registration';
 import { canManageUsers } from '@/server/auth/page-access';
-import { listAvailableResidentCustomers } from '@/server/services/pengguna-list';
-
-import { LinkResidentCustomerForm } from './LinkResidentCustomerForm';
 import { PenggunaStatusButton } from './PenggunaStatusButton';
 import { ReviewWargaRegistrationButtons } from './ReviewWargaRegistrationButtons';
 
@@ -34,14 +31,13 @@ export default async function PenggunaPage({
   const { page = '1', search = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
 
-  const [result, pendingRegistrations, availableCustomers] = await Promise.all([
+  const [result, pendingRegistrations] = await Promise.all([
     listPenggunaAction({
       page: currentPage,
       pageSize: PAGE_SIZE,
       search: search || undefined,
     }),
     listPendingWargaRegistrationsAction(),
-    listAvailableResidentCustomers(),
   ]);
 
   if ('error' in result || 'error' in pendingRegistrations) {
@@ -108,13 +104,6 @@ export default async function PenggunaPage({
       header: 'Aksi',
       render: (row: (typeof penggunaResult)[0]) => (
         <div className="flex items-center gap-2">
-          {row.role === UserRole.WARGA && row.isActive && !row.pendingRegistration ? (
-            row.pelangganId ? (
-              <span className="text-xs text-muted-foreground">Pelanggan tertaut</span>
-            ) : (
-              <LinkResidentCustomerForm userId={row.id} customers={availableCustomers} />
-            )
-          ) : null}
           {row.id !== session.user.id && !row.pendingRegistration ? (
             <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
           ) : null}
