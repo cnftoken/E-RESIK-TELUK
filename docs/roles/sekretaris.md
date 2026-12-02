@@ -66,7 +66,7 @@ Tidak diberikan kewenangan mengusulkan/menyetujui tarif, generate/menerbitkan ta
 
 ## 6. Catatan
 
-Akses halaman dan tindakan dapat berbeda: halaman daftar dapat memakai guard dashboard, sementara tombol dan operasi mutasi memakai permission lebih spesifik. Karena itu, `tagihan.baca` tidak berarti menu Tagihan ditampilkan pada sidebar saat ini.
+Akses halaman dan tindakan dapat berbeda: halaman daftar dapat memakai guard dashboard atau permission baca, sementara tombol dan operasi mutasi memakai permission lebih spesifik. Menu Tagihan, Pembayaran, dan Tunggakan ditampilkan berdasarkan permission baca; tindakan mutasi tetap dibatasi di server.
 
 ## 7. Sumber implementasi
 
