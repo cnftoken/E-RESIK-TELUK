@@ -21,7 +21,10 @@ export default async function TambahPelangganPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Tambah Pelanggan</h1>
-        <p className="text-muted-foreground">Buat data pelanggan beserta akun login. Setelah disimpan, tetapkan password baru melalui manajemen pengguna setelah verifikasi identitas.</p>
+        <p className="text-muted-foreground">
+          Buat data pelanggan beserta akun login. Setelah disimpan, tetapkan password baru melalui
+          manajemen pengguna setelah verifikasi identitas.
+        </p>
       </div>
       <PelangganForm
         mode="create"
