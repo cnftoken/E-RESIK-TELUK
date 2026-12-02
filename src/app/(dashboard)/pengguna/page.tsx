@@ -17,9 +17,11 @@ import { PenggunaStatusButton } from './PenggunaStatusButton';
 
 const PAGE_SIZE = 25;
 
-export default async function PenggunaPage(
-  searchParams: Promise<{ page?: string; search?: string }>
-) {
+export default async function PenggunaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; search?: string }>;
+}) {
   const session = await getServerSession();
   if (!session?.user || !canManageUsers(session.user)) {
     redirect('/dashboard');
