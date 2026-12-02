@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-
 const mocks = vi.hoisted(() => ({
   getServerSession: vi.fn(),
   submitResidentRegistration: vi.fn(),
@@ -77,6 +76,5 @@ describe('customer self-registration actions', () => {
     expect(result).toHaveProperty('error');
     expect(mocks.submitResidentRegistration).not.toHaveBeenCalled();
   });
-
 
 });
