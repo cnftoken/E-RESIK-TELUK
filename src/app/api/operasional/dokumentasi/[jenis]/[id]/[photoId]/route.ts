@@ -35,7 +35,14 @@ export async function GET(
     return NextResponse.json({ error: 'Tidak berhak melihat dokumentasi' }, { status: 403 });
   }
 
-  const attachment = await getStoredDocumentation(parsedJenis.data, id, photoId);
+  const wilayahId =
+    parsedJenis.data === 'pengangkutan' && session.user.role === 'seksi_operasional'
+      ? (session.user.wilayahId ?? undefined)
+      : undefined;
+  if (parsedJenis.data === 'pengangkutan' && session.user.role === 'seksi_operasional' && !wilayahId) {
+    return NextResponse.json({ error: 'Wilayah belum ditetapkan untuk akun petugas ini' }, { status: 403 });
+  }
+  const attachment = await getStoredDocumentation(parsedJenis.data, id, photoId, wilayahId);
   if (!attachment) {
     return NextResponse.json({ error: 'Dokumentasi tidak ditemukan' }, { status: 404 });
   }
