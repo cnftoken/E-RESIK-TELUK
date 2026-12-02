@@ -50,7 +50,7 @@ Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disem
 | `/invite/accept`   | Menerima undangan dan menyelesaikan pembuatan akun.                 |
 | `/setup`           | Membuat akun Ketua pertama ketika belum ada pengguna.               |
 
-Autentikasi dikelola Better Auth. Login memiliki pembatasan percobaan yang diperbarui secara atomik. Endpoint pendaftaran publik Better Auth langsung tidak menjadi jalur pembuatan akun warga; pendaftaran warga melewati alur aplikasi agar permohonan dapat ditinjau. Pengiriman email reset belum dikonfigurasi, sehingga halaman lupa kata sandi tidak mengklaim instruksi telah dikirim.
+Autentikasi dikelola Better Auth. Login memiliki pembatasan percobaan yang diperbarui secara atomik. Endpoint pendaftaran publik Better Auth langsung tidak menjadi jalur pembuatan akun warga; pendaftaran warga melewati alur aplikasi yang memvalidasi data, mencegah duplikasi, lalu langsung membuat akun dan data pelanggan aktif. Pengiriman email reset belum dikonfigurasi, sehingga halaman lupa kata sandi tidak mengklaim instruksi telah dikirim.
 
 ### 3.2 Dashboard
 
@@ -78,7 +78,7 @@ Akun hasil pendaftaran mandiri selalu dibuat bersamaan dengan data pelanggan. Ak
 
 Route administrasi: `/pengguna`
 
-Fitur administrasi pengguna mencakup daftar akun, aktivasi/nonaktivasi, undangan akun untuk pelanggan yang didata petugas, serta pengelolaan akun pengurus. Pendaftaran mandiri langsung membuat akun dan data pelanggan dalam satu proses; penautan manual akun ke pelanggan tidak tersedia. Peran akun yang sudah dibuat tidak dapat diubah dari daftar pengguna; role ditetapkan saat undangan dibuat. Undangan hanya tersedia untuk akun pengurus. Ketua dapat mengundang seluruh role pengurus; Sekretaris hanya dapat mengundang seksi Iuran, Operasional, dan Penyuluhan. Akun Warga hanya dibuat melalui pendaftaran mandiri.
+Fitur administrasi pengguna mencakup daftar akun, aktivasi/nonaktivasi, undangan akun pengurus, serta pengelolaan akun pengurus. Pendaftaran mandiri membuat akun dan data pelanggan dalam satu alur dengan kompensasi penghapusan akun jika penyimpanan pelanggan gagal; penautan manual akun ke pelanggan tidak tersedia. Peran akun yang sudah dibuat tidak dapat diubah dari daftar pengguna; role ditetapkan saat undangan dibuat. Undangan hanya tersedia untuk akun pengurus. Ketua dapat mengundang seluruh role pengurus; Sekretaris hanya dapat mengundang seksi Iuran, Operasional, dan Penyuluhan. Akun Warga hanya dibuat melalui pendaftaran mandiri.
 
 **Alur pendaftaran pelanggan mandiri:**
 
@@ -87,7 +87,7 @@ Fitur administrasi pengguna mencakup daftar akun, aktivasi/nonaktivasi, undangan
 3. Nomor pelanggan dibuat otomatis dari nomor telepon pertama dan menjadi identitas permanen. Perubahan nomor telepon oleh admin tidak mengubah nomor pelanggan.
 4. Sistem menolak pendaftaran jika NIK, nomor telepon, atau email sudah digunakan. Jika NIK atau nomor telepon sudah tercatat, pendaftaran ditolak dan warga diarahkan login jika sudah memiliki akun atau menghubungi admin.
 5. NIK dienkripsi saat disimpan; hash HMAC digunakan untuk pemeriksaan duplikasi NIK dan nomor telepon.
-6. Sistem membuat akun warga aktif dan data pelanggan aktif dalam satu transaksi. Jika penyimpanan pelanggan gagal setelah akun Better Auth dibuat, akun baru dibersihkan.
+6. Sistem membuat akun warga melalui Better Auth, lalu membuat data pelanggan dalam transaksi database. Jika penyimpanan pelanggan gagal, sistem mencoba menghapus akun yang baru dibuat sebagai kompensasi; kedua operasi tersebut bukan satu transaksi database atomik.
 7. Warga dapat langsung login. Pelanggan lama tidak mendaftar ulang; lupa password diajukan kepada admin untuk verifikasi dan reset.
 8. Akun pengurus tetap dibuat melalui undangan.
 
@@ -334,7 +334,7 @@ Menyediakan pengaturan aplikasi yang memengaruhi operasional, termasuk konfigura
 | Entitas                | Status                                                       |
 | ---------------------- | ------------------------------------------------------------ |
 | Pelanggan              | Aktif, nonaktif, pindah                                      |
-| Pendaftaran warga      | Menunggu, disetujui, ditolak                                 |
+| Pendaftaran warga      | Berhasil langsung aktif atau ditolak saat validasi/duplikasi |
 | Tarif                  | Draft, menunggu persetujuan, disetujui, ditolak, tidak aktif |
 | Tagihan                | Draft, terbit, sebagian, lunas, dibatalkan                   |
 | Pembayaran             | Aktif, dibatalkan                                            |
