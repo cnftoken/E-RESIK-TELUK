@@ -214,7 +214,7 @@ Status setoran meliputi diajukan, diverifikasi, dan selisih. Rincian pembayaran 
 
 Route: `/kas`; detail: `/kas/[id]`; tambah: `/kas/tambah`
 
-Modul kas mencatat pembukuan kas organisasi per periode, termasuk pembukaan buku kas, transaksi kas masuk/keluar, dan penutupan. Penutupan menghitung setoran yang sudah diverifikasi menggunakan nominal fisik yang disetor dan transaksi kas manual. Penutupan ditolak jika masih ada setoran yang menunggu verifikasi. Buku kas yang dibuka kembali dapat menerima transaksi dan ditutup ulang.
+Modul kas mencatat pembukuan kas organisasi per periode, termasuk pembukaan buku kas, transaksi kas masuk/keluar melalui form khusus, dan penutupan. Penutupan menghitung setoran yang sudah diverifikasi menggunakan nominal fisik yang disetor dan transaksi kas manual. Penutupan ditolak jika masih ada setoran yang menunggu verifikasi. Buku kas yang dibuka kembali dapat menerima transaksi dan ditutup ulang.
 
 Pencatatan kas berbeda dari pencatatan pembayaran pelanggan: pembayaran adalah transaksi penerimaan retribusi, sedangkan kas merepresentasikan pembukuan penerimaan/pengeluaran organisasi. Akses operasi kas bergantung pada permission baca/tulis.
 
