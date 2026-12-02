@@ -38,13 +38,17 @@ export function LinkResidentCustomerForm({
 
     setError(null);
     startTransition(async () => {
-      const result = await linkResidentCustomerAction(userId, customerId);
-      if ('error' in result) {
-        setError(result.error);
-        return;
+      try {
+        const result = await linkResidentCustomerAction(userId, customerId);
+        if ('error' in result) {
+          setError(result.error);
+          return;
+        }
+        setCustomerId('');
+        router.refresh();
+      } catch {
+        setError('Gagal menautkan akun warga. Silakan coba kembali.');
       }
-      setCustomerId('');
-      router.refresh();
     });
   }
 
