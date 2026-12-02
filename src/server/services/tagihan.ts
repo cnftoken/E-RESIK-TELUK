@@ -24,7 +24,7 @@ export interface GenerateTagihanInput {
   jatuhTempo?: string;
   wilayahId?: string | null;
   kategoriId?: string | null;
-  actorId: string;
+  actorId: string | null;
 }
 
 export interface CreateTagihanDraftInput {
