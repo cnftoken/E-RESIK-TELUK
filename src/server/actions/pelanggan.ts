@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
+import { normalizePhoneNumber } from '@/lib/crypto';
 import { PelangganStatus, Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import {
@@ -27,7 +28,7 @@ const pelangganSchema = z.object({
   rw: z.string().trim().min(1, 'RW wajib diisi').max(10),
   wilayahId: z.string().uuid('Wilayah wajib dipilih'),
   kategoriId: z.string().uuid('Kategori wajib dipilih'),
-  noTelp: z.string().trim().max(20).optional().nullable(),
+  noTelp: z.string().trim().max(20).optional().nullable().transform((value) => value ? normalizePhoneNumber(value) : null),
   email: z.string().email('Email tidak valid').max(255).optional().nullable(),
   status: z.nativeEnum(PelangganStatus),
 });
@@ -86,7 +87,7 @@ export async function updatePelangganAction(id: string, formData: FormData) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const updateSchema = pelangganSchema.extend({
+  const updateSchema = pelangganSchema.omit({ nomorPelanggan: true }).extend({
     nik: z
       .string()
       .trim()
@@ -95,7 +96,6 @@ export async function updatePelangganAction(id: string, formData: FormData) {
       .or(z.literal('')),
   });
   const parsed = updateSchema.safeParse({
-    nomorPelanggan: formData.get('nomorPelanggan'),
     nama: formData.get('nama'),
     nik: formData.get('nik') || '',
     alamat: formData.get('alamat'),
