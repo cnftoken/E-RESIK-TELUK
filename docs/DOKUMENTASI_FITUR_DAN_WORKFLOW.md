@@ -33,7 +33,7 @@ Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disem
 - Role menentukan himpunan permission melalui matriks `ROLE_PERMISSIONS`.
 - Pemeriksaan akses halaman dilakukan di lapisan server; server action juga memvalidasi sesi dan permission.
 - Data pelanggan tertentu dibatasi berdasarkan keterkaitan akun warga.
-- Akun warga hasil pendaftaran mandiri berstatus nonaktif sampai disetujui administrator.
+- Akun warga hasil pendaftaran mandiri langsung aktif; data pelanggan dan akun dibuat bersamaan.
 - Akun pengurus dibuat melalui undangan, bukan pendaftaran mandiri.
 
 ## 3. Modul dan fungsi aplikasi
@@ -78,28 +78,18 @@ Jika akun warga belum tertaut dengan data pelanggan, fitur yang membutuhkan iden
 
 Route administrasi: `/pengguna`
 
-Fitur administrasi pengguna mencakup daftar akun, aktivasi/nonaktivasi, penautan akun warga ke data pelanggan, undangan akun, serta peninjauan permohonan pendaftaran warga. Peran akun yang sudah dibuat tidak dapat diubah dari daftar pengguna; role ditetapkan saat undangan dibuat. Ketua dapat menetapkan seluruh role, sedangkan Sekretaris hanya dapat mengundang dan mengelola Warga serta seksi operasional.
+Fitur administrasi pengguna mencakup daftar akun, aktivasi/nonaktivasi, undangan akun untuk pelanggan yang didata petugas, serta pengelolaan akun pengurus. Pendaftaran mandiri langsung membuat akun dan data pelanggan dalam satu proses; penautan manual akun ke pelanggan tidak tersedia. Peran akun yang sudah dibuat tidak dapat diubah dari daftar pengguna; role ditetapkan saat undangan dibuat. Ketua dapat menetapkan seluruh role, sedangkan Sekretaris hanya dapat mengundang dan mengelola Warga serta seksi operasional.
 
-**Alur pendaftaran warga:**
+**Alur pendaftaran pelanggan mandiri:**
 
-1. Warga mengisi nama, email, kata sandi, konfirmasi kata sandi, kategori, dan nomor pelanggan opsional.
-2. Email divalidasi dan dinormalisasi; kata sandi harus memenuhi panjang minimum.
-3. Nomor pelanggan tidak lagi menjadi syarat untuk mengirim permohonan. Nomor yang tidak ditemukan, tidak aktif, atau sudah tertaut tidak menyebabkan permohonan ditolak.
-4. Jika nomor cocok dengan pelanggan aktif yang belum memiliki akun dan tidak memiliki permohonan/undangan tertunda, sistem dapat menautkan pelanggan secara otomatis.
-5. Sistem membuat akun warga nonaktif dan permohonan berstatus menunggu persetujuan.
-6. Administrator meninjau permohonan pada halaman pengguna, lalu menyetujui atau menolak.
-7. Persetujuan mengaktifkan akun. Jika permohonan memiliki pelanggan tertaut, pelanggan tersebut dihubungkan ke akun. Jika tidak, akun aktif tanpa tautan pelanggan.
-8. Penolakan menandai permohonan ditolak dan menghapus akun yang dibuat untuk permohonan tersebut.
-9. Jika akun disetujui tanpa relasi pelanggan, administrator dapat menautkannya kemudian dari daftar pengguna dengan memilih pelanggan aktif yang belum tertaut. Server memeriksa role dan status akun, mengunci akun/pelanggan dalam transaksi, mencegah tautan ganda, lalu mencatat audit.
-
-Nomor pelanggan yang dikirim tetapi tidak cocok tetap disimpan sebagai informasi pada permohonan untuk membantu pemeriksaan manual. Kategori yang dipilih juga disimpan. Permohonan dibatasi percobaannya berdasarkan email yang dinormalisasi.
-
-**Undangan pengurus:**
-
-1. Pengguna yang memiliki izin mengelola pengguna membuat undangan dengan email dan role yang ditentukan.
-2. Sistem menerbitkan tautan undangan dengan masa berlaku.
-3. Penerima membuka halaman undangan, mengatur kredensial, dan menerima undangan.
-4. Undangan yang kedaluwarsa atau sudah digunakan tidak dapat dipakai kembali.
+1. Warga baru mengisi nama lengkap, NIK, alamat, RT, RW, wilayah, kategori pelanggan, nomor telepon, email, password, dan konfirmasi password.
+2. Wilayah dan kategori diambil dari data master aktif. Nomor telepon harus diawali `08` dan dinormalisasi di server.
+3. Nomor pelanggan dibuat otomatis dari nomor telepon pertama dan menjadi identitas permanen. Perubahan nomor telepon oleh admin tidak mengubah nomor pelanggan.
+4. Sistem menolak pendaftaran jika NIK, nomor telepon, atau email sudah digunakan. Nomor telepon yang sudah terdaftar menghasilkan pesan bahwa akun telah tersedia dan warga harus login.
+5. NIK dienkripsi saat disimpan; hash HMAC digunakan untuk pemeriksaan duplikasi NIK dan nomor telepon.
+6. Sistem membuat akun warga aktif dan data pelanggan aktif dalam satu transaksi. Jika penyimpanan pelanggan gagal setelah akun Better Auth dibuat, akun baru dibersihkan.
+7. Warga dapat langsung login. Pelanggan lama tidak mendaftar ulang; lupa password diajukan kepada admin untuk verifikasi dan reset.
+8. Akun pengurus tetap dibuat melalui undangan.
 
 ### 3.5 Pelanggan
 
