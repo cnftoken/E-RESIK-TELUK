@@ -33,7 +33,7 @@ Dokumentasi ini merekam implementasi yang ditemukan, bukan rancangan kewenangan 
 
 Navigasi telah diselaraskan dengan permission baca dan workflow yang relevan:
 - Tagihan ditampilkan untuk permission baca, generate, terbitkan, atau batalkan.
-- Pembayaran ditampilkan untuk permission baca, catat, batalkan, atau persetujuan pembatalan.
+- Pembayaran ditampilkan untuk permission baca/catat/batalkan/persetujuan pembatalan; validasi pembayaran pelanggan dilakukan Seksi Iuran, sedangkan Bendahara hanya memvalidasi setoran melalui modul Setoran.
 - Tunggakan ditampilkan berdasarkan `tunggakan.baca`.
 - Setoran ditampilkan untuk pengaju maupun verifikator.
 - Kas ditampilkan untuk permission baca atau tulis.
