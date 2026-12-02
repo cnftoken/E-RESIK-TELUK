@@ -9,8 +9,8 @@
 
 ## 2. Permission eksplisit
 
-| Permission | Fungsi |
-|---|---|
+| Permission       | Fungsi                                               |
+| ---------------- | ---------------------------------------------------- |
 | `pelanggan.baca` | Permission dasar untuk akses data pelanggan terkait. |
 
 Total: 1 permission. Akses portal dan keluhan juga memiliki pemeriksaan role/kepemilikan khusus; kemampuan warga tidak hanya ditentukan oleh matriks permission umum.
