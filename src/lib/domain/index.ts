@@ -273,6 +273,12 @@ export function hasPermission(role: UserRole, permission: Permission): boolean {
   return ROLE_PERMISSIONS[role].includes(permission);
 }
 
+export function hasAnyPermission(role: UserRole, permissions: readonly Permission[]): boolean {
+  if (!Object.prototype.hasOwnProperty.call(ROLE_PERMISSIONS, role)) return false;
+  const granted = ROLE_PERMISSIONS[role];
+  return permissions.some((permission) => granted.includes(permission));
+}
+
 export function getPermissions(role: UserRole): Permission[] {
   if (!Object.prototype.hasOwnProperty.call(ROLE_PERMISSIONS, role)) return [];
   return [...ROLE_PERMISSIONS[role]];
