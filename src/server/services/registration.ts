@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 
-import { and, asc, eq, isNull, lt, sql } from 'drizzle-orm';
+import { and, eq, isNull, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
@@ -8,7 +8,6 @@ import {
   pelanggan,
   registrationAttempt,
   sessions,
-  userRegistrationRequest,
   users,
   wilayah,
 } from '@/db/schema';
@@ -22,8 +21,7 @@ import {
   hashPhoneNumber,
   normalizePhoneNumber,
 } from '@/lib/crypto';
-import { PendaftaranWargaStatus, PelangganStatus, Permission, UserRole } from '@/lib/domain';
-import { userHasPermission } from '@/server/auth/access';
+import { PelangganStatus, UserRole } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
 export interface ResidentRegistrationInput {
@@ -37,19 +35,6 @@ export interface ResidentRegistrationInput {
   noTelp: string;
   email: string;
   password: string;
-}
-
-export interface PendingResidentRegistration {
-  id: string;
-  userId: string;
-  name: string;
-  email: string;
-  pelangganId: string | null;
-  nomorPelanggan: string | null;
-  namaPelanggan: string | null;
-  statusPelanggan: string | null;
-  kategoriNama: string | null;
-  requestedAt: Date;
 }
 
 function registrationKeyHash(phone: string): string {
@@ -264,107 +249,4 @@ export async function submitResidentRegistration(
   return {
     success: `Pendaftaran berhasil. Nomor pelanggan Anda: ${phone}. Akun sudah aktif, silakan login.`,
   };
-}
-
-// Kept only to process historical requests created before self-registration became immediate.
-export async function listPendingResidentRegistrations(): Promise<PendingResidentRegistration[]> {
-  return db
-    .select({
-      id: userRegistrationRequest.id,
-      userId: users.id,
-      name: users.name,
-      email: users.email,
-      pelangganId: userRegistrationRequest.pelangganId,
-      nomorPelanggan: userRegistrationRequest.nomorPelanggan,
-      namaPelanggan: pelanggan.nama,
-      statusPelanggan: pelanggan.status,
-      kategoriNama: kategori.nama,
-      requestedAt: userRegistrationRequest.requestedAt,
-    })
-    .from(userRegistrationRequest)
-    .innerJoin(users, eq(userRegistrationRequest.userId, users.id))
-    .leftJoin(pelanggan, eq(userRegistrationRequest.pelangganId, pelanggan.id))
-    .leftJoin(kategori, eq(userRegistrationRequest.kategoriId, kategori.id))
-    .where(eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING))
-    .orderBy(asc(userRegistrationRequest.requestedAt));
-}
-
-export async function reviewResidentRegistration(
-  requestId: string,
-  decision: PendaftaranWargaStatus.APPROVED | PendaftaranWargaStatus.REJECTED,
-  actorId: string,
-  actorRole: string
-): Promise<void> {
-  if (!userHasPermission({ role: actorRole }, Permission.PENGGUNA_KELOLA)) {
-    throw new Error('Tidak berhak mengelola pendaftaran warga');
-  }
-  await db.transaction(async (tx) => {
-    const [request] = await tx
-      .select({
-        id: userRegistrationRequest.id,
-        userId: userRegistrationRequest.userId,
-        status: userRegistrationRequest.status,
-      })
-      .from(userRegistrationRequest)
-      .where(eq(userRegistrationRequest.id, requestId))
-      .for('update')
-      .limit(1);
-    if (!request || request.status !== PendaftaranWargaStatus.PENDING || !request.userId) {
-      throw new Error('Permohonan sudah diproses atau tidak ditemukan');
-    }
-    const now = new Date();
-    if (decision === PendaftaranWargaStatus.APPROVED) {
-      const [user] = await tx
-        .select({ isActive: users.isActive, role: users.role })
-        .from(users)
-        .where(eq(users.id, request.userId))
-        .for('update')
-        .limit(1);
-      if (!user || user.isActive || user.role !== UserRole.WARGA) {
-        throw new Error('Data permohonan tidak lagi memenuhi syarat untuk disetujui');
-      }
-      await tx
-        .update(users)
-        .set({ isActive: true, updatedAt: now })
-        .where(eq(users.id, request.userId));
-      await tx
-        .update(userRegistrationRequest)
-        .set({
-          status: PendaftaranWargaStatus.APPROVED,
-          reviewedBy: actorId,
-          reviewedAt: now,
-        })
-        .where(eq(userRegistrationRequest.id, request.id));
-    } else {
-      const [user] = await tx
-        .select({ isActive: users.isActive })
-        .from(users)
-        .where(eq(users.id, request.userId))
-        .for('update')
-        .limit(1);
-      if (!user || user.isActive) throw new Error('Akun permohonan tidak dapat ditolak');
-      await tx
-        .update(userRegistrationRequest)
-        .set({
-          userId: null,
-          status: PendaftaranWargaStatus.REJECTED,
-          reviewedBy: actorId,
-          reviewedAt: now,
-        })
-        .where(eq(userRegistrationRequest.id, request.id));
-      await tx.delete(sessions).where(eq(sessions.userId, request.userId));
-      await tx.delete(users).where(eq(users.id, request.userId));
-    }
-    await withAudit(tx, {
-      userId: actorId,
-      aksi:
-        decision === PendaftaranWargaStatus.APPROVED
-          ? 'PENDAFTARAN_WARGA_DISETUJUI'
-          : 'PENDAFTARAN_WARGA_DITOLAK',
-      entitas: 'user_registration_request',
-      entitasId: request.id,
-      dataLama: { status: PendaftaranWargaStatus.PENDING },
-      dataBaru: { status: decision, pelangganId: null },
-    });
-  });
 }
