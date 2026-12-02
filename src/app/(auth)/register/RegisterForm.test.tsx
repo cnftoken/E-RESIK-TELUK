@@ -20,9 +20,7 @@ describe('resident registration form', () => {
     });
     render(<RegisterForm />);
 
-    expect(screen.getByLabelText('NIK sesuai data pelanggan').getAttribute('type')).toBe(
-      'password'
-    );
+    expect(screen.queryByLabelText(/NIK/i)).toBeNull();
     fireEvent.change(screen.getByLabelText('Nama lengkap'), {
       target: { value: 'Warga Teluk' },
     });
@@ -31,9 +29,6 @@ describe('resident registration form', () => {
     });
     fireEvent.change(screen.getByLabelText('Nomor pelanggan'), {
       target: { value: 'PLG-001' },
-    });
-    fireEvent.change(screen.getByLabelText('NIK sesuai data pelanggan'), {
-      target: { value: '1234567890123456' },
     });
     fireEvent.change(screen.getByLabelText('Kata sandi'), {
       target: { value: 'secure-password' },
