@@ -88,8 +88,7 @@ export default async function PenggunaPage({
     {
       key: 'status',
       header: 'Status',
-      render: (row: (typeof penggunaResult)[0]) =>
-        <StatusBadge isActive={row.isActive} />,
+      render: (row: (typeof penggunaResult)[0]) => <StatusBadge isActive={row.isActive} />,
     },
     {
       key: 'createdAt',
@@ -118,7 +117,9 @@ export default async function PenggunaPage({
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Manajemen Pengguna</h1>
-          <p className="text-muted-foreground">Kelola akun pengguna dan reset password pelanggan.</p>
+          <p className="text-muted-foreground">
+            Kelola akun pengguna dan reset password pelanggan.
+          </p>
         </div>
         <Link href="/invite" className="btn btn-primary">
           <Plus className="mr-2 size-4" />
