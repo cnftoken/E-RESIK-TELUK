@@ -279,7 +279,7 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
           </CardHeader>
           <CardContent>
             <p className="mb-4 text-sm text-green-700">
-              Menutup buku kas akan menghitung total pemasukan (termasuk setoran diterima) dan
+              Menutup buku kas akan menghitung total pemasukan (termasuk setoran terverifikasi) dan
               pengeluaran, lalu mengunci buku kas untuk periode ini.
             </p>
             <form action={`/api/kas/${id}/tutup`} method="POST">
