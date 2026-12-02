@@ -11,6 +11,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { formatWIB } from '@/lib/wib';
 import { listWilayahAction } from '@/server/actions/wilayah-list';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import { canManageWilayah } from '@/server/services/wilayah';
 
 const PAGE_SIZE = 25;
 
@@ -38,6 +39,7 @@ export default async function WilayahPage({
   }
 
   const { rows: wilayahResult, total } = result;
+  const canManage = canManageWilayah(session.user.role);
 
   const columns = [
     {
@@ -100,20 +102,26 @@ export default async function WilayahPage({
           >
             <Eye className="size-4" />
           </Link>
-          <Link
-            href={`/wilayah/${row.id}/edit`}
-            className="btn btn-sm btn-ghost hover:text-primary"
-            title="Edit"
-          >
-            <Edit className="size-4" />
-          </Link>
-          <Link
-            href={`/wilayah/tambah?parent=${row.id}`}
-            title="Tambah anak"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground"
-          >
-            <ChevronRight className="size-4" />
-          </Link>
+          {canManage && (
+            <>
+              <Link
+                href={`/wilayah/${row.id}/edit`}
+                className="btn btn-sm btn-ghost hover:text-primary"
+                title="Edit"
+              >
+                <Edit className="size-4" />
+              </Link>
+              {row.level < 3 && row.isActive && (
+                <Link
+                  href={`/wilayah/tambah?parent=${row.id}`}
+                  title="Tambah anak"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground"
+                >
+                  <ChevronRight className="size-4" />
+                </Link>
+              )}
+            </>
+          )}
         </div>
       ),
     },
@@ -126,13 +134,15 @@ export default async function WilayahPage({
           <h1 className="text-3xl font-bold tracking-tight">Manajemen Wilayah</h1>
           <p className="text-muted-foreground">Kelola RW, RT, dan Blok secara hierarki</p>
         </div>
-        <Link
-          href="/wilayah/tambah"
-          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          <Plus className="mr-2 size-4" />
-          Tambah Wilayah
-        </Link>
+        {canManage && (
+          <Link
+            href="/wilayah/tambah"
+            className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <Plus className="mr-2 size-4" />
+            Tambah Wilayah
+          </Link>
+        )}
       </div>
 
       <Card>
