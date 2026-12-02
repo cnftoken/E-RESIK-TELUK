@@ -27,7 +27,7 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
       setPassword('');
       setConfirmation('');
       setIdentityVerified(false);
-      setMessage('Password berhasil direset. Sampaikan password sementara secara langsung setelah verifikasi identitas pelanggan.');
+      setMessage('Password berhasil direset. Sampaikan password baru secara langsung setelah verifikasi identitas pelanggan.');
       setOpen(false);
     });
   }
