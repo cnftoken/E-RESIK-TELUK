@@ -5,7 +5,7 @@ import { ArrowLeft, Edit } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { formatWIB } from '@/lib/wib';
-import { getKategoriDetailAction } from '@/server/actions/kategori';
+import { getKategoriById } from '@/server/services/kategori';
 import { canAccessDashboard } from '@/server/auth/page-access';
 import { canManageKategori } from '@/server/services/kategori';
 
@@ -13,7 +13,7 @@ export default async function DetailKategoriPage({ params }: { params: Promise<{
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) redirect('/dashboard');
   const { id } = await params;
-  const kategori = await getKategoriDetailAction(id);
+  const kategori = await getKategoriById(id);
   if (!kategori) notFound();
   const canManage = canManageKategori(session.user.role);
 
