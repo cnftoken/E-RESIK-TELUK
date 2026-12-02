@@ -95,3 +95,12 @@ Hal berikut belum diklaim sebagai fitur aktif:
 ---
 
 Dokumen ini adalah catatan audit implementasi, bukan pengganti spesifikasi produk. Perbarui dokumen setiap kali temuan diperbaiki atau batasan integrasi berubah.
+
+
+## 3.2 Konsistensi identitas email dan penghapusan pelanggan (3 Desember 2026)
+
+- Pemeriksaan email pendaftaran mandiri mencakup tabel `users` dan `pelanggan`, termasuk data pelanggan lama yang belum memiliki akun; perbandingan mengabaikan kapitalisasi dan spasi tepi.
+- Pembuatan pelanggan melalui admin dan perubahan email pelanggan memakai pemeriksaan yang sama, dengan pengecualian akun/pelanggan yang sedang diperbarui.
+- Indeks unik case-insensitive pada `users` dan `pelanggan` mencegah duplikasi email dalam masing-masing tabel pada tingkat database.
+- Penghapusan permanen pelanggan dinonaktifkan melalui service karena histori tagihan, pembayaran, keluhan, dan ledger harus dipertahankan. Operator diarahkan mengubah status pelanggan menjadi nonaktif; alur status menonaktifkan akun Warga tertaut dan mencabut sesi.
+- Indeks lintas tabel tidak dapat menjadikan pasangan `users`–`pelanggan` satu constraint unik biasa; validasi aplikasi tetap mengecualikan pasangan akun-pelanggan yang memang saling tertaut.
