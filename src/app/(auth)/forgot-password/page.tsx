@@ -23,9 +23,6 @@ export default function ForgotPasswordPage() {
         </div>
         <div className="rounded-xl border bg-card p-6 shadow-sm">
           <h2 className="mb-2 text-center text-xl font-semibold">Lupa Kata Sandi</h2>
-          <p className="mb-6 text-center text-sm text-muted-foreground">
-            Masukkan email Anda untuk menerima instruksi reset kata sandi
-          </p>
           <p className="rounded-md border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
             Pemulihan kata sandi melalui email belum tersedia karena layanan pengiriman email belum
             dikonfigurasi. Hubungi Ketua atau Sekretaris untuk bantuan pemulihan akun.
