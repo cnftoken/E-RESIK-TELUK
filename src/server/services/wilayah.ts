@@ -197,8 +197,43 @@ export async function updateWilayah(
     }
   }
 
-  if (input.parentId !== undefined && input.parentId === id) {
-    throw new Error('Wilayah tidak boleh menjadi induk dari dirinya sendiri');
+  if (input.parentId !== undefined) {
+    const nextParentId = input.parentId;
+    if (nextParentId === null) {
+      if (input.level !== undefined && input.level !== 1) {
+        throw new Error('Wilayah tanpa induk harus berada pada tingkat RW');
+      }
+    } else {
+      let ancestor = await getWilayahById(nextParentId);
+      if (!ancestor) throw new Error('Wilayah induk tidak ditemukan');
+      if (!ancestor.isActive) throw new Error('Wilayah induk tidak aktif');
+      if (ancestor.level >= 3) throw new Error('Wilayah tingkat Blok tidak dapat memiliki anak');
+      if (input.level !== undefined && input.level !== ancestor.level + 1) {
+        throw new Error('Tingkat wilayah harus satu tingkat di bawah wilayah induk');
+      }
+
+      const visited = new Set<string>();
+      while (ancestor) {
+        if (ancestor.id === id) {
+          throw new Error('Perubahan induk akan membentuk siklus hierarki wilayah');
+        }
+        if (visited.has(ancestor.id)) {
+          throw new Error('Hierarki wilayah saat ini tidak valid');
+        }
+        visited.add(ancestor.id);
+        ancestor = ancestor.parentId ? await getWilayahById(ancestor.parentId) : null;
+      }
+    }
+
+    if (nextParentId !== current.parentId) {
+      const [child] = await db.select({ id: wilayah.id }).from(wilayah).where(eq(wilayah.parentId, id)).limit(1);
+      if (child) throw new Error('Induk wilayah tidak dapat dipindahkan selama masih memiliki wilayah anak');
+    }
+  }
+
+  if (input.isActive === false && current.isActive) {
+    const [activeChild] = await db.select({ id: wilayah.id }).from(wilayah).where(and(eq(wilayah.parentId, id), eq(wilayah.isActive, true))).limit(1);
+    if (activeChild) throw new Error('Nonaktifkan wilayah anak terlebih dahulu sebelum menonaktifkan induknya');
   }
 
   const row = await db.transaction(async (tx) => {
