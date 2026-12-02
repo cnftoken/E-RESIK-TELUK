@@ -45,6 +45,12 @@ export function createAuth(database: Db) {
     trustedOrigins: [env.NEXT_PUBLIC_APP_URL],
     user: {
       additionalFields: {
+        role: {
+          type: 'string',
+          required: true,
+          defaultValue: UserRole.WARGA,
+          input: false,
+        },
         nikEncrypted: {
           type: 'string',
           required: false,
