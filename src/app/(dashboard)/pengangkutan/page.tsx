@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { PhotoDocumentation } from '@/components/operasional/PhotoDocumentation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
-import { Permission, PengangkutanStatus } from '@/lib/domain';
+import { Permission, PengangkutanStatus, UserRole } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { userHasPermission } from '@/server/auth/access';
@@ -26,7 +26,12 @@ export default async function PengangkutanPage() {
   if (!session?.user || !userHasPermission(session.user, Permission.OPERASIONAL_TULIS)) {
     redirect('/dashboard');
   }
-  const data = await getOperasionalData();
+  if (session.user.role === UserRole.SEKSI_OPERASIONAL && !session.user.wilayahId) {
+    redirect('/dashboard');
+  }
+  const data = await getOperasionalData(
+    session.user.role === UserRole.SEKSI_OPERASIONAL ? (session.user.wilayahId ?? undefined) : undefined
+  );
 
   return (
     <div className="space-y-6">
