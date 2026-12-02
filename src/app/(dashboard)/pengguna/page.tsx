@@ -12,12 +12,12 @@ import { PelangganStatus, UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
 import { listPendingWargaRegistrationsAction } from '@/server/actions/registration';
-import { listAvailableResidentCustomers } from '@/server/services/pengguna-list';
 import { canManageUsers } from '@/server/auth/page-access';
+import { listAvailableResidentCustomers } from '@/server/services/pengguna-list';
 
+import { LinkResidentCustomerForm } from './LinkResidentCustomerForm';
 import { PenggunaStatusButton } from './PenggunaStatusButton';
 import { ReviewWargaRegistrationButtons } from './ReviewWargaRegistrationButtons';
-import { LinkResidentCustomerForm } from './LinkResidentCustomerForm';
 
 const PAGE_SIZE = 25;
 
@@ -154,7 +154,8 @@ export default async function PenggunaPage({
                     <p className="font-medium">{request.name}</p>
                     <p className="text-sm text-muted-foreground">{request.email}</p>
                     <p className="text-sm">
-                      Nomor pelanggan: {request.nomorPelanggan ?? 'Tidak dicantumkan'}{request.namaPelanggan ? ` · ${request.namaPelanggan}` : ''}
+                      Nomor pelanggan: {request.nomorPelanggan ?? 'Tidak dicantumkan'}
+                      {request.namaPelanggan ? ` · ${request.namaPelanggan}` : ''}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Kategori: {request.kategoriNama ?? 'Tidak tersedia'}
@@ -168,7 +169,9 @@ export default async function PenggunaPage({
                   </div>
                   <ReviewWargaRegistrationButtons
                     requestId={request.id}
-                    canApprove={!request.pelangganId || request.statusPelanggan === PelangganStatus.AKTIF}
+                    canApprove={
+                      !request.pelangganId || request.statusPelanggan === PelangganStatus.AKTIF
+                    }
                   />
                 </div>
               ))}
