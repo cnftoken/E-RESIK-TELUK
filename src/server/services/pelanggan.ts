@@ -405,7 +405,9 @@ export async function updatePelanggan(
   }
 
   if (input.email !== undefined) {
-    if (current.userId && !input.email) throw new Error('Email akun pelanggan tidak boleh dikosongkan.');
+    if (current.userId && !input.email) {
+      throw new Error('Email akun pelanggan tidak boleh dikosongkan.');
+    }
     await assertUniqueCustomerEmail(input.email, id, current.userId ?? undefined);
   }
 
