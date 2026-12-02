@@ -19,7 +19,6 @@ import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { listSetoranAction } from '@/server/actions/setoran-list';
-import { canAccessDashboard } from '@/server/auth/page-access';
 
 const PAGE_SIZE = 25;
 
@@ -29,10 +28,14 @@ export default async function SetoranPage({
   searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>;
 }) {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user) {
     redirect('/dashboard');
   }
   const canSubmit = hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN);
+  const canVerify = hasPermission(session.user.role as UserRole, Permission.SETORAN_VERIFIKASI);
+  if (!canSubmit && !canVerify) {
+    redirect('/dashboard');
+  }
 
   const { page = '1', search = '', status = '', periode = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
