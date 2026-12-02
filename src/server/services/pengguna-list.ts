@@ -1,19 +1,20 @@
 import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { userRegistrationRequest, users, wilayah } from '@/db/schema';
-import { PendaftaranWargaStatus } from '@/lib/domain';
+import { pelanggan, userRegistrationRequest, users, wilayah } from '@/db/schema';
+import { PendaftaranWargaStatus, PelangganStatus, UserRole } from '@/lib/domain';
 
 export interface PenggunaRow {
   id: string;
   email: string;
   name: string;
-  role: string;
+  role: UserRole;
   phone: string | null;
   wilayahId: string | null;
   isActive: boolean;
   createdAt: Date;
   wilayahNama: string | null;
+  pelangganId: string | null;
   pendingRegistration: boolean;
 }
 
@@ -52,10 +53,12 @@ export async function listPengguna(params: PenggunaListParams = {}): Promise<Pen
         isActive: users.isActive,
         createdAt: users.createdAt,
         wilayahNama: wilayah.nama,
+        pelangganId: pelanggan.id,
         pendingRegistration: sql<boolean>`${userRegistrationRequest.id} IS NOT NULL`,
       })
       .from(users)
       .leftJoin(wilayah, eq(users.wilayahId, wilayah.id))
+      .leftJoin(pelanggan, eq(pelanggan.userId, users.id))
       .leftJoin(
         userRegistrationRequest,
         and(
@@ -74,4 +77,17 @@ export async function listPengguna(params: PenggunaListParams = {}): Promise<Pen
     rows: rows as unknown as PenggunaRow[],
     total: totalResult[0]?.count ?? 0,
   };
+}
+
+
+export async function listAvailableResidentCustomers() {
+  return db
+    .select({
+      id: pelanggan.id,
+      nama: pelanggan.nama,
+      nomorPelanggan: pelanggan.nomorPelanggan,
+    })
+    .from(pelanggan)
+    .where(and(eq(pelanggan.status, PelangganStatus.AKTIF), sql`${pelanggan.userId} IS NULL`))
+    .orderBy(pelanggan.nama);
 }
