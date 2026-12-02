@@ -1,7 +1,7 @@
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { sessions, userRegistrationRequest, users } from '@/db/schema';
+import { sessions, users } from '@/db/schema';
 import {
   canManageUserRole,
   PendaftaranWargaStatus,
@@ -45,22 +45,6 @@ export async function setPenggunaActive(
       );
     }
     if (current.isActive === isActive) return;
-    if (isActive) {
-      const [pendingRegistration] = await tx
-        .select({ id: userRegistrationRequest.id })
-        .from(userRegistrationRequest)
-        .where(
-          and(
-            eq(userRegistrationRequest.userId, targetUserId),
-            eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
-          )
-        )
-        .limit(1);
-      if (pendingRegistration) {
-        throw new Error('Gunakan persetujuan pendaftaran warga untuk mengaktifkan akun ini');
-      }
-    }
-
     await tx
       .update(users)
       .set({ isActive, updatedAt: new Date() })
