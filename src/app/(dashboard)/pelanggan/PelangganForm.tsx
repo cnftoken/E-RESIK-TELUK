@@ -62,7 +62,8 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
               Object.fromEntries(
                 Object.entries(details).filter(
                   (entry): entry is [string, string[]] =>
-                    Array.isArray(entry[1]) && entry[1].every((message) => typeof message === 'string')
+                    Array.isArray(entry[1]) &&
+                    entry[1].every((message) => typeof message === 'string')
                 )
               )
             );
