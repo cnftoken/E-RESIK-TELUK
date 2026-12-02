@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { users } from '@/db/schema';
+import { pelanggan, users } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { PelangganStatus, Permission } from '@/lib/domain';
@@ -99,12 +99,17 @@ export async function createPelangganAction(formData: FormData) {
 
   let createdUserId: string | null = null;
   try {
+    const [existingCustomerEmail] = await db
+      .select({ id: pelanggan.id })
+      .from(pelanggan)
+      .where(sql`lower(btrim(${pelanggan.email})) = ${parsed.data.email}`)
+      .limit(1);
     const [existingEmail] = await db
       .select({ id: users.id })
       .from(users)
-      .where(sql`lower(${users.email}) = ${parsed.data.email}`)
+      .where(sql`lower(btrim(${users.email})) = ${parsed.data.email}`)
       .limit(1);
-    if (existingEmail) {
+    if (existingCustomerEmail || existingEmail) {
       return { error: 'Email sudah terdaftar. Pelanggan harus menggunakan akun yang sudah tersedia.' };
     }
 
