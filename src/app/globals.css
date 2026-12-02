@@ -97,20 +97,6 @@
     box-shadow: 0 8px 30px -24px rgb(15 23 42 / 22%);
   }
 
-  .page-heading {
-    color: #111827;
-    font-size: clamp(1.65rem, 2.5vw, 2.15rem);
-    font-weight: 650;
-    letter-spacing: -0.055em;
-    line-height: 1.15;
-  }
-
-  .page-description {
-    margin-top: 0.45rem;
-    color: #7b8492;
-    font-size: 0.9rem;
-    line-height: 1.6;
-  }
 }
 
 @layer utilities {
