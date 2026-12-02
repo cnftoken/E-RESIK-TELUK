@@ -40,7 +40,10 @@ export async function GET(
       ? (session.user.wilayahId ?? undefined)
       : undefined;
   if (parsedJenis.data === 'pengangkutan' && session.user.role === 'seksi_operasional' && !wilayahId) {
-    return NextResponse.json({ error: 'Wilayah belum ditetapkan untuk akun petugas ini' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Wilayah belum ditetapkan untuk akun petugas ini' },
+      { status: 403 }
+    );
   }
   const attachment = await getStoredDocumentation(parsedJenis.data, id, photoId, wilayahId);
   if (!attachment) {
