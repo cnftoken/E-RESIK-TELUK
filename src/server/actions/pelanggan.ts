@@ -60,7 +60,13 @@ const pelangganSchema = z.object({
     .regex(/^08\d{8,11}$/, 'Nomor telepon harus diawali 08 dan berisi 10–13 digit')
     .optional()
     .nullable(),
-  email: z.string().email('Email tidak valid').max(255).optional().nullable(),
+  email: z
+    .string()
+    .email('Email tidak valid')
+    .max(255)
+    .transform((value) => value.toLowerCase())
+    .optional()
+    .nullable(),
   status: z.nativeEnum(PelangganStatus),
 });
 
