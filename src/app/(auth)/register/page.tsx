@@ -45,7 +45,7 @@ export default async function RegisterPage() {
         <div className="rounded-xl border bg-card p-6 shadow-sm">
           <h2 className="mb-2 text-center text-xl font-semibold">Daftar Akun Warga</h2>
           <p className="mb-6 text-center text-sm text-muted-foreground">
-            Isi data sesuai catatan pelanggan. Akun baru aktif setelah disetujui administrator.
+            Isi data akun. Nomor pelanggan bersifat opsional dan tidak dicocokkan saat pendaftaran. Akun baru aktif setelah disetujui administrator.
           </p>
           <RegisterForm categories={categories} />
         </div>
