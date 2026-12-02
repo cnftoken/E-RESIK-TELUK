@@ -107,7 +107,10 @@ export async function listKeluhanAdmin({
     clauses.push(
       inArray(
         keluhan.pelangganId,
-        db.select({ id: pelanggan.id }).from(pelanggan).where(eq(pelanggan.wilayahId, wilayahId))
+        db
+          .select({ id: pelanggan.id })
+          .from(pelanggan)
+          .where(eq(pelanggan.wilayahId, wilayahId))
       )
     );
   }
@@ -171,7 +174,10 @@ export async function processKeluhan(
           wilayahId
             ? inArray(
                 keluhan.pelangganId,
-                tx.select({ id: pelanggan.id }).from(pelanggan).where(eq(pelanggan.wilayahId, wilayahId))
+                tx
+                  .select({ id: pelanggan.id })
+                  .from(pelanggan)
+                  .where(eq(pelanggan.wilayahId, wilayahId))
               )
             : undefined
         )
