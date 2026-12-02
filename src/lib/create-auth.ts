@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { betterAuth } from 'better-auth';
 import { admin } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
-import { adminAc, defaultStatements } from 'better-auth/plugins/admin/access';
+
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 
 import type { Db } from '@/db';
@@ -11,9 +11,9 @@ import * as schema from '@/db/schema';
 import { env } from '@/env';
 import { UserRole } from '@/lib/domain';
 
-const adminAccess = createAccessControl(defaultStatements);
-const managerRole = adminAccess.newRole({ ...adminAc.statements });
-const restrictedRole = adminAccess.newRole({});
+const adminAccess = createAccessControl({ user: ['set-password'] } as const);
+const managerRole = adminAccess.newRole({ user: ['set-password'] });
+const restrictedRole = adminAccess.newRole({ user: [] });
 
 export function createAuth(database: Db) {
   return betterAuth({
