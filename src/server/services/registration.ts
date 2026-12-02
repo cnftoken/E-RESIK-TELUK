@@ -23,7 +23,7 @@ export interface ResidentRegistrationInput {
   name: string;
   email: string;
   password: string;
-  nomorPelanggan: string;
+  nomorPelanggan?: string;
   kategoriId: string;
 }
 
@@ -32,10 +32,10 @@ export interface PendingResidentRegistration {
   userId: string;
   name: string;
   email: string;
-  pelangganId: string;
-  nomorPelanggan: string;
-  namaPelanggan: string;
-  statusPelanggan: string;
+  pelangganId: string | null;
+  nomorPelanggan: string | null;
+  namaPelanggan: string | null;
+  statusPelanggan: string | null;
   requestedAt: Date;
 }
 
@@ -95,48 +95,46 @@ export async function submitResidentRegistration(
     .limit(1);
   if (!selectedCategory) return { error: 'Kategori tidak tersedia. Pilih kategori aktif.' };
 
-  if (!(await consumeRegistrationAttempt(input.nomorPelanggan))) {
+  if (!(await consumeRegistrationAttempt(input.nomorPelanggan || input.email))) {
     return { error: 'Terlalu banyak percobaan. Silakan coba kembali dalam 15 menit.' };
   }
 
-  const [customer] = await db
-    .select({
-      id: pelanggan.id,
-      userId: pelanggan.userId,
-      status: pelanggan.status,
-    })
-    .from(pelanggan)
-    .where(eq(pelanggan.nomorPelanggan, input.nomorPelanggan))
-    .limit(1);
+  const [customer] = input.nomorPelanggan
+    ? await db
+        .select({ id: pelanggan.id, userId: pelanggan.userId, status: pelanggan.status })
+        .from(pelanggan)
+        .where(eq(pelanggan.nomorPelanggan, input.nomorPelanggan))
+        .limit(1)
+    : [undefined];
 
-  if (!customer || customer.userId || customer.status !== PelangganStatus.AKTIF) {
-    return { error: INVALID_REGISTRATION };
-  }
+  // Nomor pelanggan is optional and informational. Only link an existing,
+  // eligible customer record; an unmatched number must not block registration.
+  const linkedCustomer = customer && !customer.userId && customer.status === PelangganStatus.AKTIF
+    ? customer
+    : undefined;
 
-  const [pendingRequest] = await db
-    .select({ id: userRegistrationRequest.id })
-    .from(userRegistrationRequest)
-    .where(
-      and(
-        eq(userRegistrationRequest.pelangganId, customer.id),
+  if (linkedCustomer) {
+    const [pendingRequest] = await db
+      .select({ id: userRegistrationRequest.id })
+      .from(userRegistrationRequest)
+      .where(and(
+        eq(userRegistrationRequest.pelangganId, linkedCustomer.id),
         eq(userRegistrationRequest.status, PendaftaranWargaStatus.PENDING)
-      )
-    )
-    .limit(1);
-  if (pendingRequest) return { error: PENDING_REGISTRATION_EXISTS };
+      ))
+      .limit(1);
+    if (pendingRequest) return { error: PENDING_REGISTRATION_EXISTS };
 
-  const [pendingInvitation] = await db
-    .select({ id: userInvitation.id })
-    .from(userInvitation)
-    .where(
-      and(
-        eq(userInvitation.pelangganId, customer.id),
+    const [pendingInvitation] = await db
+      .select({ id: userInvitation.id })
+      .from(userInvitation)
+      .where(and(
+        eq(userInvitation.pelangganId, linkedCustomer.id),
         isNull(userInvitation.acceptedAt),
         gt(userInvitation.expiresAt, new Date())
-      )
-    )
-    .limit(1);
-  if (pendingInvitation) return { error: INVALID_REGISTRATION };
+      ))
+      .limit(1);
+    if (pendingInvitation) return { error: INVALID_REGISTRATION };
+  }
 
   const [existingUser] = await db
     .select({ id: users.id })
@@ -158,40 +156,35 @@ export async function submitResidentRegistration(
 
   try {
     await db.transaction(async (tx) => {
-      const [currentCustomer] = await tx
-        .select({ id: pelanggan.id, userId: pelanggan.userId, status: pelanggan.status })
-        .from(pelanggan)
-        .where(eq(pelanggan.id, customer.id))
-        .for('update')
-        .limit(1);
-      const [pendingInvitation] = await tx
-        .select({ id: userInvitation.id })
-        .from(userInvitation)
-        .where(
-          and(
-            eq(userInvitation.pelangganId, customer.id),
+      let currentCustomer: { id: string; userId: string | null; status: PelangganStatus } | undefined;
+      if (linkedCustomer) {
+        const [lockedCustomer] = await tx
+          .select({ id: pelanggan.id, userId: pelanggan.userId, status: pelanggan.status })
+          .from(pelanggan)
+          .where(eq(pelanggan.id, linkedCustomer.id))
+          .for('update')
+          .limit(1);
+        currentCustomer = lockedCustomer;
+        const [pendingInvitation] = await tx
+          .select({ id: userInvitation.id })
+          .from(userInvitation)
+          .where(and(
+            eq(userInvitation.pelangganId, linkedCustomer.id),
             isNull(userInvitation.acceptedAt),
             gt(userInvitation.expiresAt, new Date())
-          )
-        )
-        .limit(1);
-
-      if (
-        !currentCustomer ||
-        currentCustomer.userId ||
-        currentCustomer.status !== PelangganStatus.AKTIF ||
-        pendingInvitation
-      ) {
-        throw new Error(INVALID_REGISTRATION);
+          ))
+          .limit(1);
+        if (!currentCustomer || currentCustomer.userId || currentCustomer.status !== PelangganStatus.AKTIF || pendingInvitation) {
+          throw new Error(INVALID_REGISTRATION);
+        }
+        await tx.update(pelanggan)
+          .set({ kategoriId: input.kategoriId, updatedAt: new Date() })
+          .where(eq(pelanggan.id, currentCustomer.id));
       }
-
-      await tx.update(pelanggan)
-        .set({ kategoriId: input.kategoriId, updatedAt: new Date() })
-        .where(eq(pelanggan.id, currentCustomer.id));
 
       await tx.insert(userRegistrationRequest).values({
         userId: created.user.id,
-        pelangganId: currentCustomer.id,
+        pelangganId: currentCustomer?.id ?? null,
         status: PendaftaranWargaStatus.PENDING,
       });
       await tx.delete(sessions).where(eq(sessions.userId, created.user.id));
