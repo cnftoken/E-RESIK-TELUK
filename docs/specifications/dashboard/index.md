@@ -15,7 +15,7 @@ Ketua, Sekretaris, Bendahara, Seksi Iuran, Seksi Operasional, Seksi Penyuluhan, 
 Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
 
 ## 4. Ringkasan tampilan dan data
-Kartu ringkasan: jumlah pelanggan aktif; tagihan periode berjalan (jumlah dan nominal); pembayaran masuk; saldo tunggakan; setoran menunggu pemeriksaan atau memiliki selisih; saldo kas periode aktif bila berhak; jadwal pengangkutan mendatang; keluhan baru/diproses; kegiatan penyuluhan mendatang. Grafik tren pembayaran/tagihan dan ringkasan aktivitas hanya jika datanya tersedia dan izin mengizinkan.
+Kartu ringkasan: jumlah pelanggan aktif; tagihan periode berjalan (jumlah dan nominal); pembayaran masuk; saldo tunggakan; setoran menunggu validasi Bendahara atau memiliki selisih; saldo kas periode aktif bila berhak; jadwal pengangkutan mendatang; keluhan baru/diproses; kegiatan penyuluhan mendatang. Grafik tren pembayaran/tagihan dan ringkasan aktivitas hanya jika datanya tersedia dan izin mengizinkan.
 
 ## 5. Pencarian, filter, dan navigasi data
 Filter periode tanggal, wilayah (hanya lintas wilayah bagi role berwenang), kategori jika relevan. Filter harus konsisten diterapkan ke semua kartu dan grafik.
@@ -36,7 +36,7 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 Kartu yang tidak diizinkan tidak ditampilkan dan endpoint datanya juga tidak dipanggil. Data kosong ditampilkan sebagai nol hanya jika query sukses dan memang tidak ada data; kegagalan query ditampilkan sebagai error, bukan nol.
 
 ## 9. Keamanan, privasi, dan audit
-Dashboard tidak menjadi sumber kebenaran transaksi. Untuk keuangan, Bendahara melihat ringkasan pembayaran yang dicatat Seksi Iuran, setoran yang perlu diperiksa/berselisih, penerimaan, pengeluaran, dan saldo. Dashboard tidak menambahkan tahap persetujuan pembayaran. Seluruh aksi dilakukan di modul asal dan dicatat audit di sana.
+Dashboard tidak menjadi sumber kebenaran transaksi. Untuk keuangan, Bendahara melihat ringkasan pembayaran yang dicatat Seksi Iuran, setoran yang perlu divalidasi/berselisih, penerimaan, pengeluaran, dan saldo. Dashboard tidak menambahkan tahap persetujuan pembayaran. Seluruh aksi dilakukan di modul asal dan dicatat audit di sana.
 
 ## 10. Relasi modul
 Setiap kartu sesuai hasil query sumber; filter memengaruhi seluruh komponen; role tanpa permission tidak menerima data sensitif; tidak ada kebocoran lintas wilayah; skeleton/loading, empty, error, dan retry tersedia.
