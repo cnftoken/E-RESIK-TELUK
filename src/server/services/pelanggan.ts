@@ -250,7 +250,7 @@ export async function createPelanggan(
 
 export async function updatePelanggan(
   id: string,
-  input: Partial<Omit<PelangganInput, 'nomorPelanggan'>>, 
+  input: Partial<Omit<PelangganInput, 'nomorPelanggan'>>,
   actorId: string
 ): Promise<PelangganRow> {
   const current = await getPelangganById(id);
@@ -303,7 +303,7 @@ export async function updatePelanggan(
         status: current.status,
       },
       dataBaru: {
-        nomorPelanggan: input.nomorPelanggan ?? current.nomorPelanggan,
+        nomorPelanggan: current.nomorPelanggan,
         nama: input.nama ?? current.nama,
         status: input.status ?? current.status,
       },
