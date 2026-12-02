@@ -55,12 +55,16 @@ Total: 17 permission.
 - Wilayah
 - Kategori
 - Tarif
+- Tagihan
+- Pembayaran
+- Tunggakan
+- Kas
 - Pengumuman
 - Laporan
 - Audit
 - Pengaturan
 
-Menu Tagihan tidak ditampilkan meskipun Ketua memiliki `tagihan.baca`, karena sidebar memakai `tagihan.generate`. Menu Pembayaran tidak ditampilkan meskipun memiliki `pembayaran.baca`, karena sidebar memakai `pembayaran.catat`. Menu Tunggakan juga memakai `tagihan.generate`, sedangkan Ketua hanya memiliki `tunggakan.baca`. Menu Kas memakai `kas.tulis`, sedangkan Ketua hanya memiliki `kas.baca`.
+Menu keuangan ditampilkan berdasarkan permission baca yang dimiliki Ketua. Akses tindakan mutasi tetap dibatasi oleh permission masing-masing.
 
 ## 5. Pengelolaan pengguna dan undangan
 
