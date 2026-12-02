@@ -113,28 +113,3 @@ Menu yang tercantum untuk role ini pada implementasi saat dokumentasi diperiksa:
 - Laporan
 
 Tampilan menu bukan pengganti pemeriksaan otorisasi pada halaman dan backend. Setiap menu dan tindakan tetap harus mengikuti permission serta cakupan wilayah.
-
-## 8. Catatan kesenjangan implementasi
-
-Ketentuan pada bagian tugas, kewenangan, dan cakupan wilayah di atas merupakan ketetapan desain role. Matriks permission saat ini mencantumkan 11 permission pada Bagian 2, tetapi keberadaan permission tersebut belum membuktikan bahwa semua batasan yang ditetapkan sudah ditegakkan secara menyeluruh.
-
-Hal-hal berikut wajib dipastikan pada implementasi:
-
-- Seluruh pembacaan dan tindakan Seksi Iuran dibatasi ke wilayah tugas akun; akun tanpa `wilayahId` harus ditolak atau tidak mendapatkan data warga.
-- Generate tagihan tidak membuka kemampuan mengubah tarif atau menerbitkan keputusan tarif.
-- Permohonan pembatalan pembayaran hanya membuat permintaan untuk ditinjau Ketua; role ini tidak boleh mengeksekusi pembatalan.
-- Bukti pembayaran tambahan tidak diwajibkan pada alur pencatatan rutin; informasi pembayaran tersedia pada invoice dashboard pelanggan.
-- Pengajuan setoran tersedia setelah kegiatan penagihan dan dapat dilakukan harian; verifikasi tetap menjadi kewenangan Bendahara.
-- Daftar, detail, pencarian, perubahan status, dan pemrosesan keluhan untuk Seksi Iuran harus dibatasi hanya pada keluhan terkait tagihan/pembayaran serta wilayah tugasnya.
-- Laporan yang dapat dibaca Seksi Iuran tidak boleh memuat data lintas wilayah.
-
-Jika perilaku kode belum memenuhi ketentuan tersebut, dokumentasi ini menyatakan kewenangan yang ditetapkan dan kesenjangan implementasinya; jangan menganggap pembatasan sudah aktif sebelum pemeriksaan dan perubahan kode serta pengujian dilakukan.
-
-## 9. Sumber implementasi
-
-- `src/lib/domain/index.ts` — `ROLE_PERMISSIONS[UserRole.SEKSI_IURAN]`.
-- `src/server/auth/page-access.ts` — helper akses halaman dan filter wilayah.
-- `src/server/actions/tagihan.ts` — tindakan tagihan.
-- `src/server/actions/pembayaran.ts` — pencatatan dan tindakan pembayaran.
-- `src/server/actions/setoran.ts` — pengajuan setoran.
-- `src/server/actions/keluhan.ts` — pemrosesan keluhan.
