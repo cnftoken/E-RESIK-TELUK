@@ -102,7 +102,7 @@ Mengelola master data pelanggan retribusi, termasuk:
 - Alamat, RT/RW, wilayah, dan kategori.
 - Status pelanggan: aktif, nonaktif, atau pindah.
 - Nomor telepon dan email.
-- Detail pelanggan, tambah, ubah, pencarian, dan penyaringan sesuai izin.
+- Detail pelanggan, tambah, ubah, pencarian, dan penyaringan sesuai izin. Pembuatan melalui administrasi juga membuat akun Warga yang tertaut; password acak awal tidak dibagikan dan admin menetapkan password setelah verifikasi identitas.
 
 Nomor pelanggan dibuat otomatis dari nomor telepon saat data pelanggan baru dibuat dan tetap permanen ketika nomor kontak diperbarui. Data NIK tidak disimpan sebagai teks biasa; aplikasi menggunakan utilitas enkripsi untuk melindungi nilai sensitif.
 
