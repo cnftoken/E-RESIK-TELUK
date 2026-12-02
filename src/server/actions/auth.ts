@@ -270,36 +270,3 @@ export async function acceptInvitationAction(formData: FormData) {
     return { error: 'Gagal menerima undangan' };
   }
 }
-
-const resetPasswordSchema = z.object({
-  token: z.string().min(1, 'Token wajib diisi'),
-  password: z.string().min(8, 'Kata sandi minimal 8 karakter'),
-});
-
-export async function resetPasswordAction(formData: FormData) {
-  const parsed = resetPasswordSchema.safeParse({
-    token: formData.get('token'),
-    password: formData.get('password'),
-  });
-
-  if (!parsed.success) {
-    return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
-  }
-
-  try {
-    await auth.api.resetPassword({
-      body: {
-        token: parsed.data.token,
-        newPassword: parsed.data.password,
-      },
-      headers: {},
-    });
-
-    return { success: 'Kata sandi berhasil diubah' };
-  } catch (error) {
-    if (error instanceof Error) {
-      return { error: error.message };
-    }
-    return { error: 'Gagal mengubah kata sandi' };
-  }
-}
