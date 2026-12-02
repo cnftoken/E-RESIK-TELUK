@@ -175,7 +175,7 @@ export async function submitResidentRegistration(
     };
 
   const created = await auth.api.signUpEmail({
-    body: { name: input.name, email: input.email, password: input.password },
+    body: { name: input.name, email: normalizedEmail, password: input.password },
     headers: requestHeaders,
   });
 
