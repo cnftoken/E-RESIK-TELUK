@@ -122,7 +122,9 @@ async function finishAction(
   if (!user) return { error: 'Tidak berhak mengakses' };
 
   try {
-    await work(user.id, user.role === UserRole.SEKSI_OPERASIONAL ? (user.wilayahId ?? undefined) : undefined);
+    const wilayahId =
+      user.role === UserRole.SEKSI_OPERASIONAL ? (user.wilayahId ?? undefined) : undefined;
+    await work(user.id, wilayahId);
     revalidatePath('/pengangkutan');
     revalidatePath('/penyuluhan');
     revalidatePath('/portal');
@@ -145,7 +147,10 @@ export async function createRouteAction(
     wilayahId: formData.get('wilayahId'),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Data rute tidak valid' };
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Rute berhasil ditambahkan.', (actorId, wilayahId) =>
+  return finishAction(
+    Permission.OPERASIONAL_TULIS,
+    'Rute berhasil ditambahkan.',
+    (actorId, wilayahId) =>
     createRoute(parsed.data, actorId, wilayahId)
   );
 }
@@ -179,7 +184,10 @@ export async function createFieldStaffAction(
   });
   if (!parsed.success)
     return { error: parsed.error.issues[0]?.message ?? 'Data petugas tidak valid' };
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Petugas berhasil ditambahkan.', (actorId, wilayahId) =>
+  return finishAction(
+    Permission.OPERASIONAL_TULIS,
+    'Petugas berhasil ditambahkan.',
+    (actorId, wilayahId) =>
     createFieldStaff(parsed.data, actorId, wilayahId)
   );
 }
@@ -204,7 +212,13 @@ export async function setOperationalAssetActiveAction(
     Permission.OPERASIONAL_TULIS,
     parsed.data.aktif ? 'Aset diaktifkan.' : 'Aset dinonaktifkan.',
     (actorId, wilayahId) =>
-      setOperationalAssetActive(parsed.data.kind, parsed.data.id, parsed.data.aktif, actorId, wilayahId)
+      setOperationalAssetActive(
+        parsed.data.kind,
+        parsed.data.id,
+        parsed.data.aktif,
+        actorId,
+        wilayahId
+      )
   );
 }
 
@@ -226,7 +240,10 @@ export async function createScheduleAction(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? 'Data jadwal tidak valid' };
   }
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Jadwal disimpan sebagai draf.', (actorId, wilayahId) =>
+  return finishAction(
+    Permission.OPERASIONAL_TULIS,
+    'Jadwal disimpan sebagai draf.',
+    (actorId, wilayahId) =>
     createTransportSchedule(parsed.data, actorId, wilayahId)
   );
 }
@@ -237,7 +254,10 @@ export async function publishScheduleAction(
 ): Promise<OperationalActionState> {
   const id = z.string().uuid().safeParse(formData.get('id'));
   if (!id.success) return { error: 'Jadwal tidak valid' };
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Jadwal berhasil dipublikasikan.', (actorId, wilayahId) =>
+  return finishAction(
+    Permission.OPERASIONAL_TULIS,
+    'Jadwal berhasil dipublikasikan.',
+    (actorId, wilayahId) =>
     publishTransportSchedule(id.data, actorId, wilayahId)
   );
 }
@@ -262,8 +282,17 @@ export async function recordRealizationAction(
   if (parsed.data.status === PengangkutanRealisasiStatus.BATAL && !parsed.data.alasanBatal) {
     return { error: 'Alasan wajib diisi untuk realisasi batal.' };
   }
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Realisasi berhasil dicatat.', (actorId, wilayahId) =>
-    recordTransportRealization(parsed.data.id, parsed.data.status, parsed.data.alasanBatal, actorId, wilayahId)
+  return finishAction(
+    Permission.OPERASIONAL_TULIS,
+    'Realisasi berhasil dicatat.',
+    (actorId, wilayahId) =>
+    recordTransportRealization(
+      parsed.data.id,
+      parsed.data.status,
+      parsed.data.alasanBatal,
+      actorId,
+      wilayahId
+    )
   );
 }
 
@@ -279,7 +308,10 @@ export async function createIssueAction(
   });
   if (!parsed.success)
     return { error: parsed.error.issues[0]?.message ?? 'Data kendala tidak valid' };
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Kendala berhasil dicatat.', (actorId, wilayahId) =>
+  return finishAction(
+    Permission.OPERASIONAL_TULIS,
+    'Kendala berhasil dicatat.',
+    (actorId, wilayahId) =>
     createOperationalIssue(parsed.data, actorId, wilayahId)
   );
 }
@@ -295,7 +327,8 @@ export async function updateIssueAction(
   return finishAction(
     Permission.OPERASIONAL_TULIS,
     'Status kendala berhasil diperbarui.',
-    (actorId, wilayahId) => updateOperationalIssue(parsed.data.id, parsed.data.status, actorId, wilayahId)
+    (actorId, wilayahId) =>
+      updateOperationalIssue(parsed.data.id, parsed.data.status, actorId, wilayahId)
   );
 }
 
@@ -391,7 +424,9 @@ async function uploadDocumentationAction(
     return { error: 'Berkas dokumentasi tidak valid' };
   }
   const files = values.filter((value): value is File => value instanceof File);
-  return finishAction(permission, success, (actorId, wilayahId) => upload(id.data, files, actorId, wilayahId));
+  return finishAction(permission, success, (actorId, wilayahId) =>
+    upload(id.data, files, actorId, wilayahId)
+  );
 }
 
 export async function uploadTransportDocumentationAction(
