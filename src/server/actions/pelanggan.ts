@@ -14,7 +14,6 @@ import { PelangganStatus, Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import {
   createPelanggan,
-  deletePelanggan,
   listPelanggan,
   updatePelanggan,
   getPelangganById,
@@ -191,24 +190,6 @@ export async function updatePelangganAction(id: string, formData: FormData) {
       return { error: error.message };
     }
     return { error: 'Gagal memperbarui pelanggan' };
-  }
-}
-
-export async function deletePelangganAction(id: string) {
-  const session = await getServerSession();
-  if (!session?.user || !isAuthorized(session.user)) {
-    return { error: 'Tidak berhak mengakses' };
-  }
-
-  try {
-    await deletePelanggan(id, session.user.id);
-    revalidatePath('/pelanggan');
-    return { success: true };
-  } catch (error) {
-    if (error instanceof Error) {
-      return { error: error.message };
-    }
-    return { error: 'Gagal menghapus pelanggan' };
   }
 }
 
