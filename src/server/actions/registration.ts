@@ -24,6 +24,7 @@ const registrationSchema = z
       .transform((value) => value.toLowerCase()),
     password: z.string().min(8, 'Kata sandi minimal 8 karakter').max(128),
     confirmPassword: z.string(),
+    kategoriId: z.uuid('Kategori wajib dipilih'),
     nomorPelanggan: z
       .string()
       .trim()
@@ -50,6 +51,7 @@ export async function registerWargaAction(
     password: formData.get('password'),
     confirmPassword: formData.get('confirmPassword'),
     nomorPelanggan: formData.get('nomorPelanggan'),
+    kategoriId: formData.get('kategoriId'),
   });
 
   if (!parsed.success) {
@@ -63,6 +65,7 @@ export async function registerWargaAction(
         email: parsed.data.email,
         password: parsed.data.password,
         nomorPelanggan: parsed.data.nomorPelanggan,
+        kategoriId: parsed.data.kategoriId,
       },
       await headers()
     );
