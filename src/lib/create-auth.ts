@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
 import { betterAuth } from 'better-auth';
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
-
-import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 
 import type { Db } from '@/db';
 import * as schema from '@/db/schema';
