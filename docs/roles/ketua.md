@@ -9,25 +9,25 @@
 
 ## 2. Permission eksplisit
 
-| Permission | Fungsi |
-|---|---|
-| `dashboard.baca` | Membaca dashboard. |
-| `pelanggan.baca` | Membaca data pelanggan. |
-| `pelanggan.ubah` | Mengubah dan mengelola data pelanggan sesuai service. |
-| `tarif.baca` | Membaca tarif. |
-| `pembayaran.baca` | Membaca pembayaran. |
-| `tagihan.baca` | Membaca tagihan. |
-| `tunggakan.baca` | Membaca tunggakan. |
-| `kas.baca` | Membaca buku kas. |
-| `wilayah.kelola` | Mengelola wilayah dan kategori (kategori memakai permission ini). |
-| `tarif.setujui` | Menyetujui/menolak usulan tarif sesuai alur. |
-| `periode.buka` | Membuka kembali periode/buku kas sesuai aturan. |
-| `pengumuman.tulis` | Membuat dan mengelola pengumuman. |
-| `pengguna.kelola` | Mengelola pengguna dan undangan sesuai delegasi role. |
-| `pengaturan.ubah` | Mengubah pengaturan sistem. |
-| `laporan.baca` | Membaca laporan. |
-| `audit.baca` | Membaca audit log. |
-| `pembayaran.setujui_batal` | Memberi persetujuan pembatalan pembayaran. |
+| Permission                 | Fungsi                                                            |
+| -------------------------- | ----------------------------------------------------------------- |
+| `dashboard.baca`           | Membaca dashboard.                                                |
+| `pelanggan.baca`           | Membaca data pelanggan.                                           |
+| `pelanggan.ubah`           | Mengubah dan mengelola data pelanggan sesuai service.             |
+| `tarif.baca`               | Membaca tarif.                                                    |
+| `pembayaran.baca`          | Membaca pembayaran.                                               |
+| `tagihan.baca`             | Membaca tagihan.                                                  |
+| `tunggakan.baca`           | Membaca tunggakan.                                                |
+| `kas.baca`                 | Membaca buku kas.                                                 |
+| `wilayah.kelola`           | Mengelola wilayah dan kategori (kategori memakai permission ini). |
+| `tarif.setujui`            | Menyetujui/menolak usulan tarif sesuai alur.                      |
+| `periode.buka`             | Membuka kembali periode/buku kas sesuai aturan.                   |
+| `pengumuman.tulis`         | Membuat dan mengelola pengumuman.                                 |
+| `pengguna.kelola`          | Mengelola pengguna dan undangan sesuai delegasi role.             |
+| `pengaturan.ubah`          | Mengubah pengaturan sistem.                                       |
+| `laporan.baca`             | Membaca laporan.                                                  |
+| `audit.baca`               | Membaca audit log.                                                |
+| `pembayaran.setujui_batal` | Memberi persetujuan pembatalan pembayaran.                        |
 
 Total: 17 permission.
 
