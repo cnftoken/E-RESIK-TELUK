@@ -10,9 +10,8 @@
 Merekonsiliasi pembayaran yang dikumpulkan petugas dengan uang yang diserahkan ke Bendahara.
 
 ## 3. Aktor dan hak akses
-Seksi Iuran mengajukan; Bendahara memverifikasi; Ketua dan Pelindung membaca sesuai permission.
 
-Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
+Seksi Iuran mengajukan setoran atas pembayaran yang telah dicatat. Bendahara memeriksa rekap dan mencocokkan jumlah sistem dengan uang yang diserahkan, lalu mengonfirmasi atau mencatat selisih. Ketua dan Pelindung membaca sesuai permission.
 
 ## 4. Ringkasan tampilan dan data
 Daftar: nomor setoran, petugas, tanggal/periode, jumlah transaksi, total sistem, jumlah fisik, selisih, status. Detail memuat transaksi yang disertakan dan verifikasi.
@@ -23,9 +22,8 @@ Cari nomor/petugas; filter tanggal, status, petugas; sorting; pagination. Petuga
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
 ## 6. Tombol dan tindakan
-Buat setoran; pilih pembayaran yang belum disetor; ajukan; Bendahara verifikasi atau tandai selisih; lihat detail. Pengaju tidak dapat memverifikasi setoran sendiri.
 
-Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
+Seksi Iuran: buat dan ajukan setoran, lihat status dan histori. Bendahara: lihat daftar setoran masuk, buka detail rekap pembayaran, konfirmasi setoran yang cocok, atau catat selisih beserta keterangan. Ketua: memantau dan menangani eskalasi bila diperlukan. Tidak ada persetujuan berlapis untuk setoran yang cocok.
 
 ## 7. Formulir dan validasi
 Form: tanggal setoran, pembayaran terpilih, jumlah fisik diserahkan, catatan selisih/alasan. Total sistem dihitung server dari pembayaran terpilih; tidak menerima total hasil hitung client sebagai kebenaran. Pembayaran harus aktif, belum terikat setoran lain, dan dimiliki cakupan petugas.
@@ -33,10 +31,11 @@ Form: tanggal setoran, pembayaran terpilih, jumlah fisik diserahkan, catatan sel
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
 ## 8. Aturan bisnis dan alur
-Status: diajukan, diverifikasi, selisih. Ajukan mengunci hubungan transaksi setoran secara atomik. Verifikasi menyimpan pemeriksa, waktu, nominal sistem/fisik, dan catatan. Selisih tidak boleh disembunyikan; tindak lanjut dan penyelesaiannya harus tercatat. Setoran dilakukan setiap hari atau setelah sesi penagihan.
+
+Alur sederhana: (1) Seksi Iuran mencatat pembayaran saat menerima uang; (2) setelah sesi penagihan atau pada akhir hari, Seksi Iuran mengajukan satu setoran berisi pembayaran yang belum disetor dan nominal fisik yang diserahkan; (3) sistem menghitung total catatan pembayaran; (4) Bendahara mencocokkan rekap dengan uang yang diterima; (5) jika cocok, Bendahara mengonfirmasi setoran; jika berbeda, Bendahara mencatat nominal aktual, selisih, dan keterangan untuk tindak lanjut. Status cukup: diajukan, terkonfirmasi, selisih. Setoran yang telah diajukan mengunci relasi pembayaran agar tidak disertakan dua kali. Tidak ada pemeriksaan/approval tambahan untuk setoran yang sudah cocok.
 
 ## 9. Keamanan, privasi, dan audit
-Segregation of duties: pengaju bukan verifikator. Seksi Iuran tidak dapat mengelola kas atau verifikasi. Bendahara tidak boleh mengubah rincian pembayaran asal. Scope wilayah/pemilik ditegakkan di server.
+Segregation of duties: pengaju bukan pemeriksa/konfirmator. Seksi Iuran tidak dapat mengonfirmasi setoran sendiri atau mengelola kas. Bendahara hanya mencocokkan rekap dan mengonfirmasi setoran/mencatat selisih; tidak mengubah rincian pembayaran asal. Scope wilayah/pemilik ditegakkan di server.
 
 ## 10. Relasi modul
 Relasi: pembayaran, kas, periode, laporan, audit.
@@ -53,7 +52,7 @@ Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut 
 - **Konflik data:** tampilkan bahwa data berubah atau status tidak lagi memenuhi syarat; minta pengguna memuat ulang.
 
 ## 12. Kriteria penerimaan
-Tidak ada pembayaran masuk dua setoran; total dihitung server; pengaju tidak verifikasi sendiri; selisih terlihat dan tercatat; status setoran konsisten.
+Tidak ada pembayaran masuk dua setoran; total dihitung server; pengaju tidak mengonfirmasi sendiri; setoran cocok dapat langsung dikonfirmasi Bendahara tanpa approval lanjutan; selisih terlihat dan tercatat; status setoran konsisten.
 
 Tambahan wajib:
 - Uji role yang diizinkan dan role yang ditolak, termasuk akses langsung ke URL/action.
