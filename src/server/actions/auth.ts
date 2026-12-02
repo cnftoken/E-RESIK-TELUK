@@ -175,6 +175,16 @@ export async function acceptInvitationAction(formData: FormData) {
     if (new Date(invitation.expiresAt) < new Date()) {
       return { error: 'Undangan sudah kedaluwarsa' };
     }
+
+    const [inviter] = await db
+      .select({ role: users.role })
+      .from(users)
+      .where(eq(users.id, invitation.invitedBy))
+      .limit(1);
+    if (!inviter || !canInviteRole(inviter.role, invitation.role)) {
+      return { error: 'Undangan tidak lagi memiliki otorisasi peran yang valid' };
+    }
+
     if (invitation.role === UserRole.WARGA && !invitation.pelangganId) {
       return { error: 'Undangan warga tidak memiliki tautan pelanggan' };
     }
