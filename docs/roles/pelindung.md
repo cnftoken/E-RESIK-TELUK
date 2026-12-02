@@ -11,33 +11,33 @@
 
 Didefinisikan dalam `ROLE_PERMISSIONS[PELINDUNG]`:
 
-| Permission | Arti |
-|---|---|
-| `dashboard.baca` | Membaca dashboard. |
-| `pelanggan.baca` | Membaca data pelanggan. |
-| `tarif.baca` | Membaca data tarif. |
+| Permission        | Arti                     |
+| ----------------- | ------------------------ |
+| `dashboard.baca`  | Membaca dashboard.       |
+| `pelanggan.baca`  | Membaca data pelanggan.  |
+| `tarif.baca`      | Membaca data tarif.      |
 | `pembayaran.baca` | Membaca data pembayaran. |
-| `tagihan.baca` | Membaca data tagihan. |
-| `tunggakan.baca` | Membaca data tunggakan. |
-| `kas.baca` | Membaca buku kas. |
-| `laporan.baca` | Membaca laporan. |
-| `audit.baca` | Membaca audit log. |
+| `tagihan.baca`    | Membaca data tagihan.    |
+| `tunggakan.baca`  | Membaca data tunggakan.  |
+| `kas.baca`        | Membaca buku kas.        |
+| `laporan.baca`    | Membaca laporan.         |
+| `audit.baca`      | Membaca audit log.       |
 
 Total: 9 permission. Role ini tidak diberi permission tulis, persetujuan, pengelolaan pengguna, atau pengaturan.
 
 ## 3. Modul dan fungsi
 
-| Modul | Fungsi berdasarkan permission |
-|---|---|
-| Dashboard | Melihat ringkasan pelanggan, tagihan, pembayaran, tunggakan, aktivitas, dan statistik yang disediakan dashboard. |
-| Pelanggan | Membaca data pelanggan. Tidak memiliki `pelanggan.ubah`. |
-| Tarif | Membaca tarif dan statusnya. Tidak dapat mengusulkan atau menyetujui tarif. |
-| Tagihan | Memiliki permission baca tagihan. Tidak dapat generate, menerbitkan, atau membatalkan melalui permission role. |
-| Pembayaran | Memiliki permission baca pembayaran. Tidak dapat mencatat atau membatalkan pembayaran melalui permission role. |
-| Tunggakan | Memiliki permission baca tunggakan. Tidak memiliki permission untuk tindakan generate/penagihan khusus. |
-| Kas | Memiliki permission baca buku kas. Tidak memiliki `kas.tulis` atau `periode.tutup`. |
-| Laporan | Membaca laporan. |
-| Audit | Membaca audit log. |
+| Modul      | Fungsi berdasarkan permission                                                                                    |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| Dashboard  | Melihat ringkasan pelanggan, tagihan, pembayaran, tunggakan, aktivitas, dan statistik yang disediakan dashboard. |
+| Pelanggan  | Membaca data pelanggan. Tidak memiliki `pelanggan.ubah`.                                                         |
+| Tarif      | Membaca tarif dan statusnya. Tidak dapat mengusulkan atau menyetujui tarif.                                      |
+| Tagihan    | Memiliki permission baca tagihan. Tidak dapat generate, menerbitkan, atau membatalkan melalui permission role.   |
+| Pembayaran | Memiliki permission baca pembayaran. Tidak dapat mencatat atau membatalkan pembayaran melalui permission role.   |
+| Tunggakan  | Memiliki permission baca tunggakan. Tidak memiliki permission untuk tindakan generate/penagihan khusus.          |
+| Kas        | Memiliki permission baca buku kas. Tidak memiliki `kas.tulis` atau `periode.tutup`.                              |
+| Laporan    | Membaca laporan.                                                                                                 |
+| Audit      | Membaca audit log.                                                                                               |
 
 ## 4. Menu sidebar aktual
 
