@@ -34,6 +34,7 @@ export default async function EditPelangganPage({ params }: { params: Promise<{ 
         mode="edit"
         initialData={{
           id: pelanggan.id,
+          userId: pelanggan.userId,
           nomorPelanggan: pelanggan.nomorPelanggan,
           nama: pelanggan.nama,
           alamat: pelanggan.alamat,
