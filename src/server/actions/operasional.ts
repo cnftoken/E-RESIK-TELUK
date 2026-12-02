@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
+import { UserRole } from '@/lib/domain';
 import {
   KendalaOperasionalStatus,
   PengangkutanRealisasiStatus,
@@ -92,6 +93,7 @@ const activitySchema = z.object({
 async function authorize(permission: Permission) {
   const session = await getServerSession();
   if (!session?.user || !userHasPermission(session.user, permission)) return null;
+  if (session.user.role === UserRole.SEKSI_OPERASIONAL && !session.user.wilayahId) return null;
   return session.user;
 }
 
@@ -114,13 +116,13 @@ function databaseErrorMessage(error: unknown): string {
 async function finishAction(
   permission: Permission,
   success: string,
-  work: (actorId: string) => Promise<unknown>
+  work: (actorId: string, wilayahId?: string) => Promise<unknown>
 ): Promise<OperationalActionState> {
   const user = await authorize(permission);
   if (!user) return { error: 'Tidak berhak mengakses' };
 
   try {
-    await work(user.id);
+    await work(user.id, user.role === UserRole.SEKSI_OPERASIONAL ? (user.wilayahId ?? undefined) : undefined);
     revalidatePath('/pengangkutan');
     revalidatePath('/penyuluhan');
     revalidatePath('/portal');
@@ -143,8 +145,8 @@ export async function createRouteAction(
     wilayahId: formData.get('wilayahId'),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Data rute tidak valid' };
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Rute berhasil ditambahkan.', (actorId) =>
-    createRoute(parsed.data, actorId)
+  return finishAction(Permission.OPERASIONAL_TULIS, 'Rute berhasil ditambahkan.', (actorId, wilayahId) =>
+    createRoute(parsed.data, actorId, wilayahId)
   );
 }
 
@@ -177,8 +179,8 @@ export async function createFieldStaffAction(
   });
   if (!parsed.success)
     return { error: parsed.error.issues[0]?.message ?? 'Data petugas tidak valid' };
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Petugas berhasil ditambahkan.', (actorId) =>
-    createFieldStaff(parsed.data, actorId)
+  return finishAction(Permission.OPERASIONAL_TULIS, 'Petugas berhasil ditambahkan.', (actorId, wilayahId) =>
+    createFieldStaff(parsed.data, actorId, wilayahId)
   );
 }
 
@@ -201,8 +203,8 @@ export async function setOperationalAssetActiveAction(
   return finishAction(
     Permission.OPERASIONAL_TULIS,
     parsed.data.aktif ? 'Aset diaktifkan.' : 'Aset dinonaktifkan.',
-    (actorId) =>
-      setOperationalAssetActive(parsed.data.kind, parsed.data.id, parsed.data.aktif, actorId)
+    (actorId, wilayahId) =>
+      setOperationalAssetActive(parsed.data.kind, parsed.data.id, parsed.data.aktif, actorId, wilayahId)
   );
 }
 
@@ -224,8 +226,8 @@ export async function createScheduleAction(
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? 'Data jadwal tidak valid' };
   }
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Jadwal disimpan sebagai draf.', (actorId) =>
-    createTransportSchedule(parsed.data, actorId)
+  return finishAction(Permission.OPERASIONAL_TULIS, 'Jadwal disimpan sebagai draf.', (actorId, wilayahId) =>
+    createTransportSchedule(parsed.data, actorId, wilayahId)
   );
 }
 
@@ -235,8 +237,8 @@ export async function publishScheduleAction(
 ): Promise<OperationalActionState> {
   const id = z.string().uuid().safeParse(formData.get('id'));
   if (!id.success) return { error: 'Jadwal tidak valid' };
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Jadwal berhasil dipublikasikan.', (actorId) =>
-    publishTransportSchedule(id.data, actorId)
+  return finishAction(Permission.OPERASIONAL_TULIS, 'Jadwal berhasil dipublikasikan.', (actorId, wilayahId) =>
+    publishTransportSchedule(id.data, actorId, wilayahId)
   );
 }
 
@@ -260,8 +262,8 @@ export async function recordRealizationAction(
   if (parsed.data.status === PengangkutanRealisasiStatus.BATAL && !parsed.data.alasanBatal) {
     return { error: 'Alasan wajib diisi untuk realisasi batal.' };
   }
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Realisasi berhasil dicatat.', (actorId) =>
-    recordTransportRealization(parsed.data.id, parsed.data.status, parsed.data.alasanBatal, actorId)
+  return finishAction(Permission.OPERASIONAL_TULIS, 'Realisasi berhasil dicatat.', (actorId, wilayahId) =>
+    recordTransportRealization(parsed.data.id, parsed.data.status, parsed.data.alasanBatal, actorId, wilayahId)
   );
 }
 
@@ -277,8 +279,8 @@ export async function createIssueAction(
   });
   if (!parsed.success)
     return { error: parsed.error.issues[0]?.message ?? 'Data kendala tidak valid' };
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Kendala berhasil dicatat.', (actorId) =>
-    createOperationalIssue(parsed.data, actorId)
+  return finishAction(Permission.OPERASIONAL_TULIS, 'Kendala berhasil dicatat.', (actorId, wilayahId) =>
+    createOperationalIssue(parsed.data, actorId, wilayahId)
   );
 }
 
@@ -293,7 +295,7 @@ export async function updateIssueAction(
   return finishAction(
     Permission.OPERASIONAL_TULIS,
     'Status kendala berhasil diperbarui.',
-    (actorId) => updateOperationalIssue(parsed.data.id, parsed.data.status, actorId)
+    (actorId, wilayahId) => updateOperationalIssue(parsed.data.id, parsed.data.status, actorId, wilayahId)
   );
 }
 
@@ -379,7 +381,7 @@ export async function updateAttendanceAction(
 async function uploadDocumentationAction(
   formData: FormData,
   permission: Permission,
-  upload: (id: string, files: File[], actorId: string) => Promise<void>,
+  upload: (id: string, files: File[], actorId: string, wilayahId?: string) => Promise<void>,
   success: string
 ): Promise<OperationalActionState> {
   const id = z.string().uuid().safeParse(formData.get('id'));
@@ -389,7 +391,7 @@ async function uploadDocumentationAction(
     return { error: 'Berkas dokumentasi tidak valid' };
   }
   const files = values.filter((value): value is File => value instanceof File);
-  return finishAction(permission, success, (actorId) => upload(id.data, files, actorId));
+  return finishAction(permission, success, (actorId, wilayahId) => upload(id.data, files, actorId, wilayahId));
 }
 
 export async function uploadTransportDocumentationAction(
