@@ -5,17 +5,17 @@
 - **Kode role:** `seksi_operasional`
 - **Nama tampilan:** Seksi Operasional
 - **Tujuan aktual:** pengelolaan jadwal dan realisasi pengangkutan sampah, kendala lapangan, serta pemrosesan keluhan.
-- **Karakter akses:** operasional lapangan dengan cakupan wilayah bila akun memiliki `wilayahId`.
+- **Karakter akses:** operasional lapangan yang wajib dibatasi pada `wilayahId` akun.
 
 ## 2. Permission eksplisit
 
-| Permission | Fungsi |
-|---|---|
-| `dashboard.baca` | Membaca dashboard. |
-| `pelanggan.baca` | Membaca data pelanggan. |
+| Permission          | Fungsi                                    |
+| ------------------- | ----------------------------------------- |
+| `dashboard.baca`    | Membaca dashboard.                        |
+| `pelanggan.baca`    | Membaca data pelanggan.                   |
 | `operasional.tulis` | Mengelola modul operasional/pengangkutan. |
-| `keluhan.proses` | Memproses keluhan. |
-| `laporan.baca` | Membaca laporan. |
+| `keluhan.proses`    | Memproses keluhan.                        |
+| `laporan.baca`      | Membaca laporan.                          |
 
 Total: 5 permission.
 
@@ -39,7 +39,7 @@ Total: 5 permission.
 
 ## 5. Cakupan wilayah
 
-Helper wilayah petugas mengembalikan `wilayahId` akun untuk Seksi Operasional. Penerapan pembatasan harus dilihat per query/service; null pada akun berarti helper tidak memberikan filter wilayah.
+Akun Seksi Operasional wajib memiliki `wilayahId`; halaman dan server action menolak akses operasional bila wilayah belum ditetapkan. Daftar rute, petugas lapangan, jadwal, dan kendala hanya menampilkan wilayah tugas. Pembuatan dan perubahan jadwal/kendala, publikasi, realisasi, dokumentasi foto, serta perubahan aset rute/petugas memvalidasi wilayah pada sisi server. Foto pengangkutan juga diperiksa terhadap wilayah pada endpoint unduhan.
 
 ## 6. Batasan
 
