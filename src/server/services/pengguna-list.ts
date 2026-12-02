@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, isNull, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { pelanggan, userRegistrationRequest, users, wilayah } from '@/db/schema';
@@ -88,6 +88,6 @@ export async function listAvailableResidentCustomers() {
       nomorPelanggan: pelanggan.nomorPelanggan,
     })
     .from(pelanggan)
-    .where(and(eq(pelanggan.status, PelangganStatus.AKTIF), sql`${pelanggan.userId} IS NULL`))
+    .where(and(eq(pelanggan.status, PelangganStatus.AKTIF), isNull(pelanggan.userId)))
     .orderBy(pelanggan.nama);
 }
