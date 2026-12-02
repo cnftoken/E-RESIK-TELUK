@@ -55,6 +55,7 @@ Hal berikut belum diklaim sebagai fitur aktif:
 - **Email dan pemulihan kata sandi:** belum ada provider/callback pengiriman email. Halaman lupa kata sandi sekarang menyatakan keterbatasan tersebut.
 - **Notifikasi email/WhatsApp:** konfigurasi operasional masih `NOTIF_DRIVER=dry-run`; adapter provider dan pengiriman nyata belum tersedia.
 - **Payment gateway:** pembayaran masih dicatat oleh petugas; integrasi gateway tidak tersedia.
+- **Pencatatan kas manual:** form sudah tersedia; transaksi referensi eksternal belum mempunyai selector khusus di UI dan hanya dapat diisi melalui request yang memenuhi validasi pasangan ID/tipe.
 - **Scheduler ekspor otomatis:** scheduler dinonaktifkan sesuai dokumentasi repository. Job ekspor dipicu oleh permintaan ekspor atau worker manual.
 - **Spesifikasi formal:** PRD dan AGENTS tidak tersedia dalam repository, sehingga audit kesesuaian terhadap dokumen tersebut memerlukan sumber dokumen yang benar.
 - **Data awal:** tidak ada seed domain. Database perlu disiapkan melalui prosedur organisasi dan migrasi yang telah direview.
