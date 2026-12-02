@@ -14,7 +14,7 @@ import {
 import { env } from '@/env';
 import { auth } from '@/lib/auth';
 import { RATE_LIMIT } from '@/lib/config';
-import { PendaftaranWargaStatus, Permission, UserRole } from '@/lib/domain';
+import { PendaftaranWargaStatus, PelangganStatus, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
