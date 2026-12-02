@@ -10,6 +10,7 @@ import {
 import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DashboardFilters } from '@/components/dashboard/dashboard-filters';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { getRoleLabel, getStatusLabel } from '@/lib/domain/labels';
@@ -120,60 +121,14 @@ export default async function DashboardPage({
           </p>
         </div>
         <div className="flex flex-col items-end gap-3 sm:flex-row sm:items-center">
-          {isFieldOfficer ? (
-            <div className="text-sm text-muted-foreground">
-              Wilayah:{' '}
-              <span className="font-medium text-foreground">
-                {wilayahList[0]?.nama ?? 'Belum ditetapkan'}
-              </span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <label className="text-sm text-muted-foreground" htmlFor="wilayah-filter">
-                Wilayah:
-              </label>
-              <select
-                id="wilayah-filter"
-                className="rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
-                onChange={(e) => {
-                  const url = new URL(window.location.href);
-                  if (e.target.value) url.searchParams.set('wilayahId', e.target.value);
-                  else url.searchParams.delete('wilayahId');
-                  window.location.href = url.toString();
-                }}
-                defaultValue={selectedWilayah ?? ''}
-              >
-                <option value="">Semua Wilayah</option>
-                {wilayahList.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.kode} - {w.nama}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          <div className="flex items-center gap-2">
-            <label className="text-sm text-muted-foreground" htmlFor="periode-filter">
-              Periode:
-            </label>
-            <select
-              id="periode-filter"
-              className="rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
-              onChange={(e) => {
-                const url = new URL(window.location.href);
-                url.searchParams.set('periode', e.target.value);
-                window.location.href = url.toString();
-              }}
-              defaultValue={selectedPeriode}
-            >
-              {periodOptions.map((period) => (
-                <option key={period} value={period}>
-                  {period}
-                  {period === currentPeriod ? ' (saat ini)' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
+          <DashboardFilters
+            isFieldOfficer={isFieldOfficer}
+            wilayahList={wilayahList}
+            selectedWilayah={selectedWilayah ?? ''}
+            selectedPeriode={selectedPeriode}
+            currentPeriod={currentPeriod}
+            periodOptions={periodOptions}
+          />
         </div>
       </div>
 
