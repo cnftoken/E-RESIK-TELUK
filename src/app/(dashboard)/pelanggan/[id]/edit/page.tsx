@@ -15,7 +15,7 @@ export default async function EditPelangganPage({ params }: { params: Promise<{ 
 
   const [pelanggan, wilayahResult, kategoriResult] = await Promise.all([
     getPelangganDetailAction(id),
-    getWilayahListAction({ page: 1, pageSize: 1000, isActive: true }),
+    getWilayahListAction({ page: 1, pageSize: 1000 }),
     getKategoriListAction({ page: 1, pageSize: 1000, isActive: true }),
   ]);
   if (!pelanggan) notFound();
@@ -48,7 +48,7 @@ export default async function EditPelangganPage({ params }: { params: Promise<{ 
             keyVersion: pelanggan.nikKeyVersion,
           }).slice(-4),
         }}
-        wilayah={wilayahResult.rows.map(({ id, kode, nama }) => ({ id, kode, nama }))}
+        wilayah={wilayahResult.rows.filter((item) => item.isActive || item.id === pelanggan.wilayahId).map(({ id, kode, nama }) => ({ id, kode, nama }))}
         kategori={kategoriResult.rows.map(({ id, kode, nama }) => ({ id, kode, nama }))}
       />
     </div>
