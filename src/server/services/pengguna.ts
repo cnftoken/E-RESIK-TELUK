@@ -5,7 +5,6 @@ import { pelanggan, sessions, userRegistrationRequest, users } from '@/db/schema
 import {
   canManageUserRole,
   PendaftaranWargaStatus,
-  PelangganStatus,
   Permission,
   UserRole,
   hasPermission,
@@ -82,75 +81,3 @@ export async function setPenggunaActive(
   });
 }
 
-export async function linkResidentToCustomer(
-  targetUserId: string,
-  customerId: string,
-  actorId: string,
-  actorRole: string
-): Promise<void> {
-  if (!hasPermission(actorRole as UserRole, Permission.PENGGUNA_KELOLA)) {
-    throw new Error('Tidak berhak mengelola pengguna');
-  }
-
-  await db.transaction(async (tx) => {
-    const [user] = await tx
-      .select({ id: users.id, role: users.role, isActive: users.isActive })
-      .from(users)
-      .where(eq(users.id, targetUserId))
-      .for('update')
-      .limit(1);
-
-    if (!user || user.role !== UserRole.WARGA || !user.isActive) {
-      throw new Error('Hanya akun warga aktif yang dapat ditautkan');
-    }
-
-    const [existingLink] = await tx
-      .select({ id: pelanggan.id })
-      .from(pelanggan)
-      .where(eq(pelanggan.userId, targetUserId))
-      .for('update')
-      .limit(1);
-    if (existingLink) throw new Error('Akun warga sudah tertaut ke pelanggan');
-
-    const [customer] = await tx
-      .select({
-        id: pelanggan.id,
-        nama: pelanggan.nama,
-        nomorPelanggan: pelanggan.nomorPelanggan,
-        userId: pelanggan.userId,
-        status: pelanggan.status,
-      })
-      .from(pelanggan)
-      .where(eq(pelanggan.id, customerId))
-      .for('update')
-      .limit(1);
-
-    if (!customer || customer.userId || customer.status !== PelangganStatus.AKTIF) {
-      throw new Error('Pelanggan tidak tersedia untuk ditautkan');
-    }
-
-    const now = new Date();
-    await tx
-      .update(pelanggan)
-      .set({
-        userId: targetUserId,
-        verifiedAt: now,
-        verifiedBy: actorId,
-        updatedAt: now,
-      })
-      .where(eq(pelanggan.id, customerId));
-
-    await withAudit(tx, {
-      userId: actorId,
-      aksi: 'WARGA_TAUTKAN_PELANGGAN',
-      entitas: 'pelanggan',
-      entitasId: customerId,
-      dataLama: { userId: null },
-      dataBaru: {
-        userId: targetUserId,
-        nomorPelanggan: customer.nomorPelanggan,
-        namaPelanggan: customer.nama,
-      },
-    });
-  });
-}
