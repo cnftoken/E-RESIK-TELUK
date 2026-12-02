@@ -51,6 +51,30 @@ export function decrypt(data: EncryptedData): string {
   return plaintext.toString('utf8');
 }
 
+export function normalizePhoneNumber(input: string): string {
+  const digits = input.replace(/\D/g, '');
+  const normalized = digits.startsWith('62')
+    ? `0${digits.slice(2)}`
+    : digits.startsWith('8')
+      ? `0${digits}`
+      : digits;
+  if (!/^08\d{8,11}$/.test(normalized)) {
+    throw new Error('Nomor telepon harus diawali 08 dan berisi 10–13 digit');
+  }
+  return normalized;
+}
+
+export function hashNIK(nik: string): string {
+  if (!/^\d{16}$/.test(nik)) throw new Error('NIK must be 16 digits');
+  return createHmac('sha256', env.BETTER_AUTH_SECRET).update(`nik:${nik}`).digest('hex');
+}
+
+export function hashPhoneNumber(phone: string): string {
+  return createHmac('sha256', env.BETTER_AUTH_SECRET)
+    .update(`phone:${normalizePhoneNumber(phone)}`)
+    .digest('hex');
+}
+
 export function encryptNIK(nik: string): EncryptedData {
   if (!/^\d{16}$/.test(nik)) {
     throw new Error('NIK must be 16 digits');
