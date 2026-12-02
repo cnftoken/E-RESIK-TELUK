@@ -45,10 +45,14 @@ Berdasarkan filter navigasi di `DashboardLayout.tsx`, menu yang ditampilkan untu
 - Dashboard
 - Pelanggan
 - Tarif
+- Tagihan
+- Pembayaran
+- Tunggakan
+- Kas
 - Laporan
 - Audit
 
-Menu Tagihan, Pembayaran, Tunggakan, dan Kas tidak ditampilkan karena sidebar mensyaratkan permission tindakan (`tagihan.generate`, `pembayaran.catat`, `tagihan.generate`, dan `kas.tulis`) alih-alih permission baca yang dimiliki Pelindung. Ini merupakan perbedaan antara permission role dan filter menu saat ini.
+Menu keuangan ditampilkan berdasarkan permission baca yang dimiliki Pelindung. Akses langsung ke tindakan mutasi tetap ditolak oleh pemeriksaan permission server.
 
 ## 5. Batasan
 
