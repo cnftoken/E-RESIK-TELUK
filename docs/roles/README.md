@@ -38,7 +38,7 @@ Navigasi telah diselaraskan dengan permission baca dan workflow yang relevan:
 - Setoran ditampilkan untuk pengaju maupun verifikator.
 - Kas ditampilkan untuk permission baca atau tulis.
 
-Halaman Setoran juga dibatasi untuk role yang memiliki `setoran.ajukan` atau `setoran.verifikasi`. Hak melakukan tindakan tetap dibatasi oleh pemeriksaan permission masing-masing di server action/service.
+Halaman Setoran juga dibatasi untuk role yang memiliki `setoran.ajukan` atau `setoran.verifikasi`. Menu Wilayah dan Kategori mengikuti `dashboard.baca`, sesuai guard halaman dan list action; seluruh role pengurus dapat melihat data master tersebut, tetapi hanya Ketua dan Sekretaris yang memiliki `wilayah.kelola` untuk melakukan perubahan. Hak mutasi tetap dibatasi oleh pemeriksaan permission masing-masing di server action/service.
 
 Beberapa halaman administratif (misalnya Pelanggan, Wilayah, dan Kategori) memakai guard akses dashboard pada tingkat halaman, lalu membatasi tindakan pengelolaan dengan permission khusus. Karena itu, kemampuan membuka halaman tidak selalu berarti boleh mengubah data.
 
