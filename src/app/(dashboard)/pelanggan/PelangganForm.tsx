@@ -207,7 +207,7 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
               autoComplete="tel"
               defaultValue={value?.noTelp ?? ''}
               maxLength={20}
-              placeholder="08xxxxxxxxxx"
+              placeholder="081234567890"
             />
             {fieldErrors.noTelp?.map((message) => (
               <p key={message} className="text-sm text-destructive">
