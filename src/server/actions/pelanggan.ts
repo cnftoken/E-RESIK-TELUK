@@ -29,7 +29,7 @@ const pelangganSchema = z.object({
   kategoriId: z.string().uuid('Kategori wajib dipilih'),
   noTelp: z.string().trim().max(20).optional().nullable(),
   email: z.string().email('Email tidak valid').max(255).optional().nullable(),
-  status: z.enum(['AKTIF', 'NONAKTIF', 'PINDAH']),
+  status: z.nativeEnum(PelangganStatus),
 });
 
 function isAuthorized(sessionUser: { role: string }): boolean {
@@ -86,10 +86,13 @@ export async function updatePelangganAction(id: string, formData: FormData) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const parsed = pelangganSchema.safeParse({
+  const updateSchema = pelangganSchema.extend({
+    nik: z.string().trim().regex(/^\\d{16}$/, 'NIK harus 16 digit').optional().or(z.literal('')),
+  });
+  const parsed = updateSchema.safeParse({
     nomorPelanggan: formData.get('nomorPelanggan'),
     nama: formData.get('nama'),
-    nik: formData.get('nik'),
+    nik: formData.get('nik') || '',
     alamat: formData.get('alamat'),
     rt: formData.get('rt'),
     rw: formData.get('rw'),
@@ -105,16 +108,15 @@ export async function updatePelangganAction(id: string, formData: FormData) {
   }
 
   try {
+    const { nik, ...data } = parsed.data;
     await updatePelanggan(
       id,
-      {
-        ...parsed.data,
-        status: parsed.data.status as PelangganStatus,
-      },
+      { ...data, ...(nik ? { nik } : {}) },
       session.user.id
     );
     revalidatePath('/pelanggan');
     revalidatePath(`/pelanggan/${id}`);
+    revalidatePath(`/pelanggan/${id}/edit`);
     return { success: true };
   } catch (error) {
     if (error instanceof Error) {
