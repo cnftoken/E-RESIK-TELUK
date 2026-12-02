@@ -28,7 +28,13 @@ export function KategoriCreateForm() {
       if ('error' in result) {
         setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.');
         if ('details' in result && result.details) {
-          setFieldErrors(result.details);
+          setFieldErrors(
+            Object.fromEntries(
+              Object.entries(result.details).filter((entry): entry is [string, string[]] =>
+                Array.isArray(entry[1])
+              )
+            )
+          );
         }
         return;
       }
