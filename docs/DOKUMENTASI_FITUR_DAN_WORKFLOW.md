@@ -1,0 +1,451 @@
+# Dokumentasi Sistem E-RESIK Teluk
+
+Dokumen ini menjelaskan fungsi, modul, hak akses, alur kerja, serta batasan operasional aplikasi **KPP Mulia Sejati – E-RESIK Teluk**, sistem manajemen retribusi sampah Kelurahan Teluk. Dokumentasi disusun berdasarkan implementasi repository pada branch `main`; perilaku yang belum tersedia di kode tidak dianggap sebagai fitur aktif.
+
+## 1. Tujuan dan ruang lingkup
+
+E-RESIK Teluk mengelola data pelanggan dan wilayah, tarif retribusi, penerbitan tagihan, pencatatan pembayaran, setoran petugas, kas, tunggakan, layanan keluhan warga, kegiatan pengangkutan sampah, penyuluhan, pengumuman, laporan, serta administrasi pengguna.
+
+Aplikasi memiliki dua area utama:
+
+- **Area publik dan autentikasi** untuk halaman informasi, login, pendaftaran warga, undangan pengguna, dan pemulihan kata sandi.
+- **Area aplikasi setelah login** yang menampilkan dashboard pengurus atau portal warga sesuai peran dan izin pengguna.
+
+Sumber data utama berada di PostgreSQL. Akses data dilakukan melalui Drizzle ORM. Autentikasi menggunakan Better Auth, sedangkan antarmuka menggunakan Next.js App Router.
+
+## 2. Peran pengguna dan kontrol akses
+
+Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disembunyikan dari navigasi, dan operasi server juga memeriksa permission. Menyembunyikan menu bukan satu-satunya lapisan keamanan.
+
+| Peran | Tanggung jawab dan akses utama |
+| --- | --- |
+| Pelindung (`PELINDUNG`) | Melihat dashboard, data pelanggan, tarif, tagihan, pembayaran, tunggakan, kas, laporan, dan audit. Bersifat pemantauan. |
+| Ketua (`KETUA`) | Pengawasan dan tata kelola: data pelanggan, wilayah/kategori, persetujuan tarif, pembukaan periode, pengumuman, pengguna, pengaturan, laporan, audit, serta persetujuan pembatalan pembayaran. |
+| Sekretaris (`SEKRETARIS`) | Administrasi pelanggan, wilayah/kategori, pengguna, pengaturan, keluhan, pengumuman, pembatalan tagihan, dan laporan. |
+| Bendahara (`BENDAHARA`) | Pengelolaan keuangan: usulan tarif, penerbitan tagihan, pencatatan/pembatalan pembayaran, verifikasi setoran, kas, tutup periode, pengaturan, laporan, dan audit. |
+| Seksi Iuran (`SEKSI_IURAN`) | Operasional penagihan: generate tagihan, pencatatan pembayaran, pengajuan setoran, melihat data keuangan, dan pemrosesan keluhan sesuai permission. |
+| Seksi Operasional (`SEKSI_OPERASIONAL`) | Pengelolaan operasional pengangkutan, kendala lapangan, data pelanggan yang diperlukan, keluhan, dan laporan. |
+| Seksi Penyuluhan (`SEKSI_PENYULUHAN`) | Pengelolaan kegiatan penyuluhan, peserta, dokumentasi, pengumuman, dan laporan. |
+| Warga (`WARGA`) | Mengakses portal pribadi dan mengajukan/melihat keluhan. Data pelanggan hanya tampil bila akun tertaut dengan data pelanggan. |
+
+### Prinsip akses
+
+- Role menentukan himpunan permission melalui matriks `ROLE_PERMISSIONS`.
+- Pemeriksaan akses halaman dilakukan di lapisan server; server action juga memvalidasi sesi dan permission.
+- Data pelanggan tertentu dibatasi berdasarkan keterkaitan akun warga.
+- Akun warga hasil pendaftaran mandiri berstatus nonaktif sampai disetujui administrator.
+- Akun pengurus dibuat melalui undangan, bukan pendaftaran mandiri.
+
+## 3. Modul dan fungsi aplikasi
+
+### 3.1 Halaman publik dan autentikasi
+
+| Halaman | Fungsi |
+| --- | --- |
+| `/` | Halaman beranda/informasi aplikasi. |
+| `/login` | Login menggunakan email dan kata sandi. |
+| `/register` | Pengajuan akun warga. |
+| `/forgot-password` | Memulai proses pemulihan kata sandi. |
+| `/reset-password` | Menetapkan kata sandi baru melalui alur reset yang valid. |
+| `/invite` | Alur undangan akun untuk pengurus. |
+| `/invite/accept` | Menerima undangan dan menyelesaikan pembuatan akun. |
+| `/setup` | Membuat akun Ketua pertama ketika belum ada pengguna. |
+
+Autentikasi dikelola Better Auth. Login memiliki pembatasan percobaan. Endpoint pendaftaran publik Better Auth langsung tidak menjadi jalur pembuatan akun warga; pendaftaran warga melewati alur aplikasi agar permohonan dapat ditinjau.
+
+### 3.2 Dashboard
+
+Route: `/dashboard`
+
+Dashboard menyajikan ringkasan operasional dan keuangan berdasarkan data yang tersedia serta permission pengguna. Dashboard membantu pengurus memantau kondisi pelanggan, tagihan, pembayaran, tunggakan, dan aktivitas penting tanpa membuka setiap modul satu per satu.
+
+### 3.3 Portal warga
+
+Route: `/portal`
+
+Portal menampilkan informasi yang relevan bagi warga yang sudah login dan memiliki relasi ke data pelanggan, termasuk:
+
+- Ringkasan data pelanggan tertaut.
+- Tagihan dan status pembayaran milik pelanggan tersebut.
+- Riwayat pembayaran.
+- Informasi pengangkutan yang dipublikasikan untuk cakupan wilayah terkait.
+- Kegiatan penyuluhan yang tersedia untuk warga.
+- Pengumuman aktif yang sesuai target wilayah/kategori.
+- Keluhan yang pernah dibuat warga dan status penanganannya.
+
+Jika akun warga belum tertaut dengan data pelanggan, fitur yang membutuhkan identitas pelanggan tidak dapat menampilkan data pelanggan. Persetujuan akun tidak otomatis menjamin penautan pelanggan apabila nomor pelanggan tidak cocok atau tidak dapat ditautkan saat pendaftaran.
+
+### 3.4 Pengguna dan pendaftaran warga
+
+Route administrasi: `/pengguna`
+
+Fitur administrasi pengguna mencakup daftar akun, pengelolaan status/role sesuai permission, undangan akun pengurus, serta peninjauan permohonan pendaftaran warga.
+
+**Alur pendaftaran warga:**
+
+1. Warga mengisi nama, email, kata sandi, konfirmasi kata sandi, kategori, dan nomor pelanggan opsional.
+2. Email divalidasi dan dinormalisasi; kata sandi harus memenuhi panjang minimum.
+3. Nomor pelanggan tidak lagi menjadi syarat untuk mengirim permohonan. Nomor yang tidak ditemukan, tidak aktif, atau sudah tertaut tidak menyebabkan permohonan ditolak.
+4. Jika nomor cocok dengan pelanggan aktif yang belum memiliki akun dan tidak memiliki permohonan/undangan tertunda, sistem dapat menautkan pelanggan secara otomatis.
+5. Sistem membuat akun warga nonaktif dan permohonan berstatus menunggu persetujuan.
+6. Administrator meninjau permohonan pada halaman pengguna, lalu menyetujui atau menolak.
+7. Persetujuan mengaktifkan akun. Jika permohonan memiliki pelanggan tertaut, pelanggan tersebut dihubungkan ke akun. Jika tidak, akun aktif tanpa tautan pelanggan.
+8. Penolakan menandai permohonan ditolak dan menghapus akun yang dibuat untuk permohonan tersebut.
+
+Nomor pelanggan yang dikirim tetapi tidak cocok tetap disimpan sebagai informasi pada permohonan untuk membantu pemeriksaan manual. Kategori yang dipilih juga disimpan. Permohonan dibatasi percobaannya berdasarkan email yang dinormalisasi.
+
+**Undangan pengurus:**
+
+1. Pengguna yang memiliki izin mengelola pengguna membuat undangan dengan email dan role yang ditentukan.
+2. Sistem menerbitkan tautan undangan dengan masa berlaku.
+3. Penerima membuka halaman undangan, mengatur kredensial, dan menerima undangan.
+4. Undangan yang kedaluwarsa atau sudah digunakan tidak dapat dipakai kembali.
+
+### 3.5 Pelanggan
+
+Route: `/pelanggan`
+
+Mengelola master data pelanggan retribusi, termasuk:
+
+- Nomor pelanggan dan nama.
+- NIK yang disimpan dalam bentuk terenkripsi.
+- Alamat, RT/RW, wilayah, dan kategori.
+- Status pelanggan: aktif, nonaktif, atau pindah.
+- Nomor telepon dan email.
+- Detail pelanggan, tambah, ubah, pencarian, dan penyaringan sesuai izin.
+
+Nomor pelanggan harus unik. Data NIK tidak disimpan sebagai teks biasa; aplikasi menggunakan utilitas enkripsi untuk melindungi nilai sensitif.
+
+### 3.6 Wilayah
+
+Route: `/wilayah`
+
+Mengelola struktur wilayah bertingkat (RW, RT, dan Blok) menggunakan relasi induk-anak. Sistem memvalidasi tingkat wilayah, status aktif wilayah induk, kode unik, serta mencegah perubahan relasi yang membentuk siklus hierarki. Wilayah dipakai untuk pengelompokan pelanggan dan penargetan operasional/pengumuman.
+
+### 3.7 Kategori pelanggan
+
+Route: `/kategori`
+
+Mengelola kode, nama, deskripsi, dan status aktif kategori pelanggan. Kategori digunakan dalam pengelompokan pelanggan dan penentuan tarif. Kategori aktif tersedia untuk pemilihan saat pendaftaran warga.
+
+### 3.8 Tarif
+
+Route: `/tarif`
+
+Tarif mendefinisikan nominal retribusi berdasarkan kategori dan rentang masa berlaku. Siklus status tarif mencakup draft, menunggu persetujuan, disetujui, ditolak, dan tidak aktif.
+
+Alur umum:
+1. Petugas yang berwenang membuat atau mengusulkan tarif.
+2. Tarif diajukan untuk persetujuan.
+3. Role yang memiliki izin persetujuan meninjau dan menyetujui/menolak usulan.
+4. Tarif disetujui menjadi dasar pembuatan tagihan untuk kategori dan periode yang masa berlakunya sesuai.
+
+Riwayat dan status persetujuan dipertahankan agar perubahan tarif dapat ditelusuri.
+
+### 3.9 Tagihan
+
+Route utama: `/tagihan`; route terkait: `/tagihan/generate`, `/tagihan/draft`, `/tagihan/[id]`
+
+Fungsi tagihan:
+- Membuat tagihan per pelanggan dan periode berdasarkan tarif yang disetujui.
+- Membatasi cakupan generate menurut wilayah/kategori jika parameter tersebut dipilih.
+- Menghasilkan nomor tagihan.
+- Menyimpan nominal, periode, jatuh tempo, dan snapshot pengaturan tagihan ketika diterbitkan.
+- Menampilkan detail, status, dan kuitansi.
+- Mengelola draft, penerbitan, dan pembatalan sesuai permission.
+
+Status tagihan: draft, terbit, sebagian, lunas, dan dibatalkan.
+
+Pembuatan tagihan mencegah duplikasi untuk pelanggan-periode yang sama. Saldo kredit pelanggan yang tersedia dapat dialokasikan otomatis ke tagihan terbuka menggunakan urutan FIFO (tagihan yang lebih dahulu jatuh tempo diprioritaskan).
+
+**Alur umum tagihan:**
+1. Pastikan pelanggan aktif memiliki kategori dan tarif disetujui yang berlaku pada periode tagihan.
+2. Petugas menjalankan generate tagihan untuk periode yang dipilih.
+3. Sistem melewati tagihan yang sudah ada dan melaporkan jumlah dibuat/dilewati.
+4. Petugas berwenang menerbitkan tagihan.
+5. Warga/petugas dapat melihat detail tagihan dan kuitansi sesuai hak akses.
+6. Pembayaran yang dicatat memperbarui jumlah dibayar dan status tagihan.
+
+### 3.10 Pembayaran
+
+Route: `/pembayaran`; detail: `/pembayaran/[id]`; kuitansi: `/pembayaran/[id]/kuitansi`
+
+Pembayaran dicatat oleh petugas, bukan diproses melalui payment gateway otomatis. Metode yang tersedia meliputi tunai, transfer, QRIS, e-wallet, dan lainnya.
+
+Fungsi utama:
+- Mencatat pembayaran terhadap tagihan/pelanggan.
+- Menghasilkan nomor transaksi dan kuitansi.
+- Menampilkan detail pembayaran.
+- Mengelola pembatalan pembayaran melalui permission dan persetujuan yang sesuai.
+- Menjaga konsistensi saldo tagihan dan ledger pembayaran.
+
+Pembatalan bukan penghapusan tanpa jejak. Perubahan status dan dampak keuangan dicatat agar histori transaksi tetap dapat diaudit. Alokasi pembayaran ke tagihan dan pembalikan alokasi ditangani sebagai entri ledger.
+
+### 3.11 Tunggakan
+
+Route: `/tunggakan`; detail: `/tunggakan/[id]`
+
+Menampilkan kewajiban yang belum dilunasi, termasuk nomor tunggakan, pelanggan, nominal, status, waktu penagihan, dan petugas. Status tunggakan meliputi terbuka, dalam penagihan, lunas, dan dibatalkan.
+
+Petugas dapat memulai/mencatat aktivitas penagihan. Pelunasan pembayaran memperbarui status terkait. Tunggakan dapat dibatalkan melalui operasi yang memiliki otorisasi.
+
+### 3.12 Setoran
+
+Route: `/setoran`; tambah: `/setoran/tambah`; detail: `/setoran/[id]`
+
+Setoran merekonsiliasi pembayaran yang diterima petugas dengan uang yang diserahkan kepada bendahara.
+
+Alur:
+1. Petugas memilih periode dan pembayaran yang menjadi bagian setoran.
+2. Sistem menghitung total nominal berdasarkan pembayaran terpilih.
+3. Petugas mengajukan setoran dengan jumlah aktual yang disetor dan catatan selisih bila diperlukan.
+4. Bendahara memeriksa rincian pembayaran dan total.
+5. Bendahara memverifikasi setoran atau menandai adanya selisih sesuai prosedur.
+6. Status, petugas, waktu, dan verifikator tersimpan.
+
+Status setoran meliputi diajukan, diverifikasi, dan selisih. Rincian pembayaran yang tergabung dalam setoran tetap dapat diperiksa pada halaman detail.
+
+### 3.13 Kas
+
+Route: `/kas`; detail: `/kas/[id]`; tambah: `/kas/tambah`
+
+Modul kas mencatat pembukuan kas organisasi per periode, termasuk pembukaan buku kas, transaksi kas masuk/keluar, dan penutupan. Periode yang ditutup dikendalikan oleh permission tutup/buka periode. Buku kas memiliki status draft, ditutup, atau dibuka kembali.
+
+Pencatatan kas berbeda dari pencatatan pembayaran pelanggan: pembayaran adalah transaksi penerimaan retribusi, sedangkan kas merepresentasikan pembukuan penerimaan/pengeluaran organisasi. Akses operasi kas bergantung pada permission baca/tulis.
+
+### 3.14 Keluhan warga
+
+Route: `/keluhan`; detail: `/keluhan/[id]`
+
+Warga yang memiliki data pelanggan tertaut dapat membuat tiket keluhan dengan judul dan deskripsi. Sistem membuat nomor tiket unik. Pengurus yang memiliki izin memproses keluhan dapat menetapkan petugas, mengubah status, dan menambahkan catatan penanganan.
+
+Status keluhan: baru, diproses, selesai, dan ditolak. Warga dapat melihat keluhan miliknya beserta perkembangan statusnya; pengurus dapat mencari dan menyaring daftar keluhan.
+
+### 3.15 Pengangkutan sampah dan operasional lapangan
+
+Route: `/pengangkutan`
+
+Modul operasional mengelola:
+- Wilayah dan rute pengangkutan.
+- Kendaraan dan kapasitas.
+- Petugas lapangan.
+- Jadwal pengangkutan, tanggal, frekuensi, target wilayah, rute, kendaraan, dan petugas.
+- Status jadwal: draft, dipublikasikan, selesai, atau dibatalkan.
+- Status realisasi: selesai, sebagian, atau batal.
+- Kendala operasional yang terkait wilayah/jadwal.
+- Catatan dan dokumentasi foto.
+
+Jadwal dapat dipublikasikan agar informasi yang sesuai cakupan warga tampil di portal. Realisasi dicatat setelah pelaksanaan. Dokumentasi foto pengangkutan hanya dapat diunggah setelah realisasi dicatat. Berkas diperiksa berdasarkan metadata, ukuran/jumlah, dan signature konten sebelum disimpan. File yang gagal disimpan ke database dibersihkan dari storage bila memungkinkan.
+
+Status kendala: buka, ditangani, dan selesai. Modul ini juga menyimpan audit aktivitas perubahan.
+
+### 3.16 Penyuluhan dan kegiatan warga
+
+Route: `/penyuluhan`
+
+Mengelola kegiatan sosialisasi, edukasi, kerja bakti, dan pemeriksaan kesehatan lingkungan. Informasi kegiatan mencakup judul, jenis, jadwal, lokasi, deskripsi, penanggung jawab, status, dan visibilitas publik.
+
+Fitur peserta mencatat warga/pelanggan yang diundang atau terlibat serta status kehadiran. Dokumentasi foto dapat ditambahkan pada kegiatan. Status kegiatan: draft, terjadwal, berlangsung, selesai, dan dibatalkan. Kegiatan yang ditandai publik dapat ditampilkan pada portal sesuai aturan publikasi.
+
+### 3.17 Pengumuman
+
+Route: `/pengumuman`; detail: `/pengumuman/[id]`
+
+Pengurus dapat membuat pengumuman dengan jenis umum, pengangkutan, penyuluhan, atau tagihan. Pengumuman mendukung prioritas, target wilayah, target kategori, waktu publikasi, masa kedaluwarsa, dan arsip.
+
+Pengumuman hanya tampil pada portal bila sudah dipublikasikan, belum diarsipkan, sudah mencapai waktu publikasi, belum kedaluwarsa, dan sesuai target wilayah/kategori warga.
+
+### 3.18 Laporan dan ekspor
+
+Route: `/laporan`
+
+Modul laporan menyediakan ringkasan dan data untuk pemantauan administrasi/keuangan. Ekspor yang didukung adalah CSV, XLSX, dan PDF.
+
+- Ekspor hingga 10.000 baris dikirim sebagai unduhan langsung.
+- Ekspor lebih besar dibuat sebagai pekerjaan persisten (job) di database dan diproses terpisah.
+- Hasil job tersedia melalui tautan privat selama 24 jam.
+- Unduhan memerlukan sesi pemilik job, permission laporan, dan tautan bertanda tangan yang belum kedaluwarsa.
+- Penyimpanan file mengikuti adapter storage lokal atau Vercel Blob privat.
+
+Endpoint pemrosesan job dilindungi secret cron. Scheduler otomatis untuk ekspor saat ini dinonaktifkan; permintaan ekspor dari halaman laporan memicu pemrosesan job secara langsung. Worker juga dapat dipanggil manual oleh operator dengan kredensial server yang benar.
+
+### 3.19 Audit
+
+Route: `/audit`
+
+Mencatat aktivitas penting pengguna dan perubahan entitas, termasuk aksi, pelaku, entitas yang berubah, identitas entitas, serta data perubahan yang relevan. Audit digunakan untuk penelusuran dan akuntabilitas; akses baca dibatasi permission.
+
+### 3.20 Pengaturan
+
+Route: `/settings`
+
+Menyediakan pengaturan aplikasi yang memengaruhi operasional, termasuk konfigurasi periode dan snapshot pengaturan tagihan. Nilai snapshot pada tagihan yang sudah diterbitkan dipertahankan agar perubahan pengaturan berikutnya tidak mengubah dokumen historis yang sudah dibuat.
+
+## 4. Workflow lintas modul
+
+### 4.1 Persiapan awal organisasi
+
+1. Jalankan migrasi database.
+2. Buat akun Ketua pertama melalui `/setup` ketika belum ada pengguna (atau bootstrap CLI sesuai dokumentasi deployment).
+3. Ketua/administrator mengundang akun pengurus dan menetapkan role.
+4. Lengkapi master wilayah dan kategori.
+5. Daftarkan pelanggan dan tetapkan wilayah/kategori serta status aktif.
+6. Siapkan tarif dan selesaikan proses persetujuan sebelum membuat tagihan.
+
+### 4.2 Siklus bulanan retribusi
+
+1. Periksa pelanggan aktif dan kelengkapan kategori.
+2. Pastikan tarif disetujui dan berlaku pada periode yang akan ditagihkan.
+3. Generate tagihan untuk periode, wilayah, atau kategori yang dibutuhkan.
+4. Periksa hasil generate, termasuk jumlah tagihan baru dan yang dilewati.
+5. Terbitkan tagihan oleh role yang berwenang.
+6. Catat pembayaran yang diterima melalui modul pembayaran.
+7. Cetak/berikan kuitansi dan pantau status tagihan.
+8. Lakukan penagihan untuk saldo yang belum lunas.
+9. Petugas mengajukan setoran pembayaran yang dikumpulkan.
+10. Bendahara memverifikasi setoran dan mencatat transaksi kas.
+11. Tutup periode setelah rekonsiliasi sesuai kewenangan.
+12. Gunakan laporan dan audit untuk pemeriksaan.
+
+### 4.3 Siklus keluhan
+
+1. Warga masuk ke portal dan mengirim keluhan.
+2. Sistem membuat tiket berstatus baru.
+3. Petugas berwenang membuka tiket, menetapkan penanggung jawab, dan memperbarui status menjadi diproses.
+4. Petugas menambahkan catatan penanganan.
+5. Setelah tindakan selesai, status diperbarui menjadi selesai atau ditolak.
+6. Warga melihat status terakhir pada portal.
+
+### 4.4 Siklus pengangkutan
+
+1. Pengurus operasional menyiapkan wilayah, rute, kendaraan, dan petugas lapangan.
+2. Buat jadwal berdasarkan tanggal/frekuensi dan target wilayah.
+3. Publikasikan jadwal agar dapat dilihat warga yang menjadi target.
+4. Setelah kegiatan, catat realisasi dan kendala.
+5. Unggah foto dokumentasi setelah realisasi dicatat.
+6. Selesaikan kendala dan jadwal sesuai kondisi lapangan.
+
+### 4.5 Siklus penyuluhan
+
+1. Buat kegiatan beserta jenis, tanggal, lokasi, penanggung jawab, dan deskripsi.
+2. Atur visibilitas publik bila kegiatan perlu ditampilkan di portal.
+3. Kelola daftar peserta dan kehadiran.
+4. Perbarui status kegiatan dari draft/terjadwal menjadi berlangsung lalu selesai atau dibatalkan.
+5. Tambahkan dokumentasi kegiatan.
+
+## 5. Status domain penting
+
+| Entitas | Status |
+| --- | --- |
+| Pelanggan | Aktif, nonaktif, pindah |
+| Pendaftaran warga | Menunggu, disetujui, ditolak |
+| Tarif | Draft, menunggu persetujuan, disetujui, ditolak, tidak aktif |
+| Tagihan | Draft, terbit, sebagian, lunas, dibatalkan |
+| Pembayaran | Aktif, dibatalkan |
+| Tunggakan | Terbuka, dalam penagihan, lunas, dibatalkan |
+| Setoran | Diajukan, diverifikasi, selisih |
+| Buku kas | Draft, ditutup, dibuka kembali |
+| Keluhan | Baru, diproses, selesai, ditolak |
+| Pengangkutan | Draft, dipublikasikan, selesai, dibatalkan |
+| Realisasi pengangkutan | Selesai, sebagian, batal |
+| Kendala operasional | Buka, ditangani, selesai |
+| Penyuluhan | Draft, terjadwal, berlangsung, selesai, dibatalkan |
+| Job ekspor laporan | Berjalan, selesai, gagal |
+
+## 6. Navigasi route aplikasi
+
+| Area | Route |
+| --- | --- |
+| Publik | `/` |
+| Autentikasi | `/login`, `/register`, `/forgot-password`, `/reset-password` |
+| Undangan | `/invite`, `/invite/accept` |
+| Setup awal | `/setup` |
+| Dashboard | `/dashboard` |
+| Portal warga | `/portal` |
+| Pengguna | `/pengguna` |
+| Pelanggan | `/pelanggan`, `/pelanggan/tambah`, `/pelanggan/[id]`, `/pelanggan/[id]/edit` |
+| Wilayah | `/wilayah`, `/wilayah/tambah`, `/wilayah/[id]`, `/wilayah/[id]/edit` |
+| Kategori | `/kategori`, `/kategori/tambah`, `/kategori/[id]`, `/kategori/[id]/edit` |
+| Tarif | `/tarif`, `/tarif/tambah`, `/tarif/[id]`, `/tarif/[id]/edit` |
+| Tagihan | `/tagihan`, `/tagihan/generate`, `/tagihan/draft`, `/tagihan/[id]`, `/tagihan/[id]/kuitansi` |
+| Pembayaran | `/pembayaran`, `/pembayaran/tambah`, `/pembayaran/[id]`, `/pembayaran/[id]/kuitansi` |
+| Tunggakan | `/tunggakan`, `/tunggakan/[id]` |
+| Setoran | `/setoran`, `/setoran/tambah`, `/setoran/[id]` |
+| Kas | `/kas`, `/kas/tambah`, `/kas/[id]` |
+| Keluhan | `/keluhan`, `/keluhan/[id]` |
+| Pengangkutan | `/pengangkutan` |
+| Penyuluhan | `/penyuluhan` |
+| Pengumuman | `/pengumuman`, `/pengumuman/[id]` |
+| Sistem | `/laporan`, `/audit`, `/settings` |
+
+Route API internal untuk autentikasi, ekspor, kas, pembayaran, setoran, tagihan, tarif, tunggakan, dokumentasi operasional, cron, dan health check bukan halaman navigasi pengguna. Endpoint tersebut tetap menerapkan validasi autentikasi/otorisasi atau secret sesuai jenis operasinya.
+
+## 7. Keamanan, konsistensi, dan pencatatan
+
+- **Autentikasi:** sesi dikelola Better Auth; endpoint sign-in/sign-out tersedia melalui API.
+- **Otorisasi:** role dan permission diperiksa pada sisi server, termasuk server action dan halaman terlindungi.
+- **Pembatasan percobaan:** login dan pendaftaran memiliki rate limiting.
+- **Data sensitif:** NIK pelanggan dienkripsi; secret aplikasi disediakan melalui environment variables.
+- **Integritas transaksi:** operasi keuangan penting menggunakan transaksi database, constraint, indeks, dan ledger untuk menjaga konsistensi.
+- **Audit:** aksi penting dicatat bersama identitas aktor dan perubahan data.
+- **File privat:** ekspor dan dokumentasi menggunakan storage adapter; akses file dikontrol oleh endpoint aplikasi.
+- **Waktu:** pengolahan tanggal operasional menggunakan zona waktu aplikasi `Asia/Jakarta`/WIB.
+- **Penghapusan dan pembatalan:** beberapa data historis dipertahankan melalui status dan audit, bukan dihapus tanpa jejak.
+
+## 8. Integrasi dan batasan operasional yang perlu diketahui
+
+1. **Pembayaran:** aplikasi mencatat pembayaran yang diterima petugas. Tidak ada indikasi integrasi payment gateway aktif pada alur yang didokumentasikan.
+2. **Notifikasi eksternal:** konfigurasi yang didokumentasikan menggunakan `NOTIF_DRIVER=dry-run`. Jangan menganggap email/WhatsApp operasional benar-benar dikirim sampai adapter provider tersedia dan diuji.
+3. **Ekspor laporan besar:** pemrosesan job memakai worker dan storage privat. Scheduler otomatis dinonaktifkan; job dipicu oleh permintaan ekspor atau worker manual yang terautentikasi.
+4. **Pendaftaran warga:** nomor pelanggan opsional dan bukan validasi penghalang. Penautan otomatis hanya best-effort untuk pelanggan aktif yang belum tertaut dan tidak memiliki permohonan/undangan aktif.
+5. **Akun tanpa tautan pelanggan:** akun dapat disetujui dan aktif tanpa relasi pelanggan. Data portal yang mensyaratkan pelanggan tertaut tidak akan tersedia sampai proses penautan dilakukan melalui mekanisme administrasi yang sesuai.
+6. **Data awal:** migrasi tidak mengisi data contoh/domain. Organisasi perlu menyiapkan wilayah, kategori, pelanggan, tarif, serta akun pengurus.
+7. **Cron:** endpoint cron memerlukan `CRON_SECRET`; jangan membuka endpoint worker tanpa autentikasi.
+
+## 9. Operasi dan pemeliharaan teknis
+
+Persyaratan runtime dan langkah instalasi rinci berada di [README.md](../README.md). Ringkasan perintah:
+
+```bash
+pnpm install
+cp .env.example .env.local
+pnpm db:up
+pnpm db:migrate
+pnpm dev
+```
+
+Pemeriksaan kualitas yang tersedia:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm format:check
+pnpm test
+pnpm test:integration
+pnpm test:e2e
+pnpm check:readiness
+```
+
+`pnpm check:readiness` menjalankan rangkaian pemeriksaan lengkap dan memerlukan database pengujian khusus yang aman untuk di-reset. Jangan arahkan pemeriksaan database ke database produksi.
+
+Migrasi database disimpan di folder `migrations/`; setiap migrasi baru harus ditambahkan berurutan dan didokumentasikan di [migrations/README.md](../migrations/README.md). Perubahan schema Drizzle harus konsisten dengan migrasi SQL.
+
+## 10. Peta kode utama
+
+| Lokasi | Tanggung jawab |
+| --- | --- |
+| `src/app/` | Halaman Next.js, route API, layout, dan komposisi antarmuka. |
+| `src/app/(auth)/` | Halaman autentikasi, registrasi, undangan, dan reset kata sandi. |
+| `src/app/(dashboard)/` | Dashboard pengurus, portal warga, dan seluruh modul administrasi. |
+| `src/server/actions/` | Server actions: validasi input, pemeriksaan sesi/permission, pemanggilan layanan. |
+| `src/server/services/` | Aturan bisnis, transaksi database, query, audit, dan workflow. |
+| `src/server/auth/` | Pemeriksaan akses halaman dan permission. |
+| `src/db/schema/` | Definisi tabel, relasi, enum, indeks, dan constraint Drizzle. |
+| `migrations/` | Migrasi struktur dan integritas database. |
+| `src/lib/domain/` | Role, permission, status domain, dan label. |
+| `src/lib/` | Konfigurasi, enkripsi, validasi, waktu, format mata uang, storage, dan utilitas. |
+| `scripts/` | Migrasi, bootstrap admin, dan pemeriksaan kesiapan. |
+
+---
+
+**Pemeliharaan dokumen:** perbarui dokumen ini setiap kali route, permission, status workflow, skema domain, atau integrasi operasional berubah. Jika dokumentasi dan implementasi berbeda, perilaku kode aktif menjadi acuan sampai dokumentasi diperbarui.
