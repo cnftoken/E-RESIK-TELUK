@@ -69,7 +69,11 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
           }
           return;
         }
-        if (mode === 'create' && 'nomorPelanggan' in result) {
+        if (
+          mode === 'create' &&
+          'nomorPelanggan' in result &&
+          typeof result.nomorPelanggan === 'string'
+        ) {
           router.push(`/pengguna?search=${encodeURIComponent(result.nomorPelanggan)}`);
         } else {
           router.push('/pelanggan');
