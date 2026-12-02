@@ -9,26 +9,26 @@
 
 ## 2. Permission eksplisit
 
-| Permission | Fungsi |
-|---|---|
-| `dashboard.baca` | Membaca dashboard. |
-| `pelanggan.baca` | Membaca pelanggan. |
-| `tarif.baca` | Membaca tarif. |
-| `pembayaran.baca` | Membaca pembayaran. |
-| `tagihan.baca` | Membaca tagihan. |
-| `tunggakan.baca` | Membaca tunggakan. |
-| `tarif.usul` | Mengusulkan tarif. |
-| `tagihan.terbitkan` | Menerbitkan tagihan. |
-| `pembayaran.catat` | Mencatat pembayaran. |
-| `pembayaran.batalkan` | Mengajukan/melakukan pembatalan pembayaran sesuai alur. |
-| `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran. |
-| `setoran.verifikasi` | Memverifikasi setoran. |
-| `kas.tulis` | Menulis transaksi/pengelolaan buku kas. |
-| `kas.baca` | Membaca buku kas. |
-| `periode.tutup` | Menutup periode/buku kas. |
-| `pengaturan.ubah` | Mengubah pengaturan sistem. |
-| `laporan.baca` | Membaca laporan. |
-| `audit.baca` | Membaca audit log. |
+| Permission                 | Fungsi                                                  |
+| -------------------------- | ------------------------------------------------------- |
+| `dashboard.baca`           | Membaca dashboard.                                      |
+| `pelanggan.baca`           | Membaca pelanggan.                                      |
+| `tarif.baca`               | Membaca tarif.                                          |
+| `pembayaran.baca`          | Membaca pembayaran.                                     |
+| `tagihan.baca`             | Membaca tagihan.                                        |
+| `tunggakan.baca`           | Membaca tunggakan.                                      |
+| `tarif.usul`               | Mengusulkan tarif.                                      |
+| `tagihan.terbitkan`        | Menerbitkan tagihan.                                    |
+| `pembayaran.catat`         | Mencatat pembayaran.                                    |
+| `pembayaran.batalkan`      | Mengajukan/melakukan pembatalan pembayaran sesuai alur. |
+| `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran.                       |
+| `setoran.verifikasi`       | Memverifikasi setoran.                                  |
+| `kas.tulis`                | Menulis transaksi/pengelolaan buku kas.                 |
+| `kas.baca`                 | Membaca buku kas.                                       |
+| `periode.tutup`            | Menutup periode/buku kas.                               |
+| `pengaturan.ubah`          | Mengubah pengaturan sistem.                             |
+| `laporan.baca`             | Membaca laporan.                                        |
+| `audit.baca`               | Membaca audit log.                                      |
 
 Total: 18 permission.
 
