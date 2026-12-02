@@ -59,10 +59,12 @@ export default async function PelangganPage({
           <p className="text-muted-foreground">Kelola data pelanggan retribusi sampah</p>
         </div>
         <div className="flex flex-col gap-2 md:flex-row md:items-center">
-          <Link href="/pelanggan/tambah" className="btn btn-primary">
-            <Plus className="mr-2 size-4" />
-            Tambah Pelanggan
-          </Link>
+          {canManagePelanggan(session.user.role) && (
+            <Link href="/pelanggan/tambah" className="btn btn-primary">
+              <Plus className="mr-2 size-4" />
+              Tambah Pelanggan
+            </Link>
+          )}
           <div className="flex items-center gap-2">
             <a href="/pelanggan/import" className="btn btn-outline">
               <Upload className="mr-2 size-4" />
