@@ -69,6 +69,9 @@ export async function createSetoran(formData: FormData) {
   const nextDayStart = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
   const nomorPeriode = formatWIB(recordedAt, 'yyyy-MM');
   const nomorBulan = formatWIB(recordedAt, 'yyyyMM');
+  if (periode !== nomorPeriode) {
+    return { error: 'Setoran hanya dapat diajukan untuk periode berjalan.' };
+  }
 
   try {
     const result = await db.transaction(async (tx) => {
@@ -392,25 +395,24 @@ export async function rejectSetoran(id: string, formData: FormData) {
 
   const alasan = formData.get('alasan');
   if (typeof alasan !== 'string' || alasan.trim().length === 0) {
-    return { error: 'Alasan penolakan wajib diisi' };
+    return { error: 'Alasan permintaan perbaikan wajib diisi' };
   }
 
   try {
     const result = await db.transaction(async (tx) => {
       const [current] = await tx.select().from(setoran).where(eq(setoran.id, id)).for('update');
-      if (!current) {
-        return { error: 'Setoran tidak ditemukan' };
-      }
+      if (!current) return { error: 'Setoran tidak ditemukan' };
       if (current.status !== SetoranStatus.DIAJUKAN) {
-        return { error: 'Setoran sudah diverifikasi atau ditolak' };
+        return { error: 'Hanya setoran yang diajukan yang dapat diminta perbaikan' };
       }
 
       await tx
         .update(setoran)
         .set({
-          status: SetoranStatus.DIAJUKAN,
-          diverifikasiOleh: session.user.id,
-          diverifikasiPada: new Date(),
+          totalDisetor: null,
+          alasanSelisih: null,
+          diverifikasiOleh: null,
+          diverifikasiPada: null,
           catatan: alasan.trim(),
           updatedAt: new Date(),
         })
@@ -418,25 +420,32 @@ export async function rejectSetoran(id: string, formData: FormData) {
 
       await withAudit(tx, {
         userId: session.user.id,
-        aksi: 'SETORAN_REJECT',
+        aksi: 'SETORAN_PERBAIKAN_DIMINTA',
         entitas: 'setoran',
         entitasId: id,
-        dataLama: { status: current.status },
-        dataBaru: { status: SetoranStatus.DIAJUKAN, catatan: alasan.trim() },
+        dataLama: {
+          status: current.status,
+          totalDisetor: current.totalDisetor?.toString() ?? null,
+          alasanSelisih: current.alasanSelisih,
+        },
+        dataBaru: {
+          status: SetoranStatus.DIAJUKAN,
+          totalDisetor: null,
+          catatan: alasan.trim(),
+          tindakan: 'petugas harus mengirim ulang jumlah setoran',
+        },
       });
 
-      return { success: true };
+      return { success: true as const };
     });
 
-    if ('error' in result) {
-      return result;
-    }
-
+    if ('error' in result) return result;
     revalidatePath('/setoran');
     revalidatePath(`/setoran/${id}`);
+    revalidatePath('/kas');
     return result;
   } catch {
-    return { error: 'Gagal menolak setoran' };
+    return { error: 'Gagal meminta perbaikan setoran' };
   }
 }
 
