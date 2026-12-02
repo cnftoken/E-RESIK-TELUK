@@ -21,10 +21,16 @@ export default async function RegisterPage() {
   if (session?.user) redirect(session.user.role === UserRole.WARGA ? '/portal' : '/dashboard');
 
   const [categories, regions] = await Promise.all([
-    db.select({ id: kategori.id, nama: kategori.nama }).from(kategori)
-      .where(eq(kategori.isActive, true)).orderBy(kategori.nama),
-    db.select({ id: wilayah.id, kode: wilayah.kode, nama: wilayah.nama }).from(wilayah)
-      .where(eq(wilayah.isActive, true)).orderBy(wilayah.nama),
+    db
+      .select({ id: kategori.id, nama: kategori.nama })
+      .from(kategori)
+      .where(eq(kategori.isActive, true))
+      .orderBy(kategori.nama),
+    db
+      .select({ id: wilayah.id, kode: wilayah.kode, nama: wilayah.nama })
+      .from(wilayah)
+      .where(eq(wilayah.isActive, true))
+      .orderBy(wilayah.nama),
   ]);
 
   return (
@@ -37,18 +43,23 @@ export default async function RegisterPage() {
               byClassName="mt-1 text-xs font-medium tracking-[0.08em] text-muted-foreground"
             />
           </h1>
-          <p className="mt-2 text-muted-foreground">Sistem Manajemen Retribusi Sampah Kelurahan Teluk</p>
+          <p className="mt-2 text-muted-foreground">
+            Sistem Manajemen Retribusi Sampah Kelurahan Teluk
+          </p>
         </div>
         <div className="rounded-xl border bg-card p-6 shadow-sm">
           <h2 className="mb-2 text-center text-xl font-semibold">Pendaftaran Pelanggan Baru</h2>
           <p className="mb-6 text-center text-sm text-muted-foreground">
-            Isi data pelanggan dengan benar. Akun dan data pelanggan langsung aktif setelah pendaftaran berhasil.
-            Pelanggan yang sudah terdaftar tidak dapat mendaftar ulang.
+            Isi data pelanggan dengan benar. Akun dan data pelanggan langsung aktif setelah
+            pendaftaran berhasil. Pelanggan yang sudah terdaftar tidak dapat mendaftar ulang.
           </p>
           <RegisterForm categories={categories} regions={regions} />
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Sudah memiliki akun? <Link href="/login" className="text-primary hover:underline">Masuk</Link>
+          Sudah memiliki akun?{' '}
+          <Link href="/login" className="text-primary hover:underline">
+            Masuk
+          </Link>
         </p>
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Lupa password? Hubungi admin untuk mengajukan reset password.

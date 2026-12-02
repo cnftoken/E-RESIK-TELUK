@@ -53,18 +53,16 @@ export interface PendingResidentRegistration {
 }
 
 function registrationKeyHash(phone: string): string {
-  return createHmac('sha256', env.BETTER_AUTH_SECRET)
-    .update(`registration:${phone}`)
-    .digest('hex');
+  return createHmac('sha256', env.BETTER_AUTH_SECRET).update(`registration:${phone}`).digest('hex');
 }
 
 async function consumeRegistrationAttempt(phone: string): Promise<boolean> {
   const now = new Date();
   const resetBefore = new Date(now.getTime() - RATE_LIMIT.register.windowMs);
   const keyHash = registrationKeyHash(phone);
-  await db.delete(registrationAttempt).where(
-    lt(registrationAttempt.windowStartedAt, new Date(now.getTime() - 24 * 60 * 60 * 1000))
-  );
+  await db
+    .delete(registrationAttempt)
+    .where(lt(registrationAttempt.windowStartedAt, new Date(now.getTime() - 24 * 60 * 60 * 1000)));
   const [attempt] = await db
     .insert(registrationAttempt)
     .values({ customerKeyHash: keyHash, attempts: 1, windowStartedAt: now, updatedAt: now })
@@ -99,7 +97,8 @@ async function hasLegacyNIK(nik: string): Promise<boolean> {
           authTag: row.authTag,
           keyVersion: row.keyVersion,
         }) === nik
-      ) return true;
+      )
+        return true;
     } catch {
       throw new Error('Data NIK pelanggan lama tidak dapat diverifikasi. Hubungi administrator.');
     }
@@ -156,7 +155,8 @@ export async function submitResidentRegistration(
     .limit(1);
   if (existingPhone || (await hasLegacyPhone(phone))) {
     return {
-      error: 'Akun pelanggan sudah terdaftar. Silakan login menggunakan akun yang sudah tersedia. Jika lupa password, hubungi admin.',
+      error:
+        'Akun pelanggan sudah terdaftar. Silakan login menggunakan akun yang sudah tersedia. Jika lupa password, hubungi admin.',
     };
   }
 
@@ -166,7 +166,10 @@ export async function submitResidentRegistration(
     .where(eq(pelanggan.nikHash, nikHash))
     .limit(1);
   if (existingNIK || (await hasLegacyNIK(input.nik))) {
-    return { error: 'Data pelanggan sudah terdaftar dan akun sudah tersedia. Silakan login; jika lupa password, hubungi admin.' };
+    return {
+      error:
+        'Data pelanggan sudah terdaftar dan akun sudah tersedia. Silakan login; jika lupa password, hubungi admin.',
+    };
   }
 
   const [existingEmail] = await db
@@ -174,7 +177,11 @@ export async function submitResidentRegistration(
     .from(users)
     .where(sql`lower(${users.email}) = ${input.email.toLowerCase()}`)
     .limit(1);
-  if (existingEmail) return { error: 'Akun dengan email ini sudah terdaftar. Silakan login; jika lupa password, hubungi admin.' };
+  if (existingEmail)
+    return {
+      error:
+        'Akun dengan email ini sudah terdaftar. Silakan login; jika lupa password, hubungi admin.',
+    };
 
   const created = await auth.api.signUpEmail({
     body: { name: input.name, email: input.email, password: input.password },
@@ -242,9 +249,14 @@ export async function submitResidentRegistration(
       });
     });
   } catch (error) {
-    await db.delete(users).where(eq(users.id, created.user.id)).catch(() => undefined);
+    await db
+      .delete(users)
+      .where(eq(users.id, created.user.id))
+      .catch(() => undefined);
     if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
-      throw new Error('Data pelanggan sudah terdaftar. Silakan login; jika lupa password, hubungi admin.');
+      throw new Error(
+        'Data pelanggan sudah terdaftar. Silakan login; jika lupa password, hubungi admin.'
+      );
     }
     throw error;
   }
@@ -311,12 +323,18 @@ export async function reviewResidentRegistration(
       if (!user || user.isActive || user.role !== UserRole.WARGA) {
         throw new Error('Data permohonan tidak lagi memenuhi syarat untuk disetujui');
       }
-      await tx.update(users).set({ isActive: true, updatedAt: now }).where(eq(users.id, request.userId));
-      await tx.update(userRegistrationRequest).set({
-        status: PendaftaranWargaStatus.APPROVED,
-        reviewedBy: actorId,
-        reviewedAt: now,
-      }).where(eq(userRegistrationRequest.id, request.id));
+      await tx
+        .update(users)
+        .set({ isActive: true, updatedAt: now })
+        .where(eq(users.id, request.userId));
+      await tx
+        .update(userRegistrationRequest)
+        .set({
+          status: PendaftaranWargaStatus.APPROVED,
+          reviewedBy: actorId,
+          reviewedAt: now,
+        })
+        .where(eq(userRegistrationRequest.id, request.id));
     } else {
       const [user] = await tx
         .select({ isActive: users.isActive })
@@ -325,20 +343,24 @@ export async function reviewResidentRegistration(
         .for('update')
         .limit(1);
       if (!user || user.isActive) throw new Error('Akun permohonan tidak dapat ditolak');
-      await tx.update(userRegistrationRequest).set({
-        userId: null,
-        status: PendaftaranWargaStatus.REJECTED,
-        reviewedBy: actorId,
-        reviewedAt: now,
-      }).where(eq(userRegistrationRequest.id, request.id));
+      await tx
+        .update(userRegistrationRequest)
+        .set({
+          userId: null,
+          status: PendaftaranWargaStatus.REJECTED,
+          reviewedBy: actorId,
+          reviewedAt: now,
+        })
+        .where(eq(userRegistrationRequest.id, request.id));
       await tx.delete(sessions).where(eq(sessions.userId, request.userId));
       await tx.delete(users).where(eq(users.id, request.userId));
     }
     await withAudit(tx, {
       userId: actorId,
-      aksi: decision === PendaftaranWargaStatus.APPROVED
-        ? 'PENDAFTARAN_WARGA_DISETUJUI'
-        : 'PENDAFTARAN_WARGA_DITOLAK',
+      aksi:
+        decision === PendaftaranWargaStatus.APPROVED
+          ? 'PENDAFTARAN_WARGA_DISETUJUI'
+          : 'PENDAFTARAN_WARGA_DITOLAK',
       entitas: 'user_registration_request',
       entitasId: request.id,
       dataLama: { status: PendaftaranWargaStatus.PENDING },

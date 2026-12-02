@@ -75,7 +75,9 @@ describe('customer self-registration actions', () => {
   });
 
   it('rejects a phone number that does not begin with 08', async () => {
-    const result = await registerWargaAction(registrationForm({ ...validRegistration, noTelp: '6281234567890' }));
+    const result = await registerWargaAction(
+      registrationForm({ ...validRegistration, noTelp: '6281234567890' })
+    );
     expect(result).toHaveProperty('error');
     expect(mocks.submitResidentRegistration).not.toHaveBeenCalled();
   });
@@ -94,7 +96,9 @@ describe('customer self-registration actions', () => {
   });
 
   it('requires a permitted administrator before reviewing historical requests', async () => {
-    mocks.getServerSession.mockResolvedValue({ user: { id: 'manager-id', role: UserRole.SEKRETARIS } });
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'manager-id', role: UserRole.SEKRETARIS },
+    });
     const result = await reviewWargaRegistrationAction(
       'b08b4f3e-01b5-48c4-8e38-0fa2bcb5bcab',
       PendaftaranWargaStatus.APPROVED

@@ -2,7 +2,13 @@ import { and, count, desc, eq, ilike, isNull, ne, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { kategori, pelanggan, users, wilayah } from '@/db/schema';
-import { decryptNIK, encryptNIK, hashNIK, hashPhoneNumber, normalizePhoneNumber } from '@/lib/crypto';
+import {
+  decryptNIK,
+  encryptNIK,
+  hashNIK,
+  hashPhoneNumber,
+  normalizePhoneNumber,
+} from '@/lib/crypto';
 import { PelangganStatus, UserRole, Permission, hasPermission } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 
@@ -81,14 +87,18 @@ async function assertUniqueCustomerIdentity(
   for (const row of legacyNIK) {
     if (row.id === excludeCustomerId) continue;
     try {
-      if (decryptNIK({
-        ciphertext: row.ciphertext,
-        iv: row.iv,
-        authTag: row.authTag,
-        keyVersion: row.keyVersion,
-      }) === nik) throw new Error('NIK sudah digunakan oleh pelanggan lain.');
+      if (
+        decryptNIK({
+          ciphertext: row.ciphertext,
+          iv: row.iv,
+          authTag: row.authTag,
+          keyVersion: row.keyVersion,
+        }) === nik
+      )
+        throw new Error('NIK sudah digunakan oleh pelanggan lain.');
     } catch (error) {
-      if (error instanceof Error && error.message === 'NIK sudah digunakan oleh pelanggan lain.') throw error;
+      if (error instanceof Error && error.message === 'NIK sudah digunakan oleh pelanggan lain.')
+        throw error;
       throw new Error('NIK pelanggan lama tidak dapat diverifikasi. Hubungi administrator.');
     }
   }
@@ -113,7 +123,11 @@ async function assertUniqueCustomerIdentity(
         throw new Error('Nomor telepon sudah digunakan oleh pelanggan lain.');
       }
     } catch (error) {
-      if (error instanceof Error && error.message === 'Nomor telepon sudah digunakan oleh pelanggan lain.') throw error;
+      if (
+        error instanceof Error &&
+        error.message === 'Nomor telepon sudah digunakan oleh pelanggan lain.'
+      )
+        throw error;
       if (row.noTelp.replace(/\\D/g, '') === phone) {
         throw new Error('Nomor telepon sudah digunakan oleh pelanggan lain.');
       }
@@ -328,8 +342,18 @@ export async function updatePelanggan(
   }
   if (input.nik !== undefined || input.noTelp !== undefined) {
     await assertUniqueCustomerIdentity(
-      input.nik ?? decryptNIK({ ciphertext: current.nikEncrypted, iv: current.nikIv, authTag: current.nikAuthTag, keyVersion: current.nikKeyVersion }),
-      input.noTelp === undefined ? current.noTelp : input.noTelp ? normalizePhoneNumber(input.noTelp) : null,
+      input.nik ??
+        decryptNIK({
+          ciphertext: current.nikEncrypted,
+          iv: current.nikIv,
+          authTag: current.nikAuthTag,
+          keyVersion: current.nikKeyVersion,
+        }),
+      input.noTelp === undefined
+        ? current.noTelp
+        : input.noTelp
+          ? normalizePhoneNumber(input.noTelp)
+          : null,
       id
     );
   }
@@ -356,7 +380,10 @@ export async function updatePelanggan(
       updateData.noTelp = normalizedPhone;
       updateData.noTelpHash = normalizedPhone ? hashPhoneNumber(normalizedPhone) : null;
       if (current.userId) {
-        await tx.update(users).set({ phone: normalizedPhone, updatedAt: new Date() }).where(eq(users.id, current.userId));
+        await tx
+          .update(users)
+          .set({ phone: normalizedPhone, updatedAt: new Date() })
+          .where(eq(users.id, current.userId));
       }
     }
     if (input.email !== undefined) updateData.email = input.email;

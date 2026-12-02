@@ -78,4 +78,3 @@ export async function listPengguna(params: PenggunaListParams = {}): Promise<Pen
     total: totalResult[0]?.count ?? 0,
   };
 }
-

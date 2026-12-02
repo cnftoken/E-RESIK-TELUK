@@ -27,7 +27,12 @@ const pelangganSchema = z.object({
   rw: z.string().trim().min(1, 'RW wajib diisi').max(10),
   wilayahId: z.string().uuid('Wilayah wajib dipilih'),
   kategoriId: z.string().uuid('Kategori wajib dipilih'),
-  noTelp: z.string().trim().regex(/^08\d{8,11}$/, 'Nomor telepon harus diawali 08 dan berisi 10–13 digit').optional().nullable(),
+  noTelp: z
+    .string()
+    .trim()
+    .regex(/^08\d{8,11}$/, 'Nomor telepon harus diawali 08 dan berisi 10–13 digit')
+    .optional()
+    .nullable(),
   email: z.string().email('Email tidak valid').max(255).optional().nullable(),
   status: z.nativeEnum(PelangganStatus),
 });

@@ -2,7 +2,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ registerWargaAction: vi.fn() }));
-vi.mock('@/server/actions/registration', () => ({ registerWargaAction: mocks.registerWargaAction }));
+vi.mock('@/server/actions/registration', () => ({
+  registerWargaAction: mocks.registerWargaAction,
+}));
 
 import { RegisterForm } from './RegisterForm';
 
@@ -11,7 +13,8 @@ afterEach(cleanup);
 describe('customer self-registration form', () => {
   it('submits complete customer data and displays the permanent customer number', async () => {
     mocks.registerWargaAction.mockResolvedValue({
-      success: 'Pendaftaran berhasil. Nomor pelanggan Anda: 081234567890. Akun sudah aktif, silakan login.',
+      success:
+        'Pendaftaran berhasil. Nomor pelanggan Anda: 081234567890. Akun sudah aktif, silakan login.',
     });
     render(
       <RegisterForm

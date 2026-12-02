@@ -279,8 +279,12 @@ export const pelanggan = pgTable(
     kategoriIdx: index('pelanggan_kategori_idx').on(table.kategoriId),
     statusIdx: index('pelanggan_status_idx').on(table.status),
     userIdx: uniqueIndex('pelanggan_user_id_idx').on(table.userId),
-    nikHashIdx: uniqueIndex('pelanggan_nik_hash_idx').on(table.nikHash).where(sql`${table.nikHash} IS NOT NULL`),
-    noTelpHashIdx: uniqueIndex('pelanggan_no_telp_hash_idx').on(table.noTelpHash).where(sql`${table.noTelpHash} IS NOT NULL`),
+    nikHashIdx: uniqueIndex('pelanggan_nik_hash_idx')
+      .on(table.nikHash)
+      .where(sql`${table.nikHash} IS NOT NULL`),
+    noTelpHashIdx: uniqueIndex('pelanggan_no_telp_hash_idx')
+      .on(table.noTelpHash)
+      .where(sql`${table.noTelpHash} IS NOT NULL`),
   })
 );
 

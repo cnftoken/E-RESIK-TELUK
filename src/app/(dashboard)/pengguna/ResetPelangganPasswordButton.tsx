@@ -19,7 +19,12 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
     setError(null);
     setMessage(null);
     startTransition(async () => {
-      const result = await resetPasswordPelangganAction(userId, password, confirmation, identityVerified);
+      const result = await resetPasswordPelangganAction(
+        userId,
+        password,
+        confirmation,
+        identityVerified
+      );
       if ('error' in result) {
         setError(result.error);
         return;
@@ -27,7 +32,9 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
       setPassword('');
       setConfirmation('');
       setIdentityVerified(false);
-      setMessage('Password berhasil direset. Sampaikan password baru secara langsung setelah verifikasi identitas pelanggan.');
+      setMessage(
+        'Password berhasil direset. Sampaikan password baru secara langsung setelah verifikasi identitas pelanggan.'
+      );
       setOpen(false);
     });
   }
@@ -37,7 +44,11 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
       <button
         type="button"
         className="btn btn-sm btn-outline whitespace-nowrap"
-        onClick={() => { setOpen((value) => !value); setError(null); setMessage(null); }}
+        onClick={() => {
+          setOpen((value) => !value);
+          setError(null);
+          setMessage(null);
+        }}
         aria-expanded={open}
       >
         <KeyRound className="mr-1 size-3.5" />
@@ -45,7 +56,9 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
       </button>
       {open ? (
         <form onSubmit={submit} className="w-64 space-y-2 rounded-md border bg-card p-3">
-          <label className="block text-xs font-medium" htmlFor={`reset-password-${userId}`}>Password sementara baru</label>
+          <label className="block text-xs font-medium" htmlFor={`reset-password-${userId}`}>
+            Password sementara baru
+          </label>
           <input
             id={`reset-password-${userId}`}
             type="password"
@@ -58,7 +71,9 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
             className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
             disabled={pending}
           />
-          <label className="block text-xs font-medium" htmlFor={`confirm-reset-password-${userId}`}>Konfirmasi password</label>
+          <label className="block text-xs font-medium" htmlFor={`confirm-reset-password-${userId}`}>
+            Konfirmasi password
+          </label>
           <input
             id={`confirm-reset-password-${userId}`}
             type="password"
@@ -72,18 +87,47 @@ export function ResetPelangganPasswordButton({ userId }: { userId: string }) {
             disabled={pending}
           />
           <label className="flex items-start gap-2 text-xs text-muted-foreground">
-            <input type="checkbox" checked={identityVerified} onChange={(event) => setIdentityVerified(event.target.checked)} required disabled={pending} />
+            <input
+              type="checkbox"
+              checked={identityVerified}
+              onChange={(event) => setIdentityVerified(event.target.checked)}
+              required
+              disabled={pending}
+            />
             Saya sudah memverifikasi identitas pelanggan.
           </label>
-          <p className="text-xs text-muted-foreground">Semua sesi login pelanggan akan dicabut setelah password direset.</p>
-          {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
+          <p className="text-xs text-muted-foreground">
+            Semua sesi login pelanggan akan dicabut setelah password direset.
+          </p>
+          {error ? (
+            <p role="alert" className="text-xs text-destructive">
+              {error}
+            </p>
+          ) : null}
           <div className="flex justify-end gap-2">
-            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setOpen(false)} disabled={pending}>Batal</button>
-            <button type="submit" className="btn btn-sm btn-primary" disabled={pending || !identityVerified}>{pending ? 'Mereset...' : 'Simpan password'}</button>
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              onClick={() => setOpen(false)}
+              disabled={pending}
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="btn btn-sm btn-primary"
+              disabled={pending || !identityVerified}
+            >
+              {pending ? 'Mereset...' : 'Simpan password'}
+            </button>
           </div>
         </form>
       ) : null}
-      {message ? <p role="status" className="max-w-64 text-xs text-emerald-700">{message}</p> : null}
+      {message ? (
+        <p role="status" className="max-w-64 text-xs text-emerald-700">
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

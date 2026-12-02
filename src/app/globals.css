@@ -22,8 +22,7 @@
   --color-input: #e2e8f0;
   --color-ring: #10b981;
   --radius: 0.9rem;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
-    sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
