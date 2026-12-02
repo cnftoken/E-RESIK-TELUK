@@ -121,6 +121,7 @@ describe('resident registration review', () => {
         email: submissionEmail,
         password: 'secure-password',
         nomorPelanggan: submissionCustomerNumber,
+        kategoriId: categoryId,
       },
       new Headers()
     );
