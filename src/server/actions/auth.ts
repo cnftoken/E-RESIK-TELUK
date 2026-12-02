@@ -271,37 +271,6 @@ export async function acceptInvitationAction(formData: FormData) {
   }
 }
 
-const forgotPasswordSchema = z.object({
-  email: z.string().email('Email tidak valid'),
-});
-
-export async function sendResetPasswordAction(formData: FormData) {
-  const parsed = forgotPasswordSchema.safeParse({
-    email: formData.get('email'),
-  });
-
-  if (!parsed.success) {
-    return { error: 'Email tidak valid' };
-  }
-
-  try {
-    await auth.api.requestPasswordReset({
-      body: {
-        email: parsed.data.email,
-        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
-      },
-      headers: {},
-    });
-
-    return { success: 'Instruksi reset kata sandi telah dikirim ke email Anda' };
-  } catch (error) {
-    if (error instanceof Error) {
-      return { error: error.message };
-    }
-    return { error: 'Gagal mengirim instruksi reset' };
-  }
-}
-
 const resetPasswordSchema = z.object({
   token: z.string().min(1, 'Token wajib diisi'),
   password: z.string().min(8, 'Kata sandi minimal 8 karakter'),
