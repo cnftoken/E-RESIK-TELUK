@@ -201,7 +201,7 @@ export function RegisterForm({ categories, regions }: RegisterFormProps) {
           type="tel"
           inputMode="numeric"
           autoComplete="tel"
-          placeholder="08xxxxxxxxxx"
+          placeholder="081234567890"
           pattern="08[0-9]{8,11}"
           minLength={10}
           maxLength={13}
