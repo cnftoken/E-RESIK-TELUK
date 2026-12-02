@@ -54,6 +54,11 @@ export default async function PenggunaPage({
       ),
     },
     {
+      key: 'customerNumber',
+      header: 'Nomor Pelanggan',
+      render: (row: (typeof penggunaResult)[0]) => row.nomorPelanggan ?? '-',
+    },
+    {
       key: 'role',
       header: 'Peran',
       render: (row: (typeof penggunaResult)[0]) => <RoleBadge role={row.role} />,
@@ -130,7 +135,7 @@ export default async function PenggunaPage({
               <Input
                 id="search"
                 name="search"
-                placeholder="Cari nama, email, atau telepon..."
+                placeholder="Cari nama, email, telepon, atau nomor pelanggan..."
                 defaultValue={search}
                 className="max-w-xs"
               />
