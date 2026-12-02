@@ -1,6 +1,6 @@
 # Audit Dead Code dan Implementasi E-RESIK Teluk
 
-Tanggal audit: 2 Desember 2026  
+Tanggal audit: 3 Desember 2026  
 Cakupan: branch `main`, kode aplikasi, service, server action, skema Drizzle, migrasi, README, dan dokumentasi fitur.
 
 ## 1. Batas audit
@@ -32,13 +32,15 @@ Audit dilakukan melalui pembacaan source repository. Perintah lokal seperti lint
 
 ## 3. Perubahan workflow yang sekarang tersedia
 
-### Penautan akun warga
+### Pendaftaran pelanggan dan akun
 
-1. Permohonan warga tetap dapat disetujui walaupun nomor pelanggan tidak cocok.
-2. Akun aktif yang belum tertaut ditampilkan pada halaman manajemen pengguna.
-3. Administrator memilih pelanggan aktif yang belum memiliki akun.
-4. Server memastikan akun target adalah warga aktif, akun belum memiliki relasi pelanggan, dan pelanggan masih aktif serta belum tertaut.
-5. Penautan dan audit dilakukan dalam satu transaksi.
+1. Warga baru mengisi seluruh data pelanggan, nomor telepon berawalan `08`, email, dan password melalui `/register`.
+2. Sistem menolak NIK, nomor telepon, atau email yang sudah tercatat; pelanggan yang sudah memiliki data diarahkan login atau menghubungi admin.
+3. Nomor pelanggan dibuat dari nomor telepon pertama. Perubahan nomor telepon kontak tidak mengubah nomor pelanggan.
+4. Data pelanggan dan akun warga dibuat aktif bersamaan; NIK disimpan terenkripsi dan pemeriksaan duplikasi memakai hash HMAC.
+5. Undangan hanya untuk akun pengurus. Pembuatan akun warga melalui undangan lama dan penautan manual telah ditolak.
+6. Ketua/Sekretaris dapat mereset password pelanggan setelah verifikasi identitas; password ditetapkan melalui Better Auth dan sesi lama dicabut.
+7. Manajemen pengguna dapat mencari akun berdasarkan nomor pelanggan untuk membantu proses pemulihan.
 
 ### Setoran dan buku kas
 
@@ -54,7 +56,7 @@ Audit dilakukan melalui pembacaan source repository. Perintah lokal seperti lint
 
 Hal berikut belum diklaim sebagai fitur aktif:
 
-- **Email dan pemulihan kata sandi:** belum ada provider/callback pengiriman email. Halaman lupa kata sandi sekarang menyatakan keterbatasan tersebut.
+- **Pemulihan kata sandi mandiri melalui email:** provider/callback pengiriman email belum tersedia. Reset password pelanggan tersedia melalui Ketua/Sekretaris setelah verifikasi identitas; seluruh sesi lama dicabut.
 - **Notifikasi email/WhatsApp:** konfigurasi operasional masih `NOTIF_DRIVER=dry-run`; adapter provider dan pengiriman nyata belum tersedia.
 - **Payment gateway:** pembayaran masih dicatat oleh petugas; integrasi gateway tidak tersedia.
 - **Pencatatan kas manual:** form dan validasi nominal sudah tersedia. Transaksi referensi eksternal belum mempunyai selector khusus di UI dan hanya dapat diisi melalui request yang memenuhi validasi pasangan ID/tipe.
@@ -66,16 +68,17 @@ Hal berikut belum diklaim sebagai fitur aktif:
 
 - Pengujian unit baru untuk kebijakan penetapan role ditambahkan pada `src/lib/__tests__/rbac-matrix.test.ts`.
 - Tidak ada klaim bahwa lint, typecheck, test suite, integration test, E2E, atau build lokal telah berhasil; semua itu belum dijalankan dari lingkungan audit.
-- CI GitHub dijalankan pada setiap push. Karena workflow menggunakan `cancel-in-progress`, commit beruntun membatalkan run sebelumnya; hasil akhir harus dibaca dari run untuk commit HEAD terbaru.
+- CI workflow dikonfigurasi untuk setiap push ke `main`. Run terakhir yang tersedia (`46886885791`, SHA `3487436`) gagal pada pemeriksaan placeholder `08xxxxxxxxxx`; contoh nomor telah diperbaiki. Belum ada run yang terasosiasi dengan HEAD saat audit ini diperbarui, sehingga lint/typecheck/test/build pada perubahan setelahnya belum terverifikasi.
 - Deployment Vercel dapat gagal karena kuota deployment harian akun/proyek. Kegagalan kuota bukan bukti bahwa build source berhasil atau gagal; deployment production harus diverifikasi setelah kuota tersedia.
 - Query invariant telah diselaraskan dengan skema aktif melalui inspeksi source dan migrasi, tetapi perlu dikonfirmasi lagi oleh integration test pada PostgreSQL 18 dengan dataset uji yang mencakup pembayaran multi-alokasi, kredit, setoran selisih, dan pembukaan kembali buku kas.
 
 ## 6. Area yang perlu dipantau pada audit berikutnya
 
-- Uji konkurensi undangan dan penautan pelanggan dengan dua request paralel.
+- Uji konkurensi pendaftaran pelanggan dengan NIK/nomor telepon yang sama dan uji reset password sesuai matriks role.
 - Uji cashbook close/reopen dengan setoran diverifikasi, setoran selisih, setoran pending, dan transaksi manual.
 - Uji seluruh query I-1 sampai I-7 pada database disposable yang berisi skenario valid dan invalid.
 - Audit ulang semua server action terhadap permission dan pembatasan cakupan wilayah.
+- Uji pembuatan pelanggan melalui administrasi untuk memastikan nomor pelanggan selalu berasal dari nomor telepon dan tetap stabil saat nomor kontak diubah.
 - Audit pemakaian komponen UI dan helper lain dengan hasil lint/typecheck serta analisis import statis penuh.
 
 ---
