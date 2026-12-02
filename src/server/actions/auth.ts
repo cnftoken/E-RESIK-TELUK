@@ -147,6 +147,7 @@ const acceptInvitationSchema = z.object({
 });
 
 export async function acceptInvitationAction(formData: FormData) {
+  let accountCreated = false;
   const parsed = acceptInvitationSchema.safeParse({
     token: formData.get('token'),
     password: formData.get('password'),
@@ -176,15 +177,6 @@ export async function acceptInvitationAction(formData: FormData) {
       return { error: 'Undangan sudah kedaluwarsa' };
     }
 
-    const [inviter] = await db
-      .select({ role: users.role })
-      .from(users)
-      .where(eq(users.id, invitation.invitedBy))
-      .limit(1);
-    if (!inviter || !canInviteRole(inviter.role, invitation.role as UserRole)) {
-      return { error: 'Undangan tidak lagi memiliki otorisasi peran yang valid' };
-    }
-
     if (invitation.role === UserRole.WARGA && !invitation.pelangganId) {
       return { error: 'Undangan warga tidak memiliki tautan pelanggan' };
     }
@@ -208,13 +200,14 @@ export async function acceptInvitationAction(formData: FormData) {
       },
       headers: {},
     });
+    accountCreated = true;
 
     // Get the created user to update role and wilayah
     const userResult = await db.query.users.findFirst({
       where: (table, { eq }) => eq(table.email, invitation.email),
     });
     if (!userResult) {
-      return { error: 'Gagal membuat akun pengguna' };
+      throw new Error('Gagal membuat akun pengguna');
     }
 
     await db.transaction(async (tx) => {
@@ -230,6 +223,21 @@ export async function acceptInvitationAction(formData: FormData) {
         currentInvitation.expiresAt < new Date()
       ) {
         throw new Error('Undangan sudah digunakan atau kedaluwarsa');
+      }
+
+      const [currentInviter] = await tx
+        .select({ role: users.role, isActive: users.isActive })
+        .from(users)
+        .where(eq(users.id, currentInvitation.invitedBy))
+        .for('update')
+        .limit(1);
+
+      if (
+        !currentInviter ||
+        !currentInviter.isActive ||
+        !canInviteRole(currentInviter.role, currentInvitation.role as UserRole)
+      ) {
+        throw new Error('Undangan tidak lagi memiliki otorisasi peran yang valid');
       }
 
       if (currentInvitation.pelangganId) {
@@ -264,6 +272,19 @@ export async function acceptInvitationAction(formData: FormData) {
 
     return { success: 'Undangan berhasil diterima. Anda dapat masuk sekarang.' };
   } catch (error) {
+    if (accountCreated) {
+      try {
+        const createdUser = await db.query.users.findFirst({
+          where: (table, { eq }) => eq(table.email, invitation.email),
+          columns: { id: true },
+        });
+        if (createdUser) {
+          await db.delete(users).where(eq(users.id, createdUser.id));
+        }
+      } catch {
+        // Preserve the original invitation error if compensating cleanup also fails.
+      }
+    }
     if (error instanceof Error) {
       return { error: error.message };
     }
