@@ -41,6 +41,8 @@ Total: 11 permission.
 
 - Dashboard
 - Pelanggan
+- Wilayah (lihat saja)
+- Kategori (lihat saja)
 - Tarif
 - Tagihan
 - Pembayaran
@@ -55,7 +57,7 @@ Helper `getUserWilayahId` dan `getWilayahFilter` mengembalikan `wilayahId` akun 
 
 ## 6. Batasan
 
-Tidak memiliki permission mengubah pelanggan, mengelola wilayah/kategori, mengusulkan/menyetujui tarif, menerbitkan/membatalkan tagihan, membatalkan atau menyetujui pembatalan pembayaran, memverifikasi setoran, menulis kas, menutup/membuka periode, mengelola pengangkutan/penyuluhan/pengumuman, mengelola pengguna/pengaturan, atau membaca audit log.
+Tidak memiliki permission mengubah pelanggan atau mengelola wilayah/kategori (akses hanya baca), mengusulkan/menyetujui tarif, menerbitkan/membatalkan tagihan, membatalkan atau menyetujui pembatalan pembayaran, memverifikasi setoran, menulis kas, menutup/membuka periode, mengelola pengangkutan/penyuluhan/pengumuman, mengelola pengguna/pengaturan, atau membaca audit log.
 
 ## 7. Alur setoran
 
