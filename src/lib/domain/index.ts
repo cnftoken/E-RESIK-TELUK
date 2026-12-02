@@ -291,5 +291,18 @@ export function canInviteRole(actorRole: string, targetRole: UserRole): boolean 
   return delegatedRoles.includes(targetRole);
 }
 
+export function canManageUserRole(actorRole: string, targetRole: UserRole): boolean {
+  if (actorRole === UserRole.KETUA) return true;
+  if (actorRole !== UserRole.SEKRETARIS) return false;
+
+  const delegatedRoles: UserRole[] = [
+    UserRole.SEKSI_IURAN,
+    UserRole.SEKSI_OPERASIONAL,
+    UserRole.SEKSI_PENYULUHAN,
+    UserRole.WARGA,
+  ];
+  return delegatedRoles.includes(targetRole);
+}
+
 export const ALL_ROLES: UserRole[] = Object.values(UserRole);
 export const ALL_PERMISSIONS: Permission[] = Object.values(Permission);
