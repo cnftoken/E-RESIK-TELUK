@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { ArrowLeft, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -12,7 +13,6 @@ import { bukuKas } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { BukuKasStatus } from '@/lib/domain';
 import { canWriteKas } from '@/server/auth/page-access';
-import { eq } from 'drizzle-orm';
 
 interface KasTransaksiTambahPageProps {
   params: Promise<{ id: string }>;
