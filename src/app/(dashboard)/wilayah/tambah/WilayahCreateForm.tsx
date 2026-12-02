@@ -44,7 +44,7 @@ export function WilayahCreateForm({ parents, initialParentId = "" }: WilayahForm
     startTransition(async () => {
       const result = await createWilayahAction(formData);
       if ("error" in result) {
-        setError(result.error);
+        setError(result.error ?? 'Terjadi kesalahan. Silakan coba kembali.');
         if ("details" in result && result.details) {
           setFieldErrors(result.details);
         }
