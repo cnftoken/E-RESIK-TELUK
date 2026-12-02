@@ -97,13 +97,21 @@ export default async function KeluhanPage({
   const statusFilter = status && status in KeluhanStatus ? (status as KeluhanStatus) : undefined;
 
   const wilayahId =
-    session.user.role === UserRole.SEKSI_OPERASIONAL ? (session.user.wilayahId ?? undefined) : undefined;
+    session.user.role === UserRole.SEKSI_OPERASIONAL
+      ? (session.user.wilayahId ?? undefined)
+      : undefined;
   if (session.user.role === UserRole.SEKSI_OPERASIONAL && !wilayahId) {
     redirect('/dashboard');
   }
 
   const [{ rows, total }, pelangganResult] = await Promise.all([
-    listKeluhanAdmin({ page: currentPage, pageSize: PAGE_SIZE, search, status: statusFilter, wilayahId }),
+    listKeluhanAdmin({
+      page: currentPage,
+      pageSize: PAGE_SIZE,
+      search,
+      status: statusFilter,
+      wilayahId,
+    }),
     listPelangganDropdownAction(),
   ]);
 
