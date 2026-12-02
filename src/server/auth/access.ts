@@ -13,10 +13,3 @@ export function userHasPermission(
   if (!user?.role) return false;
   return hasPermission(user.role as UserRole, permission);
 }
-
-export function userHasAnyPermission(
-  user: RoleCarrier | null | undefined,
-  permissions: readonly Permission[]
-): boolean {
-  return permissions.some((permission) => userHasPermission(user, permission));
-}
