@@ -8,15 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DataTable } from '@/components/ui/server-data-table';
 import { getServerSession } from '@/lib/auth-server';
-import { PelangganStatus, UserRole } from '@/lib/domain';
-import { formatWIB } from '@/lib/wib';
+import { UserRole } from '@/lib/domain';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
-import { listPendingWargaRegistrationsAction } from '@/server/actions/registration';
 import { canManageUsers } from '@/server/auth/page-access';
 
 import { PenggunaStatusButton } from './PenggunaStatusButton';
 import { ResetPelangganPasswordButton } from './ResetPelangganPasswordButton';
-import { ReviewWargaRegistrationButtons } from './ReviewWargaRegistrationButtons';
 
 const PAGE_SIZE = 25;
 
@@ -33,16 +30,13 @@ export default async function PenggunaPage({
   const { page = '1', search = '' } = await searchParams;
   const currentPage = parseInt(page, 10);
 
-  const [result, pendingRegistrations] = await Promise.all([
-    listPenggunaAction({
-      page: currentPage,
-      pageSize: PAGE_SIZE,
-      search: search || undefined,
-    }),
-    listPendingWargaRegistrationsAction(),
-  ]);
+  const result = await listPenggunaAction({
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search: search || undefined,
+  });
 
-  if ('error' in result || 'error' in pendingRegistrations) {
+  if ('error' in result) {
     redirect('/dashboard');
   }
 
@@ -89,11 +83,7 @@ export default async function PenggunaPage({
       key: 'status',
       header: 'Status',
       render: (row: (typeof penggunaResult)[0]) =>
-        row.pendingRegistration ? (
-          <span className="text-sm font-medium text-amber-700">Menunggu persetujuan</span>
-        ) : (
-          <StatusBadge isActive={row.isActive} />
-        ),
+        <StatusBadge isActive={row.isActive} />,
     },
     {
       key: 'createdAt',
@@ -109,7 +99,7 @@ export default async function PenggunaPage({
           {row.role === UserRole.WARGA && row.pelangganId && row.id !== session.user.id ? (
             <ResetPelangganPasswordButton userId={row.id} />
           ) : null}
-          {row.id !== session.user.id && !row.pendingRegistration ? (
+          {row.id !== session.user.id ? (
             <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
           ) : null}
         </div>
@@ -122,57 +112,13 @@ export default async function PenggunaPage({
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Manajemen Pengguna</h1>
-          <p className="text-muted-foreground">Kelola akun dan permohonan pendaftaran warga</p>
+          <p className="text-muted-foreground">Kelola akun pengguna dan reset password pelanggan.</p>
         </div>
         <Link href="/invite" className="btn btn-primary">
           <Plus className="mr-2 size-4" />
           Undang Pengguna
         </Link>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Permohonan Pendaftaran Warga ({pendingRegistrations.rows.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {pendingRegistrations.rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Tidak ada permohonan yang menunggu.</p>
-          ) : (
-            <div className="divide-y">
-              {pendingRegistrations.rows.map((request) => (
-                <div
-                  key={request.id}
-                  className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0 md:flex-row md:items-center md:justify-between"
-                >
-                  <div className="space-y-1">
-                    <p className="font-medium">{request.name}</p>
-                    <p className="text-sm text-muted-foreground">{request.email}</p>
-                    <p className="text-sm">
-                      Nomor pelanggan: {request.nomorPelanggan ?? 'Tidak dicantumkan'}
-                      {request.namaPelanggan ? ` · ${request.namaPelanggan}` : ''}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Kategori: {request.kategoriNama ?? 'Tidak tersedia'}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Diajukan {formatWIB(new Date(request.requestedAt), 'dd MMM yyyy HH:mm')}
-                      {request.pelangganId && request.statusPelanggan !== PelangganStatus.AKTIF
-                        ? ' · Pelanggan tidak aktif'
-                        : ' · Menunggu verifikasi administrator'}
-                    </p>
-                  </div>
-                  <ReviewWargaRegistrationButtons
-                    requestId={request.id}
-                    canApprove={
-                      !request.pelangganId || request.statusPelanggan === PelangganStatus.AKTIF
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
 
       <Card>
         <CardContent className="pt-6">
