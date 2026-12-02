@@ -92,11 +92,11 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
     .orderBy(desc(setoran.disetorPada));
 
   const canClose =
-    [BukuKasStatus.DRAFT, BukuKasStatus.DIBUKA_KEMBALI].includes(b.status) &&
+    (b.status === BukuKasStatus.DRAFT || b.status === BukuKasStatus.DIBUKA_KEMBALI) &&
     canClosePeriod(session.user);
   const canReopen = b.status === BukuKasStatus.DITUTUP && canReopenPeriod(session.user);
   const canAddTransaksi =
-    [BukuKasStatus.DRAFT, BukuKasStatus.DIBUKA_KEMBALI].includes(b.status) &&
+    (b.status === BukuKasStatus.DRAFT || b.status === BukuKasStatus.DIBUKA_KEMBALI) &&
     canWriteKas(session.user);
 
   return (
