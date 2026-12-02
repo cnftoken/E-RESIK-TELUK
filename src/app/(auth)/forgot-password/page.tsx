@@ -27,7 +27,6 @@ export default function ForgotPasswordPage() {
             Pemulihan kata sandi melalui email belum tersedia karena layanan pengiriman email belum
             dikonfigurasi. Hubungi Ketua atau Sekretaris untuk bantuan pemulihan akun.
           </p>
-
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Sudah ingat kata sandi?{' '}
