@@ -1,11 +1,14 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+import { useTransition } from 'react';
 import { Edit, Eye, Shield } from 'lucide-react';
 import Link from 'next/link';
 
 import { DataTable } from '@/components/ui/data-table';
 import { PelangganStatus } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
+import { updatePelangganStatusAction } from '@/server/actions/pelanggan';
 
 export interface PelangganRow {
   id: string;
@@ -51,16 +54,6 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function confirmDeactivate(id: string, nomor: string) {
-  if (
-    confirm(
-      `Nonaktifkan pelanggan ${nomor}? Tagihan baru akan berhenti dibuat mulai periode berikutnya.`
-    )
-  ) {
-    window.location.href = `/pelanggan/${id}/nonaktifkan`;
-  }
-}
-
 export function PelangganTable({
   rows,
   total,
@@ -70,6 +63,28 @@ export function PelangganTable({
   status,
   canEdit,
 }: PelangganTableProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  function confirmDeactivate(id: string, nomor: string) {
+    if (
+      !confirm(
+        `Nonaktifkan pelanggan ${nomor}? Akun Warga tertaut juga akan dinonaktifkan dan sesi login dicabut.`
+      )
+    ) {
+      return;
+    }
+
+    startTransition(async () => {
+      const result = await updatePelangganStatusAction(id, PelangganStatus.NONAKTIF);
+      if ('error' in result) {
+        window.alert(result.error);
+        return;
+      }
+      router.refresh();
+    });
+  }
+
   const columns = [
     {
       key: 'nomorPelanggan',
@@ -146,7 +161,9 @@ export function PelangganTable({
           {canEdit && row.status !== PelangganStatus.NONAKTIF && (
             <button
               className="btn btn-sm btn-ghost hover:text-destructive"
-              title="Nonaktifkan"
+              title="Nonaktifkan pelanggan"
+              aria-label={`Nonaktifkan pelanggan ${row.nomorPelanggan}`}
+              disabled={isPending}
               onClick={() => confirmDeactivate(row.id, row.nomorPelanggan)}
             >
               <Shield className="size-4" />
