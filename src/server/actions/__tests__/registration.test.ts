@@ -76,5 +76,4 @@ describe('customer self-registration actions', () => {
     expect(result).toHaveProperty('error');
     expect(mocks.submitResidentRegistration).not.toHaveBeenCalled();
   });
-
 });
