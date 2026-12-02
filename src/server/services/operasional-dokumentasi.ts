@@ -158,14 +158,15 @@ export async function uploadEducationDocumentation(
 export async function getStoredDocumentation(
   kind: 'pengangkutan' | 'penyuluhan',
   parentId: string,
-  fileId: string
+  fileId: string,
+  wilayahId?: string
 ): Promise<StoredDocumentation | null> {
   const records =
     kind === 'pengangkutan'
       ? await db
           .select({ dokumentasi: pengangkutan.dokumentasi })
           .from(pengangkutan)
-          .where(eq(pengangkutan.id, parentId))
+          .where(and(eq(pengangkutan.id, parentId), wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined))
           .limit(1)
       : await db
           .select({ dokumentasi: penyuluhan.dokumentasi })
