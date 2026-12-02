@@ -15,7 +15,7 @@ Role dengan laporan.baca; jenis laporan dan kolom dibatasi sesuai kewenangan dan
 Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
 
 ## 4. Ringkasan tampilan dan data
-Katalog laporan: pelanggan, tagihan, pembayaran, tunggakan, setoran, kas, pengangkutan, keluhan, penyuluhan. Ringkasan total, tabel detail, periode, metadata pembuat dan waktu.
+Katalog laporan: pelanggan, tagihan, pembayaran, tunggakan, setoran, kas, pengangkutan, keluhan, penyuluhan. Ringkasan total, tabel detail, periode, metadata pembuat dan waktu. Ringkasan keuangan Bendahara menampilkan total pembayaran yang dicatat Seksi Iuran, setoran diajukan/terkonfirmasi/berselisih, total pengeluaran, saldo kas, dan item yang perlu tindak lanjut.
 
 ## 5. Pencarian, filter, dan navigasi data
 Filter tanggal/periode, wilayah, kategori, status, jenis laporan. Filter tidak boleh memperluas scope role. Sorting/pagination server-side.
@@ -33,7 +33,7 @@ Form parameter laporan sesuai jenis. Validasi rentang tanggal, filter wilayah, u
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
 ## 8. Aturan bisnis dan alur
-Job: berjalan, selesai, gagal. File besar tersedia privat 24 jam; unduhan memerlukan sesi pemilik job, permission laporan, signature belum kedaluwarsa. Scheduler otomatis tidak diasumsikan aktif; pemrosesan sesuai mekanisme worker.
+Job: berjalan, selesai, gagal. Rekap pembayaran berasal dari transaksi yang dicatat Seksi Iuran; rekap setoran menampilkan status dan selisih; laporan kas membedakan pengeluaran rutin dan pengeluaran khusus yang memerlukan persetujuan. File besar tersedia privat 24 jam; unduhan memerlukan sesi pemilik job, permission laporan, signature belum kedaluwarsa. Scheduler otomatis tidak diasumsikan aktif; pemrosesan sesuai mekanisme worker.
 
 ## 9. Keamanan, privasi, dan audit
 Permission laporan tidak berarti akses semua domain. Pelindung baca laporan sesuai aksesnya; Seksi Iuran/Operasional scope wilayah; data NIK/kontak harus disamarkan kecuali ada kebutuhan dan otorisasi khusus. Audit pembuatan dan unduhan.
