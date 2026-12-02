@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { BrandWordmark } from '@/components/branding/BrandWordmark';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { isInitialAdminSetupAvailable } from '@/server/services/initial-admin-setup';
@@ -10,7 +11,9 @@ import type { Metadata } from 'next';
 const portalLoginHref = '/login?callbackUrl=%2Fportal';
 
 export const metadata: Metadata = {
-  title: 'Portal Layanan Warga | E-RESIK-TELUK',
+  title: {
+    absolute: 'Portal Layanan Warga | KPP MULIA SEJATI by E-RESIK-TELUK',
+  },
   description:
     'Akses layanan persampahan, informasi tagihan dan pembayaran, serta pengaduan untuk warga Kelurahan Teluk.',
   robots: {
@@ -18,7 +21,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: 'E-RESIK-TELUK | Portal Layanan Warga Kelurahan Teluk',
+    title: 'KPP MULIA SEJATI by E-RESIK-TELUK | Portal Layanan Warga Kelurahan Teluk',
     description:
       'Akses layanan persampahan, informasi tagihan dan pembayaran, serta pengaduan untuk warga Kelurahan Teluk.',
   },
@@ -40,19 +43,15 @@ export default async function HomePage() {
           <Link
             href="/"
             className="group flex items-center gap-3"
-            aria-label="E-RESIK-TELUK beranda"
+            aria-label="KPP MULIA SEJATI by E-RESIK-TELUK beranda"
           >
             <span className="flex size-10 items-center justify-center rounded-[14px] bg-emerald-700 text-white shadow-sm shadow-emerald-900/15 transition-transform group-hover:scale-[1.03]">
               <LeafIcon />
             </span>
-            <span>
-              <span className="block text-[15px] font-semibold tracking-[-0.03em]">
-                E-RESIK-TELUK
-              </span>
-              <span className="block text-[10px] font-medium tracking-[0.19em] text-slate-500 uppercase">
-                Kelurahan Teluk
-              </span>
-            </span>
+            <BrandWordmark
+              nameClassName="text-[15px] font-semibold tracking-[-0.03em] text-slate-950"
+              byClassName="mt-1 text-[9px] font-medium tracking-[0.08em] text-slate-500"
+            />
           </Link>
 
           <nav className="flex items-center gap-2 sm:gap-3" aria-label="Navigasi utama">
@@ -122,9 +121,11 @@ export default async function HomePage() {
               <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
                 <div>
                   <p className="text-xs font-medium text-slate-500">PORTAL WARGA</p>
-                  <p className="mt-1 text-base font-semibold tracking-tight text-slate-900">
-                    E-RESIK-TELUK
-                  </p>
+                  <BrandWordmark
+                    className="mt-1"
+                    nameClassName="text-base font-semibold tracking-tight text-slate-900"
+                    byClassName="mt-0.5 text-[9px] font-medium tracking-[0.06em] text-slate-500"
+                  />
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
                   <span className="size-1.5 rounded-full bg-emerald-500" />
@@ -276,9 +277,10 @@ export default async function HomePage() {
             <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-700 text-white">
               <LeafIcon />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-slate-800">
-              E-RESIK-TELUK
-            </span>
+            <BrandWordmark
+              nameClassName="text-sm font-semibold tracking-tight text-slate-800"
+              byClassName="mt-0.5 text-[8px] font-medium tracking-[0.05em] text-slate-500"
+            />
           </div>
           <p className="text-xs text-slate-500">
             © {new Date().getFullYear()} Kelurahan Teluk. Sistem Manajemen Retribusi Sampah.

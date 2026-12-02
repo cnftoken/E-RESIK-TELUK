@@ -24,6 +24,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ReactNode, useState } from 'react';
 
+import { BrandWordmark } from '@/components/branding/BrandWordmark';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -178,7 +179,10 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
                   />
                 </svg>
               </div>
-              <span className="text-xl font-bold text-foreground">E-RESIK-TELUK</span>
+              <BrandWordmark
+                nameClassName="text-sm font-bold tracking-tight text-foreground"
+                byClassName="mt-0.5 text-[8px] font-medium tracking-[0.04em] text-muted-foreground"
+              />
             </Link>
             <Button
               variant="ghost"

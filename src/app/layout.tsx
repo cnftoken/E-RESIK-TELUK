@@ -3,8 +3,8 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'E-RESIK-TELUK | Sistem Manajemen Retribusi Sampah',
-    template: '%s | E-RESIK-TELUK',
+    default: 'KPP MULIA SEJATI by E-RESIK-TELUK | Sistem Manajemen Retribusi Sampah',
+    template: '%s | KPP MULIA SEJATI by E-RESIK-TELUK',
   },
   description:
     'Sistem Manajemen Retribusi Sampah Kelurahan Teluk - Digitalisasi administrasi retribusi sampah',
@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'id_ID',
-    siteName: 'E-RESIK-TELUK',
-    title: 'E-RESIK-TELUK | Sistem Manajemen Retribusi Sampah',
+    siteName: 'KPP MULIA SEJATI by E-RESIK-TELUK',
+    title: 'KPP MULIA SEJATI by E-RESIK-TELUK | Sistem Manajemen Retribusi Sampah',
     description: 'Sistem Manajemen Retribusi Sampah Kelurahan Teluk',
   },
 };

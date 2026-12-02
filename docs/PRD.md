@@ -1,4 +1,4 @@
-# PRD: E-RESIK-TELUK
+# PRD: KPP MULIA SEJATI by E-RESIK-TELUK
 
 Dokumen ini adalah sumber kebenaran utama (single source of truth) untuk pengembangan web app. Seluruh keputusan produk, aturan bisnis, arsitektur teknis, dan mekanisme operasional yang tertulis di sini menjadi acuan. Jika ada perbedaan antara kode dan dokumen ini, dokumen ini yang berlaku sampai ada revisi resmi.
 
@@ -6,7 +6,7 @@ Dokumen ini adalah sumber kebenaran utama (single source of truth) untuk pengemb
 
 | Atribut                 | Nilai                                                                 |
 | ----------------------- | --------------------------------------------------------------------- |
-| Nama produk             | E-RESIK-TELUK                                                         |
+| Nama produk             | KPP MULIA SEJATI by E-RESIK-TELUK                                     |
 | Versi dokumen           | 1.0 (draf untuk persetujuan)                                          |
 | Tanggal                 | 30 November 2026                                                      |
 | Pemilik produk          | Ketua Pengurus Kelurahan Teluk                                        |
@@ -23,7 +23,7 @@ Aturan pemeliharaan dokumen:
 
 ## 1. Ringkasan Eksekutif
 
-E-RESIK-TELUK adalah aplikasi web terintegrasi untuk mengelola seluruh siklus retribusi sampah. Cakupannya meliputi pendataan warga dan pelanggan, penetapan tarif, penerbitan tagihan, pencatatan pembayaran, penagihan tunggakan oleh petugas, setoran kas, operasional pengangkutan, kegiatan penyuluhan, dan pelaporan. Aplikasi juga menyediakan portal mandiri bagi warga untuk melihat tagihan, riwayat pembayaran, kuitansi, jadwal pengangkutan, dan mengajukan keluhan.
+KPP MULIA SEJATI (by E-RESIK-TELUK) adalah aplikasi web terintegrasi untuk mengelola seluruh siklus retribusi sampah. Cakupannya meliputi pendataan warga dan pelanggan, penetapan tarif, penerbitan tagihan, pencatatan pembayaran, penagihan tunggakan oleh petugas, setoran kas, operasional pengangkutan, kegiatan penyuluhan, dan pelaporan. Aplikasi juga menyediakan portal mandiri bagi warga untuk melihat tagihan, riwayat pembayaran, kuitansi, jadwal pengangkutan, dan mengajukan keluhan.
 
 Aplikasi dibangun dengan Next.js (App Router) dan TypeScript, di-deploy ke Vercel, serta menggunakan Neon Serverless Postgres yang dipasang melalui Vercel Marketplace. Pendekatan ini dipilih karena biaya awal rendah, deployment otomatis per branch, branching database untuk preview, dan operasional tanpa server khusus.
 

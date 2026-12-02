@@ -26,6 +26,9 @@ describe('public home page', () => {
   it('overrides the private application robots policy for the public landing page', () => {
     expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(metadata.description).toContain('warga Kelurahan Teluk');
+    expect(metadata.title).toMatchObject({
+      absolute: 'Portal Layanan Warga | KPP MULIA SEJATI by E-RESIK-TELUK',
+    });
   });
 
   it('directs residents to their portal and offers setup while no users exist', async () => {
@@ -33,6 +36,8 @@ describe('public home page', () => {
 
     render(await HomePage());
 
+    expect(screen.getAllByText('KPP MULIA SEJATI')).toHaveLength(3);
+    expect(screen.getAllByText('by E-RESIK-TELUK')).toHaveLength(3);
     const portalLinks = screen.getAllByRole('link', { name: /buka portal warga/i });
     expect(portalLinks).toHaveLength(2);
     for (const link of portalLinks) {

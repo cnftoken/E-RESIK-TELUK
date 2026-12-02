@@ -1,5 +1,5 @@
 export const APP_CONFIG = {
-  name: 'E-RESIK-TELUK',
+  name: 'KPP MULIA SEJATI',
   description: 'Sistem Manajemen Retribusi Sampah Kelurahan Teluk',
   version: '1.0.0',
   timezone: 'Asia/Jakarta',

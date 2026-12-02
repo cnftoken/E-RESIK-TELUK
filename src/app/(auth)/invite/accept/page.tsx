@@ -1,10 +1,12 @@
 import Link from 'next/link';
 
+import { BrandWordmark } from '@/components/branding/BrandWordmark';
+
 import { AcceptInvitationForm } from './AcceptInvitationForm';
 
 export const metadata = {
   title: 'Terima Undangan',
-  description: 'Aktifkan akun E-RESIK-TELUK melalui tautan undangan',
+  description: 'Aktifkan akun KPP MULIA SEJATI by E-RESIK-TELUK melalui tautan undangan',
   robots: 'noindex, nofollow',
 };
 
@@ -19,7 +21,12 @@ export default async function AcceptInvitationPage({
     <main className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-foreground">E-RESIK-TELUK</h1>
+          <h1>
+            <BrandWordmark
+              nameClassName="text-3xl font-bold text-foreground"
+              byClassName="mt-1 text-xs font-medium tracking-[0.08em] text-muted-foreground"
+            />
+          </h1>
           <p className="mt-2 text-muted-foreground">Aktivasi akun warga atau pengurus</p>
         </div>
         <div className="rounded-xl border bg-card p-6 shadow-sm">

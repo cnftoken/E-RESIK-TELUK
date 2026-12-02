@@ -231,9 +231,12 @@ function buildPdf(sections: ExportSection[]): ArrayBuffer {
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(16);
-  pdf.text('LAPORAN E-RESIK-TELUK', 148, 14, { align: 'center' });
+  pdf.text('KPP MULIA SEJATI', 148, 14, { align: 'center' });
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(7);
+  pdf.text('by E-RESIK-TELUK', 148, 18, { align: 'center' });
 
-  let startY = 22;
+  let startY = 25;
   for (const section of sections) {
     if (startY > 175) {
       pdf.addPage();

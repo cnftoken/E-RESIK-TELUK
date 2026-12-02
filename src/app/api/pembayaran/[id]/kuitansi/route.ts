@@ -82,13 +82,17 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(16);
   pdf.text('KUITANSI', 105, 20, { align: 'center' });
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(11);
+  pdf.text('KPP MULIA SEJATI', 105, 27, { align: 'center' });
   pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(6);
+  pdf.text('by E-RESIK-TELUK', 105, 30, { align: 'center' });
   pdf.setFontSize(10);
-  pdf.text('E-RESIK-TELUK', 105, 27, { align: 'center' });
-  pdf.text('Pendapatan Asli Daerah - Kabupaten Teluk', 105, 32, { align: 'center' });
+  pdf.text('Pendapatan Asli Daerah - Kabupaten Teluk', 105, 35, { align: 'center' });
 
   autoTable(pdf, {
-    startY: 40,
+    startY: 43,
     theme: 'plain',
     body: [
       [

@@ -2,6 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { BrandWordmark } from '@/components/branding/BrandWordmark';
 import { db } from '@/db';
 import { pelanggan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
@@ -12,7 +13,7 @@ import { InviteForm } from './InviteForm';
 
 export const metadata = {
   title: 'Undang Pengguna',
-  description: 'Buat tautan undangan pengguna E-RESIK-TELUK',
+  description: 'Buat tautan undangan pengguna KPP MULIA SEJATI by E-RESIK-TELUK',
   robots: 'noindex, nofollow',
 };
 
@@ -35,7 +36,12 @@ export default async function InvitePage() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-foreground">E-RESIK-TELUK</h1>
+          <h1>
+            <BrandWordmark
+              nameClassName="text-3xl font-bold text-foreground"
+              byClassName="mt-1 text-xs font-medium tracking-[0.08em] text-muted-foreground"
+            />
+          </h1>
           <p className="mt-2 text-muted-foreground">
             Sistem Manajemen Retribusi Sampah Kelurahan Teluk
           </p>
