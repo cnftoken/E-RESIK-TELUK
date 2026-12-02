@@ -129,7 +129,7 @@ describe('resident registration review', () => {
     const [request] = await db
       .select()
       .from(userRegistrationRequest)
-      .where(eq(userRegistrationRequest.pelangganId, customerIds[2]));
+      .where(eq(userRegistrationRequest.userId, applicant?.id ?? ''));
     const [customer] = await db.select().from(pelanggan).where(eq(pelanggan.id, customerIds[2]));
     const createdSessions = await db
       .select()
@@ -139,6 +139,7 @@ describe('resident registration review', () => {
     expect(result).toHaveProperty('success');
     expect(applicant.isActive).toBe(false);
     expect(request.status).toBe(PendaftaranWargaStatus.PENDING);
+    expect(request.pelangganId).toBeNull();
     expect(customer.userId).toBeNull();
     expect(createdSessions).toHaveLength(0);
   });
@@ -161,8 +162,7 @@ describe('resident registration review', () => {
     expect(request.status).toBe(PendaftaranWargaStatus.APPROVED);
     expect(request.reviewedBy).toBe(actorId);
     expect(applicant.isActive).toBe(true);
-    expect(customer.userId).toBe(applicantIds[0]);
-    expect(customer.verifiedBy).toBe(actorId);
+    expect(customer.userId).toBeNull();
   });
 
   it('deletes the inactive account and preserves a rejected decision', async () => {
