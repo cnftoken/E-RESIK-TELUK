@@ -6,9 +6,9 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { setoran, setoranPembayaran, pembayaran, nomorUrut, users, pelanggan } from '@/db/schema';
+import { bukuKas, setoran, setoranPembayaran, pembayaran, nomorUrut, users, pelanggan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { PembayaranMetode, Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
+import { BukuKasStatus, PembayaranMetode, Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
 import {
@@ -72,6 +72,16 @@ export async function createSetoran(formData: FormData) {
 
   try {
     const result = await db.transaction(async (tx) => {
+      const [cashBook] = await tx
+        .select({ status: bukuKas.status })
+        .from(bukuKas)
+        .where(eq(bukuKas.periode, periode))
+        .for('update')
+        .limit(1);
+      if (cashBook?.status === BukuKasStatus.DITUTUP) {
+        return { error: 'Buku kas periode ini sudah ditutup. Buka kembali sebelum menerima setoran.' };
+      }
+
       const paymentRows = await tx
         .select({
           id: pembayaran.id,
@@ -278,6 +288,16 @@ export async function verifySetoran(id: string, _formData: FormData) {
       }
       if (current.status !== SetoranStatus.DIAJUKAN) {
         return { error: 'Setoran sudah diverifikasi atau ditolak' };
+      }
+
+      const [cashBook] = await tx
+        .select({ status: bukuKas.status })
+        .from(bukuKas)
+        .where(eq(bukuKas.periode, current.periode))
+        .for('update')
+        .limit(1);
+      if (cashBook?.status === BukuKasStatus.DITUTUP) {
+        return { error: 'Buku kas periode ini sudah ditutup. Buka kembali sebelum memverifikasi setoran.' };
       }
 
       const linkedPayments = await tx
