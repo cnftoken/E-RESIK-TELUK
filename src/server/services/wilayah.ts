@@ -206,7 +206,7 @@ export async function updateWilayah(
     } else {
       let ancestor = await getWilayahById(nextParentId);
       if (!ancestor) throw new Error('Wilayah induk tidak ditemukan');
-      if (!ancestor.isActive) throw new Error('Wilayah induk tidak aktif');
+      if (!ancestor.isActive && nextParentId !== current.parentId) throw new Error('Wilayah induk tidak aktif');
       if (ancestor.level >= 3) throw new Error('Wilayah tingkat Blok tidak dapat memiliki anak');
       if (input.level !== undefined && input.level !== ancestor.level + 1) {
         throw new Error('Tingkat wilayah harus satu tingkat di bawah wilayah induk');
