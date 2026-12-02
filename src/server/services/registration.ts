@@ -109,6 +109,7 @@ export async function submitResidentRegistration(
       await tx.insert(userRegistrationRequest).values({
         userId: created.user.id,
         pelangganId: null,
+        nomorPelanggan: input.nomorPelanggan?.trim() || null,
         kategoriId: input.kategoriId,
         status: PendaftaranWargaStatus.PENDING,
       });
@@ -152,7 +153,7 @@ export async function listPendingResidentRegistrations(): Promise<PendingResiden
       name: users.name,
       email: users.email,
       pelangganId: pelanggan.id,
-      nomorPelanggan: pelanggan.nomorPelanggan,
+      nomorPelanggan: sql<string | null>`coalesce(${userRegistrationRequest.nomorPelanggan}, ${pelanggan.nomorPelanggan})`,
       namaPelanggan: pelanggan.nama,
       statusPelanggan: pelanggan.status,
       kategoriNama: kategori.nama,
