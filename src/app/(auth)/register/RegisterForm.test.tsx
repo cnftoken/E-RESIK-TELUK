@@ -18,7 +18,9 @@ describe('resident registration form', () => {
     mocks.registerWargaAction.mockResolvedValue({
       success: 'Akun menunggu persetujuan administrator',
     });
-    render(<RegisterForm />);
+    render(
+      <RegisterForm categories={[{ id: 'kategori-umum', nama: 'Rumah Tangga' }]} />
+    );
 
     expect(screen.queryByLabelText(/NIK/i)).toBeNull();
     fireEvent.change(screen.getByLabelText('Nama lengkap'), {
@@ -26,6 +28,9 @@ describe('resident registration form', () => {
     });
     fireEvent.change(screen.getByLabelText('Email'), {
       target: { value: 'warga@example.test' },
+    });
+    fireEvent.change(screen.getByLabelText('Kategori warga'), {
+      target: { value: 'kategori-umum' },
     });
     fireEvent.change(screen.getByLabelText('Nomor pelanggan'), {
       target: { value: 'PLG-001' },
