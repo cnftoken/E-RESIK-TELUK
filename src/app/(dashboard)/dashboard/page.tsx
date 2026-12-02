@@ -1,13 +1,28 @@
-import { Users, CreditCard, TrendingUp, AlertTriangle } from 'lucide-react';
+import {
+  AlertTriangle,
+  CalendarDays,
+  CheckCircle2,
+  CreditCard,
+  Truck,
+  Users,
+  TrendingUp,
+} from 'lucide-react';
 import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
+import { getRoleLabel, getStatusLabel } from '@/lib/domain/labels';
 import { formatRupiah } from '@/lib/rupiah';
-import { getCurrentPeriod } from '@/lib/wib';
+import { formatWIB, getCurrentPeriod } from '@/lib/wib';
 import { getDashboardAction } from '@/server/actions/dashboard';
 import { canAccessDashboard } from '@/server/auth/page-access';
+import {
+  getDashboardPeriodOptions,
+  type DashboardActivity,
+  type EducationDashboardStats,
+  type OperationalDashboardStats,
+} from '@/server/services/dashboard';
 
 interface SummaryCardProps {
   title: string;
@@ -55,7 +70,11 @@ export default async function DashboardPage({
 
   const params = await searchParams;
   const currentPeriod = getCurrentPeriod();
-  const selectedPeriode = typeof params.periode === 'string' ? params.periode : currentPeriod;
+  const periodOptions = getDashboardPeriodOptions(currentPeriod);
+  const requestedPeriode = typeof params.periode === 'string' ? params.periode : currentPeriod;
+  const selectedPeriode = periodOptions.includes(requestedPeriode)
+    ? requestedPeriode
+    : currentPeriod;
   const selectedWilayah = typeof params.wilayahId === 'string' ? params.wilayahId : undefined;
 
   const result = await getDashboardAction({
@@ -64,10 +83,17 @@ export default async function DashboardPage({
   });
 
   if ('error' in result) {
-    return null;
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Dashboard belum tersedia</CardTitle>
+        </CardHeader>
+        <CardContent className="text-muted-foreground">{result.error}</CardContent>
+      </Card>
+    );
   }
 
-  const { wilayahList, stats } = result;
+  const { wilayahList, stats, operationalStats, educationStats } = result;
   const {
     activeCustomers,
     currentBills,
@@ -80,6 +106,8 @@ export default async function DashboardPage({
 
   const realizationPct =
     currentBills.total > 0 ? ((currentBills.paid / currentBills.total) * 100).toFixed(1) : '0.0';
+  const isFieldOfficer =
+    session.user.role === UserRole.SEKSI_IURAN || session.user.role === UserRole.SEKSI_OPERASIONAL;
 
   return (
     <div className="space-y-6">
@@ -88,50 +116,63 @@ export default async function DashboardPage({
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
-            Ringkasan performa retribusi sampah periode {selectedPeriode}
+            {getRoleLabel(session.user.role)} · ringkasan operasional periode {selectedPeriode}
           </p>
         </div>
         <div className="flex flex-col items-end gap-3 sm:flex-row sm:items-center">
+          {isFieldOfficer ? (
+            <div className="text-sm text-muted-foreground">
+              Wilayah:{' '}
+              <span className="font-medium text-foreground">
+                {wilayahList[0]?.nama ?? 'Belum ditetapkan'}
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <label className="text-sm text-muted-foreground" htmlFor="wilayah-filter">
+                Wilayah:
+              </label>
+              <select
+                id="wilayah-filter"
+                className="rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
+                onChange={(e) => {
+                  const url = new URL(window.location.href);
+                  if (e.target.value) url.searchParams.set('wilayahId', e.target.value);
+                  else url.searchParams.delete('wilayahId');
+                  window.location.href = url.toString();
+                }}
+                defaultValue={selectedWilayah ?? ''}
+              >
+                <option value="">Semua Wilayah</option>
+                {wilayahList.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.kode} - {w.nama}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex items-center gap-2">
-            <label className="text-sm text-muted-foreground">Wilayah:</label>
+            <label className="text-sm text-muted-foreground" htmlFor="periode-filter">
+              Periode:
+            </label>
             <select
+              id="periode-filter"
               className="rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
               onChange={(e) => {
-                const target = e.target as HTMLSelectElement;
                 const url = new URL(window.location.href);
-                if (target.value) url.searchParams.set('wilayahId', target.value);
-                else url.searchParams.delete('wilayahId');
-                window.location.href = url.toString();
-              }}
-              defaultValue={selectedWilayah ?? ''}
-            >
-              <option value="">Semua Wilayah</option>
-              {wilayahList.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.kode} - {w.nama}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center gap-2">
-            <label className="text-sm text-muted-foreground">Periode:</label>
-            <select
-              className="rounded-md border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
-              onChange={(e) => {
-                const target = e.target as HTMLSelectElement;
-                const url = new URL(window.location.href);
-                url.searchParams.set('periode', target.value);
-                url.searchParams.delete('wilayahId');
+                url.searchParams.set('periode', e.target.value);
                 window.location.href = url.toString();
               }}
               defaultValue={selectedPeriode}
             >
-              <option value={currentPeriod}>{currentPeriod} (saat ini)</option>
+              {periodOptions.map((period) => (
+                <option key={period} value={period}>
+                  {period}
+                  {period === currentPeriod ? ' (saat ini)' : ''}
+                </option>
+              ))}
             </select>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Periode:</span>
-            <span className="text-sm font-medium">{selectedPeriode}</span>
           </div>
         </div>
       </div>
@@ -145,7 +186,7 @@ export default async function DashboardPage({
           href="/pelanggan"
         />
         <SummaryCard
-          title="Tagihan Periode Ini"
+          title="Tagihan Periode Terpilih"
           value={formatRupiah(BigInt(currentBills.total))}
           icon={<CreditCard className="size-6 text-green-500" />}
           trend={`${currentBills.count} tagihan • ${realizationPct}% terbayar`}
@@ -182,7 +223,7 @@ export default async function DashboardPage({
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="md:col-span-4 lg:col-span-4">
           <CardHeader>
-            <CardTitle className="text-lg">Pendapatan 12 Bulan Terakhir</CardTitle>
+            <CardTitle className="text-lg">Pendapatan 12 Bulan hingga {selectedPeriode}</CardTitle>
           </CardHeader>
           <CardContent>
             <RevenueChart data={revenueByPeriode} />
@@ -201,16 +242,177 @@ export default async function DashboardPage({
         <Card className="md:col-span-4 lg:col-span-4">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg">Aktivitas Terbaru</CardTitle>
-            <a href="/pembayaran" className="text-sm text-primary hover:underline">
-              Lihat semua
-            </a>
           </CardHeader>
           <CardContent>
             <RecentActivityTable data={recentActivity} />
           </CardContent>
         </Card>
       </div>
+
+      {operationalStats && <OperationalDashboard stats={operationalStats} />}
+      {educationStats && <EducationDashboard stats={educationStats} />}
     </div>
+  );
+}
+
+function OperationalDashboard({ stats }: { stats: OperationalDashboardStats }) {
+  return (
+    <section className="space-y-4" aria-labelledby="operasional-title">
+      <h2 id="operasional-title" className="text-xl font-semibold">
+        Ringkasan Operasional
+      </h2>
+      <div className="grid gap-4 md:grid-cols-3">
+        <SummaryCard
+          title="Jadwal Hari Ini"
+          value={stats.todayScheduleCount}
+          icon={<CalendarDays className="size-6 text-blue-500" />}
+          href="/pengangkutan"
+        />
+        <SummaryCard
+          title="Terlaksana"
+          value={stats.todayRealizedCount}
+          icon={<CheckCircle2 className="size-6 text-green-500" />}
+          trend="Jadwal dengan realisasi selesai atau sebagian"
+          href="/pengangkutan"
+        />
+        <SummaryCard
+          title="Kendala Aktif"
+          value={stats.openIssueCount}
+          icon={<AlertTriangle className="size-6 text-amber-500" />}
+          href="#kendala-operasional"
+        />
+      </div>
+      <Card id="kendala-operasional">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-lg">Kendala Operasional Terbuka</CardTitle>
+          <a href="/pengangkutan" className="text-sm text-primary hover:underline">
+            Pengangkutan
+          </a>
+        </CardHeader>
+        <CardContent>
+          {stats.openIssues.length === 0 ? (
+            <p className="py-4 text-center text-muted-foreground">Tidak ada kendala terbuka</p>
+          ) : (
+            <ul className="space-y-3">
+              {stats.openIssues.map((issue) => (
+                <li
+                  key={issue.id}
+                  className="flex items-start justify-between gap-4 rounded-lg bg-muted/50 p-3"
+                >
+                  <div>
+                    <p className="font-medium">{issue.judul}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {issue.wilayahNama} · {formatWIB(issue.createdAt)}
+                    </p>
+                  </div>
+                  <span className="text-sm text-amber-700">{getStatusLabel(issue.status)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Jadwal Pengangkutan Mendatang</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {stats.upcomingSchedules.length === 0 ? (
+            <p className="py-4 text-center text-muted-foreground">Belum ada jadwal mendatang</p>
+          ) : (
+            <ul className="space-y-3">
+              {stats.upcomingSchedules.map((schedule) => (
+                <li
+                  key={schedule.id}
+                  className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 p-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <Truck className="size-5 text-primary" />
+                    <div>
+                      <p className="font-medium">
+                        {schedule.nomorJadwal} · {schedule.rute}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {formatWIB(schedule.tanggal, 'dd MMM yyyy, HH:mm')}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {schedule.realisasiStatus
+                      ? getStatusLabel(schedule.realisasiStatus)
+                      : 'Menunggu'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+function EducationDashboard({ stats }: { stats: EducationDashboardStats }) {
+  return (
+    <section className="space-y-4" aria-labelledby="penyuluhan-title">
+      <h2 id="penyuluhan-title" className="text-xl font-semibold">
+        Ringkasan Penyuluhan
+      </h2>
+      <div className="grid gap-4 md:grid-cols-3">
+        <SummaryCard
+          title="Draf"
+          value={stats.draftCount}
+          icon={<CalendarDays className="size-6 text-muted-foreground" />}
+          href="/penyuluhan"
+        />
+        <SummaryCard
+          title="Terjadwal"
+          value={stats.scheduledCount}
+          icon={<CalendarDays className="size-6 text-blue-500" />}
+          href="/penyuluhan"
+        />
+        <SummaryCard
+          title="Berlangsung"
+          value={stats.ongoingCount}
+          icon={<CheckCircle2 className="size-6 text-green-500" />}
+          href="/penyuluhan"
+        />
+      </div>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-lg">Kegiatan Mendatang</CardTitle>
+          <a href="/penyuluhan" className="text-sm text-primary hover:underline">
+            Lihat kegiatan
+          </a>
+        </CardHeader>
+        <CardContent>
+          {stats.upcomingActivities.length === 0 ? (
+            <p className="py-4 text-center text-muted-foreground">Belum ada kegiatan terjadwal</p>
+          ) : (
+            <ul className="space-y-3">
+              {stats.upcomingActivities.map((activity) => (
+                <li
+                  key={activity.id}
+                  className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 p-3"
+                >
+                  <div>
+                    <p className="font-medium">{activity.judul}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {getStatusLabel(activity.jenis)} ·{' '}
+                      {formatWIB(activity.tanggal, 'dd MMM yyyy, HH:mm')}
+                      {activity.lokasi ? ` · ${activity.lokasi}` : ''}
+                    </p>
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {activity.pesertaCount} peserta
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </section>
   );
 }
 
@@ -281,56 +483,51 @@ function TopArrearsTable({
   );
 }
 
-function RecentActivityTable({
-  data,
-}: {
-  data: Array<{
-    id: string;
-    nominal: bigint;
-    metode: string;
-    dicatatPada: Date;
-    pelangganNama: string;
-    pelangganNomor: string;
-  }>;
-}) {
+function RecentActivityTable({ data }: { data: DashboardActivity[] }) {
   if (data.length === 0) {
     return (
-      <div className="py-8 text-center text-muted-foreground">Belum ada aktivitas pembayaran</div>
+      <div className="py-8 text-center text-muted-foreground">Belum ada aktivitas terbaru</div>
     );
   }
 
+  const icons = {
+    pembayaran: CreditCard,
+    tagihan: CalendarDays,
+    keluhan: AlertTriangle,
+    setoran: CheckCircle2,
+  };
+
   return (
     <div className="max-h-64 space-y-3 overflow-y-auto">
-      {data.map((item) => (
-        <div
-          key={item.id}
-          className="flex items-center justify-between rounded-lg bg-muted/50 p-3 transition-colors hover:bg-muted"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <CreditCard className="size-5" />
+      {data.map((item) => {
+        const Icon = icons[item.kind];
+
+        return (
+          <a
+            key={`${item.kind}-${item.id}`}
+            href={item.href}
+            className="flex items-center justify-between rounded-lg bg-muted/50 p-3 transition-colors hover:bg-muted"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Icon className="size-5" />
+              </div>
+              <div>
+                <p className="font-medium">{item.title}</p>
+                <p className="text-xs text-muted-foreground">{item.detail}</p>
+              </div>
             </div>
-            <div>
-              <p className="font-medium">{item.pelangganNama}</p>
+            <div className="text-right">
+              {item.amount !== undefined && (
+                <p className="font-semibold">{formatRupiah(item.amount)}</p>
+              )}
               <p className="text-xs text-muted-foreground">
-                {item.pelangganNomor} • {item.metode}
+                {formatWIB(item.occurredAt, 'dd/MM/yyyy HH:mm')}
               </p>
             </div>
-          </div>
-          <div className="text-right">
-            <p className="font-semibold">{formatRupiah(item.nominal)}</p>
-            <p className="text-xs text-muted-foreground">
-              {new Date(item.dicatatPada).toLocaleString('id-ID', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </p>
-          </div>
-        </div>
-      ))}
+          </a>
+        );
+      })}
     </div>
   );
 }

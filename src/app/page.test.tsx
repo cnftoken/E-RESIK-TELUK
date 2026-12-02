@@ -13,7 +13,7 @@ vi.mock('@/server/services/initial-admin-setup', () => ({
   isInitialAdminSetupAvailable: mocks.isInitialAdminSetupAvailable,
 }));
 
-import HomePage from './page';
+import HomePage, { metadata } from './page';
 
 afterEach(cleanup);
 
@@ -23,6 +23,11 @@ beforeEach(() => {
 });
 
 describe('public home page', () => {
+  it('overrides the private application robots policy for the public landing page', () => {
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+    expect(metadata.description).toContain('warga Kelurahan Teluk');
+  });
+
   it('directs residents to their portal and offers setup while no users exist', async () => {
     mocks.isInitialAdminSetupAvailable.mockResolvedValue(true);
 

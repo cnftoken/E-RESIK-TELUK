@@ -1,9 +1,31 @@
-import { and, count, desc, eq, gte, lt, sql } from 'drizzle-orm';
+import { fromZonedTime } from 'date-fns-tz';
+import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { pembayaran, pelanggan, tagihan, wilayah } from '@/db/schema';
-import { PelangganStatus } from '@/lib/domain';
-import { nowWIB } from '@/lib/wib';
+import {
+  kegiatanPeserta,
+  keluhan,
+  kendalaOperasional,
+  pembayaran,
+  pelanggan,
+  pengangkutan,
+  penyuluhan,
+  setoran,
+  tagihan,
+  users,
+  wilayah,
+} from '@/db/schema';
+import {
+  KendalaOperasionalStatus,
+  PengangkutanStatus,
+  PelangganStatus,
+  PengangkutanRealisasiStatus,
+  PenyuluhanStatus,
+  StatusPembayaran,
+  TagihanStatus,
+} from '@/lib/domain';
+import { STATUS_LABELS } from '@/lib/domain/labels';
+import { formatWIB, getCurrentPeriod, WIB_TIMEZONE } from '@/lib/wib';
 
 export interface WilayahOption {
   id: string;
@@ -17,14 +39,7 @@ export interface DashboardStats {
   todayPayments: { total: number; count: number };
   totalArrears: { total: number; count: number };
   revenueByPeriode: Array<{ periode: string; total: number }>;
-  recentActivity: Array<{
-    id: string;
-    nominal: bigint;
-    metode: string;
-    dicatatPada: Date;
-    pelangganNama: string;
-    pelangganNomor: string;
-  }>;
+  recentActivity: DashboardActivity[];
   topArrearsByWilayah: Array<{
     wilayahNama: string;
     wilayahKode: string;
@@ -33,29 +48,119 @@ export interface DashboardStats {
   }>;
 }
 
+export interface DashboardActivity {
+  id: string;
+  kind: 'pembayaran' | 'tagihan' | 'keluhan' | 'setoran';
+  occurredAt: Date;
+  title: string;
+  detail: string;
+  href: string;
+  amount?: bigint;
+}
+
+export interface OperationalDashboardStats {
+  openIssueCount: number;
+  openIssues: Array<{
+    id: string;
+    judul: string;
+    status: string;
+    createdAt: Date;
+    wilayahNama: string;
+  }>;
+  todayScheduleCount: number;
+  todayRealizedCount: number;
+  upcomingSchedules: Array<{
+    id: string;
+    nomorJadwal: string;
+    tanggal: Date;
+    rute: string;
+    realisasiStatus: string | null;
+  }>;
+}
+
+export interface EducationDashboardStats {
+  draftCount: number;
+  scheduledCount: number;
+  ongoingCount: number;
+  upcomingActivities: Array<{
+    id: string;
+    nomorKegiatan: string;
+    judul: string;
+    jenis: string;
+    tanggal: Date;
+    lokasi: string | null;
+    pesertaCount: number;
+  }>;
+}
+
 export interface DashboardParams {
   periode: string;
   wilayahId?: string;
 }
 
-export async function getWilayahList(): Promise<WilayahOption[]> {
+const OPEN_INVOICE_STATUSES = [TagihanStatus.TERBIT, TagihanStatus.SEBAGIAN] as const;
+const BILLABLE_INVOICE_STATUSES = [
+  TagihanStatus.TERBIT,
+  TagihanStatus.SEBAGIAN,
+  TagihanStatus.LUNAS,
+] as const;
+const OPEN_OPERATIONAL_ISSUE_STATUSES = [
+  KendalaOperasionalStatus.BUKA,
+  KendalaOperasionalStatus.DITANGANI,
+] as const;
+const ACTIVE_SCHEDULE_STATUSES = [
+  PengangkutanStatus.DIPUBLIKASIKAN,
+  PengangkutanStatus.SELESAI,
+] as const;
+
+export function getDashboardPeriodOptions(currentPeriod = getCurrentPeriod()): string[] {
+  const [year, month] = currentPeriod.split('-').map(Number);
+  const currentMonth = year * 12 + month - 1;
+
+  return Array.from({ length: 12 }, (_, offset) => {
+    const absoluteMonth = currentMonth - offset;
+    const periodYear = Math.floor(absoluteMonth / 12);
+    const periodMonth = (absoluteMonth % 12) + 1;
+    return `${periodYear}-${String(periodMonth).padStart(2, '0')}`;
+  });
+}
+
+function getWibDayBounds(now: Date): { start: Date; end: Date } {
+  const date = formatWIB(now, 'yyyy-MM-dd');
+  const [year, month, day] = date.split('-').map(Number);
+  const nextDate = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+
+  return {
+    start: fromZonedTime(`${date}T00:00:00`, WIB_TIMEZONE),
+    end: fromZonedTime(`${nextDate}T00:00:00`, WIB_TIMEZONE),
+  };
+}
+
+export async function getWilayahList(wilayahId?: string): Promise<WilayahOption[]> {
   return db
     .select({ id: wilayah.id, nama: wilayah.nama, kode: wilayah.kode })
     .from(wilayah)
+    .where(wilayahId ? eq(wilayah.id, wilayahId) : undefined)
     .orderBy(wilayah.nama);
 }
 
 export async function getDashboardStats(params: DashboardParams): Promise<DashboardStats> {
   const { periode, wilayahId } = params;
-
+  const now = new Date();
+  const { start: todayStart, end: todayEnd } = getWibDayBounds(now);
   const wilayahFilter = wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined;
-  const periodeFilter = eq(tagihan.periode, periode);
-
-  const todayStart = new Date(nowWIB().setHours(0, 0, 0, 0));
-  const todayEnd = new Date(nowWIB().setHours(23, 59, 59, 999));
-
-  const [year, month] = periode.split('-').map(Number);
-  const lastYearStart = `${year - 1}-${String(month).padStart(2, '0')}`;
+  const currentBillsFilter = and(
+    eq(tagihan.periode, periode),
+    inArray(tagihan.status, [...BILLABLE_INVOICE_STATUSES]),
+    wilayahFilter
+  );
+  const overdueFilter = and(
+    inArray(tagihan.status, [...OPEN_INVOICE_STATUSES]),
+    lt(tagihan.jatuhTempo, now),
+    gt(tagihan.nominal, tagihan.dibayar),
+    wilayahFilter
+  );
+  const firstRevenuePeriod = getDashboardPeriodOptions(periode).at(-1)!;
 
   const [
     activeCustomersResult,
@@ -63,8 +168,11 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
     todayPaymentsResult,
     totalArrearsResult,
     revenueDataResult,
-    recentActivityResult,
     topArrearsByWilayahResult,
+    paymentActivity,
+    billActivity,
+    complaintActivity,
+    depositActivity,
   ] = await Promise.all([
     db
       .select({ count: count() })
@@ -83,7 +191,7 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       })
       .from(tagihan)
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(wilayahFilter ? and(periodeFilter, wilayahFilter) : and(periodeFilter)),
+      .where(currentBillsFilter),
 
     db
       .select({
@@ -93,13 +201,12 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       .from(pembayaran)
       .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
       .where(
-        wilayahFilter
-          ? and(
-              gte(pembayaran.dicatatPada, todayStart),
-              lt(pembayaran.dicatatPada, todayEnd),
-              wilayahFilter
-            )
-          : and(gte(pembayaran.dicatatPada, todayStart), lt(pembayaran.dicatatPada, todayEnd))
+        and(
+          eq(pembayaran.status, StatusPembayaran.AKTIF),
+          gte(pembayaran.dicatatPada, todayStart),
+          lt(pembayaran.dicatatPada, todayEnd),
+          wilayahFilter
+        )
       ),
 
     db
@@ -109,11 +216,7 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       })
       .from(tagihan)
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(
-        wilayahFilter
-          ? and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()), wilayahFilter)
-          : and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()))
-      ),
+      .where(overdueFilter),
 
     db
       .select({
@@ -123,27 +226,15 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       .from(tagihan)
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
       .where(
-        wilayahFilter
-          ? and(gte(tagihan.periode, lastYearStart), wilayahFilter)
-          : gte(tagihan.periode, lastYearStart)
+        and(
+          gte(tagihan.periode, firstRevenuePeriod),
+          lte(tagihan.periode, periode),
+          inArray(tagihan.status, [...BILLABLE_INVOICE_STATUSES]),
+          wilayahFilter
+        )
       )
       .groupBy(tagihan.periode)
       .orderBy(tagihan.periode),
-
-    db
-      .select({
-        id: pembayaran.id,
-        nominal: pembayaran.nominal,
-        metode: pembayaran.metode,
-        dicatatPada: pembayaran.dicatatPada,
-        pelangganNama: pelanggan.nama,
-        pelangganNomor: pelanggan.nomorPelanggan,
-      })
-      .from(pembayaran)
-      .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-      .where(wilayahFilter ? wilayahFilter : undefined)
-      .orderBy(desc(pembayaran.dicatatPada))
-      .limit(20),
 
     db
       .select({
@@ -155,15 +246,116 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       .from(tagihan)
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
       .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .where(
-        wilayahFilter
-          ? and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()), wilayahFilter)
-          : and(eq(tagihan.status, 'terbit'), lt(tagihan.jatuhTempo, new Date()))
-      )
+      .where(overdueFilter)
       .groupBy(wilayah.id, wilayah.nama, wilayah.kode)
       .orderBy(sql`total_arrears DESC`)
       .limit(10),
+
+    db
+      .select({
+        id: pembayaran.id,
+        nomor: pembayaran.nomorPembayaran,
+        nominal: pembayaran.nominal,
+        metode: pembayaran.metode,
+        status: pembayaran.status,
+        occurredAt: pembayaran.dicatatPada,
+        pelangganNama: pelanggan.nama,
+      })
+      .from(pembayaran)
+      .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+      .where(wilayahFilter ? wilayahFilter : undefined)
+      .orderBy(desc(pembayaran.dicatatPada))
+      .limit(20),
+
+    db
+      .select({
+        id: tagihan.id,
+        nomor: tagihan.nomorTagihan,
+        periode: tagihan.periode,
+        nominal: tagihan.nominal,
+        status: tagihan.status,
+        occurredAt: tagihan.createdAt,
+        pelangganNama: pelanggan.nama,
+      })
+      .from(tagihan)
+      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+      .where(wilayahFilter ? wilayahFilter : undefined)
+      .orderBy(desc(tagihan.createdAt))
+      .limit(20),
+
+    db
+      .select({
+        id: keluhan.id,
+        nomor: keluhan.nomorTiket,
+        judul: keluhan.judul,
+        status: keluhan.status,
+        occurredAt: keluhan.createdAt,
+        pelangganNama: pelanggan.nama,
+      })
+      .from(keluhan)
+      .innerJoin(pelanggan, eq(keluhan.pelangganId, pelanggan.id))
+      .where(wilayahFilter ? wilayahFilter : undefined)
+      .orderBy(desc(keluhan.createdAt))
+      .limit(20),
+
+    db
+      .select({
+        id: setoran.id,
+        nomor: setoran.nomorSetoran,
+        status: setoran.status,
+        nominal: setoran.totalNominal,
+        occurredAt: setoran.createdAt,
+        petugasNama: users.name,
+      })
+      .from(setoran)
+      .leftJoin(users, eq(setoran.petugasId, users.id))
+      .where(wilayahId ? eq(users.wilayahId, wilayahId) : undefined)
+      .orderBy(desc(setoran.createdAt))
+      .limit(20),
   ]);
+
+  const recentActivity: DashboardActivity[] = [
+    ...paymentActivity.map((item) => ({
+      id: item.id,
+      kind: 'pembayaran' as const,
+      occurredAt: item.occurredAt,
+      title:
+        item.status === StatusPembayaran.DIBATALKAN
+          ? 'Pembayaran dibatalkan'
+          : 'Pembayaran dicatat',
+      detail: `${item.nomor} · ${item.pelangganNama} · ${STATUS_LABELS[item.metode] ?? item.metode}`,
+      href: `/pembayaran/${item.id}`,
+      amount: item.nominal,
+    })),
+    ...billActivity.map((item) => ({
+      id: item.id,
+      kind: 'tagihan' as const,
+      occurredAt: item.occurredAt,
+      title: 'Tagihan diperbarui',
+      detail: `${item.nomor} · ${item.pelangganNama} · ${item.periode} · ${STATUS_LABELS[item.status] ?? item.status}`,
+      href: `/tagihan/${item.id}`,
+      amount: item.nominal,
+    })),
+    ...complaintActivity.map((item) => ({
+      id: item.id,
+      kind: 'keluhan' as const,
+      occurredAt: item.occurredAt,
+      title: 'Pengaduan dibuat',
+      detail: `${item.nomor} · ${item.pelangganNama} · ${STATUS_LABELS[item.status] ?? item.status}`,
+      href: `/keluhan/${item.id}`,
+    })),
+    ...depositActivity.map((item) => ({
+      id: item.id,
+      kind: 'setoran' as const,
+      occurredAt: item.occurredAt,
+      title: 'Setoran diajukan',
+      detail: `${item.nomor} · ${item.petugasNama ?? 'Petugas'} · ${STATUS_LABELS[item.status] ?? item.status}`,
+      href: `/setoran/${item.id}`,
+      amount: item.nominal,
+    })),
+  ]
+    .sort((left, right) => right.occurredAt.getTime() - left.occurredAt.getTime())
+    .slice(0, 20);
 
   return {
     activeCustomers: Number(activeCustomersResult[0]?.count ?? 0),
@@ -184,19 +376,129 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       periode: r.periode,
       total: Number(r.total ?? 0),
     })),
-    recentActivity: recentActivityResult.map((r) => ({
-      id: r.id,
-      nominal: BigInt(r.nominal),
-      metode: r.metode,
-      dicatatPada: r.dicatatPada,
-      pelangganNama: r.pelangganNama,
-      pelangganNomor: r.pelangganNomor,
-    })),
+    recentActivity,
     topArrearsByWilayah: topArrearsByWilayahResult.map((r) => ({
       wilayahNama: r.wilayahNama,
       wilayahKode: r.wilayahKode,
       totalArrears: Number(r.totalArrears ?? 0),
       count: Number(r.count ?? 0),
+    })),
+  };
+}
+
+export async function getOperationalDashboardStats(
+  wilayahId: string,
+  now: Date = new Date()
+): Promise<OperationalDashboardStats> {
+  const { start: todayStart, end: todayEnd } = getWibDayBounds(now);
+  const activeIssuesFilter = and(
+    eq(kendalaOperasional.wilayahId, wilayahId),
+    inArray(kendalaOperasional.status, [...OPEN_OPERATIONAL_ISSUE_STATUSES])
+  );
+  const todaySchedulesFilter = and(
+    eq(pengangkutan.targetWilayahId, wilayahId),
+    inArray(pengangkutan.status, [...ACTIVE_SCHEDULE_STATUSES]),
+    gte(pengangkutan.tanggal, todayStart),
+    lt(pengangkutan.tanggal, todayEnd)
+  );
+  const [issueCount, openIssues, todayScheduleCount, todayRealizedCount, upcomingSchedules] =
+    await Promise.all([
+      db.select({ count: count() }).from(kendalaOperasional).where(activeIssuesFilter),
+      db
+        .select({
+          id: kendalaOperasional.id,
+          judul: kendalaOperasional.judul,
+          status: kendalaOperasional.status,
+          createdAt: kendalaOperasional.createdAt,
+          wilayahNama: wilayah.nama,
+        })
+        .from(kendalaOperasional)
+        .innerJoin(wilayah, eq(kendalaOperasional.wilayahId, wilayah.id))
+        .where(activeIssuesFilter)
+        .orderBy(desc(kendalaOperasional.createdAt))
+        .limit(10),
+      db.select({ count: count() }).from(pengangkutan).where(todaySchedulesFilter),
+      db
+        .select({ count: count() })
+        .from(pengangkutan)
+        .where(
+          and(
+            todaySchedulesFilter,
+            inArray(pengangkutan.realisasiStatus, [
+              PengangkutanRealisasiStatus.SELESAI,
+              PengangkutanRealisasiStatus.SEBAGIAN,
+            ])
+          )
+        ),
+      db
+        .select({
+          id: pengangkutan.id,
+          nomorJadwal: pengangkutan.nomorJadwal,
+          tanggal: pengangkutan.tanggal,
+          rute: pengangkutan.rute,
+          realisasiStatus: pengangkutan.realisasiStatus,
+        })
+        .from(pengangkutan)
+        .where(
+          and(
+            eq(pengangkutan.targetWilayahId, wilayahId),
+            eq(pengangkutan.status, PengangkutanStatus.DIPUBLIKASIKAN),
+            gte(pengangkutan.tanggal, now)
+          )
+        )
+        .orderBy(asc(pengangkutan.tanggal))
+        .limit(5),
+    ]);
+
+  return {
+    openIssueCount: Number(issueCount[0]?.count ?? 0),
+    openIssues,
+    todayScheduleCount: Number(todayScheduleCount[0]?.count ?? 0),
+    todayRealizedCount: Number(todayRealizedCount[0]?.count ?? 0),
+    upcomingSchedules,
+  };
+}
+
+export async function getEducationDashboardStats(
+  now: Date = new Date()
+): Promise<EducationDashboardStats> {
+  const [statusCounts, upcomingActivities] = await Promise.all([
+    db
+      .select({ status: penyuluhan.status, count: count() })
+      .from(penyuluhan)
+      .groupBy(penyuluhan.status),
+    db
+      .select({
+        id: penyuluhan.id,
+        nomorKegiatan: penyuluhan.nomorKegiatan,
+        judul: penyuluhan.judul,
+        jenis: penyuluhan.jenis,
+        tanggal: penyuluhan.tanggal,
+        lokasi: penyuluhan.lokasi,
+        pesertaCount: sql<number>`(
+          select count(*)::int from ${kegiatanPeserta}
+          where ${kegiatanPeserta.kegiatanId} = ${penyuluhan.id}
+        )`,
+      })
+      .from(penyuluhan)
+      .where(
+        or(
+          and(gte(penyuluhan.tanggal, now), eq(penyuluhan.status, PenyuluhanStatus.TERJADWAL)),
+          eq(penyuluhan.status, PenyuluhanStatus.BERLANGSUNG)
+        )
+      )
+      .orderBy(asc(penyuluhan.tanggal))
+      .limit(5),
+  ]);
+  const countByStatus = new Map(statusCounts.map((item) => [item.status, Number(item.count)]));
+
+  return {
+    draftCount: countByStatus.get(PenyuluhanStatus.DRAFT) ?? 0,
+    scheduledCount: countByStatus.get(PenyuluhanStatus.TERJADWAL) ?? 0,
+    ongoingCount: countByStatus.get(PenyuluhanStatus.BERLANGSUNG) ?? 0,
+    upcomingActivities: upcomingActivities.map((activity) => ({
+      ...activity,
+      pesertaCount: Number(activity.pesertaCount),
     })),
   };
 }

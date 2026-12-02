@@ -1,12 +1,21 @@
 'use server';
 
 import { getServerSession } from '@/lib/auth-server';
-import { canAccessDashboard, getWilayahFilter } from '@/server/auth/page-access';
-import { getDashboardStats, getWilayahList } from '@/server/services/dashboard';
+import { UserRole } from '@/lib/domain';
+import { canAccessDashboard, getWilayahFilter, isFieldOfficer } from '@/server/auth/page-access';
+import {
+  getDashboardPeriodOptions,
+  getDashboardStats,
+  getEducationDashboardStats,
+  getOperationalDashboardStats,
+  getWilayahList,
+} from '@/server/services/dashboard';
 
 export interface DashboardData {
   wilayahList: Array<{ id: string; nama: string; kode: string }>;
   stats: Awaited<ReturnType<typeof getDashboardStats>>;
+  operationalStats?: Awaited<ReturnType<typeof getOperationalDashboardStats>>;
+  educationStats?: Awaited<ReturnType<typeof getEducationDashboardStats>>;
 }
 
 export async function getDashboardAction(params: {
@@ -18,16 +27,29 @@ export async function getDashboardAction(params: {
     return { error: 'Tidak berhak mengakses dashboard' };
   }
 
-  const userWilayahId = getWilayahFilter(session.user);
-  const effectiveWilayahId = userWilayahId ?? params.wilayahId;
+  const allowedPeriods = getDashboardPeriodOptions();
+  if (!allowedPeriods.includes(params.periode)) {
+    return { error: 'Periode dashboard tidak valid' };
+  }
 
-  const [wilayahList, stats] = await Promise.all([
-    getWilayahList(),
+  const fieldOfficer = isFieldOfficer(session.user);
+  const userWilayahId = getWilayahFilter(session.user);
+  if (fieldOfficer && !userWilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini' };
+  }
+  const effectiveWilayahId = fieldOfficer ? (userWilayahId ?? undefined) : params.wilayahId;
+
+  const [wilayahList, stats, operationalStats, educationStats] = await Promise.all([
+    getWilayahList(fieldOfficer ? effectiveWilayahId : undefined),
     getDashboardStats({
       periode: params.periode,
       wilayahId: effectiveWilayahId,
     }),
+    session.user.role === UserRole.SEKSI_OPERASIONAL && effectiveWilayahId
+      ? getOperationalDashboardStats(effectiveWilayahId)
+      : undefined,
+    session.user.role === UserRole.SEKSI_PENYULUHAN ? getEducationDashboardStats() : undefined,
   ]);
 
-  return { wilayahList, stats };
+  return { wilayahList, stats, operationalStats, educationStats };
 }

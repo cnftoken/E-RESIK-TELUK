@@ -5,7 +5,24 @@ import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { isInitialAdminSetupAvailable } from '@/server/services/initial-admin-setup';
 
+import type { Metadata } from 'next';
+
 const portalLoginHref = '/login?callbackUrl=%2Fportal';
+
+export const metadata: Metadata = {
+  title: 'Portal Layanan Warga | E-RESIK-TELUK',
+  description:
+    'Akses layanan persampahan, informasi tagihan dan pembayaran, serta pengaduan untuk warga Kelurahan Teluk.',
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: 'E-RESIK-TELUK | Portal Layanan Warga Kelurahan Teluk',
+    description:
+      'Akses layanan persampahan, informasi tagihan dan pembayaran, serta pengaduan untuk warga Kelurahan Teluk.',
+  },
+};
 
 export default async function HomePage() {
   const session = await getServerSession();

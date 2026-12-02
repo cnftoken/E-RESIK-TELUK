@@ -1,0 +1,75 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { getServerSession } from '@/lib/auth-server';
+import { UserRole } from '@/lib/domain';
+import { getDashboardAction } from '@/server/actions/dashboard';
+import {
+  getDashboardPeriodOptions,
+  getDashboardStats,
+  getOperationalDashboardStats,
+  getWilayahList,
+} from '@/server/services/dashboard';
+
+vi.mock('@/lib/auth-server', () => ({ getServerSession: vi.fn() }));
+vi.mock('@/server/services/dashboard', () => ({
+  getDashboardPeriodOptions: vi.fn(() => ['2026-06']),
+  getDashboardStats: vi.fn(),
+  getEducationDashboardStats: vi.fn(),
+  getOperationalDashboardStats: vi.fn(),
+  getWilayahList: vi.fn(),
+}));
+
+const sessionMock = vi.mocked(getServerSession);
+const dashboardStatsMock = vi.mocked(getDashboardStats);
+const wilayahListMock = vi.mocked(getWilayahList);
+const operationalStatsMock = vi.mocked(getOperationalDashboardStats);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(getDashboardPeriodOptions).mockReturnValue(['2026-06']);
+  dashboardStatsMock.mockResolvedValue({} as Awaited<ReturnType<typeof getDashboardStats>>);
+  wilayahListMock.mockResolvedValue([]);
+  operationalStatsMock.mockResolvedValue(
+    {} as Awaited<ReturnType<typeof getOperationalDashboardStats>>
+  );
+});
+
+describe('getDashboardAction', () => {
+  it('forces field officers to their assigned region', async () => {
+    sessionMock.mockResolvedValue({
+      user: { role: UserRole.SEKSI_OPERASIONAL, wilayahId: 'region-a' },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    await getDashboardAction({ periode: '2026-06', wilayahId: 'region-b' });
+
+    expect(wilayahListMock).toHaveBeenCalledWith('region-a');
+    expect(dashboardStatsMock).toHaveBeenCalledWith({
+      periode: '2026-06',
+      wilayahId: 'region-a',
+    });
+    expect(operationalStatsMock).toHaveBeenCalledWith('region-a');
+  });
+
+  it('does not query any regions when a field officer has no assigned region', async () => {
+    sessionMock.mockResolvedValue({
+      user: { role: UserRole.SEKSI_IURAN },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    const result = await getDashboardAction({ periode: '2026-06' });
+
+    expect(result).toEqual({ error: 'Wilayah belum ditetapkan untuk akun petugas ini' });
+    expect(dashboardStatsMock).not.toHaveBeenCalled();
+    expect(wilayahListMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects periods outside the available period options', async () => {
+    sessionMock.mockResolvedValue({
+      user: { role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    const result = await getDashboardAction({ periode: '2025-01' });
+
+    expect(result).toEqual({ error: 'Periode dashboard tidak valid' });
+    expect(dashboardStatsMock).not.toHaveBeenCalled();
+  });
+});
