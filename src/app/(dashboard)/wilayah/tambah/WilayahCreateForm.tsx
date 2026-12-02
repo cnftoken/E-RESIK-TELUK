@@ -136,9 +136,13 @@ export function WilayahCreateForm({ parents, initialParentId = "" }: WilayahForm
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="outline" asChild>
-              <Link href="/wilayah"><ArrowLeft className="mr-2 size-4" />Kembali</Link>
-            </Button>
+            <Link
+              href="/wilayah"
+              className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+            >
+              <ArrowLeft className="mr-2 size-4" />
+              Kembali
+            </Link>
             <Button type="submit" disabled={pending}>
               <Save className="mr-2 size-4" />
               {pending ? "Menyimpan..." : "Simpan Wilayah"}
