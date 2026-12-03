@@ -19,6 +19,7 @@ import {
   PendaftaranWargaStatus,
   SetoranStatus,
   StatusPembayaran,
+  StatusLayananPelanggan,
   TagihanStatus,
   TarifStatus,
   TunggakanStatus,
@@ -113,6 +114,7 @@ const expectedMigrations = [
 const expectedEnums: Record<string, string[]> = {
   user_role: Object.values(UserRole),
   pelanggan_status: Object.values(PelangganStatus),
+  status_layanan_pelanggan: Object.values(StatusLayananPelanggan),
   tarif_status: Object.values(TarifStatus),
   tagihan_status: Object.values(TagihanStatus),
   pembayaran_metode: Object.values(PembayaranMetode),
