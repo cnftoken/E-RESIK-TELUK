@@ -6,7 +6,7 @@ import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { getCurrentPeriod } from '@/lib/wib';
 import { getReports } from '@/server/services/laporan';
-import { buildReportAccess } from '@/server/services/laporan-access';
+import { getReportAccessForUser } from '@/server/services/laporan-access';
 
 import { LaporanExportActions } from './LaporanExportActions';
 
@@ -99,7 +99,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
 
   const reports = await getReports(
     { periode, tanggalMulai, tanggalSelesai },
-    buildReportAccess(session.user)
+    await getReportAccessForUser(session.user.id)
   );
 
   return (
