@@ -37,6 +37,7 @@ Matriks berikut mendeskripsikan kewenangan target Sekretaris berdasarkan kesepak
 | Pembayaran            | Melihat data pembayaran; tidak mencatat, mengubah, memverifikasi, membatalkan, atau menyetujui pembatalan pembayaran.                                                                                            |
 | Tunggakan             | Melihat dan memantau data tunggakan.                                                                                                                                                                             |
 | Setoran               | Melihat data setoran; tidak mengajukan, mencatat, mengubah, atau memverifikasi setoran.                                                                                                                          |
+| Setoran               | Melihat data setoran; tidak mengajukan, mencatat, mengubah, atau memverifikasi setoran.                                                                                                                          |
 | Kas                   | Melihat posisi kas dan laporan kas; tidak mencatat atau mengubah transaksi kas.                                                                                                                                  |
 | Operasional           | Melihat informasi kegiatan serta mengelola dokumentasi dan pelaporan administratifnya. Tidak mengambil alih keputusan teknis operasional.                                                                        |
 | Keluhan               | Melihat dan memantau keluhan untuk kebutuhan administrasi dan koordinasi.                                                                                                                                        |
@@ -104,4 +105,4 @@ Sekretaris dapat mengelola administrasi, dokumentasi, dan pelaporan kegiatan lin
 16. Audit Aktivitas
 17. Pengaturan Organisasi
 
-Menu aktual dan akses tindakan harus diselaraskan dengan matriks target melalui perubahan permission, guard halaman, server action/service, dan navigasi. Tampilan menu saja bukan pengganti pemeriksaan otorisasi di server.
+Sekretaris memiliki `setoran.baca` dan `kas.baca` untuk administrasi keuangan tanpa kewenangan mutasi atau verifikasi. Menu aktual dan akses tindakan harus diselaraskan dengan matriks target melalui perubahan permission, guard halaman, server action/service, dan navigasi. Tampilan menu saja bukan pengganti pemeriksaan otorisasi di server.
