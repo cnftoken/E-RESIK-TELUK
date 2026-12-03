@@ -121,6 +121,9 @@ export async function processReportExportJob(jobId: string, userId?: string) {
   let storageLocation: string | null = null;
   try {
     const access = await getReportAccessForUser(job.userId);
+    if (!access.canRead) {
+      throw new Error('Pemilik ekspor tidak lagi memiliki akses laporan');
+    }
     const reports = await getReports(job.filters, access);
     const generated = generateReportExport(reports, job.format as ReportExportFormat);
     const rowCount =
