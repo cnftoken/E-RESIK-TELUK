@@ -5,6 +5,7 @@ import { Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { canAccessDashboard, getWilayahFilter, isFieldOfficer } from '@/server/auth/page-access';
 import {
+  getCashDashboardStats,
   getDashboardPeriodOptions,
   getDashboardStats,
   getEducationDashboardStats,
@@ -17,6 +18,7 @@ export interface DashboardData {
   stats: Awaited<ReturnType<typeof getDashboardStats>>;
   operationalStats?: Awaited<ReturnType<typeof getOperationalDashboardStats>>;
   educationStats?: Awaited<ReturnType<typeof getEducationDashboardStats>>;
+  cashStats?: Awaited<ReturnType<typeof getCashDashboardStats>>;
 }
 
 export async function getDashboardAction(params: {
@@ -40,7 +42,7 @@ export async function getDashboardAction(params: {
   }
   const effectiveWilayahId = fieldOfficer ? (userWilayahId ?? undefined) : params.wilayahId;
 
-  const [wilayahList, stats, operationalStats, educationStats] = await Promise.all([
+  const [wilayahList, stats, operationalStats, educationStats, cashStats] = await Promise.all([
     getWilayahList(fieldOfficer ? effectiveWilayahId : undefined),
     getDashboardStats({
       periode: params.periode,
@@ -52,7 +54,8 @@ export async function getDashboardAction(params: {
     userHasPermission(session.user, Permission.PENYULUHAN_TULIS)
       ? getEducationDashboardStats()
       : undefined,
+    userHasPermission(session.user, Permission.KAS_BACA) ? getCashDashboardStats() : undefined,
   ]);
 
-  return { wilayahList, stats, operationalStats, educationStats };
+  return { wilayahList, stats, operationalStats, educationStats, cashStats };
 }
