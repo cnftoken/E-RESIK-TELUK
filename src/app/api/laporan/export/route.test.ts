@@ -5,6 +5,7 @@ import { UserRole } from '@/lib/domain';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { createReportExportJob } from '@/server/services/laporan-export';
 import { consumeReportExportRateLimit } from '@/server/services/report-export-rate-limit';
+import { buildReportAccess } from '@/server/services/laporan-access';
 
 import { GET, POST } from './route';
 
@@ -187,11 +188,14 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     expect(response.headers.get('content-type')).toContain('text/csv');
     expect(response.headers.get('content-disposition')).toContain('laporan-2026-11.csv');
     expect(await response.text()).toContain('FR-LAP-06 Pengangkutan');
-    expect(reportsMock).toHaveBeenCalledWith({
-      periode: '2026-11',
-      tanggalMulai: '2026-11-01',
-      tanggalSelesai: '2026-11-30',
-    });
+    expect(reportsMock).toHaveBeenCalledWith(
+      {
+        periode: '2026-11',
+        tanggalMulai: '2026-11-01',
+        tanggalSelesai: '2026-11-30',
+      },
+      buildReportAccess({ role: UserRole.KETUA })
+    );
   });
 
   it('menghasilkan dokumen PDF', async () => {
