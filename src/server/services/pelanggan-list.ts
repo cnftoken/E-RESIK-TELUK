@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { kategori, pelanggan, users, wilayah } from '@/db/schema';
@@ -25,6 +25,7 @@ export interface PelangganListParams {
   search?: string;
   status?: string;
   wilayahId?: string;
+  wilayahIds?: string[];
   pelangganId?: string;
 }
 
@@ -36,7 +37,7 @@ export interface PelangganListResult {
 export async function listPelanggan(
   params: PelangganListParams = {}
 ): Promise<PelangganListResult> {
-  const { page = 1, pageSize = 25, search, status, wilayahId, pelangganId } = params;
+  const { page = 1, pageSize = 25, search, status, wilayahId, wilayahIds, pelangganId } = params;
   const offset = (page - 1) * pageSize;
 
   const conditions = [];
@@ -53,7 +54,8 @@ export async function listPelanggan(
   if (status) {
     conditions.push(eq(pelanggan.status, status as PelangganStatus));
   }
-  if (wilayahId) conditions.push(eq(pelanggan.wilayahId, wilayahId));
+  if (wilayahIds) conditions.push(wilayahIds.length ? inArray(pelanggan.wilayahId, wilayahIds) : sql`false`);
+  else if (wilayahId) conditions.push(eq(pelanggan.wilayahId, wilayahId));
   if (pelangganId) conditions.push(eq(pelanggan.id, pelangganId));
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
@@ -119,13 +121,13 @@ export interface PelangganDropdown {
 }
 
 export async function listPelangganDropdown(
-  params: { wilayahId?: string; pelangganId?: string } = {}
+  params: { wilayahId?: string; wilayahIds?: string[]; pelangganId?: string } = {}
 ): Promise<PelangganDropdown[]> {
   return db
     .select({ id: pelanggan.id, nama: pelanggan.nama })
     .from(pelanggan)
     .where(and(
-      params.wilayahId ? eq(pelanggan.wilayahId, params.wilayahId) : undefined,
+      params.wilayahIds ? (params.wilayahIds.length ? inArray(pelanggan.wilayahId, params.wilayahIds) : sql`false`) : params.wilayahId ? eq(pelanggan.wilayahId, params.wilayahId) : undefined,
       params.pelangganId ? eq(pelanggan.id, params.pelangganId) : undefined
     ))
     .orderBy(pelanggan.nama);
