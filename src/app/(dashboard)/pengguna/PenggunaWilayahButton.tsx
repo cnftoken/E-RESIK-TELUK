@@ -26,7 +26,11 @@ export function PenggunaWilayahButton({
   function changeWilayah(nextWilayahId: string) {
     if (!nextWilayahId || nextWilayahId === wilayahId) return;
     const label = wilayahOptions.find((item) => item.id === nextWilayahId)?.nama ?? 'wilayah baru';
-    if (!window.confirm(`Pindahkan cakupan tugas pengguna ke ${label}? Akses data akan mengikuti wilayah baru.`)) return;
+    if (
+      !window.confirm(
+        `Pindahkan cakupan tugas pengguna ke ${label}? Akses data akan mengikuti wilayah baru.`
+      )
+    ) return;
 
     setError(null);
     startTransition(async () => {
@@ -50,7 +54,9 @@ export function PenggunaWilayahButton({
       >
         <option value="" disabled>Belum ditetapkan</option>
         {wilayahOptions.map((item) => (
-          <option key={item.id} value={item.id}>{item.nama}</option>
+          <option key={item.id} value={item.id}>
+          {item.nama}
+        </option>
         ))}
       </select>
       {error ? <span role="alert" className="text-xs text-destructive">{error}</span> : null}
