@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { KendalaOperasionalStatus, PengangkutanRealisasiStatus } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import {
+  assignFieldStaffRegionAction,
+  assignRouteRegionAction,
   assignVehicleRegionAction,
   createFieldStaffAction,
   createIssueAction,
@@ -80,6 +82,39 @@ export function RouteForm({ wilayah }: { wilayah: Option[] }) {
         </form>
       </CardContent>
     </Card>
+  );
+}
+
+export function RouteRegionForm({
+  id,
+  wilayahId,
+  wilayah,
+}: {
+  id: string;
+  wilayahId: string | null;
+  wilayah: Option[];
+}) {
+  const [state, action, pending] = useActionState(assignRouteRegionAction, initialState);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="id" value={id} />
+      <select
+        name="wilayahId"
+        required
+        defaultValue={wilayahId ?? ''}
+        aria-label="Wilayah rute"
+        className="h-9 rounded-md border bg-background px-2 text-xs"
+      >
+        <option value="" disabled>Pilih wilayah</option>
+        {wilayah.map((row) => (
+          <option key={row.id} value={row.id}>{row.nama}</option>
+        ))}
+      </select>
+      <Button type="submit" disabled={pending} variant="outline" size="sm">
+        Tetapkan wilayah
+      </Button>
+      <Feedback state={state} />
+    </form>
   );
 }
 
@@ -174,10 +209,11 @@ export function FieldStaffForm({ wilayah }: { wilayah: Option[] }) {
             <Input name="kontak" placeholder="Kontak (opsional)" maxLength={50} />
             <select
               name="wilayahId"
+              required
               defaultValue=""
               className="h-10 rounded-md border bg-background px-3 text-sm"
             >
-              <option value="">Semua wilayah</option>
+              <option value="" disabled>Pilih wilayah</option>
               {wilayah.map((row) => (
                 <option key={row.id} value={row.id}>
                   {row.nama}
@@ -395,6 +431,39 @@ export function RealizationForm({ id }: { id: string }) {
       />
       <Button type="submit" disabled={pending} variant="outline" size="sm">
         Simpan
+      </Button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+export function FieldStaffRegionForm({
+  id,
+  wilayahId,
+  wilayah,
+}: {
+  id: string;
+  wilayahId: string | null;
+  wilayah: Option[];
+}) {
+  const [state, action, pending] = useActionState(assignFieldStaffRegionAction, initialState);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="id" value={id} />
+      <select
+        name="wilayahId"
+        required
+        defaultValue={wilayahId ?? ''}
+        aria-label="Wilayah petugas lapangan"
+        className="h-9 rounded-md border bg-background px-2 text-xs"
+      >
+        <option value="" disabled>Pilih wilayah</option>
+        {wilayah.map((row) => (
+          <option key={row.id} value={row.id}>{row.nama}</option>
+        ))}
+      </select>
+      <Button type="submit" disabled={pending} variant="outline" size="sm">
+        Tetapkan wilayah
       </Button>
       <Feedback state={state} />
     </form>
