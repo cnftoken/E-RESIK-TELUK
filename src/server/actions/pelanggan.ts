@@ -10,7 +10,7 @@ import { db } from '@/db';
 import { pelanggan, users } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
-import { PelangganStatus, Permission } from '@/lib/domain';
+import { PelangganStatus, StatusLayananPelanggan, Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import {
   createPelanggan,
@@ -18,6 +18,7 @@ import {
   updatePelanggan,
   getPelangganById,
   updatePelangganStatus,
+  updateStatusLayananPelanggan,
 } from '@/server/services/pelanggan';
 
 const createPelangganSchema = z.object({
@@ -215,6 +216,47 @@ export async function updatePelangganStatusAction(id: string, status: string) {
       return { error: error.message };
     }
     return { error: 'Gagal memperbarui status pelanggan' };
+  }
+}
+
+
+export async function updatePelangganServiceAction(formData: FormData) {
+  const session = await getServerSession();
+  if (!session?.user || !isAuthorized(session.user)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  const parsed = z.object({
+    id: z.string().uuid(),
+    statusLayanan: z.nativeEnum(StatusLayananPelanggan),
+    tanggalMulaiLayanan: z.string().optional(),
+    tanggalMulaiPenagihan: z.string().optional(),
+  }).safeParse({
+    id: formData.get('id'),
+    statusLayanan: formData.get('statusLayanan'),
+    tanggalMulaiLayanan: formData.get('tanggalMulaiLayanan') || undefined,
+    tanggalMulaiPenagihan: formData.get('tanggalMulaiPenagihan') || undefined,
+  });
+
+  if (!parsed.success) {
+    return { error: 'Status atau tanggal layanan tidak valid.', details: parsed.error.flatten().fieldErrors };
+  }
+
+  try {
+    await updateStatusLayananPelanggan(
+      parsed.data.id,
+      parsed.data.statusLayanan,
+      parsed.data.tanggalMulaiLayanan ?? null,
+      parsed.data.tanggalMulaiPenagihan ?? null,
+      session.user.id
+    );
+    revalidatePath('/pelanggan');
+    revalidatePath(`/pelanggan/${parsed.data.id}`);
+    revalidatePath('/portal');
+    revalidatePath('/tagihan');
+    return { success: 'Status layanan berhasil diperbarui.' };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Gagal memperbarui status layanan.' };
   }
 }
 
