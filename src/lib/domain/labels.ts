@@ -1,6 +1,7 @@
 import {
   BukuKasStatus,
   JobRunStatus,
+  KeluhanKategori,
   KeluhanStatus,
   PembayaranMetode,
   PelangganStatus,
@@ -30,6 +31,12 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   [UserRole.SEKSI_OPERASIONAL]: 'Seksi Operasional',
   [UserRole.SEKSI_PENYULUHAN]: 'Seksi Penyuluhan dan Kesehatan',
   [UserRole.WARGA]: 'Warga',
+};
+
+export const KELUHAN_KATEGORI_LABELS: Record<KeluhanKategori, string> = {
+  [KeluhanKategori.TAGIHAN_PEMBAYARAN]: 'Tagihan / Pembayaran',
+  [KeluhanKategori.PENGANGKUTAN_KEBERSIHAN]: 'Pengangkutan / Kebersihan',
+  [KeluhanKategori.UMUM_ADMINISTRASI]: 'Umum / Administrasi',
 };
 
 const PELANGGAN_LABELS: Record<string, string> = {
