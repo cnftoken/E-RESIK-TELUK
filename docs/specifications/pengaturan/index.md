@@ -15,11 +15,11 @@ Mengelola parameter organisasi dan operasional yang memengaruhi proses baru, tan
 
 Ketua; Bendahara hanya bagian pengaturan yang secara eksplisit diberikan; Sekretaris sesuai kewenangan final.
 
-Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
+Akses final harus mengikuti permission eksplisit dan guard server. Ketua menggunakan `pengaturan.ubah` untuk seluruh kelompok. Sekretaris hanya menggunakan `pengaturan.admin.ubah` untuk identitas organisasi, kop surat, dan penanda tangan. Bendahara hanya menggunakan `pengaturan.keuangan.ubah` untuk jatuh tempo, denda, rekening, dan ambang persetujuan. Permission tidak dapat saling menggantikan; akses yang tidak disebutkan ditolak.
 
 ## 4. Ringkasan tampilan dan data
 
-Kelompok: identitas organisasi, zona waktu, periode tagihan, jatuh tempo, format nomor dokumen, parameter kuitansi, konfigurasi operasional. Hanya tampilkan kelompok yang diizinkan.
+Kelompok: identitas organisasi, zona waktu, periode tagihan, jatuh tempo, format nomor dokumen, parameter kuitansi, konfigurasi operasional. Hanya tampilkan kelompok yang diizinkan: kelompok administratif untuk Sekretaris, kelompok keuangan untuk Bendahara, dan seluruh kelompok untuk Ketua.
 
 ## 5. Pencarian, filter, dan navigasi data
 
@@ -45,7 +45,7 @@ Perubahan pengaturan berlaku untuk proses baru. Snapshot pengaturan pada tagihan
 
 ## 9. Keamanan, privasi, dan audit
 
-Ketua memiliki kewenangan tertinggi. Permission pengaturan Bendahara saat ini tidak boleh diartikan akses semua konfigurasi; pembatasan per kelompok harus dirancang. Secret tidak pernah dikembalikan ke client/log. Audit before/after tanpa menyimpan secret mentah.
+Ketua memiliki kewenangan tertinggi. Permission administratif dan keuangan dipisahkan dan ditegakkan kembali pada server action; mengirim field di luar kelompok yang diizinkan tidak boleh mengubah nilainya. Secret tidak pernah dikembalikan ke client/log. Audit before/after tanpa menyimpan secret mentah.
 
 ## 10. Relasi modul
 
