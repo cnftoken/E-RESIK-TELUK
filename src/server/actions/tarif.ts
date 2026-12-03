@@ -19,6 +19,7 @@ const createTarifSchema = z
     berlakuMulai: z.iso.date(),
     berlakuSampai: z.iso.date().optional().nullable(),
     catatan: z.string().max(1000).optional().nullable(),
+    alasan: z.string().trim().min(5).max(1000),
   })
   .refine((data) => !data.berlakuSampai || data.berlakuSampai >= data.berlakuMulai, {
     path: ['berlakuSampai'],
@@ -33,14 +34,15 @@ const editTarifSchema = z
     berlakuMulai: z.iso.date(),
     berlakuSampai: z.iso.date().optional().nullable(),
     catatan: z.string().max(1000).optional().nullable(),
+    alasan: z.string().trim().min(5).max(1000),
   })
   .refine((data) => !data.berlakuSampai || data.berlakuSampai >= data.berlakuMulai, {
     path: ['berlakuSampai'],
     message: 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
   });
 
-const rejectTarifSchema = z.object({
-  alasan: z.string().min(1).max(1000),
+const decisionTarifSchema = z.object({
+  alasan: z.string().trim().min(5).max(1000),
 });
 
 export async function createTarif(formData: FormData) {
@@ -56,13 +58,14 @@ export async function createTarif(formData: FormData) {
     berlakuMulai: formData.get('berlakuMulai'),
     berlakuSampai: formData.get('berlakuSampai') || null,
     catatan: formData.get('catatan') || null,
+    alasan: formData.get('alasan'),
   });
 
   if (!parsed.success) {
     return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
   }
 
-  const { nama, kategoriId, nominal, berlakuMulai, berlakuSampai, catatan } = parsed.data;
+  const { nama, kategoriId, nominal, berlakuMulai, berlakuSampai, catatan, alasan } = parsed.data;
 
   const kat = await db
     .select({ id: kategori.id })
@@ -115,7 +118,7 @@ export async function createTarif(formData: FormData) {
         aksi: 'TARIF_CREATE',
         entitas: 'tarif',
         entitasId: newId,
-        dataBaru: { kode, nama, kategoriId, nominal, berlakuMulai, berlakuSampai, catatan },
+        dataBaru: { kode, nama, kategoriId, nominal, berlakuMulai, berlakuSampai, catatan, alasan },
       });
 
       return newId;
@@ -140,6 +143,7 @@ export async function updateTarif(id: string, formData: FormData) {
     berlakuMulai: formData.get('berlakuMulai'),
     berlakuSampai: formData.get('berlakuSampai') || null,
     catatan: formData.get('catatan') || null,
+    alasan: formData.get('alasan'),
   });
 
   if (!parsed.success) {
@@ -157,7 +161,7 @@ export async function updateTarif(id: string, formData: FormData) {
     return { error: 'Tarif tidak dapat diedit pada status ini' };
   }
 
-  const { nama, kategoriId, nominal, berlakuMulai, berlakuSampai, catatan } = parsed.data;
+  const { nama, kategoriId, nominal, berlakuMulai, berlakuSampai, catatan, alasan } = parsed.data;
 
   const kat = await db
     .select({ id: kategori.id })
@@ -171,6 +175,11 @@ export async function updateTarif(id: string, formData: FormData) {
 
   try {
     await db.transaction(async (tx) => {
+      const [lockedTarif] = await tx.select().from(tarif).where(eq(tarif.id, id)).for('update').limit(1);
+      if (!lockedTarif || (lockedTarif.status !== TarifStatus.DRAFT && lockedTarif.status !== TarifStatus.DITOLAK)) {
+        throw new Error('Tarif berubah dan tidak lagi dapat diedit. Muat ulang halaman.');
+      }
+
       await tx
         .update(tarif)
         .set({
@@ -184,6 +193,7 @@ export async function updateTarif(id: string, formData: FormData) {
           approvedBy: null,
           approvedAt: null,
           status: TarifStatus.DRAFT,
+          updatedAt: new Date(),
         })
         .where(eq(tarif.id, id));
 
@@ -193,15 +203,15 @@ export async function updateTarif(id: string, formData: FormData) {
         entitas: 'tarif',
         entitasId: id,
         dataLama: {
-          nama: currentTarif.nama,
-          kategoriId: currentTarif.kategoriId,
-          nominal: currentTarif.nominal.toString(),
-          berlakuMulai: currentTarif.berlakuMulai.toISOString(),
-          berlakuSampai: currentTarif.berlakuSampai?.toISOString() ?? null,
-          catatan: currentTarif.catatan,
-          status: currentTarif.status,
-          approvedBy: currentTarif.approvedBy,
-          approvedAt: currentTarif.approvedAt?.toISOString() ?? null,
+          nama: lockedTarif.nama,
+          kategoriId: lockedTarif.kategoriId,
+          nominal: lockedTarif.nominal.toString(),
+          berlakuMulai: lockedTarif.berlakuMulai.toISOString(),
+          berlakuSampai: lockedTarif.berlakuSampai?.toISOString() ?? null,
+          catatan: lockedTarif.catatan,
+          status: lockedTarif.status,
+          approvedBy: lockedTarif.approvedBy,
+          approvedAt: lockedTarif.approvedAt?.toISOString() ?? null,
         },
         dataBaru: {
           nama,
@@ -213,6 +223,7 @@ export async function updateTarif(id: string, formData: FormData) {
           status: TarifStatus.DRAFT,
           approvedBy: null,
           approvedAt: null,
+          alasan,
         },
       });
     });
@@ -224,11 +235,14 @@ export async function updateTarif(id: string, formData: FormData) {
   return { success: true };
 }
 
-export async function approveTarif(id: string) {
+export async function approveTarif(id: string, formData: FormData) {
   const session = await getServerSession();
   if (!session?.user || !userHasPermission(session.user, Permission.TARIFF_SETUJUI)) {
     return { error: 'Tidak berhak mengakses' };
   }
+
+  const parsed = decisionTarifSchema.safeParse({ alasan: formData.get('alasan') });
+  if (!parsed.success) return { error: 'Alasan persetujuan wajib diisi (5–1000 karakter).' };
 
   const current = await db.select().from(tarif).where(eq(tarif.id, id)).limit(1);
   if (current.length === 0) return { error: 'Tarif tidak ditemukan' };
@@ -272,7 +286,7 @@ export async function approveTarif(id: string) {
           status: currentTarif.status,
           diusulkanOleh: currentTarif.diusulkanOleh,
         },
-        dataBaru: { status: TarifStatus.DISETUJUI, approvedBy: session.user.id },
+        dataBaru: { status: TarifStatus.DISETUJUI, approvedBy: session.user.id, alasan: parsed.data.alasan },
       });
     });
   } catch {
@@ -290,10 +304,10 @@ export async function rejectTarif(id: string, formData: FormData) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const parsed = rejectTarifSchema.safeParse({
+  const parsed = decisionTarifSchema.safeParse({
     alasan: formData.get('alasan'),
   });
-  if (!parsed.success) return { error: 'Alasan penolakan wajib diisi' };
+  if (!parsed.success) return { error: 'Alasan penolakan wajib diisi (5–1000 karakter).' };
 
   const current = await db.select().from(tarif).where(eq(tarif.id, id)).limit(1);
   if (current.length === 0) return { error: 'Tarif tidak ditemukan' };
