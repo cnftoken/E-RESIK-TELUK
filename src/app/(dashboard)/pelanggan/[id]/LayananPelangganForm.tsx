@@ -45,8 +45,11 @@ export function LayananPelangganForm({
         setError(result.error);
         return;
       }
-      setSuccess(result.success ?? 'Status layanan diperbarui.');
-      setCurrentStatus(formData.get('statusLayanan') as StatusLayananPelanggan);
+      setSuccess('Status layanan berhasil diperbarui.');
+      const submittedStatus = formData.get('statusLayanan');
+      if (typeof submittedStatus === 'string') {
+        setCurrentStatus(submittedStatus as StatusLayananPelanggan);
+      }
     });
   }
 
