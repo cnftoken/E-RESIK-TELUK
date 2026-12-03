@@ -197,11 +197,28 @@ export async function cancelPembayaran(id: string, formData: FormData) {
       diajukanPada: new Date().toISOString(),
     });
 
-    await db.insert(permintaanPersetujuan).values({
-      jenis: 'PEMBAYARAN_BATAL',
-      payload,
-      diajukanOleh: session.user.id,
-      status: PermintaanPersetujuanStatus.MENUNGGU,
+    await db.transaction(async (tx) => {
+      const [request] = await tx
+        .insert(permintaanPersetujuan)
+        .values({
+          jenis: 'PEMBAYARAN_BATAL',
+          payload,
+          diajukanOleh: session.user.id,
+          status: PermintaanPersetujuanStatus.MENUNGGU,
+        })
+        .returning({ id: permintaanPersetujuan.id });
+
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'PEMBAYARAN_CANCEL_REQUEST',
+        entitas: 'permintaan_persetujuan',
+        entitasId: request.id,
+        dataBaru: {
+          pembayaranId: id,
+          alasan: alasan.trim(),
+          status: PermintaanPersetujuanStatus.MENUNGGU,
+        },
+      });
     });
 
     revalidatePath('/pembayaran');
@@ -251,6 +268,9 @@ export async function approvePembayaranCancel(id: string) {
   const request = requestRows[0];
   if (!request) {
     return { error: 'Permintaan pembatalan tidak ditemukan atau sudah diproses.' };
+  }
+  if (request.diajukanOleh === session.user.id) {
+    return { error: 'Pengaju permintaan tidak boleh menyetujui pembatalannya sendiri.' };
   }
 
   const payload = JSON.parse(request.payload);
@@ -454,6 +474,9 @@ export async function rejectPembayaranCancel(id: string, formData: FormData) {
   if (!request) {
     return { error: 'Permintaan pembatalan tidak ditemukan atau sudah diproses.' };
   }
+  if (request.diajukanOleh === session.user.id) {
+    return { error: 'Pengaju permintaan tidak boleh memutuskan permintaannya sendiri.' };
+  }
 
   try {
     await db.transaction(async (tx) => {
@@ -465,7 +488,24 @@ export async function rejectPembayaranCancel(id: string, formData: FormData) {
           diputuskanPada: new Date(),
           alasan: alasan.trim(),
         })
-        .where(eq(permintaanPersetujuan.id, request.id));
+        .where(
+          and(
+            eq(permintaanPersetujuan.id, request.id),
+            eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU)
+          )
+        );
+
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'PEMBAYARAN_CANCEL_REJECT',
+        entitas: 'permintaan_persetujuan',
+        entitasId: request.id,
+        dataLama: { status: PermintaanPersetujuanStatus.MENUNGGU },
+        dataBaru: {
+          status: PermintaanPersetujuanStatus.DITOLAK,
+          alasan: alasan.trim(),
+        },
+      });
     });
 
     revalidatePath('/pembayaran');
