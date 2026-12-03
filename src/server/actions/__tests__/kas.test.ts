@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
-import { BukuKasStatus, UserRole } from '@/lib/domain';
-import { reopenBukuKas } from '@/server/actions/kas';
+import { BukuKasStatus, SetoranStatus, UserRole } from '@/lib/domain';
+import { closeBukuKas, reopenBukuKas } from '@/server/actions/kas';
 import { withAudit } from '@/server/services/audit';
 
 const mocks = vi.hoisted(() => ({
@@ -68,6 +68,69 @@ describe('reopenBukuKas', () => {
           status: BukuKasStatus.DIBUKA_KEMBALI,
           alasan: 'Koreksi transaksi hasil rekonsiliasi.',
         },
+      })
+    );
+  });
+});
+
+
+describe('closeBukuKas', () => {
+  it('includes reconciled deposit discrepancies in the closing audit record', async () => {
+    const query = (rows: unknown[]) => {
+      const builder: Record<string, unknown> = {};
+      for (const method of ['from', 'where', 'for', 'limit', 'orderBy']) {
+        builder[method] = vi.fn().mockReturnValue(builder);
+      }
+      builder.then = (resolve: (value: unknown[]) => unknown) =>
+        Promise.resolve(rows).then(resolve);
+      return builder;
+    };
+
+    const discrepancy = {
+      id: 'deposit-id',
+      nomorSetoran: 'STR-202612-000001',
+      status: SetoranStatus.SELISIH,
+      totalNominal: 100000n,
+      totalDisetor: 95000n,
+      alasanSelisih: 'Uang fisik kurang Rp5.000.',
+    };
+    const tx = {
+      select: vi
+        .fn()
+        .mockReturnValueOnce(query([{ status: BukuKasStatus.DRAFT, periode: '2026-12', saldoAwal: 500000n, totalPemasukan: 0n, totalPengeluaran: 0n, saldoAkhir: 500000n }]))
+        .mockReturnValueOnce(query([]))
+        .mockReturnValueOnce(query([discrepancy]))
+        .mockReturnValueOnce(query([])),
+      update: vi.fn().mockReturnValue({
+        set: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue(undefined),
+        }),
+      }),
+    };
+    mocks.transaction.mockImplementation(async (callback) => callback(tx));
+
+    await expect(closeBukuKas('cash-book-id', new FormData())).resolves.toEqual({
+      success: true,
+    });
+    expect(withAuditMock).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({
+        aksi: 'BUKU_KAS_CLOSE',
+        entitasId: 'cash-book-id',
+        dataBaru: expect.objectContaining({
+          totalPemasukan: '95000',
+          saldoAkhir: '595000',
+          setoranSelisih: [
+            {
+              id: 'deposit-id',
+              nomorSetoran: 'STR-202612-000001',
+              totalNominal: '100000',
+              totalDisetor: '95000',
+              selisih: '-5000',
+              alasan: 'Uang fisik kurang Rp5.000.',
+            },
+          ],
+        }),
       })
     );
   });
