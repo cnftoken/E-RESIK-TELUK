@@ -24,7 +24,7 @@ Total: 5 permission.
 - **Dashboard:** melihat ringkasan yang tersedia.
 - **Pelanggan:** membaca data pelanggan sebagai referensi peserta/target kegiatan.
 - **Penyuluhan:** membuat dan mengelola kegiatan, jenis kegiatan, jadwal, lokasi, deskripsi, penanggung jawab, status, visibilitas, peserta, kehadiran, dan dokumentasi.
-- **Pengumuman:** membuat/mengelola pengumuman untuk informasi kegiatan atau informasi umum sesuai dukungan modul.
+- **Pengumuman:** membuat, menerbitkan, dan mengarsipkan hanya jenis `penyuluhan` dan `umum`; jenis tagihan dan pengangkutan berada di luar kewenangan.
 - **Laporan:** membaca laporan.
 
 ## 4. Menu sidebar aktual
