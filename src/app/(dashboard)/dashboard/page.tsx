@@ -22,11 +22,8 @@ import { canAccessDashboard } from '@/server/auth/page-access';
 import {
   getDashboardPeriodOptions,
   type DashboardActivity,
-  type CashDashboardStats,
-  type ComplaintDashboardStats,
   type EducationDashboardStats,
   type OperationalDashboardStats,
-  type SetoranDashboardStats,
 } from '@/server/services/dashboard';
 
 interface SummaryCardProps {
