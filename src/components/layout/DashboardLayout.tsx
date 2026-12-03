@@ -125,7 +125,11 @@ const navigation = [
     name: 'Setoran',
     href: '/setoran',
     icon: Warehouse,
-    permission: [Permission.SETORAN_AJUHKAN, Permission.SETORAN_VERIFIKASI],
+    permission: [
+      Permission.SETORAN_BACA,
+      Permission.SETORAN_AJUHKAN,
+      Permission.SETORAN_VERIFIKASI,
+    ],
   },
   {
     section: 'Keuangan',
