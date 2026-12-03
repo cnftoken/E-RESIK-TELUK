@@ -75,7 +75,7 @@ Bendahara memeriksa rekap pembayaran, setoran, pengeluaran, dan saldo sebelum me
 | Kas            | Mengelola buku kas dan menutup periode                                                                        |
 | Keuangan       | Mencatat pengeluaran operasional, gaji/honor per penerima, dan pengeluaran lainnya                            |
 | Laporan        | Menyusun dan membaca laporan keuangan                                                                         |
-| Audit          | Membaca aktivitas sesuai permission                                                                           |
+| Audit          | Tidak memiliki akses ke halaman audit; aktivitas Bendahara tetap dicatat oleh sistem.                          |
 
 ## 4. Batas kewenangan
 
@@ -135,7 +135,6 @@ Bendahara tidak berwenang untuk:
 - Kas
 - Keuangan (khusus Bendahara)
 - Laporan
-- Audit (baca sesuai permission)
 
 Menu hanya mengatur navigasi. Seluruh akses data dan mutasi wajib diperiksa kembali di server.
 
@@ -162,10 +161,8 @@ Permission Bendahara pada matriks kode:
 | `periode.tutup`            | Menutup periode/buku kas                                                              |
 | `pengaturan.keuangan.ubah` | Mengubah jatuh tempo, denda, rekening, dan ambang persetujuan keuangan                |
 | `laporan.baca`             | Membaca laporan                                                                       |
-| `audit.baca`               | Membaca audit log                                                                     |
-| `audit.ekspor`             | Mengekspor audit log ke CSV                                                           |
 
-Total: **19 permission**. Bendahara tidak memiliki `pembayaran.catat`, `pembayaran.setujui_batal`, `tagihan.terbitkan`, maupun `tunggakan.batalkan`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran, penerbitan tagihan, dan pembatalan tunggakan merupakan kewenangan Ketua.
+Total: **17 permission**. Bendahara tidak memiliki `audit.baca` atau `audit.ekspor`, sesuai spesifikasi audit yang membatasi akses halaman audit kepada Ketua dan Pelindung. Bendahara juga tidak memiliki `pembayaran.catat`, `pembayaran.setujui_batal`, `tagihan.terbitkan`, maupun `tunggakan.batalkan`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran, penerbitan tagihan, dan pembatalan tunggakan merupakan kewenangan Ketua.
 
 ## 9. Sumber implementasi
 
