@@ -98,6 +98,12 @@ const expectedMigrations = [
   '0020_transport_region.sql',
   '0021_operasional_and_penyuluhan.sql',
   '0022_warga_self_registration.sql',
+  '0023_optional_resident_customer_link.sql',
+  '0024_resident_registration_category.sql',
+  '0025_resident_registration_customer_number.sql',
+  '0026_self_service_customer_accounts.sql',
+  '0027_better_auth_admin_password_reset.sql',
+  '0028_case_insensitive_customer_email.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -191,6 +197,10 @@ const expectedIndexes = [
   'kegiatan_peserta_kegiatan_idx',
   'kegiatan_peserta_pelanggan_idx',
   'kegiatan_peserta_unique_customer_idx',
+  'pelanggan_nik_hash_idx',
+  'pelanggan_no_telp_hash_idx',
+  'users_email_lower_idx',
+  'pelanggan_email_lower_idx',
 ];
 
 function requireDisposableLocalDatabase(): string {
@@ -639,7 +649,9 @@ async function verifyMigration(connectionString: string): Promise<void> {
          'public.report_export_rate_limit'::regclass,
          'public.kendaraan'::regclass,
          'public.pengangkutan'::regclass,
-         'public.penyuluhan'::regclass
+         'public.penyuluhan'::regclass,
+         'public.user_registration_request'::regclass,
+         'public.registration_attempt'::regclass
        )`
     );
     const actualConstraints = new Set(constraintResult.rows.map((row) => row.conname));
