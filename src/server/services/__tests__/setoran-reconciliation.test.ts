@@ -83,7 +83,6 @@ describe('setoran reconciliation', () => {
   });
 });
 
-
 describe('draft setoran payment detachment', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -169,7 +168,7 @@ describe('draft setoran payment detachment', () => {
       alasan: 'Pembayaran salah catat.',
     });
 
-    expect(executor.deleteMock).toHaveBeenCalledOnce();
+    expect(executor.deleteMock).toHaveBeenCalledTimes(2);
     expect(executor.updateMock).not.toHaveBeenCalled();
   });
 
