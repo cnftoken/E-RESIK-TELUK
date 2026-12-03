@@ -52,10 +52,10 @@ export function buildReportAccess(user: ReportUser | null | undefined): ReportAc
 
 export async function getReportAccessForUser(userId: string): Promise<ReportAccess> {
   const [user] = await db
-    .select({ role: users.role, wilayahId: users.wilayahId })
+    .select({ role: users.role, wilayahId: users.wilayahId, isActive: users.isActive })
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);
 
-  return buildReportAccess(user);
+  return buildReportAccess(user?.isActive ? user : undefined);
 }
