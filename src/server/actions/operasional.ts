@@ -58,7 +58,6 @@ const staffSchema = z.object({
 });
 
 const scheduleSchema = z.object({
-  nomorJadwal: z.string().trim().min(1, 'Nomor jadwal wajib diisi').max(30),
   wilayahId: z.string().uuid(),
   ruteId: z.string().uuid(),
   kendaraanId: z.string().uuid(),
@@ -78,7 +77,6 @@ const issueSchema = z.object({
 });
 
 const activitySchema = z.object({
-  nomorKegiatan: z.string().trim().min(1, 'Nomor kegiatan wajib diisi').max(30),
   judul: z.string().trim().min(1, 'Judul kegiatan wajib diisi').max(255),
   jenis: z.nativeEnum(PenyuluhanJenis),
   tanggalLokal: z
@@ -226,7 +224,6 @@ export async function createScheduleAction(
 ): Promise<OperationalActionState> {
   const petugasIds = formData.getAll('petugasIds').map(String);
   const parsed = scheduleSchema.safeParse({
-    nomorJadwal: formData.get('nomorJadwal'),
     wilayahId: formData.get('wilayahId'),
     ruteId: formData.get('ruteId'),
     kendaraanId: formData.get('kendaraanId'),
@@ -332,7 +329,6 @@ export async function createActivityAction(
   formData: FormData
 ): Promise<OperationalActionState> {
   const parsed = activitySchema.safeParse({
-    nomorKegiatan: formData.get('nomorKegiatan'),
     judul: formData.get('judul'),
     jenis: formData.get('jenis'),
     tanggalLokal: formData.get('tanggalLokal'),
