@@ -222,7 +222,9 @@ export async function assignRouteRegion(id: string, wilayahId: string, actorId: 
       .from(pengangkutan)
       .where(eq(pengangkutan.ruteId, id));
     if (schedules.some((schedule) => schedule.wilayahId !== wilayahId)) {
-      throw new Error('Wilayah rute tidak dapat diubah karena sudah digunakan pada jadwal wilayah lain.');
+      throw new Error(
+        'Wilayah rute tidak dapat diubah karena sudah digunakan pada jadwal wilayah lain.'
+      );
     }
     if (route.wilayahId === wilayahId) return;
 
@@ -337,7 +339,9 @@ export async function assignFieldStaffRegion(
       .from(pengangkutan)
       .where(sql`${pengangkutan.petugasLapanganIds} @> ARRAY[${id}]::uuid[]`);
     if (schedules.some((schedule) => schedule.wilayahId !== wilayahId)) {
-      throw new Error('Wilayah petugas tidak dapat diubah karena sudah digunakan pada jadwal wilayah lain.');
+      throw new Error(
+        'Wilayah petugas tidak dapat diubah karena sudah digunakan pada jadwal wilayah lain.'
+      );
     }
     if (staff.wilayahId === wilayahId) return;
 
@@ -365,14 +369,12 @@ export async function createFieldStaff(
     throw new Error('Wilayah berada di luar cakupan tugas.');
   }
   return db.transaction(async (tx) => {
-    {
-      const [region] = await tx
-        .select({ id: wilayah.id })
-        .from(wilayah)
-          .where(and(eq(wilayah.id, input.wilayahId), eq(wilayah.isActive, true)))
-        .limit(1);
-      if (!region) throw new Error('Wilayah tidak ditemukan atau tidak aktif');
-    }
+    const [region] = await tx
+      .select({ id: wilayah.id })
+      .from(wilayah)
+      .where(and(eq(wilayah.id, input.wilayahId), eq(wilayah.isActive, true)))
+      .limit(1);
+    if (!region) throw new Error('Wilayah tidak ditemukan atau tidak aktif');
     const [created] = await tx.insert(petugasLapangan).values(input).returning();
     await withAudit(tx, {
       userId: actorId,
@@ -422,7 +424,12 @@ export async function setOperationalAssetActive(
         ? await tx
             .update(rute)
             .set({ aktif, updatedAt: new Date() })
-            .where(eq(rute.id, id))
+            .where(
+              and(
+                eq(rute.id, id),
+                assignedWilayahId ? eq(rute.wilayahId, assignedWilayahId) : undefined
+              )
+            )
             .returning({ id: rute.id })
         : kind === 'kendaraan'
           ? await tx
@@ -438,7 +445,14 @@ export async function setOperationalAssetActive(
           : await tx
               .update(petugasLapangan)
               .set({ aktif, updatedAt: new Date() })
-              .where(eq(petugasLapangan.id, id))
+              .where(
+                and(
+                  eq(petugasLapangan.id, id),
+                  assignedWilayahId
+                    ? eq(petugasLapangan.wilayahId, assignedWilayahId)
+                    : undefined
+                )
+              )
               .returning({ id: petugasLapangan.id });
     if (!updated.length) throw new Error('Aset operasional tidak ditemukan');
     await withAudit(tx, {
