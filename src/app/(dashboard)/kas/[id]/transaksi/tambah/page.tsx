@@ -57,9 +57,9 @@ export default async function KasTransaksiTambahPage({ params }: KasTransaksiTam
           <CardHeader>
             <CardTitle>Rincian Transaksi</CardTitle>
             <CardDescription>
-              Catat pemasukan lain di luar iuran warga. Seluruh pengeluaran operasional, gaji, honor,
-              dan pengeluaran lainnya dicatat melalui modul Keuangan. Penerimaan iuran masuk ke kas
-              melalui setoran terverifikasi dan tidak boleh dicatat ulang.
+              Catat pemasukan lain di luar iuran warga. Seluruh pengeluaran operasional, gaji,
+              honor, dan pengeluaran lainnya dicatat melalui modul Keuangan. Penerimaan iuran masuk
+              ke kas melalui setoran terverifikasi dan tidak boleh dicatat ulang.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
