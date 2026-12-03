@@ -86,6 +86,8 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.KAS_TULIS,
     Permission.PERIODE_TUTUP,
     Permission.KAS_BACA,
+    Permission.KEUANGAN_BACA,
+    Permission.KEUANGAN_TULIS,
     Permission.PENGATURAN_KEUANGAN_UBAH,
     Permission.LAPORAN_BACA,
     Permission.AUDIT_BACA,
