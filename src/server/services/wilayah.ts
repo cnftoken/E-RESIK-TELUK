@@ -280,30 +280,3 @@ export async function updateWilayah(
   return row as unknown as WilayahRow;
 }
 
-export async function deleteWilayah(id: string, actorId: string): Promise<void> {
-  const current = await getWilayahById(id);
-  if (!current) {
-    throw new Error('Wilayah tidak ditemukan');
-  }
-
-  const children = await db
-    .select({ id: wilayah.id })
-    .from(wilayah)
-    .where(eq(wilayah.parentId, id))
-    .limit(1);
-  if (children.length > 0) {
-    throw new Error('Wilayah tidak dapat dihapus karena masih memiliki wilayah anak');
-  }
-
-  await db.transaction(async (tx) => {
-    await tx.delete(wilayah).where(eq(wilayah.id, id));
-
-    await withAudit(tx, {
-      userId: actorId,
-      aksi: 'WILAYAH_DELETE',
-      entitas: 'wilayah',
-      entitasId: id,
-      dataLama: { kode: current.kode, nama: current.nama },
-    });
-  });
-}
