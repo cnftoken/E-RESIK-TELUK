@@ -49,8 +49,8 @@ export async function setPenggunaWilayahAction(
   }
 
   const parsedUserId = userIdSchema.safeParse(targetUserId);
-  const parsedWilayahId = wilayahId === null ? null : userIdSchema.safeParse(wilayahId);
-  if (!parsedUserId.success || (wilayahId !== null && !parsedWilayahId?.success)) {
+  const parsedWilayahId = userIdSchema.safeParse(wilayahId);
+  if (!parsedUserId.success || !parsedWilayahId.success) {
     return { error: 'Data pengguna atau wilayah tidak valid.' };
   }
 
@@ -66,13 +66,10 @@ export async function setPenggunaWilayahAction(
       if (![UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(target.role as UserRole)) {
         throw new Error('Penempatan wilayah hanya berlaku untuk Seksi Iuran dan Seksi Operasional.');
       }
-      if (wilayahId === null) {
-        throw new Error('Wilayah wajib ditetapkan untuk petugas lapangan.');
-      }
       const [assignedWilayah] = await tx
         .select({ id: wilayah.id, nama: wilayah.nama, isActive: wilayah.isActive })
         .from(wilayah)
-        .where(eq(wilayah.id, parsedWilayahId!.data))
+        .where(eq(wilayah.id, parsedWilayahId.data))
         .limit(1);
       if (!assignedWilayah || !assignedWilayah.isActive) throw new Error('Wilayah aktif tidak ditemukan.');
       if (target.wilayahId === assignedWilayah.id) return;
