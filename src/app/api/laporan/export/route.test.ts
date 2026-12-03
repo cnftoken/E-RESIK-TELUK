@@ -5,7 +5,6 @@ import { UserRole } from '@/lib/domain';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { createReportExportJob } from '@/server/services/laporan-export';
 import { consumeReportExportRateLimit } from '@/server/services/report-export-rate-limit';
-import { buildReportAccess } from '@/server/services/laporan-access';
 
 import { GET, POST } from './route';
 
@@ -19,6 +18,20 @@ vi.mock('@/server/services/report-export-rate-limit', () => ({
   consumeReportExportRateLimit: vi.fn(),
 }));
 vi.mock('@/server/services/audit', () => ({ createAuditLog: vi.fn() }));
+vi.mock('@/server/services/laporan-access', () => ({
+  getReportAccessForUser: vi.fn().mockResolvedValue({
+    scope: 'all',
+    wilayahId: null,
+    revenue: true,
+    arrears: true,
+    payments: true,
+    customers: true,
+    deposits: true,
+    collections: true,
+    operations: true,
+    education: true,
+  }),
+}));
 
 const sessionMock = vi.mocked(getServerSession);
 const reportsMock = vi.mocked(getReports);
@@ -194,7 +207,7 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
         tanggalMulai: '2026-11-01',
         tanggalSelesai: '2026-11-30',
       },
-      buildReportAccess({ role: UserRole.KETUA })
+      expect.objectContaining({ scope: 'all', revenue: true, operations: true })
     );
   });
 
