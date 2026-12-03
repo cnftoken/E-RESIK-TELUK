@@ -45,8 +45,6 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.SETORAN_AJUHKAN,
     Permission.SETORAN_VERIFIKASI,
     Permission.KAS_BACA,
-    Permission.KAS_TULIS,
-    Permission.PERIODE_TUTUP,
     Permission.WILAYAH_KELOLA,
     Permission.PERIODE_BUKA,
     Permission.OPERASIONAL_TULIS,
@@ -173,11 +171,14 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
   });
 
   it('grants Ketua all module permissions while preserving protected operations', () => {
-    expect(getPermissions(UserRole.KETUA)).toHaveLength(30);
+    expect(getPermissions(UserRole.KETUA)).toHaveLength(28);
     expect(hasPermission(UserRole.KETUA, Permission.PEMBAYARAN_AJUKAN_BATAL)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PELANGGAN_HAPUS)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.SETORAN_AJUHKAN)).toBe(true);
     expect(hasPermission(UserRole.KETUA, Permission.SETORAN_VERIFIKASI)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.KAS_TULIS)).toBe(false);
+    expect(hasPermission(UserRole.KETUA, Permission.PERIODE_TUTUP)).toBe(false);
+    expect(hasPermission(UserRole.KETUA, Permission.PERIODE_BUKA)).toBe(true);
   });
 
   it('keeps maker-checker separation for payment cancellation', () => {
