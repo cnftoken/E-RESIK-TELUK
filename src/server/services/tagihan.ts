@@ -12,7 +12,7 @@ import {
   tarif,
   settings,
 } from '@/db/schema';
-import { PelangganStatus, StatusPembayaran, TagihanStatus, TarifStatus } from '@/lib/domain';
+import { PelangganStatus, StatusLayananPelanggan, StatusPembayaran, TagihanStatus, TarifStatus } from '@/lib/domain';
 
 import { withAudit } from './audit';
 import { allocateCustomerCreditFifo } from './credit-allocation';
@@ -87,7 +87,12 @@ export async function generateTagihanForPeriod(
     const [year, month] = periode.split('-').map(Number);
     const lastDay = new Date(year, month, 0).getDate();
     const effectiveJatuhTempo = `${periode}-${String(Math.min(invoiceSettings.tanggalJatuhTempo, lastDay)).padStart(2, '0')}`;
-    const pelangganConditions = [eq(pelanggan.status, PelangganStatus.AKTIF)];
+    const periodeMulai = new Date(`${periode}-01T00:00:00.000Z`);
+    const pelangganConditions = [
+      eq(pelanggan.status, PelangganStatus.AKTIF),
+      eq(pelanggan.statusLayanan, StatusLayananPelanggan.AKTIF),
+      sql`${pelanggan.tanggalMulaiPenagihan} <= ${periodeMulai}`,
+    ];
     if (wilayahId) pelangganConditions.push(eq(pelanggan.wilayahId, wilayahId));
     if (kategoriId) pelangganConditions.push(eq(tarif.kategoriId, kategoriId));
 
@@ -280,7 +285,12 @@ export async function createTagihanDraft(
 
   const run = async (tx: TagihanExecutor): Promise<typeof tagihan.$inferSelect> => {
     const customer = await tx
-      .select({ id: pelanggan.id })
+      .select({
+        id: pelanggan.id,
+        status: pelanggan.status,
+        statusLayanan: pelanggan.statusLayanan,
+        tanggalMulaiPenagihan: pelanggan.tanggalMulaiPenagihan,
+      })
       .from(pelanggan)
       .where(
         and(
@@ -292,6 +302,15 @@ export async function createTagihanDraft(
       .limit(1);
     if (!customer[0]) {
       throw new AppError('TIDAK_BERHAK');
+    }
+    const periodeMulai = new Date(`${periode}-01T00:00:00.000Z`);
+    if (
+      customer[0].status !== PelangganStatus.AKTIF ||
+      customer[0].statusLayanan !== StatusLayananPelanggan.AKTIF ||
+      !customer[0].tanggalMulaiPenagihan ||
+      customer[0].tanggalMulaiPenagihan > periodeMulai
+    ) {
+      throw new Error('Pelanggan belum aktif ditagihkan pada periode yang dipilih.');
     }
 
     const [settingsRow] = await tx
