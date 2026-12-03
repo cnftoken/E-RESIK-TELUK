@@ -463,7 +463,9 @@ export function FieldStaffRegionForm({
         aria-label="Wilayah petugas lapangan"
         className="h-9 rounded-md border bg-background px-2 text-xs"
       >
-        <option value="" disabled>Pilih wilayah</option>
+        <option value="" disabled>
+          Pilih wilayah
+        </option>
         {wilayah.map((row) => (
           <option key={row.id} value={row.id}>
             {row.nama}
