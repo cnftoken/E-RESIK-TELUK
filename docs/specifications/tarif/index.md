@@ -10,7 +10,7 @@
 Mengatur nominal retribusi per kategori dan masa berlaku dengan alur usulan/persetujuan.
 
 ## 3. Aktor dan hak akses
-Bendahara mengusulkan; Ketua menyetujui; role terkait membaca sesuai permission.
+Bendahara menjadi pengusul rutin; Ketua menjadi approver. Ketua dapat mengambil alih pembuatan/pengajuan usulan bila diperlukan, tetapi pemisahan tugas tetap wajib: Ketua yang mengusulkan tidak boleh menyetujui atau menolak usulannya sendiri. Usulan Ketua hanya dapat diputuskan oleh akun Ketua lain. Role terkait membaca sesuai permission.
 
 Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
 
@@ -23,7 +23,7 @@ Cari kode/kategori; filter status, masa berlaku, kategori; sorting nominal/tangg
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
 ## 6. Tombol dan tindakan
-Bendahara membuat/mengubah usulan dan mengirimkannya kepada Ketua. Ketua menyetujui atau menolak. Setelah disetujui, tarif aktif otomatis dipakai untuk generate tagihan baru sesuai tanggal berlaku. Tidak ada tahapan review tambahan untuk usulan tarif.
+Bendahara membuat/mengubah usulan dan mengirimkannya kepada Ketua. Ketua dapat mengambil alih pembuatan usulan, tetapi hanya Ketua lain yang dapat menyetujui atau menolaknya. Setelah disetujui, tarif aktif otomatis dipakai untuk generate tagihan baru sesuai tanggal berlaku. Tidak ada tahapan review tambahan untuk usulan tarif.
 
 Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
 
@@ -36,7 +36,7 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 Status: draft, menunggu persetujuan Ketua, disetujui, ditolak, tidak aktif. Bendahara cukup mengajukan usulan; Ketua menjadi satu-satunya approver. Hanya tarif disetujui dan berlaku yang dapat dipakai generate tagihan. Keputusan menyimpan aktor, waktu, alasan. Tarif yang sudah dipakai tagihan tidak diubah retroaktif; perubahan membuat versi/rentang baru.
 
 ## 9. Keamanan, privasi, dan audit
-Bendahara tidak dapat menyetujui tarif; Ketua menjadi approver. Seksi Iuran hanya baca dan tidak boleh mengusulkan/mengubah. Audit seluruh usulan dan keputusan.
+Bendahara tidak dapat menyetujui tarif; Ketua menjadi approver. Pengusul tidak boleh menyetujui/menolak usulannya sendiri. Seksi Iuran hanya baca dan tidak boleh mengusulkan/mengubah. Audit seluruh usulan dan keputusan.
 
 ## 10. Relasi modul
 Relasi: kategori, tagihan, laporan, pengaturan periode.
