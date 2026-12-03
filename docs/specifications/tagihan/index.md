@@ -10,7 +10,7 @@
 Membuat, menerbitkan, memantau, dan mengelola kewajiban retribusi pelanggan.
 
 ## 3. Aktor dan hak akses
-Ketua, Sekretaris, Bendahara (baca/pantau sesuai permission), Seksi Iuran (generate sesuai permission dan scope wilayah), Pelindung sesuai permission.
+Ketua dapat mengambil alih generate, penerbitan, dan pembatalan sesuai permission; Sekretaris dan Bendahara membaca/memantau sesuai permission; Seksi Iuran melakukan generate sesuai permission dan scope wilayah; Pelindung membaca sesuai permission.
 
 Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
 
@@ -23,7 +23,7 @@ Cari nomor/nama pelanggan; filter periode, wilayah, kategori, status, jatuh temp
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
 ## 6. Tombol dan tindakan
-Generate tagihan; lihat draft; terbitkan oleh role yang ditetapkan; lihat detail/kuitansi; batalkan hanya role berizin dengan alasan dan prosedur. Bendahara memantau hasil tagihan untuk rekonsiliasi, bukan menjadi pemeriksa/persetuju setiap tagihan. Seksi Iuran hanya generate sesuai permission dan tidak menerbitkan/membatalkan.
+Generate tagihan; lihat draft; terbitkan oleh role berizin; lihat detail/kuitansi; batalkan hanya role berizin dengan alasan dan prosedur. Seksi Iuran melakukan generate pada wilayah tugas. Ketua dapat mengambil alih generate, penerbitan, dan pembatalan lintas wilayah atas identitasnya sendiri; Bendahara memantau hasil tagihan untuk rekonsiliasi, bukan menjadi pemeriksa/persetuju setiap tagihan.
 
 Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
 
@@ -36,7 +36,7 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 Status: draft, terbit, sebagian, lunas, dibatalkan. Cegah duplikasi pelanggan-periode. Saldo kredit dialokasikan otomatis FIFO ke tagihan terbuka berdasarkan jatuh tempo. Penerbitan menyimpan snapshot konfigurasi sehingga perubahan pengaturan tidak mengubah tagihan lama. Pembatalan harus mempertahankan histori dan membalik alokasi terkait secara konsisten.
 
 ## 9. Keamanan, privasi, dan audit
-Seksi Iuran hanya wilayah assignment. Role yang hanya baca tidak dapat generate/terbitkan/batalkan. Operasi massal harus atomik atau menghasilkan laporan sukses/gagal per item yang dapat ditelusuri.
+Seksi Iuran hanya wilayah assignment. Ketua tidak dibatasi wilayah. Role yang hanya baca tidak dapat generate/terbitkan/batalkan. Operasi massal harus atomik atau menghasilkan laporan sukses/gagal per item yang dapat ditelusuri.
 
 ## 10. Relasi modul
 Relasi: pelanggan, kategori, tarif, pembayaran/ledger, tunggakan, laporan, portal warga.
