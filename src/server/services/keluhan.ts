@@ -25,7 +25,7 @@ export interface KeluhanRow {
   pelangganId: string;
   judul: string;
   deskripsi: string;
-  kategori: KeluhanKategori;
+  kategori: string;
   status: string;
   ditanganiOleh: string | null;
   catatanPenanganan: string | null;
