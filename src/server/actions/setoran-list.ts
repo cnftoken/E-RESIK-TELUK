@@ -23,9 +23,10 @@ export async function listSetoranAction(params: {
 }): Promise<SetoranListActionResult | { error: string }> {
   const session = await getServerSession();
   const role = session?.user?.role as UserRole | undefined;
+  const canRead = role && hasPermission(role, Permission.SETORAN_BACA);
   const canSubmit = role && hasPermission(role, Permission.SETORAN_AJUHKAN);
   const canVerify = role && hasPermission(role, Permission.SETORAN_VERIFIKASI);
-  if (!session?.user || !(canSubmit || canVerify)) {
+  if (!session?.user || !(canRead || canSubmit || canVerify)) {
     return { error: 'Tidak berhak mengakses setoran' };
   }
 
