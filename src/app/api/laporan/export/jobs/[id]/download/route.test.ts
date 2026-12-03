@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
+import { getReportAccessForUser } from '@/server/services/laporan-access';
 import { getStorage } from '@/lib/storage';
 import { createAuditLog } from '@/server/services/audit';
 import { getReportExportJob } from '@/server/services/laporan-export';
@@ -33,12 +34,28 @@ vi.mock('@/server/services/laporan-access', () => ({
 }));
 
 const sessionMock = vi.mocked(getServerSession);
+const reportAccessMock = vi.mocked(getReportAccessForUser);
 const storageMock = vi.mocked(getStorage);
 const jobMock = vi.mocked(getReportExportJob);
 const verifyMock = vi.mocked(verifyReportExportDownloadToken);
 const auditMock = vi.mocked(createAuditLog);
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  reportAccessMock.mockResolvedValue({
+    canRead: true,
+    scope: 'all',
+    wilayahId: null,
+    revenue: true,
+    arrears: true,
+    payments: true,
+    customers: true,
+    deposits: true,
+    collections: true,
+    operations: true,
+    education: true,
+  });
+});
 
 describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
   it('menolak pengguna tanpa permission laporan', async () => {
@@ -48,7 +65,19 @@ describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
         role: UserRole.WARGA,
       },
     } as Awaited<ReturnType<typeof getServerSession>>);
-    vi.mocked((await import('@/server/services/laporan-access')).getReportAccessForUser).mockResolvedValue({ canRead: false, scope: 'all', wilayahId: null, revenue: false, arrears: false, payments: false, customers: false, deposits: false, collections: false, operations: false, education: false });
+    reportAccessMock.mockResolvedValue({
+      canRead: false,
+      scope: 'all',
+      wilayahId: null,
+      revenue: false,
+      arrears: false,
+      payments: false,
+      customers: false,
+      deposits: false,
+      collections: false,
+      operations: false,
+      education: false,
+    });
 
     const response = await GET(
       new Request(
