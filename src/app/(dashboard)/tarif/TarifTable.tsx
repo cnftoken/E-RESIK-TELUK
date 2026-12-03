@@ -12,6 +12,8 @@ export interface TarifRow {
   kode: string;
   nama: string;
   kategoriNama: string | null;
+  pengusulId: string | null;
+  pengusulNama: string | null;
   nominal: string;
   status: string;
   berlakuMulai: string;
@@ -27,6 +29,7 @@ interface TarifTableProps {
   status: string;
   canEdit: boolean;
   canApprove: boolean;
+  currentUserId: string;
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -93,6 +96,7 @@ export function TarifTable({
   status,
   canEdit,
   canApprove,
+  currentUserId,
 }: TarifTableProps) {
   const columns = [
     {
@@ -109,6 +113,11 @@ export function TarifTable({
       key: 'kategori',
       header: 'Kategori',
       render: (row: TarifRow) => row.kategoriNama ?? '-',
+    },
+    {
+      key: 'pengusul',
+      header: 'Pengusul',
+      render: (row: TarifRow) => row.pengusulNama ?? '-',
     },
     {
       key: 'nominal',
@@ -148,7 +157,9 @@ export function TarifTable({
               <Edit className="size-4" />
             </Link>
           )}
-          {canApprove && row.status === 'MENUNGGU_PERSETUJUAN' && (
+          {canApprove &&
+            row.status === 'MENUNGGU_PERSETUJUAN' &&
+            row.pengusulId !== currentUserId && (
             <>
               <button
                 className="btn btn-sm btn-ghost hover:text-green-600"
