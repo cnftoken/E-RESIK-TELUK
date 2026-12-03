@@ -203,7 +203,7 @@ export async function cancelPembayaran(id: string, formData: FormData) {
           and(
             eq(permintaanPersetujuan.jenis, 'PEMBAYARAN_BATAL'),
             eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
-            sql`${permintaanPersetujuan.payload}->>'pembayaranId' = ${id}`
+            sql`${permintaanPersetujuan.payload}::jsonb ->> 'pembayaranId' = ${id}`
           )
         )
         .limit(1);
@@ -285,7 +285,7 @@ export async function approvePembayaranCancel(id: string) {
       and(
         eq(permintaanPersetujuan.jenis, 'PEMBAYARAN_BATAL'),
         eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
-        sql`${permintaanPersetujuan.payload}->>'pembayaranId' = ${id}`
+        sql`${permintaanPersetujuan.payload}::jsonb ->> 'pembayaranId' = ${id}`
       )
     )
     .limit(1);
@@ -516,7 +516,7 @@ export async function rejectPembayaranCancel(id: string, formData: FormData) {
       and(
         eq(permintaanPersetujuan.jenis, 'PEMBAYARAN_BATAL'),
         eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
-        sql`${permintaanPersetujuan.payload}->>'pembayaranId' = ${id}`
+        sql`${permintaanPersetujuan.payload}::jsonb ->> 'pembayaranId' = ${id}`
       )
     )
     .limit(1);
