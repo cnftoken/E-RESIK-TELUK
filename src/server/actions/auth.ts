@@ -7,7 +7,7 @@ import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { sessions, userInvitation, users } from '@/db/schema';
+import { sessions, userInvitation, users, wilayah } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { generateInvitationToken } from '@/lib/crypto';
@@ -42,6 +42,13 @@ export async function inviteUserAction(formData: FormData) {
   if (!canInviteRole(session.user.role, parsed.data.role)) {
     return { error: 'Peran tersebut hanya dapat ditetapkan oleh Ketua.' };
   }
+  const requiresWilayah = [UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(parsed.data.role);
+  if (requiresWilayah && !parsed.data.wilayahId) {
+    return { error: 'Wilayah wajib ditetapkan untuk Seksi Iuran dan Seksi Operasional.' };
+  }
+  if (!requiresWilayah && parsed.data.wilayahId) {
+    return { error: 'Penempatan wilayah hanya berlaku untuk Seksi Iuran dan Seksi Operasional.' };
+  }
 
   try {
     // Check if user already exists
@@ -67,6 +74,14 @@ export async function inviteUserAction(formData: FormData) {
     }
 
     const wilayahId = parsed.data.wilayahId ?? null;
+    if (wilayahId) {
+      const [assignedWilayah] = await db
+        .select({ id: wilayah.id })
+        .from(wilayah)
+        .where(eq(wilayah.id, wilayahId))
+        .limit(1);
+      if (!assignedWilayah) return { error: 'Wilayah yang dipilih tidak ditemukan.' };
+    }
 
     // Generate cryptographic invitation token
     const { token, tokenHash } = generateInvitationToken();
