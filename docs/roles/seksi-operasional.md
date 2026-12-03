@@ -236,7 +236,7 @@ Berdasarkan `ROLE_PERMISSIONS` pada repository saat dokumentasi diperiksa, role 
 | `keluhan.operasional.proses` | Membaca dan memproses keluhan pengangkutan/kebersihan di wilayah tugas |
 | `laporan.baca`      | Membaca laporan                                    |
 
-Permission aktual tersebut belum memisahkan tindakan seperti mengelola jadwal/rute, mengelola aset, mencatat realisasi, dan mengonfirmasi realisasi menjadi permission tersendiri. Pembatasan jenis keluhan operasional juga belum terlihat sebagai permission khusus.
+Permission `keluhan.operasional.proses` sudah dipisahkan dari kewenangan kategori keluhan lain dan dibatasi bersama wilayah tugas pada server. Permission operasional lain masih terkonsolidasi pada `operasional.tulis`; pemisahan pencatatan dan konfirmasi realisasi tetap memerlukan model aktor lapangan.
 
 ## 8. Menu sidebar aktual
 
@@ -257,8 +257,8 @@ Tampilan menu bukan pengganti pemeriksaan otorisasi pada halaman dan backend. Se
 - Helper `getUserWilayahId` dan `getWilayahFilter` mengambil `wilayahId` akun untuk Seksi Operasional.
 - Halaman Pengangkutan menolak akses Seksi Operasional jika `wilayahId` belum ditetapkan.
 - Data rute, petugas lapangan, jadwal, dan kendala pada query operasional difilter berdasarkan wilayah yang diberikan.
-- Pembuatan rute dan petugas memiliki pemeriksaan wilayah tugas ketika `assignedWilayahId` diberikan.
-- Layanan keluhan dapat membatasi daftar, detail, pembuatan, dan pemrosesan berdasarkan wilayah pelanggan.
+- Pembuatan rute, kendaraan, dan petugas mewajibkan wilayah aktif; server action memvalidasi bahwa Seksi Operasional hanya menggunakan wilayah tugas akunnya.
+- Layanan keluhan membatasi daftar, detail, dan pemrosesan berdasarkan wilayah pelanggan serta kategori yang diizinkan.
 - Rute, kendaraan, dan petugas lapangan kini difilter berdasarkan wilayah tugas. Pembuatan ketiganya mewajibkan wilayah; Ketua dapat menetapkan wilayah untuk data lama. Jadwal memeriksa bahwa rute, kendaraan, petugas, dan jadwal berada pada wilayah yang sama.
 - Keluhan kini memiliki kategori tersimpan dan server membatasi Seksi Operasional pada kategori pengangkutan/kebersihan serta wilayah tugasnya.
 
@@ -271,7 +271,7 @@ Ketetapan role di bagian 2–6 lebih rinci daripada permission dan workflow aktu
 1. **Realisasi oleh petugas lapangan:** rancangan menetapkan petugas mencatat hasil dan Seksi Operasional memeriksa/mengonfirmasi. Implementasi halaman saat ini menyediakan form realisasi pada modul yang diakses dengan `operasional.tulis`; pemisahan pencatat dan pemeriksa belum dibuktikan sebagai workflow terpisah.
 2. **Klasifikasi keluhan:** sudah diterapkan melalui kategori `pengangkutan_kebersihan` dan permission `keluhan.operasional.proses`; akses detail dan pemrosesan memeriksa kategori serta wilayah pada server.
 3. **Cakupan aset operasional:** rute, kendaraan, dan petugas memiliki pemeriksaan wilayah. Kendaraan lama yang belum memiliki wilayah harus dipetakan oleh Ketua melalui migrasi `0032` dan halaman Pengangkutan sebelum dapat digunakan.
-4. **Cakupan perubahan aset:** pemeriksaan wilayah pada pembuatan/perubahan rute dan petugas harus dipastikan berlaku konsisten pada semua server action/service, termasuk saat menonaktifkan atau mengubah aset.
+4. **Cakupan perubahan aset:** penempatan wilayah untuk rute, kendaraan, dan petugas hanya dapat diubah oleh Ketua; penonaktifan oleh Seksi Operasional juga memeriksa wilayah pada server.
 5. **Kendali perubahan historis:** jadwal, penugasan, realisasi, kendala, dokumentasi, dan catatan perawatan harus memiliki jejak perubahan dan tidak dapat dihapus untuk menghilangkan riwayat.
 6. **Laporan:** `laporan.baca` hanya menunjukkan permission baca; kemampuan menyusun/mengelola laporan operasional sesuai ketetapan perlu diperiksa dari implementasi.
 
