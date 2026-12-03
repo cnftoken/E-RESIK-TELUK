@@ -222,11 +222,7 @@ export async function createVehicle(
   });
 }
 
-export async function assignVehicleRegion(
-  id: string,
-  wilayahId: string,
-  actorId: string
-) {
+export async function assignVehicleRegion(id: string, wilayahId: string, actorId: string) {
   return db.transaction(async (tx) => {
     const [vehicle] = await tx
       .select({ id: kendaraan.id, wilayahId: kendaraan.wilayahId })
@@ -248,7 +244,9 @@ export async function assignVehicleRegion(
       .from(pengangkutan)
       .where(eq(pengangkutan.kendaraanId, id));
     if (schedules.some((schedule) => schedule.wilayahId !== wilayahId)) {
-      throw new Error('Wilayah kendaraan tidak dapat diubah karena sudah digunakan pada jadwal wilayah lain.');
+      throw new Error(
+        'Wilayah kendaraan tidak dapat diubah karena sudah digunakan pada jadwal wilayah lain.'
+      );
     }
     if (vehicle.wilayahId === wilayahId) return;
 
@@ -340,11 +338,11 @@ export async function setOperationalAssetActive(
               .update(kendaraan)
               .set({ aktif, updatedAt: new Date() })
               .where(
-              and(
-                eq(kendaraan.id, id),
-                assignedWilayahId ? eq(kendaraan.wilayahId, assignedWilayahId) : undefined
+                and(
+                  eq(kendaraan.id, id),
+                  assignedWilayahId ? eq(kendaraan.wilayahId, assignedWilayahId) : undefined
+                )
               )
-            )
               .returning({ id: kendaraan.id })
           : await tx
               .update(petugasLapangan)
