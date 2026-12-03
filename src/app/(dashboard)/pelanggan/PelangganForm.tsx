@@ -247,7 +247,7 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
             ))}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="status">Status Pelanggan</Label>
+            <Label htmlFor="status">Status Administrasi Pelanggan</Label>
             <select
               id="status"
               name="status"
