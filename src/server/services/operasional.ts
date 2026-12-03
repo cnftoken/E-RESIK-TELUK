@@ -178,7 +178,10 @@ export async function createRoute(
       .limit(1);
     if (!region) throw new Error('Wilayah tidak ditemukan atau tidak aktif');
     const kode = await generateNomorBerurutan(tx, 'RTE', new Date());
-    const [created] = await tx.insert(rute).values({ ...input, kode }).returning();
+    const [created] = await tx
+      .insert(rute)
+      .values({ ...input, kode })
+      .returning();
     await withAudit(tx, {
       userId: actorId,
       aksi: 'create',
