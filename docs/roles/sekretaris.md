@@ -14,11 +14,11 @@ Sekretaris bertanggung jawab memastikan data, pengguna, dokumen, dokumentasi keg
 
 | No. | Kewenangan                            | Ruang lingkup                                                                                                                                                                                           |
 | --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Mengelola pengguna**                | Membuat dan mengundang akun, mengubah data pengguna, mengatur role dan hak akses, serta mengaktifkan atau menonaktifkan akun. Kewenangan ini berlaku untuk seluruh pengguna selain Ketua dan Pelindung. |
+| 1   | **Mengelola pengguna**                | Mengelola akun dalam delegasi Sekretaris; undangan pengurus hanya untuk Seksi Iuran, Operasional, dan Penyuluhan. Ketua mengelola seluruh akun. |
 | 2   | **Mengelola seluruh data warga**      | Menambah, melihat, mengubah, memperbarui, dan mengelola data warga, termasuk NIK, nomor telepon, alamat, wilayah, serta status keanggotaan.                                                             |
 | 3   | **Mengelola administrasi organisasi** | Mengelola identitas dan informasi administrasi organisasi, surat-menyurat, pengumuman, arsip, serta dokumen organisasi.                                                                                 |
 | 4   | **Mengelola dokumentasi kegiatan**    | Membuat, mengubah, mengelompokkan, dan mengarsipkan dokumentasi rapat serta kegiatan seluruh seksi dan wilayah.                                                                                         |
-| 5   | **Mengelola laporan organisasi**      | Meminta, mengumpulkan, memeriksa kelengkapan, membuat, mengubah, mengarsipkan, dan mengekspor laporan administratif seluruh seksi.                                                                      |
+| 5   | **Mengakses laporan organisasi**     | Membaca dan mengekspor laporan yang tersedia sesuai permission modul sumber; tidak mengubah data sumber atau definisi laporan. |
 | 6   | **Mengakses administrasi keuangan**   | Membaca informasi pembayaran, tagihan, tunggakan, setoran, kas, dan laporan keuangan untuk kebutuhan administrasi. Tidak melakukan mutasi atau pengesahan transaksi.                                    |
 
 ## 3. Matriks kewenangan yang dituju
@@ -29,7 +29,7 @@ Matriks berikut mendeskripsikan kewenangan target Sekretaris berdasarkan kesepak
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dashboard             | Melihat ringkasan organisasi dan seluruh wilayah.                                                                                                                                                                |
 | Data Warga/Pelanggan  | Melihat, menambah, mengubah, memperbarui, dan mengelola seluruh data warga.                                                                                                                                      |
-| Pengguna              | Mengelola akun, undangan, role, hak akses, jabatan, dan status seluruh pengguna, kecuali akun Ketua dan Pelindung.                                                                                               |
+| Pengguna              | Mengelola akun dalam delegasi Sekretaris; undangan hanya untuk Seksi Iuran, Operasional, dan Penyuluhan. Tidak mengelola Ketua/Pelindung atau assignment wilayah.                                                                                               |
 | Wilayah               | Melihat, menambah, mengubah, dan mengelola data wilayah.                                                                                                                                                         |
 | Kategori              | Melihat, menambah, mengubah, dan mengelola kategori.                                                                                                                                                             |
 | Tarif                 | Melihat informasi tarif; tidak mengusulkan, menetapkan, atau menyetujui perubahan tarif.                                                                                                                         |
@@ -38,21 +38,21 @@ Matriks berikut mendeskripsikan kewenangan target Sekretaris berdasarkan kesepak
 | Tunggakan             | Melihat dan memantau data tunggakan.                                                                                                                                                                             |
 | Setoran               | Melihat data setoran; tidak mengajukan, mencatat, mengubah, atau memverifikasi setoran.                                                                                                                          |
 | Kas                   | Melihat posisi kas dan laporan kas; tidak mencatat atau mengubah transaksi kas.                                                                                                                                  |
-| Operasional           | Melihat informasi kegiatan serta mengelola dokumentasi dan pelaporan administratifnya. Tidak mengambil alih keputusan teknis operasional.                                                                        |
+| Operasional           | Tidak memiliki akses langsung ke modul pengangkutan; koordinasi dan permintaan dokumen dilakukan melalui Seksi Operasional.                                                                        |
 | Keluhan               | Memproses keluhan umum/administrasi; tidak menangani kategori tagihan/pembayaran atau pengangkutan/kebersihan.                                                                                                                                        |
-| Penyuluhan            | Mengelola administrasi, dokumentasi, dan pelaporan kegiatan penyuluhan.                                                                                                                                          |
-| Laporan               | Mengelola laporan administratif organisasi dan seluruh seksi, termasuk meminta, mengumpulkan, memeriksa kelengkapan, mengarsipkan, serta mengekspor laporan. Akses ke data sumber mengikuti batas modul terkait. |
-| Audit Aktivitas       | Melihat riwayat aktivitas sesuai akses audit yang diberikan; tidak mengubah atau menghapus audit log.                                                                                                            |
+| Penyuluhan            | Tidak memiliki akses pengelolaan kegiatan; dapat membaca laporan yang diizinkan oleh permission sumber.                                                                                                                                          |
+| Laporan               | Membaca/mengekspor laporan yang diizinkan oleh permission modul sumber; tidak mengelola atau mengubah data laporan. |
+| Audit Aktivitas       | Tidak memiliki akses ke halaman audit; spesifikasi membatasi `audit.baca` kepada Ketua dan Pelindung.                                                                                                            |
 | Pengaturan Organisasi | Mengubah identitas kelurahan, alamat/kontak, kop surat, dan penanda tangan; tidak mengubah konfigurasi keuangan.                                                                                                 |
 
 ## 4. Batas khusus pengelolaan pengguna
 
-Sekretaris memiliki kewenangan penuh mengelola pengguna selain dua role berikut:
+Sekretaris mengelola akun sesuai delegasi teknis yang diberikan. Pada implementasi saat ini cakupannya adalah akun Warga dan tiga role seksi:
 
 - **Ketua:** Sekretaris tidak boleh mengubah data role/hak akses maupun menonaktifkan akun Ketua.
 - **Pelindung:** Sekretaris tidak boleh mengubah data role/hak akses maupun menonaktifkan akun Pelindung.
 
-Batas tersebut tidak mengurangi kewenangan Sekretaris untuk mengelola akun pengguna lainnya, termasuk mengubah role dan hak akses serta mengaktifkan atau menonaktifkan akun sesuai kebutuhan organisasi.
+Sekretaris hanya dapat mengaktifkan/menonaktifkan akun Warga dan role seksi yang didelegasikan. Role akun ditetapkan saat undangan dan tidak dapat diubah bebas dari daftar; perubahan wilayah hanya dapat dilakukan Ketua.
 
 Untuk undangan Seksi Iuran dan Seksi Operasional, Sekretaris wajib memilih wilayah tugas awal dari wilayah aktif. Setelah akun dibuat, perubahan atau pemindahan wilayah tugas hanya dapat dilakukan oleh Ketua melalui Manajemen Pengguna.
 
@@ -97,11 +97,9 @@ Sekretaris dapat mengelola administrasi, dokumentasi, dan pelaporan kegiatan lin
 9. Tunggakan
 10. Setoran
 11. Kas
-12. Operasional
-13. Keluhan
-14. Penyuluhan
-15. Laporan
-16. Audit Aktivitas
+12. Keluhan
+13. Pengumuman
+14. Laporan
 17. Pengaturan Organisasi
 
-Sekretaris memiliki `setoran.baca` dan `kas.baca` untuk administrasi keuangan tanpa kewenangan mutasi atau verifikasi. Keluhan yang dapat ditangani dibatasi pada kategori umum/administrasi melalui `keluhan.umum.proses`; kategori iuran dan operasional diteruskan ke bagian terkait.
+Sekretaris memiliki `setoran.baca` dan `kas.baca` untuk administrasi keuangan tanpa kewenangan mutasi atau verifikasi; laporan setoran tetap memerlukan `setoran.ajukan` atau `setoran.verifikasi`. Keluhan dibatasi pada kategori umum/administrasi melalui `keluhan.umum.proses`. Sekretaris tidak memiliki `audit.baca`; akses audit hanya untuk Ketua dan Pelindung.
