@@ -3,6 +3,8 @@
 import { getServerSession } from '@/lib/auth-server';
 import { canAccessDashboard, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { listPelanggan, listPelangganDropdown } from '@/server/services/pelanggan-list';
+import { UserRole } from '@/lib/domain';
+import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 export interface PelangganListActionResult {
   rows: Awaited<ReturnType<typeof listPelanggan>>['rows'];
@@ -28,7 +30,13 @@ export async function listPelangganAction(params: {
     return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
   }
 
+  const pelangganId = session.user.role === UserRole.WARGA
+    ? await getPelangganIdForUser(session.user.id)
+    : undefined;
+  if (session.user.role === UserRole.WARGA && !pelangganId) return { rows: [], total: 0 };
+
   return listPelanggan({
+    pelangganId: pelangganId ?? undefined,
     page: params.page,
     pageSize: params.pageSize,
     search: params.search,
@@ -48,6 +56,10 @@ export async function listPelangganDropdownAction(): Promise<
   if (isFieldOfficer(session.user) && !wilayahId) {
     return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
   }
+  const pelangganId = session.user.role === UserRole.WARGA
+    ? await getPelangganIdForUser(session.user.id)
+    : undefined;
+  if (session.user.role === UserRole.WARGA && !pelangganId) return { pelanggan: [] };
 
-  return { pelanggan: await listPelangganDropdown({ wilayahId: wilayahId ?? undefined }) };
+  return { pelanggan: await listPelangganDropdown({ wilayahId: wilayahId ?? undefined, pelangganId: pelangganId ?? undefined }) };
 }
