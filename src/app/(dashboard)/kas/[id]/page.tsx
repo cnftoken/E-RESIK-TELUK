@@ -79,7 +79,10 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
     .select({
       id: setoran.id,
       nomorSetoran: setoran.nomorSetoran,
+      totalNominal: setoran.totalNominal,
       totalDisetor: setoran.totalDisetor,
+      status: setoran.status,
+      alasanSelisih: setoran.alasanSelisih,
       dicatatPada: setoran.disetorPada,
       petugasNama: users.name,
     })
@@ -178,7 +181,7 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Setoran Diverifikasi ({setoranResult.length})
+                Setoran Terkonfirmasi ({setoranResult.length})
               </CardTitle>
             </div>
           </CardHeader>
@@ -195,10 +198,21 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
                     className="flex items-center justify-between rounded-lg border p-2 hover:bg-accent"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{s.nomorSetoran}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate font-medium">{s.nomorSetoran}</p>
+                        <Badge variant={s.status === SetoranStatus.SELISIH ? 'destructive' : 'secondary'}>
+                          {s.status === SetoranStatus.SELISIH ? 'Ada Selisih' : 'Sesuai'}
+                        </Badge>
+                      </div>
                       <p className="text-xs text-muted-foreground">
                         {s.petugasNama} • {formatWIB(s.dicatatPada)}
                       </p>
+                      {s.status === SetoranStatus.SELISIH && (
+                        <p className="mt-1 text-xs text-destructive">
+                          Selisih {formatRupiah(s.totalDisetor !== null ? s.totalDisetor - s.totalNominal : 0n)}
+                          {s.alasanSelisih ? ` — ${s.alasanSelisih}` : ''}
+                        </p>
+                      )}
                     </div>
                     <span className="font-mono font-medium text-green-600">
                       {formatRupiah(s.totalDisetor ?? 0n)}
