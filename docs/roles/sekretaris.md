@@ -104,4 +104,4 @@ Sekretaris dapat mengelola administrasi, dokumentasi, dan pelaporan kegiatan lin
 16. Audit Aktivitas
 17. Pengaturan Organisasi
 
-Sekretaris memiliki `setoran.baca` dan `kas.baca` untuk administrasi keuangan tanpa kewenangan mutasi atau verifikasi. Menu aktual dan akses tindakan harus diselaraskan dengan matriks target melalui perubahan permission, guard halaman, server action/service, dan navigasi. Tampilan menu saja bukan pengganti pemeriksaan otorisasi di server.
+Sekretaris memiliki `setoran.baca` dan `kas.baca` untuk administrasi keuangan tanpa kewenangan mutasi atau verifikasi. Keluhan yang dapat ditangani dibatasi pada kategori umum/administrasi melalui `keluhan.umum.proses`; kategori iuran dan operasional diteruskan ke bagian terkait.
