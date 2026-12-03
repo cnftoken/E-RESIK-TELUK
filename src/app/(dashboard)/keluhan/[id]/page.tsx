@@ -28,7 +28,7 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
     redirect('/dashboard');
   }
 
-  const { id } = await params;
+  const [{ id }, { error }] = await Promise.all([params, searchParams]);
   const wilayahId = getUserWilayahId(session.user) ?? undefined;
   if (isFieldOfficer(session.user) && !wilayahId) {
     redirect('/dashboard');
@@ -91,6 +91,18 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
       <Link href="/keluhan" className="text-sm text-primary hover:underline">
         ← Kembali ke daftar
       </Link>
+
+      {error ? (
+        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error === 'reason'
+            ? 'Catatan wajib diisi saat menyelesaikan atau menolak keluhan.'
+            : error === 'forward'
+              ? 'Keluhan tidak dapat diteruskan. Periksa kategori tujuan dan status tiket.'
+              : error === 'process'
+                ? 'Keluhan tidak dapat diproses. Periksa status dan kewenangan akun.'
+                : 'Data penanganan tidak valid.'}
+        </p>
+      ) : null}
 
       <Card>
         <CardHeader>
