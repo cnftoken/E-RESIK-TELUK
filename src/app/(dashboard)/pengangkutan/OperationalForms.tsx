@@ -184,8 +184,10 @@ export function ScheduleForm({
           <Feedback state={state} />
           <div className="grid gap-3 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="nomorJadwal">Nomor jadwal</Label>
-              <Input id="nomorJadwal" name="nomorJadwal" maxLength={30} required />
+              <Label>Nomor jadwal</Label>
+              <p className="rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                Dibuat otomatis saat jadwal disimpan.
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="tanggalLokal">Tanggal dan jam (WIB)</Label>
