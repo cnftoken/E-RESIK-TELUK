@@ -1,4 +1,5 @@
-import { and, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, desc, eq, gte, ilike, lt, or } from 'drizzle-orm';
+import { fromZonedTime } from 'date-fns-tz';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { db } from '@/db';
@@ -28,6 +29,18 @@ export async function GET(request: NextRequest) {
   const search = params.get('search')?.trim() ?? '';
   const status = params.get('status') ?? '';
   const periode = params.get('periode') ?? '';
+  const filterPetugasId = params.get('filterPetugasId') ?? '';
+  const tanggalDari = params.get('tanggalDari') ?? '';
+  const tanggalSampai = params.get('tanggalSampai') ?? '';
+  const validDate = (value: string) =>
+    !value || (/^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00+07:00`)));
+  if (
+    !validDate(tanggalDari) ||
+    !validDate(tanggalSampai) ||
+    (tanggalDari && tanggalSampai && tanggalDari > tanggalSampai)
+  ) {
+    return NextResponse.json({ error: 'Rentang tanggal setoran tidak valid.' }, { status: 400 });
+  }
 
   const conditions = [];
   if (search) {
@@ -43,6 +56,16 @@ export async function GET(request: NextRequest) {
   }
   if (session.user.role === UserRole.SEKSI_IURAN) {
     conditions.push(eq(setoran.petugasId, session.user.id));
+  } else if (filterPetugasId) {
+    conditions.push(eq(setoran.petugasId, filterPetugasId));
+  }
+  if (tanggalDari) {
+    conditions.push(gte(setoran.disetorPada, fromZonedTime(`${tanggalDari}T00:00:00`, 'Asia/Jakarta')));
+  }
+  if (tanggalSampai) {
+    const nextDay = new Date(`${tanggalSampai}T00:00:00+07:00`);
+    nextDay.setDate(nextDay.getDate() + 1);
+    conditions.push(lt(setoran.disetorPada, nextDay));
   }
 
   const rows = await db
