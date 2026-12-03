@@ -127,10 +127,9 @@ export async function createPelangganAction(formData: FormData) {
     });
     createdUserId = account.user.id;
 
-    await createPelanggan(
+    const createdCustomer = await createPelanggan(
       {
         ...parsed.data,
-        nomorPelanggan: parsed.data.noTelp,
         status: parsed.data.status as PelangganStatus,
         noTelp: parsed.data.noTelp,
         email: parsed.data.email,
@@ -140,7 +139,7 @@ export async function createPelangganAction(formData: FormData) {
     );
     revalidatePath('/pelanggan');
     revalidatePath('/pengguna');
-    return { success: true, nomorPelanggan: parsed.data.noTelp };
+    return { success: true, nomorPelanggan: createdCustomer.nomorPelanggan };
   } catch (error) {
     if (createdUserId) {
       await db
