@@ -110,7 +110,11 @@ export default async function PenggunaPage({
           ) : null}
           {session.user.role === UserRole.KETUA &&
           [UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(row.role) ? (
-            <PenggunaWilayahButton userId={row.id} wilayahId={row.wilayahId} wilayahOptions={wilayahOptions} />
+            <PenggunaWilayahButton
+              userId={row.id}
+              wilayahId={row.wilayahId}
+              wilayahOptions={wilayahOptions}
+            />
           ) : null}
           {row.id !== session.user.id ? (
             <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
