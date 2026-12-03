@@ -10,7 +10,6 @@ import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { canManagePelanggan, getPelangganById } from '@/server/services/pelanggan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
-import { getWilayahScopeIds } from '@/server/services/wilayah-scope';
 
 export default async function DetailPelangganPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
@@ -23,7 +22,7 @@ export default async function DetailPelangganPage({ params }: { params: Promise<
   if (isFieldOfficer(session.user)) {
     if (
       !wilayahScope ||
-      !(await getWilayahScopeIds(wilayahScope)).includes(pelanggan.wilayahId)
+      pelanggan.wilayahId !== wilayahScope
     ) {
       notFound();
     }
