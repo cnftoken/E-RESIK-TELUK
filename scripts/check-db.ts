@@ -110,6 +110,7 @@ const expectedMigrations = [
   '0030_customer_service_lifecycle.sql',
   '0031_modul_keuangan_pengeluaran.sql',
   '0032_operasional_vehicle_region.sql',
+  '0033_keluhan_category_routing.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -166,6 +167,7 @@ const expectedConstraints = [
   'pengeluaran_keuangan_periode_check',
   'pengeluaran_keuangan_gaji_fields_check',
   'pengeluaran_keuangan_tanggal_periode_check',
+  'keluhan_kategori_check',
 ];
 
 const expectedIndexes = [
@@ -202,6 +204,7 @@ const expectedIndexes = [
   'rute_aktif_idx',
   'kendaraan_aktif_idx',
   'kendaraan_wilayah_idx',
+  'keluhan_kategori_status_idx',
   'petugas_lapangan_wilayah_idx',
   'petugas_lapangan_aktif_idx',
   'pengangkutan_kendaraan_jadwal_unique',
