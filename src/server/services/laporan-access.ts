@@ -1,3 +1,7 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@/db';
+import { users } from '@/db/schema';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 
 export interface ReportAccess {
@@ -41,4 +45,14 @@ export function buildReportAccess(user: ReportUser | null | undefined): ReportAc
     operations: !!role && hasPermission(role, Permission.OPERASIONAL_TULIS),
     education: !!role && hasPermission(role, Permission.PENYULUHAN_TULIS),
   };
+}
+
+export async function getReportAccessForUser(userId: string): Promise<ReportAccess> {
+  const [user] = await db
+    .select({ role: users.role, wilayahId: users.wilayahId })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  return buildReportAccess(user);
 }
