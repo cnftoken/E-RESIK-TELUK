@@ -20,7 +20,15 @@ interface Option {
   nama: string;
 }
 
-export function PengumumanForm({ wilayah, kategori }: { wilayah: Option[]; kategori: Option[] }) {
+export function PengumumanForm({
+  wilayah,
+  kategori,
+  jenisOptions,
+}: {
+  wilayah: Option[];
+  kategori: Option[];
+  jenisOptions: PengumumanJenis[];
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(
     async (_previous, formData) => createPengumumanAction(formData),
     {}
@@ -70,7 +78,7 @@ export function PengumumanForm({ wilayah, kategori }: { wilayah: Option[]; kateg
                 defaultValue={PengumumanJenis.UMUM}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
-                {Object.values(PengumumanJenis).map((jenis) => (
+                {jenisOptions.map((jenis) => (
                   <option key={jenis} value={jenis}>
                     {STATUS_LABELS[jenis] ?? jenis}
                   </option>
