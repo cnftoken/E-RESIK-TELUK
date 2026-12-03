@@ -7,7 +7,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { KeluhanKategori, KeluhanStatus, UserRole } from '@/lib/domain';
 import { KELUHAN_KATEGORI_LABELS, STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
-import { processKeluhanAction } from '@/server/actions/keluhan';
+import { forwardKeluhanAction, processKeluhanAction } from '@/server/actions/keluhan';
 import {
   canProcessKeluhan,
   getKeluhanCategories,
@@ -107,6 +107,44 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
               <p className="mb-1 font-medium">Catatan Penanganan</p>
               <p className="whitespace-pre-wrap">{row.catatanPenanganan}</p>
             </div>
+          ) : null}
+
+          {row.status === KeluhanStatus.BARU || row.status === KeluhanStatus.DIPROSES ? (
+            <form
+              action={forwardKeluhanAction.bind(null, row.id)}
+              className="space-y-3 border-t pt-4"
+            >
+              <div>
+                <label className="text-sm" htmlFor="kategori">
+                  Teruskan ke bagian lain
+                </label>
+                <select
+                  id="kategori"
+                  name="kategori"
+                  required
+                  defaultValue=""
+                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                >
+                  <option value="" disabled>
+                    Pilih kategori tujuan
+                  </option>
+                  {Object.values(KeluhanKategori)
+                    .filter((kategori) =>
+                      session.user.role === UserRole.KETUA
+                        ? kategori !== row.kategori
+                        : !allowedCategories.includes(kategori)
+                    )
+                    .map((kategori) => (
+                      <option key={kategori} value={kategori}>
+                        {KELUHAN_KATEGORI_LABELS[kategori]}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <Button type="submit" variant="outline">
+                Teruskan Keluhan
+              </Button>
+            </form>
           ) : null}
 
           <form
