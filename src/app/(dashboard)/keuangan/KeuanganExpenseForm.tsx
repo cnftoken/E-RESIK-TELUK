@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -28,9 +28,14 @@ export function KeuanganExpenseForm({
 }: KeuanganExpenseFormProps) {
   const router = useRouter();
   const [jenis, setJenis] = useState('operasional');
+  const [kategori, setKategori] = useState('BBM kendaraan');
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, pending] = useActionState(createKeuanganExpenseAction, {});
   useEffect(() => {
-    if (state.success) router.refresh();
+    if (state.success) {
+      formRef.current?.reset();
+      router.refresh();
+    }
   }, [router, state.success]);
 
   return (
@@ -52,7 +57,7 @@ export function KeuanganExpenseForm({
             terlebih dahulu.
           </div>
         ) : (
-          <form action={formAction} className="grid gap-4 sm:grid-cols-2">
+          <form ref={formRef} action={formAction} className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="bukuKasId">Buku kas *</Label>
               <select
@@ -79,7 +84,11 @@ export function KeuanganExpenseForm({
                 id="jenis"
                 name="jenis"
                 value={jenis}
-                onChange={(event) => setJenis(event.target.value)}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setJenis(value);
+                  setKategori(value === 'gaji' ? 'Gaji bulanan' : value === 'lainnya' ? 'Pengeluaran lainnya' : 'BBM kendaraan');
+                }}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="operasional">Operasional</option>
@@ -95,7 +104,8 @@ export function KeuanganExpenseForm({
                 list="kategori-keuangan"
                 required
                 maxLength={100}
-                defaultValue={jenis === 'gaji' ? 'Gaji bulanan' : ''}
+                value={kategori}
+                onChange={(event) => setKategori(event.target.value)}
                 placeholder="Contoh: BBM, perawatan kendaraan, gaji petugas"
               />
               <datalist id="kategori-keuangan">
