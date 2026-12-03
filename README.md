@@ -150,6 +150,10 @@ pnpm check:bundle
 pnpm check:readiness
 ```
 
+## 💰 Modul Keuangan
+
+Modul Keuangan tersedia melalui route `/keuangan` dan hanya dapat diakses role Bendahara. Modul ini mencatat pengeluaran operasional, gaji bulanan per penerima, honor, serta pengeluaran lainnya. Setiap pencatatan terhubung secara atomik ke jurnal Buku Kas dan audit log. Buku kas harus berada pada periode yang sama dan belum ditutup; pengeluaran yang melebihi saldo tersedia ditolak. Terapkan migrasi terbaru melalui `pnpm db:migrate` sebelum menggunakan fitur ini.
+
 ## 📊 Ekspor Laporan
 
 Ekspor CSV, XLSX, dan PDF sampai 10.000 baris dikirim langsung sebagai unduhan. Ekspor yang lebih besar disimpan sebagai pekerjaan persisten di database, diproses terpisah, dan tersedia melalui tautan privat selama 24 jam. Akses unduhan memerlukan sesi pemilik pekerjaan, permission laporan, dan tanda tangan tautan yang belum kedaluwarsa. Berkas lokal dibersihkan oleh worker; Blob memakai private store dan TTL satu hari.
