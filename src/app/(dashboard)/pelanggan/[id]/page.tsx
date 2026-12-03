@@ -5,10 +5,10 @@ import { notFound, redirect } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { maskEncryptedNIK } from '@/lib/crypto';
+import { UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { canManagePelanggan, getPelangganById } from '@/server/services/pelanggan';
-import { UserRole } from '@/lib/domain';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 import { getWilayahScopeIds } from '@/server/services/wilayah-scope';
 
@@ -21,7 +21,12 @@ export default async function DetailPelangganPage({ params }: { params: Promise<
 
   const wilayahScope = getUserWilayahId(session.user);
   if (isFieldOfficer(session.user)) {
-    if (!wilayahScope || !(await getWilayahScopeIds(wilayahScope)).includes(pelanggan.wilayahId)) notFound();
+    if (
+      !wilayahScope ||
+      !(await getWilayahScopeIds(wilayahScope)).includes(pelanggan.wilayahId)
+    ) {
+      notFound();
+    }
   }
   if (session.user.role === UserRole.WARGA) {
     const ownPelangganId = await getPelangganIdForUser(session.user.id);
