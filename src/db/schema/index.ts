@@ -720,10 +720,12 @@ export const pengeluaranKeuangan = pgTable(
       'pengeluaran_keuangan_periode_check',
       sql`length(${table.periode}) = 7`
     ),
-    ),
     gajiFieldsCheck: check(
       'pengeluaran_keuangan_gaji_fields_check',
-      sql`${table.jenis} <> 'gaji' or (${table.penerima} is not null and length(btrim(${table.penerima})) > 0)`
+      sql`
+        ${table.jenis} <> 'gaji'
+        or (${table.penerima} is not null and length(btrim(${table.penerima})) > 0)
+      `
     ),
     tanggalPeriodeCheck: check(
       'pengeluaran_keuangan_tanggal_periode_check',
