@@ -6,6 +6,7 @@ import {
   Truck,
   Users,
   TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import { redirect } from 'next/navigation';
 
@@ -21,6 +22,7 @@ import { canAccessDashboard } from '@/server/auth/page-access';
 import {
   getDashboardPeriodOptions,
   type DashboardActivity,
+  type CashDashboardStats,
   type EducationDashboardStats,
   type OperationalDashboardStats,
 } from '@/server/services/dashboard';
@@ -103,7 +105,7 @@ export default async function DashboardPage({
     );
   }
 
-  const { wilayahList, stats, operationalStats, educationStats } = result;
+  const { wilayahList, stats, operationalStats, educationStats, cashStats } = result;
   const {
     activeCustomers,
     currentBills,
@@ -142,7 +144,7 @@ export default async function DashboardPage({
       </div>
 
       {/* Summary cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
         <SummaryCard
           title="Pelanggan Aktif"
           value={activeCustomers.toLocaleString('id-ID')}
@@ -181,6 +183,15 @@ export default async function DashboardPage({
           trend={`${totalArrears.count} tagihan tertunggak`}
           href="/tunggakan"
         />
+        {cashStats && (
+          <SummaryCard
+            title="Saldo Kas Periode Aktif"
+            value={formatRupiah(BigInt(cashStats.saldoAkhir))}
+            icon={<Wallet className="size-6 text-emerald-600" />}
+            trend={`${cashStats.periode} · ${cashStats.status === 'belum_dibuka' ? 'Belum dibuka' : getStatusLabel(cashStats.status)}`}
+            href="/kas"
+          />
+        )}
       </div>
 
       {/* Charts and tables */}
