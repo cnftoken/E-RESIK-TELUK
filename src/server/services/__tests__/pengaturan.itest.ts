@@ -62,7 +62,7 @@ describe('FR-SYS-01 pengaturan umum', () => {
       penandaTanganJabatan: 'Ketua',
     };
 
-    await updatePengaturanUmum(actorId, next);
+    await updatePengaturanUmum(actorId, next, 'Penyesuaian pengaturan pada pengujian integrasi.');
 
     const saved = await getPengaturanUmum();
     const [audit] = await db.select().from(auditLog).where(eq(auditLog.userId, actorId)).limit(1);
@@ -75,6 +75,8 @@ describe('FR-SYS-01 pengaturan umum', () => {
     expect(JSON.parse(audit.newData ?? '{}')).toMatchObject({
       namaKelurahan: 'Kelurahan Teluk Uji',
       tanggalJatuhTempo: 12,
+      alasanPerubahan: 'Penyesuaian pengaturan pada pengujian integrasi.',
+      nomorRekening: '••••7890',
     });
   });
 
@@ -85,7 +87,7 @@ describe('FR-SYS-01 pengaturan umum', () => {
         dendaAktif: true,
         dendaPerPeriode: '10000',
         dendaMaksimum: '5000',
-      })
+      }, 'Pengujian validasi nominal denda yang tidak konsisten.')
     ).rejects.toThrow();
   });
 });
