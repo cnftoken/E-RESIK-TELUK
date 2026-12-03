@@ -203,4 +203,3 @@ export async function updateKategori(
 
   return row as unknown as KategoriRow;
 }
-
