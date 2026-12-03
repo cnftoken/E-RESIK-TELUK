@@ -213,10 +213,7 @@ export async function approveTarif(id: string) {
   }
 
   const current = await db.select().from(tarif).where(eq(tarif.id, id)).limit(1);
-
-  if (current.length === 0) {
-    return { error: 'Tarif tidak ditemukan' };
-  }
+  if (current.length === 0) return { error: 'Tarif tidak ditemukan' };
 
   const currentTarif = current[0];
   if (currentTarif.status !== TarifStatus.MENUNGGU_PERSETUJUAN) {
@@ -243,23 +240,29 @@ export async function approveTarif(id: string) {
           )
         )
         .returning({ id: tarif.id });
-      if (!updated) throw new Error('Tarif berubah atau tidak dapat disetujui oleh pengusulnya sendiri.');
+
+      if (!updated) {
+        throw new Error('Tarif berubah atau tidak dapat disetujui oleh pengusulnya sendiri.');
+      }
 
       await withAudit(tx, {
         userId: session.user.id,
         aksi: 'TARIF_APPROVE',
         entitas: 'tarif',
         entitasId: id,
-        dataLama: { status: currentTarif.status, diusulkanOleh: currentTarif.diusulkanOleh },
+        dataLama: {
+          status: currentTarif.status,
+          diusulkanOleh: currentTarif.diusulkanOleh,
+        },
         dataBaru: { status: TarifStatus.DISETUJUI, approvedBy: session.user.id },
-
-      revalidatePath('/tarif');
-      revalidatePath(`/tarif/${id}`);
+      });
     });
   } catch {
     return { error: 'Gagal menyetujui tarif' };
   }
 
+  revalidatePath('/tarif');
+  revalidatePath(`/tarif/${id}`);
   return { success: true };
 }
 
@@ -272,16 +275,10 @@ export async function rejectTarif(id: string, formData: FormData) {
   const parsed = rejectTarifSchema.safeParse({
     alasan: formData.get('alasan'),
   });
-
-  if (!parsed.success) {
-    return { error: 'Alasan penolakan wajib diisi' };
-  }
+  if (!parsed.success) return { error: 'Alasan penolakan wajib diisi' };
 
   const current = await db.select().from(tarif).where(eq(tarif.id, id)).limit(1);
-
-  if (current.length === 0) {
-    return { error: 'Tarif tidak ditemukan' };
-  }
+  if (current.length === 0) return { error: 'Tarif tidak ditemukan' };
 
   const currentTarif = current[0];
   if (currentTarif.status !== TarifStatus.MENUNGGU_PERSETUJUAN) {
@@ -300,7 +297,7 @@ export async function rejectTarif(id: string, formData: FormData) {
           approvedBy: session.user.id,
           approvedAt: new Date(),
           catatan:
-            `${currentTarif.catatan ?? ''}\n\n--- Penolakan ---\n${parsed.data.alasan}`.trim(),
+            `${currentTarif.catatan ?? ''}\\n\\n--- Penolakan ---\\n${parsed.data.alasan}`.trim(),
         })
         .where(
           and(
@@ -310,24 +307,29 @@ export async function rejectTarif(id: string, formData: FormData) {
           )
         )
         .returning({ id: tarif.id });
-      if (!updated) throw new Error('Tarif berubah atau tidak dapat diputuskan oleh pengusulnya sendiri.');
+
+      if (!updated) {
+        throw new Error('Tarif berubah atau tidak dapat diputuskan oleh pengusulnya sendiri.');
+      }
 
       await withAudit(tx, {
         userId: session.user.id,
         aksi: 'TARIF_REJECT',
         entitas: 'tarif',
         entitasId: id,
-        dataLama: { status: currentTarif.status, diusulkanOleh: currentTarif.diusulkanOleh },
+        dataLama: {
+          status: currentTarif.status,
+          diusulkanOleh: currentTarif.diusulkanOleh,
+        },
         dataBaru: { status: TarifStatus.DITOLAK, alasan: parsed.data.alasan },
       });
-
-      revalidatePath('/tarif');
-      revalidatePath(`/tarif/${id}`);
     });
   } catch {
     return { error: 'Gagal menolak tarif' };
   }
 
+  revalidatePath('/tarif');
+  revalidatePath(`/tarif/${id}`);
   return { success: true };
 }
 
