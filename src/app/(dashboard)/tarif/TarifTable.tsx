@@ -155,16 +155,15 @@ export function TarifTable({
           >
             <Eye className="size-4" />
           </Link>
-          {canEdit &&
-            (row.status === TarifStatus.DRAFT || row.status === TarifStatus.DITOLAK) && (
-              <Link
-                href={`/tarif/${row.id}/edit`}
-                className="btn btn-sm btn-ghost hover:text-primary"
-                title="Edit"
-              >
-                <Edit className="size-4" />
-              </Link>
-            )}
+          {canEdit && (row.status === TarifStatus.DRAFT || row.status === TarifStatus.DITOLAK) && (
+            <Link
+              href={`/tarif/${row.id}/edit`}
+              className="btn btn-sm btn-ghost hover:text-primary"
+              title="Edit"
+            >
+              <Edit className="size-4" />
+            </Link>
+          )}
           {canApprove &&
             row.status === TarifStatus.MENUNGGU_PERSETUJUAN &&
             row.pengusulId !== currentUserId && (
