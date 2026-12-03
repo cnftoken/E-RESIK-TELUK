@@ -314,8 +314,15 @@ export async function addTunggakanFollowUp(id: string, formData: FormData) {
     revalidatePath(`/tunggakan/${id}`);
     return { success: 'Tindak lanjut penagihan berhasil dicatat.' };
   } catch (error) {
+    const knownErrors = [
+      'Tunggakan tidak ditemukan.',
+      'Tindak lanjut hanya dapat dicatat untuk tunggakan yang masih aktif.',
+    ];
     return {
-      error: error instanceof Error ? error.message : 'Gagal mencatat tindak lanjut penagihan.',
+      error:
+        error instanceof Error && knownErrors.includes(error.message)
+          ? error.message
+          : 'Gagal mencatat tindak lanjut penagihan. Silakan muat ulang halaman dan coba kembali.',
     };
   }
 }
