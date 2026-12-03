@@ -64,10 +64,7 @@ export async function createKeluhanAction(formData: FormData) {
   redirect(`/keluhan/${id}`);
 }
 
-export async function forwardKeluhanAction(
-  id: string,
-  formData: FormData
-): Promise<void> {
+export async function forwardKeluhanAction(id: string, formData: FormData): Promise<void> {
   const session = await getServerSession();
   if (!session?.user) redirect('/dashboard');
 
@@ -83,13 +80,7 @@ export async function forwardKeluhanAction(
   if (isFieldOfficer(session.user) && !wilayahId) redirect('/dashboard');
 
   try {
-    await forwardKeluhan(
-      id,
-      parsed.data.kategori,
-      session.user.id,
-      wilayahId,
-      kategoriDiizinkan
-    );
+    await forwardKeluhan(id, parsed.data.kategori, session.user.id, wilayahId, kategoriDiizinkan);
   } catch {
     redirect(`/keluhan/${id}?error=forward`);
   }
@@ -118,7 +109,8 @@ export async function processKeluhanAction(id: string, formData: FormData): Prom
     redirect(`/keluhan/${id}?error=invalid`);
   }
   if (
-    (parsed.data.status === KeluhanStatus.SELESAI || parsed.data.status === KeluhanStatus.DITOLAK) &&
+    (parsed.data.status === KeluhanStatus.SELESAI ||
+      parsed.data.status === KeluhanStatus.DITOLAK) &&
     !parsed.data.catatanPenanganan?.trim()
   ) {
     redirect(`/keluhan/${id}?error=reason`);
