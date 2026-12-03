@@ -16,6 +16,22 @@ vi.mock('@/server/services/laporan-export-links', () => ({
   createReportExportDownloadToken: vi.fn(),
 }));
 
+vi.mock('@/server/services/laporan-access', () => ({
+  getReportAccessForUser: vi.fn().mockResolvedValue({
+    canRead: true,
+    scope: 'all',
+    wilayahId: null,
+    revenue: true,
+    arrears: true,
+    payments: true,
+    customers: true,
+    deposits: true,
+    collections: true,
+    operations: true,
+    education: true,
+  }),
+}));
+
 const sessionMock = vi.mocked(getServerSession);
 const jobMock = vi.mocked(getReportExportJob);
 const cleanupMock = vi.mocked(cleanupExpiredReportExports);
