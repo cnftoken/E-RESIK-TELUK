@@ -63,6 +63,7 @@ describe('updatePengaturanAction role boundaries', () => {
     await updatePengaturanAction(
       {},
       formData({
+        alasanPerubahan: 'Penyesuaian data administrasi hasil rapat.',
         namaKelurahan: 'Kelurahan Baru',
         alamat: 'Jalan Administrasi',
         tanggalJatuhTempo: '20',
@@ -78,7 +79,7 @@ describe('updatePengaturanAction role boundaries', () => {
       kopSurat: '',
       penandaTanganNama: '',
       penandaTanganJabatan: '',
-    });
+    }, 'Penyesuaian data administrasi hasil rapat.');
   });
 
   it('Bendahara hanya dapat mengubah kelompok keuangan meski mengirim field administratif', async () => {
@@ -89,6 +90,7 @@ describe('updatePengaturanAction role boundaries', () => {
     await updatePengaturanAction(
       {},
       formData({
+        alasanPerubahan: 'Penyesuaian kebijakan keuangan organisasi.',
         namaKelurahan: 'Nama Tidak Boleh Diubah',
         tanggalJatuhTempo: '15',
         dendaAktif: 'on',
@@ -110,7 +112,7 @@ describe('updatePengaturanAction role boundaries', () => {
       nomorRekening: '1234567890',
       namaPemilikRekening: 'Organisasi',
       ambangPersetujuanPembatalan: '750000',
-    });
+    }, 'Penyesuaian kebijakan keuangan organisasi.');
   });
 
   it('Ketua dapat mengubah seluruh kelompok pengaturan', async () => {
@@ -121,6 +123,7 @@ describe('updatePengaturanAction role boundaries', () => {
     await updatePengaturanAction(
       {},
       formData({
+        alasanPerubahan: 'Perubahan pengaturan sesuai keputusan pengurus.',
         namaKelurahan: 'Kelurahan Baru',
         alamat: 'Jalan Baru',
         kontak: '08123456789',
@@ -144,8 +147,19 @@ describe('updatePengaturanAction role boundaries', () => {
         namaKelurahan: 'Kelurahan Baru',
         tanggalJatuhTempo: 18,
         namaBank: 'Bank Organisasi',
-      })
+      }), 'Perubahan pengaturan sesuai keputusan pengurus.'
     );
+  });
+
+  it('menolak perubahan tanpa alasan yang valid', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'ketua-id', role: 'ketua' },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    const result = await updatePengaturanAction({}, formData({ namaKelurahan: 'Nama Baru' }));
+
+    expect(result.error).toContain('Alasan perubahan wajib diisi');
+    expect(updateSettingsMock).not.toHaveBeenCalled();
   });
 
   it('menolak role tanpa permission pengaturan', async () => {
@@ -153,7 +167,7 @@ describe('updatePengaturanAction role boundaries', () => {
       user: { id: 'warga-id', role: 'warga' },
     } as Awaited<ReturnType<typeof getServerSession>>);
 
-    const result = await updatePengaturanAction({}, formData({ namaKelurahan: 'Tidak Sah' }));
+    const result = await updatePengaturanAction({}, formData({ alasanPerubahan: 'Perubahan tidak sah.', namaKelurahan: 'Tidak Sah' }));
 
     expect(result.error).toBeTruthy();
     expect(updateSettingsMock).not.toHaveBeenCalled();
