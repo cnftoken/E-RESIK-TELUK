@@ -17,9 +17,9 @@ afterEach(() => {
 });
 
 describe('GET /api/audit/export (FR-SYS-02)', () => {
-  it('menolak ekspor untuk peran selain Ketua dan Bendahara', async () => {
+  it('menolak ekspor langsung untuk Pelindung yang hanya memiliki izin baca audit', async () => {
     sessionMock.mockResolvedValue({
-      user: { role: UserRole.SEKRETARIS },
+      user: { role: UserRole.PELINDUNG },
     } as Awaited<ReturnType<typeof getServerSession>>);
 
     const response = await GET(new Request('http://localhost/api/audit/export'));
