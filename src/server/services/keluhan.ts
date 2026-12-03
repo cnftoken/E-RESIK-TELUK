@@ -25,6 +25,7 @@ export interface KeluhanRow {
   pelangganId: string;
   judul: string;
   deskripsi: string;
+  kategori: KeluhanKategori;
   status: string;
   ditanganiOleh: string | null;
   catatanPenanganan: string | null;
@@ -100,6 +101,7 @@ export async function listKeluhanAdmin({
   status,
   wilayahId,
   kategori,
+  kategoriFilter,
 }: {
   page: number;
   pageSize: number;
@@ -107,6 +109,7 @@ export async function listKeluhanAdmin({
   status?: KeluhanStatus;
   wilayahId?: string;
   kategori: readonly KeluhanKategori[];
+  kategoriFilter?: KeluhanKategori;
 }): Promise<{ rows: KeluhanRow[]; total: number }> {
   const offset = (page - 1) * pageSize;
   const clauses = [];
@@ -114,6 +117,7 @@ export async function listKeluhanAdmin({
   if (status) clauses.push(eq(keluhan.status, status));
   if (kategori.length === 0) return { rows: [], total: 0 };
   clauses.push(inArray(keluhan.kategori, [...kategori]));
+  if (kategoriFilter) clauses.push(eq(keluhan.kategori, kategoriFilter));
   if (wilayahId) {
     clauses.push(
       inArray(
