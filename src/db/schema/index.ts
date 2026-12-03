@@ -776,12 +776,14 @@ export const kendaraan = pgTable(
     nomorPolisi: varchar('nomor_polisi', { length: 20 }).notNull().unique(),
     jenis: varchar('jenis', { length: 100 }).notNull(),
     kapasitas: integer('kapasitas'),
+    wilayahId: uuid('wilayah_id').references(() => wilayah.id, { onDelete: 'restrict' }),
     aktif: boolean('aktif').notNull().default(true),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     aktifIdx: index('kendaraan_aktif_idx').on(table.aktif),
+    wilayahIdx: index('kendaraan_wilayah_idx').on(table.wilayahId),
   })
 );
 
