@@ -8,6 +8,21 @@ import { POST } from './route';
 
 vi.mock('@/lib/auth-server', () => ({ getServerSession: vi.fn() }));
 vi.mock('@/server/services/laporan-export', () => ({ processReportExportJob: vi.fn() }));
+vi.mock('@/server/services/laporan-access', () => ({
+  getReportAccessForUser: vi.fn().mockResolvedValue({
+    canRead: true,
+    scope: 'all',
+    wilayahId: null,
+    revenue: true,
+    arrears: true,
+    payments: true,
+    customers: true,
+    deposits: true,
+    collections: true,
+    operations: true,
+    education: true,
+  }),
+}));
 
 const sessionMock = vi.mocked(getServerSession);
 const processMock = vi.mocked(processReportExportJob);
@@ -21,6 +36,7 @@ describe('POST /api/laporan/export/jobs/[id]/process (FR-LAP-07)', () => {
     sessionMock.mockResolvedValue({
       user: { id: ownerId, role: UserRole.KETUA },
     } as Awaited<ReturnType<typeof getServerSession>>);
+    vi.mocked((await import('@/server/services/laporan-access')).getReportAccessForUser).mockResolvedValue({ canRead: false, scope: 'all', wilayahId: null, revenue: false, arrears: false, payments: false, customers: false, deposits: false, collections: false, operations: false, education: false });
 
     const response = await POST(
       new Request(`http://localhost/api/laporan/export/jobs/${jobId}/process`, {
