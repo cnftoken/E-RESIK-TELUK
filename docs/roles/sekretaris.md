@@ -101,6 +101,6 @@ Sekretaris dapat mengelola administrasi, dokumentasi, dan pelaporan kegiatan lin
 12. Keluhan
 13. Pengumuman
 14. Laporan
-17. Pengaturan Organisasi
+15. Pengaturan Organisasi
 
 Sekretaris memiliki `setoran.baca` dan `kas.baca` untuk administrasi keuangan tanpa kewenangan mutasi atau verifikasi; laporan setoran tetap memerlukan `setoran.ajukan` atau `setoran.verifikasi`. Keluhan dibatasi pada kategori umum/administrasi melalui `keluhan.umum.proses`. Sekretaris tidak memiliki `audit.baca`; akses audit hanya untuk Ketua dan Pelindung.
