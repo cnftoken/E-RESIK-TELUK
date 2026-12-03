@@ -191,7 +191,7 @@ Route: `/tunggakan`; detail: `/tunggakan/[id]`
 
 Menampilkan kewajiban yang belum dilunasi, termasuk nomor tunggakan, pelanggan, nominal, status, waktu penagihan, dan petugas. Status tunggakan meliputi terbuka, dalam penagihan, lunas, dan dibatalkan.
 
-Petugas dapat memulai/mencatat aktivitas penagihan. Pelunasan pembayaran memperbarui status terkait. Tunggakan dapat dibatalkan melalui operasi yang memiliki otorisasi.
+Petugas dengan permission `tunggakan.proses` dapat memulai penagihan dan mencatat riwayat tindak lanjut berisi tanggal, hasil komunikasi/kunjungan, catatan, serta identitas petugas. Setiap catatan disimpan sebagai histori append-only dan tidak dapat diubah atau dihapus. Pencatatan otomatis memindahkan tunggakan terbuka ke status dalam penagihan. Seksi Iuran hanya dapat mencatat tindak lanjut untuk pelanggan di wilayah tugasnya; Ketua dapat melakukan pengawasan lintas wilayah. Pelunasan pembayaran memperbarui status terkait. Pembatalan tunggakan memerlukan permission khusus dan alasan.
 
 ### 3.12 Setoran
 
@@ -461,7 +461,7 @@ Migrasi database disimpan di folder `migrations/`; setiap migrasi baru harus dit
 
 ### Konsistensi navigasi dan permission modul
 
-Navigasi sidebar menggunakan pemeriksaan any-permission untuk modul yang dapat dibaca dan/atau memiliki workflow tindakan. Tagihan ditampilkan jika pengguna memiliki salah satu permission baca, generate, terbitkan, atau batalkan; Pembayaran ditampilkan untuk baca, catat, batalkan, atau persetujuan pembatalan; Tunggakan mengikuti permission baca; Setoran mengikuti permission ajukan atau verifikasi; Kas mengikuti permission baca atau tulis. Halaman Setoran hanya dapat dibuka oleh role pengaju atau verifikator. Wilayah dan Kategori ditampilkan bagi role pengurus yang memiliki `dashboard.baca`, selaras dengan guard halaman dan list action; hanya Ketua dan Sekretaris yang memiliki `wilayah.kelola` untuk mutasi. Tindakan mutasi tetap divalidasi terpisah pada server action/service.
+Navigasi sidebar menggunakan pemeriksaan any-permission untuk modul yang dapat dibaca dan/atau memiliki workflow tindakan. Tagihan ditampilkan jika pengguna memiliki salah satu permission baca, generate, terbitkan, atau batalkan; Pembayaran ditampilkan untuk baca, catat, batalkan, atau persetujuan pembatalan; Tunggakan mengikuti permission baca untuk navigasi dan permission `tunggakan.proses` untuk tindak lanjut; Setoran mengikuti permission ajukan atau verifikasi; Kas mengikuti permission baca atau tulis. Halaman Setoran hanya dapat dibuka oleh role pengaju atau verifikator. Wilayah dan Kategori ditampilkan bagi role pengurus yang memiliki `dashboard.baca`, selaras dengan guard halaman dan list action; hanya Ketua dan Sekretaris yang memiliki `wilayah.kelola` untuk mutasi. Tindakan mutasi tetap divalidasi terpisah pada server action/service.
 
 Dokumentasi terpisah untuk seluruh delapan role yang terdaftar pada `UserRole` tersedia di [docs/roles/README.md](./roles/README.md). Setiap dokumen mencatat permission eksplisit dari `ROLE_PERMISSIONS`, modul/fungsi, batasan, menu sidebar aktual, dan catatan implementasi. Dokumen tersebut merupakan pemetaan kondisi kode pada branch `main`, bukan rancangan kewenangan baru.
 
