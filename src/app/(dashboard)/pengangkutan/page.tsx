@@ -79,10 +79,16 @@ export default async function PengangkutanPage() {
                     {vehicle.nomorPolisi} · {vehicle.jenis} · {vehicle.aktif ? 'Aktif' : 'Nonaktif'}
                   </span>
                   {!vehicle.wilayahId ? (
-                    <p className="text-xs text-amber-700">Wilayah belum ditetapkan; kendaraan belum dapat dijadwalkan.</p>
+                    <p className="text-xs text-amber-700">
+                      Wilayah belum ditetapkan; kendaraan belum dapat dijadwalkan.
+                    </p>
                   ) : null}
                   {session.user.role === UserRole.KETUA ? (
-                    <VehicleRegionForm id={vehicle.id} wilayahId={vehicle.wilayahId} wilayah={data.wilayahList} />
+                    <VehicleRegionForm
+                        id={vehicle.id}
+                        wilayahId={vehicle.wilayahId}
+                        wilayah={data.wilayahList}
+                      />
                   ) : null}
                 </div>
                 <AssetActiveForm kind="kendaraan" id={vehicle.id} aktif={vehicle.aktif} />
