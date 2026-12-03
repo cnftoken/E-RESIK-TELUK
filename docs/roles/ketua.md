@@ -130,11 +130,12 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 | `pengaturan.ubah` | Mengubah pengaturan sistem. |
 | `laporan.baca` | Membaca laporan. |
 | `audit.baca` | Membaca audit log. |
+| `audit.ekspor` | Mengekspor audit log ke CSV. |
 | `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran. |
 
 Persetujuan tarif juga menerapkan pemisahan pengusul dan pemberi keputusan: Ketua dapat mengusulkan tarif saat mengambil alih tugas, tetapi hanya Ketua lain yang dapat menyetujui atau menolak usulan tersebut. Nama pengusul ditampilkan pada daftar dan detail tarif serta disimpan pada kolom `diusulkanOleh`.
 
-Total permission Ketua: **28**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
+Total permission Ketua: **29**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
 
 Batas spesifikasi yang masih berlaku:
 - Role akun ditetapkan saat undangan dan tidak dapat diedit bebas dari daftar pengguna (`docs/specifications/pengguna/index.md` bagian 6). Perubahan role akun aktif belum tersedia; pengangkatan dan penetapan role pengurus dilakukan melalui undangan baru sesuai kebijakan organisasi.
