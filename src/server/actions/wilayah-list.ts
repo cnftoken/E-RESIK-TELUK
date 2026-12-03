@@ -1,7 +1,7 @@
 'use server';
 
 import { getServerSession } from '@/lib/auth-server';
-import { canAccessDashboard } from '@/server/auth/page-access';
+import { canAccessDashboard, canManageUsers } from '@/server/auth/page-access';
 import {
   listActiveWilayahDropdown,
   listWilayah,
@@ -38,7 +38,7 @@ export async function listActiveWilayahAssignmentAction(): Promise<
   WilayahDropdownActionResult | { error: string }
 > {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !canManageUsers(session.user)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
