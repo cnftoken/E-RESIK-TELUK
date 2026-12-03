@@ -177,8 +177,8 @@ export async function forwardKeluhan(
   wilayahId: string | undefined,
   kategoriDiizinkan: readonly KeluhanKategori[]
 ): Promise<void> {
-  if (kategoriDiizinkan.length === 0 || kategoriDiizinkan.includes(kategoriBaru)) {
-    throw new Error('KATEGORI_TUJUAN_TIDAK_VALID');
+  if (kategoriDiizinkan.length === 0) {
+    throw new Error('KATEGORI_ASAL_TIDAK_DIIZINKAN');
   }
 
   await db.transaction(async (tx) => {
@@ -204,6 +204,7 @@ export async function forwardKeluhan(
       .limit(1)
       .for('update');
     if (!current) throw new Error('KELUAHAN_TIDAK_DITEMUKAN');
+    if (current.kategori === kategoriBaru) throw new Error('KATEGORI_TUJUAN_TIDAK_VALID');
 
     await tx
       .update(keluhan)
