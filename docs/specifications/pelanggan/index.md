@@ -41,6 +41,10 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 
 ## 8. Aturan bisnis dan alur
 
+Status administrasi pelanggan dan status layanan adalah dua hal terpisah. Status layanan terdiri dari `menunggu_aktivasi`, `aktif`, `ditangguhkan`, `nonaktif`, dan `pindah`. Pelanggan baru menunggu aktivasi layanan; akun Warga tetap dapat digunakan untuk melihat informasi status. Aktivasi oleh Ketua/Sekretaris yang memiliki `pelanggan.ubah` wajib menyimpan tanggal mulai layanan dan tanggal mulai penagihan. Tanggal penagihan tidak boleh mendahului tanggal mulai layanan. Aktivasi, penangguhan, dan perubahan status layanan dicatat pada audit log.
+
+Tagihan bulanan hanya boleh dibuat untuk pelanggan dengan status administrasi `aktif`, status layanan `aktif`, dan tanggal mulai penagihan tidak lebih akhir dari hari pertama periode tagihan. Jika tanggal mulai penagihan jatuh di tengah bulan, tagihan pertama dimulai pada periode bulan berikutnya; prorata tidak dihitung. Pelanggan menunggu aktivasi atau ditangguhkan tidak masuk generate tagihan baru. Tagihan historis dan pembayaran tetap dipertahankan saat status berubah.
+
 Pelanggan aktif dapat ditagih. Nonaktif/pindah tidak boleh masuk generate tagihan baru setelah tanggal efektif yang ditetapkan. Riwayat tagihan/pembayaran tidak dihapus ketika status berubah. Perubahan status dan identitas penting diaudit.
 
 ## 9. Keamanan, privasi, dan audit
