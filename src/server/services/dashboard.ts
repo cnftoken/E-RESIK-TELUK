@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, or, sql } from 'd
 
 import { db } from '@/db';
 import {
+  bukuKas,
   kegiatanPeserta,
   keluhan,
   kendalaOperasional,
@@ -91,6 +92,12 @@ export interface EducationDashboardStats {
     lokasi: string | null;
     pesertaCount: number;
   }>;
+}
+
+export interface CashDashboardStats {
+  periode: string;
+  saldoAkhir: number;
+  status: string;
 }
 
 export interface DashboardParams {
@@ -456,6 +463,22 @@ export async function getOperationalDashboardStats(
     todayScheduleCount: Number(todayScheduleCount[0]?.count ?? 0),
     todayRealizedCount: Number(todayRealizedCount[0]?.count ?? 0),
     upcomingSchedules,
+  };
+}
+
+export async function getCashDashboardStats(
+  periode = getCurrentPeriod()
+): Promise<CashDashboardStats> {
+  const [cashBook] = await db
+    .select({ saldoAkhir: bukuKas.saldoAkhir, status: bukuKas.status })
+    .from(bukuKas)
+    .where(eq(bukuKas.periode, periode))
+    .limit(1);
+
+  return {
+    periode,
+    saldoAkhir: Number(cashBook?.saldoAkhir ?? 0n),
+    status: cashBook?.status ?? 'belum_dibuka',
   };
 }
 
