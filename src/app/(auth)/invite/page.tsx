@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { BrandWordmark } from '@/components/branding/BrandWordmark';
 import { getServerSession } from '@/lib/auth-server';
 import { canManageUsers } from '@/server/auth/page-access';
+import { listWilayahDropdownAction } from '@/server/actions/wilayah-list';
 
 import { InviteForm } from './InviteForm';
 
@@ -17,6 +18,9 @@ export default async function InvitePage() {
   const session = await getServerSession();
   if (!session?.user) redirect('/login');
   if (!canManageUsers(session.user)) redirect('/dashboard');
+
+  const wilayahResult = await listWilayahDropdownAction();
+  const wilayahOptions = 'wilayah' in wilayahResult ? wilayahResult.wilayah : [];
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
@@ -47,7 +51,7 @@ export default async function InvitePage() {
               </div>
             }
           >
-            <InviteForm actorRole={session.user.role} />
+            <InviteForm actorRole={session.user.role} wilayahOptions={wilayahOptions} />
           </Suspense>
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
