@@ -19,7 +19,7 @@ const createSchema = z.object({
 
 const processSchema = z.object({
   status: z.nativeEnum(KeluhanStatus),
-  catatanPenanganan: z.string().max(2000).optional().nullable(),
+  catatanPenanganan: z.string().trim().min(1).max(2000),
 });
 
 export async function createKeluhanAction(formData: FormData) {
