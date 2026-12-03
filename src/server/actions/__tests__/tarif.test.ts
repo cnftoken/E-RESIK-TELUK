@@ -2,12 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
 import { TarifStatus, UserRole } from '@/lib/domain';
-import {
-  approveTarif,
-  createTarif,
-  rejectTarif,
-  submitForApproval,
-} from '@/server/actions/tarif';
+import { approveTarif, createTarif, rejectTarif, submitForApproval } from '@/server/actions/tarif';
 import { withAudit } from '@/server/services/audit';
 
 const mocks = vi.hoisted(() => ({
