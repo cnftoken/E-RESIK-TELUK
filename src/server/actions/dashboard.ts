@@ -64,6 +64,7 @@ export async function getDashboardAction(params: {
     arrears: userHasPermission(session.user, Permission.TUNGGAKAN_BACA),
     complaints: userHasPermission(session.user, Permission.KELUAHAN_PROSES),
     deposits:
+      userHasPermission(session.user, Permission.SETORAN_BACA) ||
       userHasPermission(session.user, Permission.SETORAN_AJUHKAN) ||
       userHasPermission(session.user, Permission.SETORAN_VERIFIKASI),
     cash: userHasPermission(session.user, Permission.KAS_BACA),
@@ -93,7 +94,8 @@ export async function getDashboardAction(params: {
         arrears: permissions.arrears,
         complaints: permissions.complaints,
         deposits: permissions.deposits,
-        depositOwnerId: permissions.deposits && !canVerifyDeposits ? session.user.id : undefined,
+        depositOwnerId:
+          permissions.deposits && session.user.role === 'seksi_iuran' ? session.user.id : undefined,
       }
     ),
     permissions.operational ? getOperationalDashboardStats(effectiveWilayahId) : undefined,
