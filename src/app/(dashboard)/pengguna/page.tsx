@@ -44,7 +44,7 @@ export default async function PenggunaPage({
   }
 
   const { rows: penggunaResult, total } = result;
-  const wilayahResult = await listWilayahDropdownAction();
+  const wilayahResult = await listActiveWilayahAssignmentAction();
   const wilayahOptions = 'wilayah' in wilayahResult ? wilayahResult.wilayah : [];
 
   const columns = [
