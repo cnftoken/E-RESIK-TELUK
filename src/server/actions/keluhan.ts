@@ -29,7 +29,9 @@ export async function createKeluhanAction(formData: FormData) {
   }
 
   const isWarga = session.user.role === UserRole.WARGA;
-  if (!isWarga) return { error: 'Pengurus memproses keluhan yang masuk, bukan membuat tiket warga.' };
+  if (!isWarga) {
+    return { error: 'Pengurus memproses keluhan yang masuk, bukan membuat tiket warga.' };
+  }
 
   const linkedPelangganId = isWarga ? await getPelangganIdForUser(session.user.id) : null;
   if (isWarga && !linkedPelangganId) {
