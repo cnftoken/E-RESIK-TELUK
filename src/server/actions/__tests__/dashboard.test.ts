@@ -147,7 +147,7 @@ describe('getDashboardAction', () => {
     );
     expect(operationalStatsMock).toHaveBeenCalledWith('region-c');
     expect(educationStatsMock).toHaveBeenCalledWith();
-    expect(cashStatsMock).toHaveBeenCalledWith();
+    expect(cashStatsMock).toHaveBeenCalledWith('2026-06');
     expect(setoranStatsMock).toHaveBeenCalledWith('2026-06', 'region-c');
     expect(complaintStatsMock).toHaveBeenCalledWith('region-c');
   });
@@ -161,7 +161,7 @@ describe('getDashboardAction', () => {
 
     expect(operationalStatsMock).toHaveBeenCalledWith(undefined);
     expect(educationStatsMock).toHaveBeenCalledWith();
-    expect(cashStatsMock).toHaveBeenCalledWith();
+    expect(cashStatsMock).toHaveBeenCalledWith('2026-06');
     expect(setoranStatsMock).toHaveBeenCalledWith('2026-06', undefined);
     expect(complaintStatsMock).toHaveBeenCalledWith(undefined);
   });
