@@ -13,7 +13,7 @@ Menyampaikan informasi resmi kepada warga dengan segmentasi wilayah/kategori dan
 
 ## 3. Aktor dan hak akses
 
-Ketua, Sekretaris, Seksi Penyuluhan sesuai permission; warga membaca hanya yang dipublikasikan dan sesuai target.
+Ketua dan Sekretaris dapat mengelola semua jenis; Seksi Penyuluhan hanya `umum` dan `penyuluhan`. Warga membaca hanya yang dipublikasikan dan sesuai target.
 
 Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
 
@@ -35,7 +35,7 @@ Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi t
 
 ## 7. Formulir dan validasi
 
-Form: judul, isi, jenis (umum/pengangkutan/penyuluhan/tagihan), prioritas, target wilayah/kategori, waktu publikasi, kedaluwarsa. Validasi judul/isi, waktu, target, dan izin pembuat.
+Form: judul, isi, jenis (umum/pengangkutan/penyuluhan/tagihan), prioritas, target wilayah/kategori, waktu publikasi, kedaluwarsa. Validasi judul/isi, waktu, target, dan izin pembuat. Permission kategori diperiksa pada create, list, detail, publish, dan archive; Seksi Penyuluhan tidak dapat mengelola jenis tagihan/pengangkutan.
 
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
