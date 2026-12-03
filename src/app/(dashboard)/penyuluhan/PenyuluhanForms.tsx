@@ -50,8 +50,10 @@ export function ActivityForm({
           <Feedback state={state} />
           <div className="grid gap-3 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="nomorKegiatan">Nomor kegiatan</Label>
-              <Input id="nomorKegiatan" name="nomorKegiatan" maxLength={30} required />
+              <Label>Nomor kegiatan</Label>
+              <p className="rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+                Dibuat otomatis saat kegiatan disimpan.
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="judul">Judul</Label>
