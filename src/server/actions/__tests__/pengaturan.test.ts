@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
 import {
@@ -45,7 +45,7 @@ function formData(values: Record<string, string> = {}): FormData {
   return data;
 }
 
-afterEach(() => {
+beforeEach(() => {
   vi.clearAllMocks();
   getSettingsMock.mockResolvedValue(DEFAULT_PENGATURAN);
   validateSettingsMock.mockReturnValue({
