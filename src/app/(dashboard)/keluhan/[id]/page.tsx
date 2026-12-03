@@ -190,7 +190,7 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
                       </option>
                     ))}
                   </select>
-                  </div>
+                </div>
                 <div className="flex items-end">
                   <p className="text-sm text-muted-foreground">
                     Tindakan akan dicatat atas nama akun yang sedang masuk.
