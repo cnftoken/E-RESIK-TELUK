@@ -156,8 +156,8 @@ Permission Bendahara pada matriks kode:
 | `setoran.verifikasi`       | Memvalidasi dan mengonfirmasi setoran atau mencatat selisih                           |
 | `kas.tulis`                | Mencatat transaksi/pengelolaan buku kas                                               |
 | `kas.baca`                 | Membaca buku kas                                                                      |
-| `keuangan.baca`             | Membuka dashboard dan riwayat pengeluaran internal (khusus Bendahara)                 |
-| `keuangan.tulis`            | Mencatat pengeluaran operasional, gaji/honor, dan pengeluaran lainnya                 |
+| `keuangan.baca`            | Membuka dashboard dan riwayat pengeluaran internal (khusus Bendahara)                 |
+| `keuangan.tulis`           | Mencatat pengeluaran operasional, gaji/honor, dan pengeluaran lainnya                 |
 | `periode.tutup`            | Menutup periode/buku kas                                                              |
 | `pengaturan.keuangan.ubah` | Mengubah jatuh tempo, denda, rekening, dan ambang persetujuan keuangan                |
 | `laporan.baca`             | Membaca laporan                                                                       |
