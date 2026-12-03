@@ -29,7 +29,7 @@ Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memua
 
 ## 6. Tombol dan tindakan
 
-Buat/ubah/nonaktifkan rute; buat/ubah/publikasikan/jadwalkan ulang/batalkan jadwal; tetapkan/ganti petugas; catat hasil lapangan; periksa/konfirmasi realisasi; catat kendala; catat kondisi/kerusakan/perawatan kendaraan dan alat; unggah dokumentasi setelah realisasi.
+Buat/ubah/nonaktifkan rute; kode rute dibuat otomatis dengan format `RTE-YYYYMM-NNNNNN`; buat/ubah/publikasikan/jadwalkan ulang/batalkan jadwal; tetapkan/ganti petugas; catat hasil lapangan; periksa/konfirmasi realisasi; catat kendala; catat kondisi/kerusakan/perawatan kendaraan dan alat; unggah dokumentasi setelah realisasi.
 
 Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
 
