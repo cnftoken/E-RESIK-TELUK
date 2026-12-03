@@ -23,10 +23,7 @@ export default async function PengumumanDetailPage({
 
   const { id } = await params;
   const row = await getPengumuman(id);
-  if (
-    !row ||
-    !getAllowedPengumumanJenis(session.user).includes(row.jenis as PengumumanJenis)
-  ) {
+  if (!row || !getAllowedPengumumanJenis(session.user).includes(row.jenis as PengumumanJenis)) {
     notFound();
   }
 
