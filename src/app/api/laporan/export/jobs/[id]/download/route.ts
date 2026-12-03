@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { getReportAccessForUser } from '@/server/services/laporan-access';
 import { getStorage } from '@/lib/storage';
 import { createAuditLog } from '@/server/services/audit';
 import { getReportExportJob } from '@/server/services/laporan-export';
@@ -16,7 +16,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (!session?.user) {
     return NextResponse.json({ error: 'Silakan masuk untuk mengunduh laporan' }, { status: 401 });
   }
-  if (!hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
+  const access = await getReportAccessForUser(session.user.id);
+  if (!access.canRead) {
     return NextResponse.json({ error: 'Tidak berhak mengunduh laporan' }, { status: 403 });
   }
 
