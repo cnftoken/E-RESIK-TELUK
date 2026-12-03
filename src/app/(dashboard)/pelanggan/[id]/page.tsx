@@ -11,6 +11,8 @@ import { canAccessDashboard, getUserWilayahId, isFieldOfficer } from '@/server/a
 import { canManagePelanggan, getPelangganById } from '@/server/services/pelanggan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
+import { LayananPelangganForm } from './LayananPelangganForm';
+
 export default async function DetailPelangganPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
   if (!session?.user || !canAccessDashboard(session.user)) redirect('/dashboard');
@@ -115,6 +117,25 @@ export default async function DetailPelangganPage({ params }: { params: Promise<
             <p className="text-sm text-muted-foreground">Terakhir diperbarui</p>
             <p>{formatWIB(pelanggan.updatedAt, 'dd MMM yyyy HH:mm')}</p>
           </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Status dan Aktivasi Layanan</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LayananPelangganForm
+            pelangganId={pelanggan.id}
+            status={pelanggan.statusLayanan}
+            tanggalMulaiLayanan={pelanggan.tanggalMulaiLayanan?.toISOString().slice(0, 10) ?? ''}
+            tanggalMulaiPenagihan={pelanggan.tanggalMulaiPenagihan?.toISOString().slice(0, 10) ?? ''}
+            canManage={canEdit}
+          />
+          {pelanggan.layananDiaktifkanPada ? (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Aktivasi terakhir: {formatWIB(pelanggan.layananDiaktifkanPada, 'dd MMM yyyy HH:mm')}
+            </p>
+          ) : null}
         </CardContent>
       </Card>
       <Link
