@@ -156,7 +156,20 @@ export default async function TarifTambahPage({
               </div>
 
               <div className="md:col-span-2">
-                <Label htmlFor="catatan">Catatan</Label>
+                <Label htmlFor="alasan">Alasan Usulan *</Label>
+                <Textarea
+                  id="alasan"
+                  name="alasan"
+                  rows={3}
+                  required
+                  minLength={5}
+                  maxLength={1000}
+                  placeholder="Jelaskan dasar dan alasan pengajuan tarif ini."
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <Label htmlFor="catatan">Catatan Tambahan</Label>
                 <Textarea
                   id="catatan"
                   name="catatan"
