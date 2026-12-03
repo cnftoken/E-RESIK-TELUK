@@ -2,13 +2,17 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { getReportAccessForUser } from '@/server/services/laporan-access';
 import { cleanupExpiredReportExports, getReportExportJob } from '@/server/services/laporan-export';
 import { createReportExportDownloadToken } from '@/server/services/laporan-export-links';
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
+  if (!session?.user) {
+    return NextResponse.json({ error: 'Tidak berhak mengakses ekspor' }, { status: 403 });
+  }
+  const access = await getReportAccessForUser(session.user.id);
+  if (!access.canRead) {
     return NextResponse.json({ error: 'Tidak berhak mengakses ekspor' }, { status: 403 });
   }
 
