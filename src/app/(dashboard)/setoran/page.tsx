@@ -25,7 +25,15 @@ const PAGE_SIZE = 25;
 export default async function SetoranPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string; filterPetugasId?: string; tanggalDari?: string; tanggalSampai?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    search?: string;
+    status?: string;
+    periode?: string;
+    filterPetugasId?: string;
+    tanggalDari?: string;
+    tanggalSampai?: string;
+  }>;
 }) {
   const session = await getServerSession();
   if (!session?.user) {
@@ -135,11 +143,23 @@ export default async function SetoranPage({
             </div>
             <div className="w-44">
               <Label htmlFor="tanggalDari" className="sr-only">Tanggal dari</Label>
-              <Input id="tanggalDari" name="tanggalDari" type="date" defaultValue={tanggalDari} aria-label="Tanggal dari" />
+              <Input
+                id="tanggalDari"
+                name="tanggalDari"
+                type="date"
+                defaultValue={tanggalDari}
+                aria-label="Tanggal dari"
+              />
             </div>
             <div className="w-44">
               <Label htmlFor="tanggalSampai" className="sr-only">Tanggal sampai</Label>
-              <Input id="tanggalSampai" name="tanggalSampai" type="date" defaultValue={tanggalSampai} aria-label="Tanggal sampai" />
+              <Input
+                id="tanggalSampai"
+                name="tanggalSampai"
+                type="date"
+                defaultValue={tanggalSampai}
+                aria-label="Tanggal sampai"
+              />
             </div>
             {canVerify && (
               <div className="w-52">
