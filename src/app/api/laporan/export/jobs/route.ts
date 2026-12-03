@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { getServerSession } from '@/lib/auth-server';
-import { Permission, UserRole, hasPermission } from '@/lib/domain';
+import { getReportAccessForUser } from '@/server/services/laporan-access';
 import {
   cleanupExpiredReportExports,
   listReportExportJobs,
@@ -10,7 +10,11 @@ import { createReportExportDownloadToken } from '@/server/services/laporan-expor
 
 export async function GET() {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
+  if (!session?.user) {
+    return NextResponse.json({ error: 'Tidak berhak mengakses daftar ekspor' }, { status: 403 });
+  }
+  const access = await getReportAccessForUser(session.user.id);
+  if (!access.canRead) {
     return NextResponse.json({ error: 'Tidak berhak mengakses daftar ekspor' }, { status: 403 });
   }
 
