@@ -19,6 +19,7 @@ import {
   Bell,
   MapPin,
   Tag,
+  Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -132,6 +133,13 @@ const navigation = [
     href: '/kas',
     icon: BookOpen,
     permission: [Permission.KAS_BACA, Permission.KAS_TULIS],
+  },
+  {
+    section: 'Keuangan',
+    name: 'Keuangan',
+    href: '/keuangan',
+    icon: Wallet,
+    permission: Permission.KEUANGAN_BACA,
   },
   {
     section: 'Operasional',
