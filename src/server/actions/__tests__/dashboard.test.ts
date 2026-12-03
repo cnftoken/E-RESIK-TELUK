@@ -5,10 +5,12 @@ import { UserRole } from '@/lib/domain';
 import { getDashboardAction } from '@/server/actions/dashboard';
 import {
   getCashDashboardStats,
+  getComplaintDashboardStats,
   getDashboardPeriodOptions,
   getDashboardStats,
   getEducationDashboardStats,
   getOperationalDashboardStats,
+  getSetoranDashboardStats,
   getWilayahList,
 } from '@/server/services/dashboard';
 
@@ -19,6 +21,8 @@ vi.mock('@/server/services/dashboard', () => ({
   getEducationDashboardStats: vi.fn(),
   getOperationalDashboardStats: vi.fn(),
   getCashDashboardStats: vi.fn(),
+  getSetoranDashboardStats: vi.fn(),
+  getComplaintDashboardStats: vi.fn(),
   getWilayahList: vi.fn(),
 }));
 
@@ -28,6 +32,8 @@ const wilayahListMock = vi.mocked(getWilayahList);
 const operationalStatsMock = vi.mocked(getOperationalDashboardStats);
 const educationStatsMock = vi.mocked(getEducationDashboardStats);
 const cashStatsMock = vi.mocked(getCashDashboardStats);
+const setoranStatsMock = vi.mocked(getSetoranDashboardStats);
+const complaintStatsMock = vi.mocked(getComplaintDashboardStats);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -45,6 +51,8 @@ beforeEach(() => {
     saldoAkhir: 0,
     status: 'DRAFT',
   });
+  setoranStatsMock.mockResolvedValue({ pendingCount: 0, differenceCount: 0 });
+  complaintStatsMock.mockResolvedValue({ newCount: 0, inProgressCount: 0 });
 });
 
 describe('getDashboardAction', () => {
@@ -62,6 +70,8 @@ describe('getDashboardAction', () => {
     });
     expect(operationalStatsMock).toHaveBeenCalledWith('region-a');
     expect(cashStatsMock).not.toHaveBeenCalled();
+    expect(setoranStatsMock).not.toHaveBeenCalled();
+    expect(complaintStatsMock).toHaveBeenCalledWith('region-a');
   });
 
   it('does not query any regions when a field officer has no assigned region', async () => {
@@ -91,6 +101,8 @@ describe('getDashboardAction', () => {
     expect(operationalStatsMock).toHaveBeenCalledWith('region-c');
     expect(educationStatsMock).toHaveBeenCalledWith();
     expect(cashStatsMock).toHaveBeenCalledWith();
+    expect(setoranStatsMock).toHaveBeenCalledWith('2026-06', 'region-c');
+    expect(complaintStatsMock).toHaveBeenCalledWith('region-c');
   });
 
   it('provides organization-wide operational summaries to Ketua without a region filter', async () => {
@@ -103,6 +115,8 @@ describe('getDashboardAction', () => {
     expect(operationalStatsMock).toHaveBeenCalledWith(undefined);
     expect(educationStatsMock).toHaveBeenCalledWith();
     expect(cashStatsMock).toHaveBeenCalledWith();
+    expect(setoranStatsMock).toHaveBeenCalledWith('2026-06', undefined);
+    expect(complaintStatsMock).toHaveBeenCalledWith(undefined);
   });
 
   it('rejects periods outside the available period options', async () => {
