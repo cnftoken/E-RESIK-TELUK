@@ -9,6 +9,7 @@ import * as schema from '@/db/schema';
 import { PembayaranMetode, StatusPembayaran, TagihanStatus } from '@/lib/domain';
 import { getStorage } from '@/lib/storage';
 import { countReportRows, getReports } from '@/server/services/laporan';
+import { buildReportAccess } from '@/server/services/laporan-access';
 import {
   cleanupExpiredReportExports,
   createReportExportJob,
@@ -187,8 +188,9 @@ describe('FR-LAP-01 sampai FR-LAP-06 report queries', () => {
       tanggalSelesai: '2099-12-01',
     };
 
-    const reports = await getReports(filters);
-    const rowCount = await countReportRows(filters);
+    const access = buildReportAccess({ role: 'bendahara' });
+    const reports = await getReports(filters, access);
+    const rowCount = await countReportRows(filters, access);
     const actualRows =
       reports.revenue.length +
       reports.arrears.length +
