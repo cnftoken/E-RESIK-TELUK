@@ -54,6 +54,8 @@ Sekretaris memiliki kewenangan penuh mengelola pengguna selain dua role berikut:
 
 Batas tersebut tidak mengurangi kewenangan Sekretaris untuk mengelola akun pengguna lainnya, termasuk mengubah role dan hak akses serta mengaktifkan atau menonaktifkan akun sesuai kebutuhan organisasi.
 
+Untuk undangan Seksi Iuran dan Seksi Operasional, Sekretaris wajib memilih wilayah tugas awal dari wilayah aktif. Setelah akun dibuat, perubahan atau pemindahan wilayah tugas hanya dapat dilakukan oleh Ketua melalui Manajemen Pengguna.
+
 ## 5. Batas kewenangan keuangan dan teknis
 
 ### Keuangan
