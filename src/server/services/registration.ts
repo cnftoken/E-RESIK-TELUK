@@ -16,6 +16,7 @@ import {
 } from '@/lib/crypto';
 import { PelangganStatus, UserRole } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
+import { generateNomorPelanggan } from '@/server/services/nomor-pelanggan';
 
 export interface ResidentRegistrationInput {
   name: string;
@@ -172,12 +173,14 @@ export async function submitResidentRegistration(
     headers: requestHeaders,
   });
 
+  let nomorPelanggan = '';
   try {
     await db.transaction(async (tx) => {
+      nomorPelanggan = await generateNomorPelanggan(tx);
       const [customer] = await tx
         .insert(pelanggan)
         .values({
-          nomorPelanggan: phone,
+          nomorPelanggan,
           nama: input.name,
           nikEncrypted: encryptedNIK.ciphertext,
           nikIv: encryptedNIK.iv,
@@ -222,7 +225,7 @@ export async function submitResidentRegistration(
         entitas: 'pelanggan',
         entitasId: customer.id,
         dataBaru: {
-          nomorPelanggan: phone,
+          nomorPelanggan,
           nama: input.name,
           nikLast4: input.nik.slice(-4),
           wilayahId: input.wilayahId,
@@ -246,6 +249,6 @@ export async function submitResidentRegistration(
   }
 
   return {
-    success: `Pendaftaran berhasil. Nomor pelanggan Anda: ${phone}. Akun sudah aktif, silakan login.`,
+    success: `Pendaftaran berhasil. Nomor pelanggan Anda: ${nomorPelanggan}. Akun sudah aktif, silakan login.`,
   };
 }
