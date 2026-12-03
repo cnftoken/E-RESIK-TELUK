@@ -99,8 +99,10 @@ export async function getPengaturanUmum(): Promise<PengaturanUmum> {
   return { ...DEFAULT_PENGATURAN, kopSurat: legacyHeader?.value ?? DEFAULT_PENGATURAN.kopSurat };
 }
 
-export async function updatePengaturanUmum(actorId: string, next: PengaturanUmum): Promise<void> {
-  const parsed = pengaturanSchema.parse(next);
+export async function updatePengaturanUmum(
+  actorId: string,
+  changes: Partial<PengaturanUmum>
+): Promise<void> {
   await db.transaction(async (tx) => {
     const [current] = await tx
       .select({ value: settings.value })
@@ -117,6 +119,7 @@ export async function updatePengaturanUmum(actorId: string, next: PengaturanUmum
             .limit(1);
           return { ...DEFAULT_PENGATURAN, kopSurat: legacy?.value ?? DEFAULT_PENGATURAN.kopSurat };
         })();
+    const parsed = pengaturanSchema.parse({ ...previous, ...changes });
 
     await tx
       .insert(settings)
