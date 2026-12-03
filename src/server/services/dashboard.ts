@@ -12,17 +12,20 @@ import {
   pengangkutan,
   penyuluhan,
   setoran,
+  setoranDetail,
   tagihan,
   users,
   wilayah,
 } from '@/db/schema';
 import {
   KendalaOperasionalStatus,
+  KeluhanStatus,
   PengangkutanStatus,
   PelangganStatus,
   PengangkutanRealisasiStatus,
   PenyuluhanStatus,
   StatusPembayaran,
+  SetoranStatus,
   TagihanStatus,
 } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
@@ -98,6 +101,16 @@ export interface CashDashboardStats {
   periode: string;
   saldoAkhir: number;
   status: string;
+}
+
+export interface SetoranDashboardStats {
+  pendingCount: number;
+  differenceCount: number;
+}
+
+export interface ComplaintDashboardStats {
+  newCount: number;
+  inProgressCount: number;
 }
 
 export interface DashboardParams {
@@ -316,7 +329,7 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       })
       .from(setoran)
       .leftJoin(users, eq(setoran.petugasId, users.id))
-      .where(wilayahId ? eq(users.wilayahId, wilayahId) : undefined)
+       .where(getSetoranWilayahFilter(wilayahId))
       .orderBy(desc(setoran.createdAt))
       .limit(20),
   ]);
@@ -463,6 +476,65 @@ export async function getOperationalDashboardStats(
     todayScheduleCount: Number(todayScheduleCount[0]?.count ?? 0),
     todayRealizedCount: Number(todayRealizedCount[0]?.count ?? 0),
     upcomingSchedules,
+  };
+}
+
+function getSetoranWilayahFilter(wilayahId?: string) {
+  if (!wilayahId) return undefined;
+  return sql`exists (
+    select 1
+    from ${setoranDetail}
+    inner join ${pembayaran} on ${pembayaran.id} = ${setoranDetail.pembayaranId}
+    inner join ${pelanggan} on ${pelanggan.id} = ${pembayaran.pelangganId}
+    where ${setoranDetail.setoranId} = ${setoran.id}
+      and ${pelanggan.wilayahId} = ${wilayahId}
+  )`;
+}
+
+export async function getSetoranDashboardStats(
+  periode: string,
+  wilayahId?: string
+): Promise<SetoranDashboardStats> {
+  const [result] = await db
+    .select({
+      pendingCount: sql<number>`count(*) filter (where ${setoran.status} = ${SetoranStatus.DIAJUKAN})`,
+      differenceCount: sql<number>`count(*) filter (where ${setoran.status} = ${SetoranStatus.SELISIH})`,
+    })
+    .from(setoran)
+    .where(
+      and(
+        eq(setoran.periode, periode),
+        inArray(setoran.status, [SetoranStatus.DIAJUKAN, SetoranStatus.SELISIH]),
+        getSetoranWilayahFilter(wilayahId)
+      )
+    );
+
+  return {
+    pendingCount: Number(result?.pendingCount ?? 0),
+    differenceCount: Number(result?.differenceCount ?? 0),
+  };
+}
+
+export async function getComplaintDashboardStats(
+  wilayahId?: string
+): Promise<ComplaintDashboardStats> {
+  const [result] = await db
+    .select({
+      newCount: sql<number>`count(*) filter (where ${keluhan.status} = ${KeluhanStatus.BARU})`,
+      inProgressCount: sql<number>`count(*) filter (where ${keluhan.status} = ${KeluhanStatus.DIPROSES})`,
+    })
+    .from(keluhan)
+    .innerJoin(pelanggan, eq(keluhan.pelangganId, pelanggan.id))
+    .where(
+      and(
+        inArray(keluhan.status, [KeluhanStatus.BARU, KeluhanStatus.DIPROSES]),
+        wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined
+      )
+    );
+
+  return {
+    newCount: Number(result?.newCount ?? 0),
+    inProgressCount: Number(result?.inProgressCount ?? 0),
   };
 }
 
