@@ -17,6 +17,8 @@ Total: 1 permission. Akses portal dan keluhan juga memiliki pemeriksaan role/kep
 
 ## 3. Modul dan fungsi
 
+Portal Warga menampilkan status layanan, tanggal mulai layanan, dan tanggal mulai penagihan milik akun pelanggan yang tertaut. Warga hanya dapat melihat informasi tersebut dan tidak dapat mengubah status maupun tanggal aktivasi.
+
 - **Portal Warga (`/portal`):**
   - Melihat profil pelanggan yang tertaut ke akun.
   - Melihat tagihan dan status pembayaran milik pelanggan tersebut.
