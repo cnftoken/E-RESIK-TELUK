@@ -71,6 +71,8 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.TUNGGAKAN_BACA,
     Permission.TARIFF_USUL,
     Permission.TAGIHAN_TERBITKAN,
+    Permission.PEMBAYARAN_AJUKAN_BATAL,
+    Permission.TUNGGAKAN_BATALKAN,
     Permission.SETORAN_VERIFIKASI,
     Permission.KAS_TULIS,
     Permission.PERIODE_TUTUP,
@@ -159,7 +161,7 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
 
   it('keeps maker-checker separation for payment cancellation', () => {
     expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_CATAT)).toBe(false);
-    expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_CATAT)).toBe(false);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.TUNGGAKAN_BATALKAN)).toBe(true);
     expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_AJUKAN_BATAL)).toBe(true);
     expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(false);
     expect(hasPermission(UserRole.SEKSI_IURAN, Permission.PEMBAYARAN_CATAT)).toBe(true);
