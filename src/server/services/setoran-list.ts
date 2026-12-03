@@ -33,11 +33,21 @@ export interface SetoranListResult {
   rows: SetoranRow[];
   total: number;
   periodeOptions: Array<{ periode: string }>;
-  petugasOptions: Array<{ id: string; nama: string }>;
+  petugasOptions: Array<{ id: string; nama: string | null }>;
 }
 
 export async function listSetoran(params: SetoranListParams = {}): Promise<SetoranListResult> {
-  const { page = 1, pageSize = 25, search, status, periode, petugasId, filterPetugasId, tanggalDari, tanggalSampai } = params;
+  const {
+    page = 1,
+    pageSize = 25,
+    search,
+    status,
+    periode,
+    petugasId,
+    filterPetugasId,
+    tanggalDari,
+    tanggalSampai,
+  } = params;
   const offset = (page - 1) * pageSize;
 
   const conditions = [];
@@ -58,7 +68,9 @@ export async function listSetoran(params: SetoranListParams = {}): Promise<Setor
     conditions.push(eq(setoran.petugasId, filterPetugasId));
   }
   if (tanggalDari) {
-    conditions.push(gte(setoran.disetorPada, fromZonedTime(`${tanggalDari}T00:00:00`, 'Asia/Jakarta')));
+    conditions.push(
+      gte(setoran.disetorPada, fromZonedTime(`${tanggalDari}T00:00:00`, 'Asia/Jakarta'))
+    );
   }
   if (tanggalSampai) {
     const nextDay = new Date(`${tanggalSampai}T00:00:00+07:00`);
