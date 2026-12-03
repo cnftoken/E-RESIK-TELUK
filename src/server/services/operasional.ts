@@ -57,7 +57,12 @@ export async function getOperasionalData(wilayahId?: string) {
       .where(wilayahId ? eq(kendaraan.wilayahId, wilayahId) : undefined)
       .orderBy(kendaraan.nomorPolisi),
     db
-      .select({ id: petugasLapangan.id, nama: petugasLapangan.nama, aktif: petugasLapangan.aktif })
+      .select({
+        id: petugasLapangan.id,
+        nama: petugasLapangan.nama,
+        wilayahId: petugasLapangan.wilayahId,
+        aktif: petugasLapangan.aktif,
+      })
       .from(petugasLapangan)
       .where(wilayahId ? eq(petugasLapangan.wilayahId, wilayahId) : undefined)
       .orderBy(petugasLapangan.nama),
@@ -195,6 +200,47 @@ export async function createRoute(
   });
 }
 
+export async function assignRouteRegion(id: string, wilayahId: string, actorId: string) {
+  return db.transaction(async (tx) => {
+    const [route] = await tx
+      .select({ id: rute.id, wilayahId: rute.wilayahId })
+      .from(rute)
+      .where(eq(rute.id, id))
+      .for('update')
+      .limit(1);
+    if (!route) throw new Error('Rute tidak ditemukan');
+
+    const [region] = await tx
+      .select({ id: wilayah.id, nama: wilayah.nama, isActive: wilayah.isActive })
+      .from(wilayah)
+      .where(eq(wilayah.id, wilayahId))
+      .limit(1);
+    if (!region || !region.isActive) throw new Error('Wilayah aktif tidak ditemukan');
+
+    const schedules = await tx
+      .select({ wilayahId: pengangkutan.targetWilayahId })
+      .from(pengangkutan)
+      .where(eq(pengangkutan.ruteId, id));
+    if (schedules.some((schedule) => schedule.wilayahId !== wilayahId)) {
+      throw new Error('Wilayah rute tidak dapat diubah karena sudah digunakan pada jadwal wilayah lain.');
+    }
+    if (route.wilayahId === wilayahId) return;
+
+    await tx
+      .update(rute)
+      .set({ wilayahId, updatedAt: new Date() })
+      .where(eq(rute.id, id));
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'assign_region',
+      entitas: 'rute',
+      entitasId: id,
+      dataLama: { wilayahId: route.wilayahId },
+      dataBaru: { wilayahId, wilayahNama: region.nama },
+    });
+  });
+}
+
 export async function createVehicle(
   input: { nomorPolisi: string; jenis: string; kapasitas: number | null; wilayahId: string },
   actorId: string,
@@ -265,8 +311,53 @@ export async function assignVehicleRegion(id: string, wilayahId: string, actorId
   });
 }
 
+export async function assignFieldStaffRegion(
+  id: string,
+  wilayahId: string,
+  actorId: string
+) {
+  return db.transaction(async (tx) => {
+    const [staff] = await tx
+      .select({ id: petugasLapangan.id, wilayahId: petugasLapangan.wilayahId })
+      .from(petugasLapangan)
+      .where(eq(petugasLapangan.id, id))
+      .for('update')
+      .limit(1);
+    if (!staff) throw new Error('Petugas lapangan tidak ditemukan');
+
+    const [region] = await tx
+      .select({ id: wilayah.id, nama: wilayah.nama, isActive: wilayah.isActive })
+      .from(wilayah)
+      .where(eq(wilayah.id, wilayahId))
+      .limit(1);
+    if (!region || !region.isActive) throw new Error('Wilayah aktif tidak ditemukan');
+
+    const schedules = await tx
+      .select({ wilayahId: pengangkutan.targetWilayahId })
+      .from(pengangkutan)
+      .where(sql`${pengangkutan.petugasLapanganIds} @> ARRAY[${id}]::uuid[]`);
+    if (schedules.some((schedule) => schedule.wilayahId !== wilayahId)) {
+      throw new Error('Wilayah petugas tidak dapat diubah karena sudah digunakan pada jadwal wilayah lain.');
+    }
+    if (staff.wilayahId === wilayahId) return;
+
+    await tx
+      .update(petugasLapangan)
+      .set({ wilayahId, updatedAt: new Date() })
+      .where(eq(petugasLapangan.id, id));
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'assign_region',
+      entitas: 'petugas_lapangan',
+      entitasId: id,
+      dataLama: { wilayahId: staff.wilayahId },
+      dataBaru: { wilayahId, wilayahNama: region.nama },
+    });
+  });
+}
+
 export async function createFieldStaff(
-  input: { nama: string; kontak: string | null; wilayahId: string | null },
+  input: { nama: string; kontak: string | null; wilayahId: string },
   actorId: string,
   assignedWilayahId?: string
 ) {
@@ -274,11 +365,11 @@ export async function createFieldStaff(
     throw new Error('Wilayah berada di luar cakupan tugas.');
   }
   return db.transaction(async (tx) => {
-    if (input.wilayahId) {
+    {
       const [region] = await tx
         .select({ id: wilayah.id })
         .from(wilayah)
-        .where(and(eq(wilayah.id, input.wilayahId), eq(wilayah.isActive, true)))
+          .where(and(eq(wilayah.id, input.wilayahId), eq(wilayah.isActive, true)))
         .limit(1);
       if (!region) throw new Error('Wilayah tidak ditemukan atau tidak aktif');
     }
@@ -401,7 +492,7 @@ export async function createTransportSchedule(
     if (vehicle.wilayahId !== input.wilayahId) {
       throw new Error('Kendaraan tidak terdaftar untuk wilayah jadwal ini.');
     }
-    if (route.wilayahId && route.wilayahId !== input.wilayahId) {
+    if (route.wilayahId !== input.wilayahId) {
       throw new Error('Rute tidak terdaftar untuk wilayah jadwal ini');
     }
 
@@ -420,6 +511,7 @@ export async function createTransportSchedule(
           and(
             inArray(petugasLapangan.id, input.petugasIds),
             eq(petugasLapangan.aktif, true),
+            eq(petugasLapangan.wilayahId, input.wilayahId),
             assignedWilayahId ? eq(petugasLapangan.wilayahId, assignedWilayahId) : undefined
           )
         );
