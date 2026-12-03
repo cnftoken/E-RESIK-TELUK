@@ -48,6 +48,7 @@ or use `db:push` to force a schema change on production data.
 - `0027` adds Better Auth Admin plugin fields to users and sessions. The plugin is restricted to Ketua and Sekretaris roles and enables administrator-assisted customer password resets.
 - `0028` enforces case-insensitive unique email indexes for user accounts and customer records. Apply it only through `pnpm db:migrate`, which records the migration checksum in `_e_resik_migrations`.
 - `0029` ensures the resident-registration review-state and attempt-counter constraints exist on databases created from the migration history. It adds only missing constraints and rejects pre-existing invalid rows instead of rewriting them.
+- `0030` adds the customer service lifecycle, separate service activation and billing start dates, and preserves current active customers by backfilling their existing registration date. New customers start in `menunggu_aktivasi` and are excluded from invoice generation until explicitly activated.
 
 ## Run
 
