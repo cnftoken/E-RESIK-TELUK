@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,8 @@ export function KeuanganExpenseForm({
   useEffect(() => {
     if (state.success) {
       formRef.current?.reset();
+      setJenis('operasional');
+      setKategori('BBM kendaraan');
       router.refresh();
     }
   }, [router, state.success]);
@@ -51,9 +54,9 @@ export function KeuanganExpenseForm({
         {cashBooks.length === 0 ? (
           <div className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
             Belum ada buku kas aktif untuk periode {selectedPeriod}. Buat buku kas melalui{' '}
-            <a href="/kas/tambah" className="font-medium text-primary underline">
+            <Link href="/kas/tambah" className="font-medium text-primary underline">
               halaman Buku Kas
-            </a>{' '}
+            </Link>{' '}
             terlebih dahulu.
           </div>
         ) : (
@@ -64,7 +67,7 @@ export function KeuanganExpenseForm({
                 id="bukuKasId"
                 name="bukuKasId"
                 required
-                defaultValue={cashBooks[0].id}
+                defaultValue={cashBooks[0]?.id}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 {cashBooks.map((book) => (
