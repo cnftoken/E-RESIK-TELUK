@@ -62,7 +62,12 @@ afterAll(async () => {
 describe('createKeluhan (FR-KLH-01 nomor tiket KLH-YYYY-NNNNNN)', () => {
   it('menerbitkan nomor tiket dan status baru tanpa membuat notifikasi otomatis', async () => {
     const { id, nomorTiket } = await createKeluhan(
-      { pelangganId, judul: 'Jalan rusak', deskripsi: 'Detail', kategori: KeluhanKategori.UMUM_ADMINISTRASI },
+      {
+        pelangganId,
+        judul: 'Jalan rusak',
+        deskripsi: 'Detail',
+        kategori: KeluhanKategori.UMUM_ADMINISTRASI,
+      },
       actorId
     );
 
@@ -79,7 +84,12 @@ describe('createKeluhan (FR-KLH-01 nomor tiket KLH-YYYY-NNNNNN)', () => {
 describe('processKeluhan (FR-KLH-02 siklus status BR-23)', () => {
   it('mengubah status tanpa membuat notifikasi otomatis', async () => {
     const { id } = await createKeluhan(
-      { pelangganId, judul: 'Lampu mati', deskripsi: 'Detail', kategori: KeluhanKategori.UMUM_ADMINISTRASI },
+      {
+        pelangganId,
+        judul: 'Lampu mati',
+        deskripsi: 'Detail',
+        kategori: KeluhanKategori.UMUM_ADMINISTRASI,
+      },
       actorId
     );
 
