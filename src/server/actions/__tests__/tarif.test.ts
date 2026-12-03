@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
-import { createTarif } from '@/server/actions/tarif';
+import { approveTarif, createTarif } from '@/server/actions/tarif';
 import { withAudit } from '@/server/services/audit';
 
 const mocks = vi.hoisted(() => ({
@@ -69,9 +69,29 @@ describe('createTarif', () => {
         kode: 'TRF-0002',
         berlakuMulai: new Date('2026-02-01'),
         berlakuSampai: null,
+        diusulkanOleh: 'bendahara-id',
       })
     );
     expect(sequenceQuery.onConflictDoUpdate).toHaveBeenCalledOnce();
     expect(withAuditMock).toHaveBeenCalledOnce();
+  });
+
+  it('does not allow a Ketua to approve their own tariff proposal', async () => {
+    const selectQuery = {
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue([
+        { id: 'tarif-id', status: 'MENUNGGU_PERSETUJUAN', diusulkanOleh: 'ketua-id' },
+      ]),
+    };
+    sessionMock.mockResolvedValue({
+      user: { id: 'ketua-id', role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    mocks.select.mockReturnValue(selectQuery);
+
+    await expect(approveTarif('tarif-id')).resolves.toEqual({
+      error: 'Pengusul tarif tidak boleh menyetujui usulannya sendiri.',
+    });
+    expect(mocks.transaction).not.toHaveBeenCalled();
   });
 });
