@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { Tag, ArrowLeft, Edit, CheckCircle, XCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { db } from '@/db';
-import { tarif, kategori, users } from '@/db/schema';
+import { auditLog, tarif, kategori, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, TarifStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
@@ -66,6 +66,18 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
   }
 
   const t = tarifResult[0];
+  const auditHistory = await db
+    .select({
+      action: auditLog.action,
+      newData: auditLog.newData,
+      createdAt: auditLog.createdAt,
+      actorName: users.name,
+    })
+    .from(auditLog)
+    .leftJoin(users, eq(auditLog.userId, users.id))
+    .where(and(eq(auditLog.entity, 'tarif'), eq(auditLog.entityId, id)))
+    .orderBy(desc(auditLog.createdAt))
+    .limit(20);
   const { error } = await searchParams;
 
   const canEdit = userHasPermission(session.user, Permission.TARIFF_USUL);
@@ -177,6 +189,38 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                   </div>
                 </>
               )}
+              {auditHistory.length > 0 && (
+                <div className="border-t pt-4">
+                  <h3 className="mb-3 text-sm font-semibold">Riwayat Perubahan</h3>
+                  <ol className="space-y-3">
+                    {auditHistory.map((entry, index) => {
+                      const data = parseAuditData(entry.newData);
+                      const labels: Record<string, string> = {
+                        TARIF_CREATE: 'Usulan dibuat',
+                        TARIF_UPDATE: 'Usulan diubah',
+                        TARIF_SUBMIT: 'Usulan dikirim untuk persetujuan',
+                        TARIF_APPROVE: 'Usulan disetujui',
+                        TARIF_REJECT: 'Usulan ditolak',
+                      };
+                      return (
+                        <li key={`${entry.action}-${entry.createdAt.toISOString()}-${index}`} className="rounded-md bg-muted/50 p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-medium">{labels[entry.action] ?? entry.action}</span>
+                            <time className="text-xs text-muted-foreground">
+                              {formatWIB(new Date(entry.createdAt), 'dd MMM yyyy HH:mm')}
+                            </time>
+                          </div>
+                          <p className="mt-1 text-xs text-muted-foreground">{entry.actorName ?? 'Pengguna tidak tersedia'}</p>
+                          {typeof data.alasan === 'string' && (
+                            <p className="mt-2 whitespace-pre-wrap text-sm">{data.alasan}</p>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              )}
+
               {canEdit && (t.status === TarifStatus.DRAFT || t.status === TarifStatus.DITOLAK) && (
                 <form action={`/api/tarif/${t.id}/ajukan`} method="POST" className="border-t pt-2">
                   <Button type="submit" className="btn-primary">
@@ -242,4 +286,16 @@ function StatusBadge({ status }: { status: string }) {
       {labels[status] || status}
     </Badge>
   );
+}
+
+function parseAuditData(value: string | null): Record<string, unknown> {
+  if (!value) return {};
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
 }
