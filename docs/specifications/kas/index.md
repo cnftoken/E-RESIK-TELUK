@@ -29,17 +29,17 @@ Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memua
 
 ## 6. Tombol dan tindakan
 
-Bendahara mencatat penerimaan/pengeluaran kas, melihat buku kas, dan menutup periode. Ketua melihat ringkasan dan memberikan persetujuan hanya untuk pengeluaran khusus di atas batas nominal organisasi. Pengeluaran rutin dalam anggaran tidak memerlukan approval Ketua. Tidak ada tahap approval tambahan untuk setiap transaksi rutin.
+Bendahara mencatat pemasukan manual non-iuran, melihat buku kas, dan menutup periode. Seluruh pengeluaran baru—operasional, gaji/honor, dan lainnya—wajib dicatat melalui modul Keuangan (/keuangan) yang hanya dapat diakses Bendahara. Pengeluaran historis pada jurnal kas tetap dipertahankan. Ketua melihat ringkasan dan memberikan persetujuan hanya untuk pengeluaran khusus di atas batas nominal organisasi. Pengeluaran rutin dalam anggaran tidak memerlukan approval Ketua. Tidak ada tahap approval tambahan untuk setiap transaksi rutin.
 
 ## 7. Formulir dan validasi
 
-Form transaksi: tanggal, jenis masuk/keluar, kategori, uraian, nominal rupiah positif, referensi opsional, lampiran jika kebijakan mensyaratkan. Validasi periode terbuka, saldo/aturan pengeluaran, kategori aktif, nominal integer, dan referensi unik bila diwajibkan.
+Form pemasukan manual: jenis pemasukan, nominal rupiah positif, dan keterangan. Pengeluaran tidak dicatat dari form Buku Kas; gunakan form pada modul Keuangan. Validasi periode terbuka, saldo/aturan pengeluaran, kategori aktif, nominal integer, dan referensi unik bila diwajibkan.
 
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
 ## 8. Aturan bisnis dan alur
 
-Bendahara mencatat pengeluaran rutin secara langsung selama sesuai anggaran dan batas kewenangan; transaksi langsung masuk buku kas. Jika pengeluaran khusus melewati ambang nominal yang ditetapkan, Bendahara mengajukan persetujuan Ketua sebelum realisasi. Ambang nominal dan definisi pengeluaran khusus adalah **Perlu keputusan bisnis**. Penerimaan pembayaran warga dicatat di modul Pembayaran oleh Seksi Iuran dan setoran yang divalidasi dan dikonfirmasi Bendahara menjadi dasar rekonsiliasi kas; jangan membuat transaksi kas masuk manual yang menduplikasi sumber tersebut. Penutupan periode memeriksa setoran yang diajukan/berselisih; item tertunda tetap terlihat dan diberi catatan, tidak disembunyikan. Buku kas tertutup tidak menerima mutasi kecuali dibuka kembali oleh role berwenang dengan alasan.
+Bendahara mencatat pengeluaran rutin melalui modul Keuangan selama sesuai anggaran dan batas kewenangan; transaksi langsung masuk buku kas. Jika pengeluaran khusus melewati ambang nominal yang ditetapkan, Bendahara mengajukan persetujuan Ketua sebelum realisasi. Ambang nominal dan definisi pengeluaran khusus adalah **Perlu keputusan bisnis**. Penerimaan pembayaran warga dicatat di modul Pembayaran oleh Seksi Iuran dan setoran yang divalidasi dan dikonfirmasi Bendahara menjadi dasar rekonsiliasi kas; jangan membuat transaksi kas masuk manual yang menduplikasi sumber tersebut. Penutupan periode memeriksa setoran yang diajukan/berselisih; item tertunda tetap terlihat dan diberi catatan, tidak disembunyikan. Buku kas tertutup tidak menerima mutasi kecuali dibuka kembali oleh role berwenang dengan alasan.
 
 ## 9. Keamanan, privasi, dan audit
 
@@ -63,7 +63,7 @@ Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut 
 
 ## 12. Kriteria penerimaan
 
-Saldo akhir dapat direkonsiliasi dari jurnal dan setoran; pengeluaran rutin dalam anggaran dapat dicatat tanpa approval; pengeluaran khusus di atas ambang tidak dapat direalisasikan sebelum persetujuan Ketua; item setoran tertunda/selisih terlihat pada penutupan; buku tertutup terkunci; pembukaan ulang dan koreksi tercatat.
+Saldo akhir dapat direkonsiliasi dari jurnal dan setoran; pemasukan manual non-iuran dapat dicatat di Kas; pengeluaran rutin dalam anggaran dicatat melalui modul Keuangan tanpa approval; pengeluaran khusus di atas ambang tidak dapat direalisasikan sebelum persetujuan Ketua; item setoran tertunda/selisih terlihat pada penutupan; buku tertutup terkunci; pembukaan ulang dan koreksi tercatat.
 
 Tambahan wajib:
 
