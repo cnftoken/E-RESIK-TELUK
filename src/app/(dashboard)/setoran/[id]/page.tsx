@@ -269,13 +269,14 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
           <CardTitle className="text-sm font-medium text-muted-foreground">Aksi</CardTitle>
         </CardHeader>
         <CardContent className="flex gap-4">
-          <Button variant="outline" asChild>
-            {(canSubmit || canVerifyRole) && (
-          <Link href={`/api/setoran/${id}/cetak`} target="_blank">
-              <Download className="mr-2 size-4" />
-              Cetak Bukti Setoran
-            </Link>
-          </Button>
+          {(canSubmit || canVerifyRole) && (
+            <Button variant="outline" asChild>
+              <Link href={`/api/setoran/${id}/cetak`} target="_blank">
+                <Download className="mr-2 size-4" />
+                Cetak Bukti Setoran
+              </Link>
+            </Button>
+          )}
         </CardContent>
       </Card>
     </div>
