@@ -77,6 +77,12 @@ export enum BukuKasStatus {
   DIBUKA_KEMBALI = 'dibuka_kembali',
 }
 
+export enum KeluhanKategori {
+  TAGIHAN_PEMBAYARAN = 'tagihan_pembayaran',
+  PENGANGKUTAN_KEBERSIHAN = 'pengangkutan_kebersihan',
+  UMUM_ADMINISTRASI = 'umum_administrasi',
+}
+
 export enum KeluhanStatus {
   BARU = 'baru',
   DIPROSES = 'diproses',
@@ -175,6 +181,9 @@ export enum Permission {
   OPERASIONAL_TULIS = 'operasional.tulis',
   PENYULUHAN_TULIS = 'penyuluhan.tulis',
   KELUAHAN_PROSES = 'keluhan.proses',
+  KELUHAN_UMUM_PROSES = 'keluhan.umum.proses',
+  KELUHAN_IURAN_PROSES = 'keluhan.iuran.proses',
+  KELUHAN_OPERASIONAL_PROSES = 'keluhan.operasional.proses',
   PENGUMUMAN_TULIS = 'pengumuman.tulis',
   LAPORAN_BACA = 'laporan.baca',
   PENGGUNA_KELOLA = 'pengguna.kelola',
@@ -222,7 +231,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PERIODE_BUKA,
     Permission.OPERASIONAL_TULIS,
     Permission.PENYULUHAN_TULIS,
-    Permission.KELUAHAN_PROSES,
+    Permission.KELUHAN_UMUM_PROSES,
     Permission.PENGUMUMAN_TULIS,
     Permission.PENGGUNA_KELOLA,
     Permission.PENGATURAN_UBAH,
@@ -281,14 +290,14 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PEMBAYARAN_CATAT,
     Permission.PEMBAYARAN_AJUKAN_BATAL,
     Permission.SETORAN_AJUHKAN,
-    Permission.KELUAHAN_PROSES,
+    Permission.KELUHAN_IURAN_PROSES,
     Permission.LAPORAN_BACA,
   ],
   [UserRole.SEKSI_OPERASIONAL]: [
     Permission.DASHBOARD_BACA,
     Permission.PELANGGAN_BACA,
     Permission.OPERASIONAL_TULIS,
-    Permission.KELUAHAN_PROSES,
+    Permission.KELUHAN_OPERASIONAL_PROSES,
     Permission.LAPORAN_BACA,
   ],
   [UserRole.SEKSI_PENYULUHAN]: [
