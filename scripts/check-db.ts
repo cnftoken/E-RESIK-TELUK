@@ -47,6 +47,7 @@ const expectedTables = [
   'setoran_detail',
   'buku_kas',
   'kas_transaksi',
+  'pengeluaran_keuangan',
   'keluhan',
   'pengangkutan',
   'penyuluhan',
@@ -105,6 +106,8 @@ const expectedMigrations = [
   '0027_better_auth_admin_password_reset.sql',
   '0028_case_insensitive_customer_email.sql',
   '0029_registration_integrity_constraints.sql',
+  '0030_lifecycle_layanan_pelanggan.sql',
+  '0031_modul_keuangan_pengeluaran.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -155,6 +158,11 @@ const expectedConstraints = [
   'penyuluhan_dokumentasi_check',
   'user_registration_review_fields_check',
   'registration_attempt_count_check',
+  'pengeluaran_keuangan_jenis_check',
+  'pengeluaran_keuangan_nominal_positive',
+  'pengeluaran_keuangan_periode_check',
+  'pengeluaran_keuangan_gaji_fields_check',
+  'pengeluaran_keuangan_tanggal_periode_check',
 ];
 
 const expectedIndexes = [
@@ -202,6 +210,9 @@ const expectedIndexes = [
   'pelanggan_no_telp_hash_idx',
   'users_email_lower_idx',
   'pelanggan_email_lower_idx',
+  'pengeluaran_keuangan_periode_tanggal_idx',
+  'pengeluaran_keuangan_jenis_idx',
+  'pengeluaran_keuangan_gaji_unik_idx',
 ];
 
 function requireDisposableLocalDatabase(): string {
