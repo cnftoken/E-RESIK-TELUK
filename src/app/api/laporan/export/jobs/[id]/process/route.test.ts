@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
+import { getReportAccessForUser } from '@/server/services/laporan-access';
 import { processReportExportJob } from '@/server/services/laporan-export';
 
 import { POST } from './route';
@@ -25,18 +26,46 @@ vi.mock('@/server/services/laporan-access', () => ({
 }));
 
 const sessionMock = vi.mocked(getServerSession);
+const reportAccessMock = vi.mocked(getReportAccessForUser);
 const processMock = vi.mocked(processReportExportJob);
 const jobId = '8d5b0f9a-21f4-4c9f-b2d0-8f74c1e7e5e3';
 const ownerId = 'c0e4b45e-b3a8-4d22-bf8f-98c40f4f0b21';
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  reportAccessMock.mockResolvedValue({
+    canRead: true,
+    scope: 'all',
+    wilayahId: null,
+    revenue: true,
+    arrears: true,
+    payments: true,
+    customers: true,
+    deposits: true,
+    collections: true,
+    operations: true,
+    education: true,
+  });
+});
 
 describe('POST /api/laporan/export/jobs/[id]/process (FR-LAP-07)', () => {
   it('menolak origin yang tidak sama sebelum memproses pekerjaan', async () => {
     sessionMock.mockResolvedValue({
       user: { id: ownerId, role: UserRole.KETUA },
     } as Awaited<ReturnType<typeof getServerSession>>);
-    vi.mocked((await import('@/server/services/laporan-access')).getReportAccessForUser).mockResolvedValue({ canRead: false, scope: 'all', wilayahId: null, revenue: false, arrears: false, payments: false, customers: false, deposits: false, collections: false, operations: false, education: false });
+    reportAccessMock.mockResolvedValue({
+      canRead: false,
+      scope: 'all',
+      wilayahId: null,
+      revenue: false,
+      arrears: false,
+      payments: false,
+      customers: false,
+      deposits: false,
+      collections: false,
+      operations: false,
+      education: false,
+    });
 
     const response = await POST(
       new Request(`http://localhost/api/laporan/export/jobs/${jobId}/process`, {
