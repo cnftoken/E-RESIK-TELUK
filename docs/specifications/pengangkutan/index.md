@@ -35,7 +35,7 @@ Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi t
 
 ## 7. Formulir dan validasi
 
-Jadwal: tanggal, waktu, frekuensi, wilayah, rute, kendaraan, petugas, catatan. Realisasi: waktu, hasil selesai/sebagian/batal, lokasi terlayani/tidak, kendala, volume bila tersedia. Dokumentasi: file foto tervalidasi. Perubahan/pembatalan wajib alasan.
+Jadwal: nomor jadwal dibuat otomatis oleh server dengan format `JDL-YYYYMM-NNNNNN`; formulir hanya menerima tanggal, waktu, frekuensi, wilayah, rute, kendaraan, petugas, dan catatan. Realisasi: waktu, hasil selesai/sebagian/batal, lokasi terlayani/tidak, kendala, volume bila tersedia. Dokumentasi: file foto tervalidasi. Perubahan/pembatalan wajib alasan.
 
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
