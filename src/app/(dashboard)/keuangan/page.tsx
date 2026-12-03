@@ -9,7 +9,7 @@ import { bukuKas, pengeluaranKeuangan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { BukuKasStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
-import { formatPeriod, getCurrentPeriod, tanggalWib, formatWIBDateOnly } from '@/lib/wib';
+import { formatPeriod, formatWIBDateOnly, getCurrentPeriod, tanggalWib } from '@/lib/wib';
 import { canAccessKeuangan } from '@/server/auth/page-access';
 
 import { KeuanganExpenseForm } from './KeuanganExpenseForm';
@@ -41,7 +41,9 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
     db
       .select({ total: sum(pengeluaranKeuangan.nominal) })
       .from(pengeluaranKeuangan)
-      .where(and(eq(pengeluaranKeuangan.periode, periode), eq(pengeluaranKeuangan.jenis, 'operasional'))),
+      .where(
+        and(eq(pengeluaranKeuangan.periode, periode), eq(pengeluaranKeuangan.jenis, 'operasional'))
+      ),
   ]);
 
   const [cashBooks, entries] = await Promise.all([
@@ -98,11 +100,17 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
               defaultValue={periode}
               className="h-10 rounded-md border border-input bg-background px-3 text-sm"
             />
-            <button type="submit" className="h-10 rounded-md border px-3 text-sm font-medium hover:bg-accent">
+            <button
+              type="submit"
+              className="h-10 rounded-md border px-3 text-sm font-medium hover:bg-accent"
+            >
               Tampilkan
             </button>
           </form>
-          <Link href="/kas" className="inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-accent">
+          <Link
+            href="/kas"
+            className="inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-accent"
+          >
             Buku Kas
           </Link>
         </div>
@@ -151,7 +159,11 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
         </Card>
       </div>
 
-      <KeuanganExpenseForm cashBooks={cashBooks} selectedPeriod={periode} defaultDate={defaultDate} />
+      <KeuanganExpenseForm
+        cashBooks={cashBooks}
+        selectedPeriod={periode}
+        defaultDate={defaultDate}
+      />
 
       <Card>
         <CardHeader>
@@ -185,7 +197,9 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
                 <tbody>
                   {entries.map((entry) => (
                     <tr key={entry.id} className="border-b last:border-0">
-                      <td className="whitespace-nowrap px-3 py-3">{formatWIBDateOnly(entry.tanggal)}</td>
+                      <td className="whitespace-nowrap px-3 py-3">
+                        {formatWIBDateOnly(entry.tanggal)}
+                      </td>
                       <td className="px-3 py-3">
                         <p className="font-medium capitalize">{entry.jenis}</p>
                         <p className="text-xs text-muted-foreground">{entry.kategori}</p>
