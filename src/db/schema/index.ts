@@ -583,6 +583,38 @@ export const tunggakan = pgTable(
   })
 );
 
+export const tunggakanTindakLanjut = pgTable(
+  'tunggakan_tindak_lanjut',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tunggakanId: uuid('tunggakan_id')
+      .notNull()
+      .references(() => tunggakan.id, { onDelete: 'restrict' }),
+    petugasId: uuid('petugas_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    tanggal: timestamp('tanggal', { withTimezone: true }).notNull(),
+    hasil: varchar('hasil', { length: 80 }).notNull(),
+    catatan: text('catatan').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    tunggakanTanggalIdx: index('tunggakan_tindak_lanjut_parent_date_idx').on(
+      table.tunggakanId,
+      table.tanggal
+    ),
+    petugasIdx: index('tunggakan_tindak_lanjut_petugas_idx').on(table.petugasId),
+    hasilCheck: check(
+      'tunggakan_tindak_lanjut_hasil_check',
+      sql`length(trim(${table.hasil})) BETWEEN 1 AND 80`
+    ),
+    catatanCheck: check(
+      'tunggakan_tindak_lanjut_catatan_check',
+      sql`length(trim(${table.catatan})) BETWEEN 1 AND 2000`
+    ),
+  })
+);
+
 export const setoran = pgTable(
   'setoran',
   {
