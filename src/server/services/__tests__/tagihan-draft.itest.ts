@@ -6,7 +6,7 @@ import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import * as schema from '@/db/schema';
-import { TagihanStatus } from '@/lib/domain';
+import { StatusLayananPelanggan, TagihanStatus } from '@/lib/domain';
 import { cancelTagihan, createTagihanDraft, publishTagihan } from '@/server/services/tagihan';
 
 const connectionString = process.env.CHECK_DATABASE_URL;
@@ -76,6 +76,9 @@ async function seed(): Promise<void> {
       rw: '01',
       wilayahId: ids.wilayah,
       kategoriId: ids.kategori,
+      statusLayanan: StatusLayananPelanggan.AKTIF,
+      tanggalMulaiLayanan: new Date('2098-12-01T00:00:00.000Z'),
+      tanggalMulaiPenagihan: new Date('2098-12-01T00:00:00.000Z'),
     });
     await tx.insert(schema.tarif).values({
       id: ids.tarif,
