@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 
 import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
@@ -305,7 +307,19 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
               Membuka kembali buku kas akan mengubah status menjadi Dibuka Kembali. Anda dapat
               menambah transaksi setelah dibuka kembali.
             </p>
-            <form action={`/api/kas/${id}/buka`} method="POST">
+            <form action={`/api/kas/${id}/buka`} method="POST" className="space-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="alasan-buka">Alasan pembukaan kembali *</Label>
+                <Textarea
+                  id="alasan-buka"
+                  name="alasan"
+                  minLength={5}
+                  maxLength={1000}
+                  rows={3}
+                  required
+                  placeholder="Jelaskan alasan buku kas perlu dibuka kembali."
+                />
+              </div>
               <Button
                 type="submit"
                 variant="default"
