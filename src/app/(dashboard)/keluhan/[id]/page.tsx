@@ -62,7 +62,9 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-xs text-muted-foreground">Kategori: {KELUHAN_KATEGORI_LABELS[row.kategori]}</p>
+            <p className="text-xs text-muted-foreground">
+              Kategori: {KELUHAN_KATEGORI_LABELS[row.kategori]}
+            </p>
             <p className="text-sm whitespace-pre-wrap">{row.deskripsi}</p>
             <p className="text-xs text-muted-foreground">
               Dibuat {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
@@ -101,7 +103,9 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-xs text-muted-foreground">Kategori: {row.kategori}</p>
+          <p className="text-xs text-muted-foreground">
+            Kategori: {KELUHAN_KATEGORI_LABELS[row.kategori]}
+          </p>
           <p className="text-sm whitespace-pre-wrap">{row.deskripsi}</p>
           <p className="text-xs text-muted-foreground">
             Dibuat {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
@@ -155,9 +159,9 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
           {row.status === KeluhanStatus.BARU || row.status === KeluhanStatus.DIPROSES ? (
             <form
               action={processKeluhanAction.bind(null, row.id)}
-            className="space-y-3 border-t pt-4"
-          >
-            <div className="grid gap-3 md:grid-cols-2">
+              className="space-y-3 border-t pt-4"
+            >
+              <div className="grid gap-3 md:grid-cols-2">
               <div>
                 <label className="text-sm" htmlFor="status">
                   Status Baru *
@@ -165,7 +169,7 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
                 <select
                   id="status"
                   name="status"
-                  defaultValue={row.status}
+                  defaultValue={availableTransitions[0]}
                   className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   {availableTransitions.map((s) => (
@@ -181,20 +185,21 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
                 </p>
               </div>
             </div>
-            <div>
-              <label className="text-sm" htmlFor="catatanPenanganan">
-                Catatan Tanggapan
-              </label>
-              <textarea
-                id="catatanPenanganan"
-                name="catatanPenanganan"
-                rows={3}
-                className="mt-1 flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
-            </div>
-            <Button type="submit" className="btn btn-primary">
-              Simpan Penanganan
-            </Button>
+              <div>
+                <label className="text-sm" htmlFor="catatanPenanganan">
+                  Catatan Tanggapan
+                </label>
+                <textarea
+                  id="catatanPenanganan"
+                  name="catatanPenanganan"
+                  rows={3}
+                  required
+                  className="mt-1 flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                />
+              </div>
+              <Button type="submit" className="btn btn-primary">
+                Simpan Penanganan
+              </Button>
             </form>
           ) : null}
         </CardContent>
