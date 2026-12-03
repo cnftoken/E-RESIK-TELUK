@@ -122,15 +122,6 @@ export interface DashboardAccess {
   deposits: boolean;
 }
 
-const DEFAULT_DASHBOARD_ACCESS: DashboardAccess = {
-  customers: true,
-  bills: true,
-  payments: true,
-  arrears: true,
-  complaints: true,
-  deposits: true,
-};
-
 export interface DashboardParams {
   periode: string;
   wilayahId?: string;
@@ -184,7 +175,7 @@ export async function getWilayahList(wilayahId?: string): Promise<WilayahOption[
 
 export async function getDashboardStats(
   params: DashboardParams,
-  access: DashboardAccess = DEFAULT_DASHBOARD_ACCESS
+  access: DashboardAccess
 ): Promise<DashboardStats> {
   const { periode, wilayahId } = params;
   const now = new Date();
