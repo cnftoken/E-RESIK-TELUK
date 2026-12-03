@@ -6,6 +6,7 @@ import { getDashboardAction } from '@/server/actions/dashboard';
 import {
   getDashboardPeriodOptions,
   getDashboardStats,
+  getEducationDashboardStats,
   getOperationalDashboardStats,
   getWilayahList,
 } from '@/server/services/dashboard';
@@ -23,6 +24,7 @@ const sessionMock = vi.mocked(getServerSession);
 const dashboardStatsMock = vi.mocked(getDashboardStats);
 const wilayahListMock = vi.mocked(getWilayahList);
 const operationalStatsMock = vi.mocked(getOperationalDashboardStats);
+const educationStatsMock = vi.mocked(getEducationDashboardStats);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -31,6 +33,9 @@ beforeEach(() => {
   wilayahListMock.mockResolvedValue([]);
   operationalStatsMock.mockResolvedValue(
     {} as Awaited<ReturnType<typeof getOperationalDashboardStats>>
+  );
+  educationStatsMock.mockResolvedValue(
+    {} as Awaited<ReturnType<typeof getEducationDashboardStats>>
   );
 });
 
@@ -60,6 +65,33 @@ describe('getDashboardAction', () => {
     expect(result).toEqual({ error: 'Wilayah belum ditetapkan untuk akun petugas ini' });
     expect(dashboardStatsMock).not.toHaveBeenCalled();
     expect(wilayahListMock).not.toHaveBeenCalled();
+  });
+
+  it('provides cross-module dashboard summaries to Ketua with the selected region filter', async () => {
+    sessionMock.mockResolvedValue({
+      user: { role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    await getDashboardAction({ periode: '2026-06', wilayahId: 'region-c' });
+
+    expect(wilayahListMock).toHaveBeenCalledWith(undefined);
+    expect(dashboardStatsMock).toHaveBeenCalledWith({
+      periode: '2026-06',
+      wilayahId: 'region-c',
+    });
+    expect(operationalStatsMock).toHaveBeenCalledWith('region-c');
+    expect(educationStatsMock).toHaveBeenCalledWith();
+  });
+
+  it('provides organization-wide operational summaries to Ketua without a region filter', async () => {
+    sessionMock.mockResolvedValue({
+      user: { role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    await getDashboardAction({ periode: '2026-06' });
+
+    expect(operationalStatsMock).toHaveBeenCalledWith(undefined);
+    expect(educationStatsMock).toHaveBeenCalledWith();
   });
 
   it('rejects periods outside the available period options', async () => {
