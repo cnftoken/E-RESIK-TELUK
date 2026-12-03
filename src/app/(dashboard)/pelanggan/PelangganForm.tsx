@@ -110,7 +110,7 @@ export function PelangganForm({ mode, initialData, wilayah, kategori }: Props) {
               </>
             ) : (
               <p className="rounded-md border border-input bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-                Dibuat otomatis dari nomor telepon setelah data disimpan.
+                Dibuat otomatis oleh sistem saat data disimpan dan tidak berubah saat nomor telepon diperbarui.
               </p>
             )}
           </div>
