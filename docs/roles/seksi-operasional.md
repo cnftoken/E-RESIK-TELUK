@@ -269,7 +269,7 @@ Sebagian besar cakupan wilayah dan kategori telah diterapkan. Hal-hal berikut te
 
 1. **Realisasi oleh petugas lapangan:** rancangan menetapkan petugas mencatat hasil dan Seksi Operasional memeriksa/mengonfirmasi. Implementasi halaman saat ini menyediakan form realisasi pada modul yang diakses dengan `operasional.tulis`; pemisahan pencatat dan pemeriksa belum dibuktikan sebagai workflow terpisah.
 2. **Klasifikasi keluhan:** sudah diterapkan melalui kategori `pengangkutan_kebersihan` dan permission `keluhan.operasional.proses`; akses detail dan pemrosesan memeriksa kategori serta wilayah pada server.
-3. **Cakupan aset operasional:** rute, kendaraan, dan petugas memiliki pemeriksaan wilayah. Kendaraan lama yang belum memiliki wilayah harus dipetakan oleh Ketua melalui migrasi `0032` dan halaman Pengangkutan sebelum dapat digunakan.
+3. **Cakupan aset operasional:** rute, kendaraan, dan petugas memiliki pemeriksaan wilayah. Data lama yang belum memiliki wilayah harus dipetakan oleh Ketua melalui halaman Pengangkutan; kendaraan menggunakan kolom wilayah dari migrasi `0032`.
 4. **Cakupan perubahan aset:** penempatan wilayah untuk rute, kendaraan, dan petugas hanya dapat diubah oleh Ketua; penonaktifan oleh Seksi Operasional juga memeriksa wilayah pada server.
 5. **Kendali perubahan historis:** verifikasi akhir perlu memastikan seluruh perubahan jadwal, penugasan, realisasi, kendala, dokumentasi, dan perawatan tercatat pada audit serta tidak menghilangkan riwayat.
 6. **Laporan:** akses laporan operasional dibatasi pada data wilayah tugas; laporan bersifat baca dan tidak memberi kewenangan mutasi data operasional.
