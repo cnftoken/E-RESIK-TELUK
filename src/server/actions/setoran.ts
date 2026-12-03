@@ -424,6 +424,9 @@ export async function rejectSetoran(id: string, formData: FormData) {
     const result = await db.transaction(async (tx) => {
       const [current] = await tx.select().from(setoran).where(eq(setoran.id, id)).for('update');
       if (!current) return { error: 'Setoran tidak ditemukan' };
+      if (current.petugasId === session.user.id) {
+        return { error: 'Pengaju setoran tidak boleh meminta perbaikan atas setoran sendiri.' };
+      }
       if (current.status !== SetoranStatus.DIAJUKAN) {
         return { error: 'Hanya setoran yang diajukan yang dapat diminta perbaikan' };
       }
