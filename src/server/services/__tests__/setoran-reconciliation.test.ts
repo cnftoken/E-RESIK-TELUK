@@ -1,8 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
+const auditMocks = vi.hoisted(() => ({ withAudit: vi.fn() }));
+
+vi.mock('@/db', () => ({ db: { transaction: vi.fn() } }));
+vi.mock('@/server/services/audit', () => ({ withAudit: auditMocks.withAudit }));
+
 import {
   areSetoranPaymentsConsistent,
+  detachPaymentFromDraftSetoran,
   hasValidDiscrepancyReason,
   reconcileSetoran,
 } from '@/server/services/setoran-reconciliation';
@@ -74,5 +80,118 @@ describe('setoran reconciliation', () => {
   it('rejects negative amounts', () => {
     expect(() => reconcileSetoran(-1n, 0n)).toThrow('Nominal setoran tidak boleh negatif');
     expect(() => reconcileSetoran(0n, -1n)).toThrow('Nominal setoran tidak boleh negatif');
+  });
+});
+
+
+describe('draft setoran payment detachment', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    auditMocks.withAudit.mockResolvedValue(undefined);
+  });
+
+  function createExecutor(deposit: Record<string, unknown> | null) {
+    const linkQuery = {
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue([
+        { id: 'link-id', setoranId: 'deposit-id' },
+      ]),
+    };
+    const depositQuery = {
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      for: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue(deposit ? [deposit] : []),
+    };
+    const deleteWhere = vi.fn().mockResolvedValue(undefined);
+    const deleteMock = vi.fn().mockReturnValue({ where: deleteWhere });
+    const updateWhere = vi.fn().mockResolvedValue(undefined);
+    const updateSet = vi.fn().mockReturnValue({ where: updateWhere });
+    const updateMock = vi.fn().mockReturnValue({ set: updateSet });
+    const tx = {
+      select: vi.fn().mockReturnValueOnce(linkQuery).mockReturnValueOnce(depositQuery),
+      delete: deleteMock,
+      update: updateMock,
+    };
+    return { tx, deleteMock, deleteWhere, updateMock, updateSet, updateWhere };
+  }
+
+  it('reduces the draft deposit and records an audit event when other payments remain', async () => {
+    const executor = createExecutor({
+      id: 'deposit-id',
+      nomorSetoran: 'STR-202612-000001',
+      totalNominal: 150000n,
+      totalDisetor: null,
+      status: SetoranStatus.DIAJUKAN,
+    });
+
+    await expect(
+      detachPaymentFromDraftSetoran(executor.tx as never, {
+        pembayaranId: 'payment-id',
+        nominal: 50000n,
+        userId: 'ketua-id',
+        alasan: 'Pembayaran salah catat.',
+      })
+    ).resolves.toEqual({
+      setoranId: 'deposit-id',
+      nomorSetoran: 'STR-202612-000001',
+      totalNominalSisa: 100000n,
+    });
+
+    expect(executor.deleteMock).toHaveBeenCalledOnce();
+    expect(executor.updateSet).toHaveBeenCalledWith({
+      totalNominal: 100000n,
+      updatedAt: expect.any(Date),
+    });
+    expect(auditMocks.withAudit).toHaveBeenCalledWith(
+      executor.tx,
+      expect.objectContaining({
+        aksi: 'SETORAN_DRAFT_PEMBAYARAN_DILEPAS',
+        entitasId: 'deposit-id',
+      })
+    );
+  });
+
+  it('removes an empty draft deposit after its last payment is detached', async () => {
+    const executor = createExecutor({
+      id: 'deposit-id',
+      nomorSetoran: 'STR-202612-000001',
+      totalNominal: 50000n,
+      totalDisetor: null,
+      status: SetoranStatus.DIAJUKAN,
+    });
+
+    await detachPaymentFromDraftSetoran(executor.tx as never, {
+      pembayaranId: 'payment-id',
+      nominal: 50000n,
+      userId: 'ketua-id',
+      alasan: 'Pembayaran salah catat.',
+    });
+
+    expect(executor.deleteMock).toHaveBeenCalledOnce();
+    expect(executor.updateMock).not.toHaveBeenCalled();
+  });
+
+  it('does not detach a payment from a submitted or verified deposit', async () => {
+    const executor = createExecutor({
+      id: 'deposit-id',
+      nomorSetoran: 'STR-202612-000001',
+      totalNominal: 50000n,
+      totalDisetor: 50000n,
+      status: SetoranStatus.DIVERIFIKASI,
+    });
+
+    await expect(
+      detachPaymentFromDraftSetoran(executor.tx as never, {
+        pembayaranId: 'payment-id',
+        nominal: 50000n,
+        userId: 'ketua-id',
+        alasan: 'Pembayaran salah catat.',
+      })
+    ).rejects.toThrow('PAYMENT_SETORAN_REKONSILIASI_REQUIRED');
+
+    expect(executor.deleteMock).not.toHaveBeenCalled();
+    expect(executor.updateMock).not.toHaveBeenCalled();
   });
 });
