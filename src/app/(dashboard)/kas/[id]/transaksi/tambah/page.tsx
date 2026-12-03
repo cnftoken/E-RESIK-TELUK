@@ -57,7 +57,7 @@ export default async function KasTransaksiTambahPage({ params }: KasTransaksiTam
           <CardHeader>
             <CardTitle>Rincian Transaksi</CardTitle>
             <CardDescription>
-              Catat pemasukan atau pengeluaran manual untuk buku kas periode ini.
+              Catat pemasukan non-pembayaran warga atau pengeluaran manual. Penerimaan pembayaran warga sudah masuk ke kas melalui setoran terverifikasi dan tidak boleh dicatat ulang.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
