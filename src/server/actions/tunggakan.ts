@@ -213,10 +213,15 @@ export async function startPenagihan(id: string, _formData: FormData) {
 const followUpSchema = z.object({
   tanggal: z
     .string()
-    .regex(/^\\d{4}-\\d{2}-\\d{2}$/)
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
     .refine((value) => {
-      const date = new Date(`${value}T00:00:00+07:00`);
-      return Number.isFinite(date.getTime()) && format(date, 'yyyy-MM-dd') === value;
+      const [year, month, day] = value.split('-').map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day));
+      return (
+        date.getUTCFullYear() === year &&
+        date.getUTCMonth() + 1 === month &&
+        date.getUTCDate() === day
+      );
     }, 'Tanggal tindak lanjut tidak valid'),
   hasil: z.string().trim().min(1).max(80),
   catatan: z.string().trim().min(1).max(2000),
