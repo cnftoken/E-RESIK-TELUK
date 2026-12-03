@@ -15,6 +15,7 @@ import {
 import { userHasPermission } from '@/server/auth/access';
 import {
   addEducationParticipant,
+  assignVehicleRegion,
   createEducationActivity,
   createFieldStaff,
   createOperationalIssue,
@@ -48,6 +49,7 @@ const vehicleSchema = z.object({
   nomorPolisi: z.string().trim().min(1, 'Nomor polisi wajib diisi').max(20),
   jenis: z.string().trim().min(1, 'Jenis kendaraan wajib diisi').max(100),
   kapasitas: z.number().int().positive().nullable(),
+  wilayahId: z.string().uuid('Pilih wilayah yang valid'),
 });
 
 const staffSchema = z.object({
@@ -159,13 +161,39 @@ export async function createVehicleAction(
     nomorPolisi: formData.get('nomorPolisi'),
     jenis: formData.get('jenis'),
     kapasitas: rawCapacity ? Number(rawCapacity) : null,
+    wilayahId: formData.get('wilayahId'),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? 'Data kendaraan tidak valid' };
   }
-  return finishAction(Permission.OPERASIONAL_TULIS, 'Kendaraan berhasil ditambahkan.', (actorId) =>
-    createVehicle(parsed.data, actorId)
+  return finishAction(
+    Permission.OPERASIONAL_TULIS,
+    'Kendaraan berhasil ditambahkan.',
+    (actorId, wilayahId) => createVehicle(parsed.data, actorId, wilayahId)
   );
+}
+
+export async function assignVehicleRegionAction(
+  _previousState: OperationalActionState,
+  formData: FormData
+): Promise<OperationalActionState> {
+  const parsed = z
+    .object({ id: z.string().uuid(), wilayahId: z.string().uuid() })
+    .safeParse({ id: formData.get('id'), wilayahId: formData.get('wilayahId') });
+  if (!parsed.success) return { error: 'Data penempatan kendaraan tidak valid.' };
+
+  const user = await getServerSession();
+  if (!user?.user || user.user.role !== UserRole.KETUA) {
+    return { error: 'Hanya Ketua yang dapat mengubah penempatan wilayah kendaraan.' };
+  }
+  try {
+    await assignVehicleRegion(parsed.data.id, parsed.data.wilayahId, user.user.id);
+    revalidatePath('/pengangkutan');
+    revalidatePath('/laporan');
+    return { success: 'Wilayah kendaraan berhasil diperbarui.' };
+  } catch (error) {
+    return { error: databaseErrorMessage(error) };
+  }
 }
 
 export async function createFieldStaffAction(
