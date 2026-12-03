@@ -259,7 +259,7 @@ Tampilan menu bukan pengganti pemeriksaan otorisasi pada halaman dan backend. Se
 - Data rute, petugas lapangan, jadwal, dan kendala pada query operasional difilter berdasarkan wilayah yang diberikan.
 - Pembuatan rute dan petugas memiliki pemeriksaan wilayah tugas ketika `assignedWilayahId` diberikan.
 - Layanan keluhan dapat membatasi daftar, detail, pembuatan, dan pemrosesan berdasarkan wilayah pelanggan.
-- Data kendaraan kini memiliki `wilayah_id`; daftar kendaraan Seksi Operasional difilter berdasarkan wilayah tugas, pembuatan kendaraan mengikat wilayah, dan Ketua dapat menetapkan wilayah untuk kendaraan lama.
+- Rute, kendaraan, dan petugas lapangan kini difilter berdasarkan wilayah tugas. Pembuatan ketiganya mewajibkan wilayah; Ketua dapat menetapkan wilayah untuk data lama. Jadwal memeriksa bahwa rute, kendaraan, petugas, dan jadwal berada pada wilayah yang sama.
 - Keluhan kini memiliki kategori tersimpan dan server membatasi Seksi Operasional pada kategori pengangkutan/kebersihan serta wilayah tugasnya.
 
 Karena itu, jangan menganggap seluruh data dan tindakan telah sepenuhnya terisolasi per wilayah hanya berdasarkan adanya helper wilayah atau filter pada halaman.
@@ -270,7 +270,7 @@ Ketetapan role di bagian 2–6 lebih rinci daripada permission dan workflow aktu
 
 1. **Realisasi oleh petugas lapangan:** rancangan menetapkan petugas mencatat hasil dan Seksi Operasional memeriksa/mengonfirmasi. Implementasi halaman saat ini menyediakan form realisasi pada modul yang diakses dengan `operasional.tulis`; pemisahan pencatat dan pemeriksa belum dibuktikan sebagai workflow terpisah.
 2. **Klasifikasi keluhan:** sudah diterapkan melalui kategori `pengangkutan_kebersihan` dan permission `keluhan.operasional.proses`; akses detail dan pemrosesan memeriksa kategori serta wilayah pada server.
-3. **Cakupan kendaraan/peralatan:** relasi wilayah kendaraan telah diterapkan melalui migrasi `0032`; kendaraan lama yang belum memiliki wilayah harus dipetakan oleh Ketua sebelum dapat digunakan.
+3. **Cakupan aset operasional:** rute, kendaraan, dan petugas memiliki pemeriksaan wilayah. Kendaraan lama yang belum memiliki wilayah harus dipetakan oleh Ketua melalui migrasi `0032` dan halaman Pengangkutan sebelum dapat digunakan.
 4. **Cakupan perubahan aset:** pemeriksaan wilayah pada pembuatan/perubahan rute dan petugas harus dipastikan berlaku konsisten pada semua server action/service, termasuk saat menonaktifkan atau mengubah aset.
 5. **Kendali perubahan historis:** jadwal, penugasan, realisasi, kendala, dokumentasi, dan catatan perawatan harus memiliki jejak perubahan dan tidak dapat dihapus untuk menghilangkan riwayat.
 6. **Laporan:** `laporan.baca` hanya menunjukkan permission baca; kemampuan menyusun/mengelola laporan operasional sesuai ketetapan perlu diperiksa dari implementasi.
