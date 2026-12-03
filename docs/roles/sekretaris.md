@@ -53,7 +53,7 @@ Sekretaris mengelola akun sesuai delegasi teknis yang diberikan. Pada implementa
 - **Ketua:** Sekretaris tidak boleh mengubah data role/hak akses maupun menonaktifkan akun Ketua.
 - **Pelindung:** Sekretaris tidak boleh mengubah data role/hak akses maupun menonaktifkan akun Pelindung.
 
-Sekretaris hanya dapat mengaktifkan/menonaktifkan akun Warga dan role seksi yang didelegasikan. Role akun ditetapkan saat undangan dan tidak dapat diubah bebas dari daftar; perubahan wilayah hanya dapat dilakukan Ketua.
+Sekretaris hanya dapat mengaktifkan/menonaktifkan akun Warga dan role seksi yang didelegasikan, serta mencabut sesi login akun dalam delegasinya. Setiap pencabutan sesi dicatat pada audit log. Role akun ditetapkan saat undangan dan tidak dapat diubah bebas dari daftar; perubahan wilayah hanya dapat dilakukan Ketua.
 
 Untuk undangan Seksi Iuran dan Seksi Operasional, Sekretaris wajib memilih wilayah tugas awal dari wilayah aktif. Setelah akun dibuat, perubahan atau pemindahan wilayah tugas hanya dapat dilakukan oleh Ketua melalui Manajemen Pengguna.
 
