@@ -155,7 +155,7 @@ Permission Bendahara pada matriks kode:
 | `laporan.baca` | Membaca laporan |
 | `audit.baca` | Membaca audit log |
 
-Total: **15 permission**. Bendahara tidak memiliki `pembayaran.catat` maupun `pembayaran.setujui_batal`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran berada pada Ketua. Pembatalan tunggakan merupakan kewenangan Ketua; Bendahara hanya membaca tagihan dan tunggakan untuk pemantauan; penerbitan tagihan dan pembatalan tunggakan merupakan kewenangan Ketua.
+Total: **15 permission**. Bendahara tidak memiliki `pembayaran.catat`, `pembayaran.setujui_batal`, `tagihan.terbitkan`, maupun `tunggakan.batalkan`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran, penerbitan tagihan, dan pembatalan tunggakan merupakan kewenangan Ketua.
 ## 9. Sumber implementasi
 
 - `src/lib/domain/index.ts` — definisi permission dan matriks role.
