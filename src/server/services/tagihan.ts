@@ -12,7 +12,13 @@ import {
   tarif,
   settings,
 } from '@/db/schema';
-import { PelangganStatus, StatusLayananPelanggan, StatusPembayaran, TagihanStatus, TarifStatus } from '@/lib/domain';
+import {
+  PelangganStatus,
+  StatusLayananPelanggan,
+  StatusPembayaran,
+  TagihanStatus,
+  TarifStatus,
+} from '@/lib/domain';
 
 import { withAudit } from './audit';
 import { allocateCustomerCreditFifo } from './credit-allocation';
@@ -418,7 +424,9 @@ export async function publishTagihan(
       !current.tanggalMulaiPenagihan ||
       current.tanggalMulaiPenagihan > periodeMulai
     ) {
-      throw new Error('Layanan tidak aktif atau belum memasuki periode penagihan; tagihan tidak dapat diterbitkan.');
+      throw new Error(
+        'Layanan tidak aktif atau belum memasuki periode penagihan; tagihan tidak dapat diterbitkan.'
+      );
     }
 
     const [published] = await tx
