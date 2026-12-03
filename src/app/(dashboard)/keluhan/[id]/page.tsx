@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { KeluhanKategori, KeluhanStatus, UserRole } from '@/lib/domain';
-import { STATUS_LABELS } from '@/lib/domain/labels';
+import { KELUHAN_KATEGORI_LABELS, STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { processKeluhanAction } from '@/server/actions/keluhan';
 import {
@@ -62,7 +62,7 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-xs text-muted-foreground">Kategori: {row.kategori}</p>
+            <p className="text-xs text-muted-foreground">Kategori: {KELUHAN_KATEGORI_LABELS[row.kategori]}</p>
             <p className="text-sm whitespace-pre-wrap">{row.deskripsi}</p>
             <p className="text-xs text-muted-foreground">
               Dibuat {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
