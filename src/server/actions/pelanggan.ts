@@ -219,27 +219,31 @@ export async function updatePelangganStatusAction(id: string, status: string) {
   }
 }
 
-
 export async function updatePelangganServiceAction(formData: FormData) {
   const session = await getServerSession();
   if (!session?.user || !isAuthorized(session.user)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
-  const parsed = z.object({
-    id: z.string().uuid(),
-    statusLayanan: z.nativeEnum(StatusLayananPelanggan),
-    tanggalMulaiLayanan: z.string().optional(),
-    tanggalMulaiPenagihan: z.string().optional(),
-  }).safeParse({
-    id: formData.get('id'),
-    statusLayanan: formData.get('statusLayanan'),
-    tanggalMulaiLayanan: formData.get('tanggalMulaiLayanan') || undefined,
-    tanggalMulaiPenagihan: formData.get('tanggalMulaiPenagihan') || undefined,
-  });
+  const parsed = z
+    .object({
+      id: z.string().uuid(),
+      statusLayanan: z.nativeEnum(StatusLayananPelanggan),
+      tanggalMulaiLayanan: z.string().optional(),
+      tanggalMulaiPenagihan: z.string().optional(),
+    })
+    .safeParse({
+      id: formData.get('id'),
+      statusLayanan: formData.get('statusLayanan'),
+      tanggalMulaiLayanan: formData.get('tanggalMulaiLayanan') || undefined,
+      tanggalMulaiPenagihan: formData.get('tanggalMulaiPenagihan') || undefined,
+    });
 
   if (!parsed.success) {
-    return { error: 'Status atau tanggal layanan tidak valid.', details: parsed.error.flatten().fieldErrors };
+    return {
+      error: 'Status atau tanggal layanan tidak valid.',
+      details: parsed.error.flatten().fieldErrors,
+    };
   }
 
   try {
@@ -256,7 +260,9 @@ export async function updatePelangganServiceAction(formData: FormData) {
     revalidatePath('/tagihan');
     return { success: 'Status layanan berhasil diperbarui.' };
   } catch (error) {
-    return { error: error instanceof Error ? error.message : 'Gagal memperbarui status layanan.' };
+    return {
+      error: error instanceof Error ? error.message : 'Gagal memperbarui status layanan.',
+    };
   }
 }
 
