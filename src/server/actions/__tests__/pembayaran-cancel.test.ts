@@ -2,10 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
-import {
-  approvePembayaranCancel,
-  rejectPembayaranCancel,
-} from '@/server/actions/pembayaran';
+import { approvePembayaranCancel, rejectPembayaranCancel } from '@/server/actions/pembayaran';
 
 const mocks = vi.hoisted(() => ({
   select: vi.fn(),
