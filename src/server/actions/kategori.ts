@@ -8,7 +8,6 @@ import { Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import {
   createKategori,
-  deleteKategori,
   listKategori,
   updateKategori,
   getKategoriById,
@@ -84,24 +83,6 @@ export async function updateKategoriAction(id: string, formData: FormData) {
       return { error: error.message };
     }
     return { error: 'Gagal memperbarui kategori' };
-  }
-}
-
-export async function deleteKategoriAction(id: string) {
-  const session = await getServerSession();
-  if (!session?.user || !isAuthorized(session.user)) {
-    return { error: 'Tidak berhak mengakses' };
-  }
-
-  try {
-    await deleteKategori(id, session.user.id);
-    revalidatePath('/kategori');
-    return { success: true };
-  } catch (error) {
-    if (error instanceof Error) {
-      return { error: error.message };
-    }
-    return { error: 'Gagal menghapus kategori' };
   }
 }
 
