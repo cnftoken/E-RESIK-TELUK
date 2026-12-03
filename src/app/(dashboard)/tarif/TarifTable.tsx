@@ -123,7 +123,7 @@ export function TarifTable({
     },
     {
       key: 'penyetuju',
-      header: 'Pemberi Persetujuan',
+      header: 'Pemberi Keputusan',
       render: (row: TarifRow) => row.penyetujuNama ?? '-',
     },
     {
