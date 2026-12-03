@@ -35,13 +35,13 @@ Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi t
 
 ## 7. Formulir dan validasi
 
-Form warga: judul dan deskripsi; kategori dipilih atau diklasifikasi petugas. Validasi panjang, konten, rate limit, lampiran hanya jika aturan file disahkan. Tindak lanjut: status, catatan, petugas, alasan penyelesaian/penolakan.
+Form warga: judul, deskripsi, dan kategori. Tindak lanjut: status dan catatan; pelaku tindakan diambil dari sesi server, bukan nilai kiriman browser. Petugas yang menerima tiket salah kategori meneruskannya ke kategori yang tepat; forwarding mengembalikan tiket ke status baru dan mencatat kategori lama/baru pada audit.
 
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
 ## 8. Aturan bisnis dan alur
 
-Status: baru, diproses, selesai, ditolak. Setiap transisi menyimpan pelaku/waktu/catatan. Kategori disimpan sebagai data terstruktur: `tagihan_pembayaran`, `pengangkutan_kebersihan`, `umum_administrasi`. Routing role mengikuti kategori: Seksi Iuran hanya kategori tagihan/pembayaran, Seksi Operasional hanya pengangkutan/kebersihan, Sekretaris hanya umum/administrasi, dan Ketua dapat menangani seluruh kategori. Kategori dan wilayah diperiksa pada query serta server action; UI tidak menjadi batas keamanan. SLA dan prioritas numerik adalah **Perlu keputusan bisnis**.
+Status: baru, diproses, selesai, ditolak. Transisi baru menjadi diproses/ditolak; diproses dapat tetap diproses, selesai, atau ditolak; status terminal tidak dapat diubah. Penyelesaian/penolakan wajib disertai catatan. Setiap transisi menyimpan pelaku/waktu/catatan. Kategori disimpan sebagai data terstruktur: `tagihan_pembayaran`, `pengangkutan_kebersihan`, `umum_administrasi`. Routing role mengikuti kategori: Seksi Iuran hanya kategori tagihan/pembayaran, Seksi Operasional hanya pengangkutan/kebersihan, Sekretaris hanya umum/administrasi, dan Ketua dapat menangani seluruh kategori. Kategori dan wilayah diperiksa pada query serta server action; UI tidak menjadi batas keamanan. SLA dan prioritas numerik adalah **Perlu keputusan bisnis**.
 
 ## 9. Keamanan, privasi, dan audit
 
