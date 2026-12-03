@@ -99,10 +99,10 @@ export default async function PengangkutanPage() {
                   ) : null}
                   {session.user.role === UserRole.KETUA ? (
                     <VehicleRegionForm
-                        id={vehicle.id}
-                        wilayahId={vehicle.wilayahId}
-                        wilayah={data.wilayahList}
-                      />
+                      id={vehicle.id}
+                      wilayahId={vehicle.wilayahId}
+                      wilayah={data.wilayahList}
+                    />
                   ) : null}
                 </div>
                 <AssetActiveForm kind="kendaraan" id={vehicle.id} aktif={vehicle.aktif} />
