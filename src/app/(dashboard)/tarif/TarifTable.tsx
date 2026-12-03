@@ -64,11 +64,15 @@ async function submitTarifAction(
   message: string
 ): Promise<void> {
   const formData = new FormData();
-  if (action === 'tolak') {
-    const alasan = prompt('Alasan penolakan (wajib):');
-    if (!alasan) return;
-    formData.set('alasan', alasan);
-  } else if (!confirm(message)) {
+  const alasan = prompt(
+    action === 'tolak' ? 'Alasan penolakan (minimal 5 karakter):' : 'Alasan persetujuan (minimal 5 karakter):'
+  );
+  if (!alasan || alasan.trim().length < 5 || alasan.trim().length > 1000) {
+    window.alert('Alasan wajib diisi antara 5 sampai 1000 karakter.');
+    return;
+  }
+  formData.set('alasan', alasan.trim());
+  if (action === 'setujui' && !confirm(message)) {
     return;
   }
 
