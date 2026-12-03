@@ -157,7 +157,7 @@ describe('createTarif', () => {
       user: { id: 'ketua-id', role: UserRole.KETUA },
     } as Awaited<ReturnType<typeof getServerSession>>);
     const formData = new FormData();
-    formData.set('alasan', 'Tidak');
+    formData.set('alasan', 'No');
 
     await expect(rejectTarif('tarif-id', formData)).resolves.toEqual({
       error: 'Alasan penolakan wajib diisi (5–1000 karakter).',
