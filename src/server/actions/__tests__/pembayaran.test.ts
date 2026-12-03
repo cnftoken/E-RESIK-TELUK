@@ -13,6 +13,7 @@ import { getPembayaranDetail, listPembayaran, recordPayment } from '@/server/ser
 
 const mocks = vi.hoisted(() => ({
   dbSelect: vi.fn(),
+  dbTransaction: vi.fn(),
   listPembayaran: vi.fn(),
   getPembayaranDetail: vi.fn(),
   recordPayment: vi.fn(),
@@ -21,7 +22,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/db', () => ({
   db: {
     select: mocks.dbSelect,
-    transaction: vi.fn(),
+    transaction: mocks.dbTransaction,
   },
 }));
 vi.mock('@/lib/auth-server', () => ({ getServerSession: vi.fn() }));
@@ -90,6 +91,46 @@ describe('payment authorization', () => {
       pelangganId: undefined,
       wilayahId: 'region-a',
     });
+  });
+
+
+  it('blocks fee officers from requesting cancellation outside their assigned region', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'officer-id', role: UserRole.SEKSI_IURAN, wilayahId: 'region-a' },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    const chain = {
+      from: vi.fn(),
+      where: vi.fn(),
+      for: vi.fn(),
+      limit: vi
+        .fn()
+        .mockResolvedValueOnce([
+          {
+            id: 'payment-id',
+            pelangganId: 'customer-id',
+            dibatalkanPada: null,
+          },
+        ])
+        .mockResolvedValueOnce([{ wilayahId: 'region-b' }]),
+    };
+    chain.from.mockReturnValue(chain);
+    chain.where.mockReturnValue(chain);
+    chain.for.mockReturnValue(chain);
+
+    const tx = { select: vi.fn().mockReturnValue(chain) };
+    mocks.dbTransaction.mockImplementation(async (callback) => callback(tx as never));
+
+    const formData = new FormData();
+    formData.set('alasan', 'Salah pencatatan transaksi');
+
+    const result = await (await import('@/server/actions/pembayaran')).cancelPembayaran(
+      'payment-id',
+      formData
+    );
+
+    expect(result).toEqual({ error: 'Transaksi pembayaran gagal diproses.' });
+    expect(tx.select).toHaveBeenCalledTimes(2);
   });
 
   it('TC-09: rejects fee officers without an assigned region before listing payments', async () => {
