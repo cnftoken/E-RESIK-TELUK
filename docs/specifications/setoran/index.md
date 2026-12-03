@@ -35,7 +35,7 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 Alur sederhana: (1) Seksi Iuran mencatat pembayaran saat menerima uang; (2) setelah sesi penagihan atau pada akhir hari, Seksi Iuran mengajukan satu setoran berisi pembayaran yang belum disetor dan nominal fisik yang diserahkan; (3) sistem menghitung total catatan pembayaran; (4) Bendahara mencocokkan rekap dengan uang yang diterima; (5) jika cocok, Bendahara mengonfirmasi setoran; jika berbeda, Bendahara mencatat nominal aktual, selisih, dan keterangan untuk tindak lanjut. Status cukup: diajukan, terkonfirmasi, selisih. Setoran yang telah diajukan mengunci relasi pembayaran agar tidak disertakan dua kali. Tidak ada pemeriksaan/approval tambahan untuk setoran yang sudah cocok.
 
 ## 9. Keamanan, privasi, dan audit
-Segregation of duties: pengaju bukan pemeriksa/konfirmator, termasuk Ketua. Seksi Iuran tidak dapat mengonfirmasi setoran sendiri atau mengelola kas. Ketua dapat mengajukan dan memverifikasi setoran sebagai pengambilalihan, tetapi sistem menolak verifikasi oleh pengaju setoran yang sama. Bendahara hanya memvalidasi setoran dengan mencocokkan rekap dan uang fisik, lalu mengonfirmasi setoran atau mencatat selisih; tidak memvalidasi ulang, mengubah, atau menyetujui rincian pembayaran pelanggan asal. Scope wilayah/pemilik ditegakkan di server.
+Segregation of duties: pengaju bukan pemeriksa/konfirmator dan tidak boleh meminta perbaikan atas setoran yang diajukannya sendiri, termasuk Ketua. Seksi Iuran tidak dapat mengonfirmasi setoran sendiri atau mengelola kas. Ketua dapat mengajukan dan memverifikasi setoran sebagai pengambilalihan, tetapi sistem menolak verifikasi maupun permintaan perbaikan oleh pengaju setoran yang sama. Bendahara hanya memvalidasi setoran dengan mencocokkan rekap dan uang fisik, lalu mengonfirmasi setoran atau mencatat selisih; tidak memvalidasi ulang, mengubah, atau menyetujui rincian pembayaran pelanggan asal. Scope wilayah/pemilik ditegakkan di server.
 
 ## 10. Relasi modul
 Relasi: pembayaran, kas, periode, laporan, audit.
@@ -52,7 +52,7 @@ Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut 
 - **Konflik data:** tampilkan bahwa data berubah atau status tidak lagi memenuhi syarat; minta pengguna memuat ulang.
 
 ## 12. Kriteria penerimaan
-Tidak ada pembayaran masuk dua setoran; total dihitung server; pengaju tidak mengonfirmasi sendiri; setoran cocok dapat langsung dikonfirmasi Bendahara tanpa approval lanjutan; selisih terlihat dan tercatat; status setoran konsisten.
+Tidak ada pembayaran masuk dua setoran; total dihitung server; pengaju tidak dapat memverifikasi atau meminta perbaikan atas setoran sendiri; setoran cocok dapat langsung dikonfirmasi Bendahara tanpa approval lanjutan; selisih terlihat dan tercatat; status setoran konsisten.
 
 Tambahan wajib:
 - Uji role yang diizinkan dan role yang ditolak, termasuk akses langsung ke URL/action.
