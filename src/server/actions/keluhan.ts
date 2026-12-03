@@ -122,13 +122,7 @@ export async function processKeluhanAction(id: string, formData: FormData): Prom
   }
 
   try {
-    await processKeluhan(
-      id,
-      { ...parsed.data, ditanganiOleh: session.user.id },
-      session.user.id,
-      wilayahId,
-      allowedCategories
-    );
+    await processKeluhan(id, { ...parsed.data, ditanganiOleh: session.user.id }, session.user.id, wilayahId, allowedCategories);
   } catch {
     redirect(`/keluhan/${id}?error=process`);
   }
