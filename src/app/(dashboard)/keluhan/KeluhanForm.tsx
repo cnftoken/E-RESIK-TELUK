@@ -88,7 +88,7 @@ export function KeluhanForm({
               </option>
               {kategoriOptions.map((kategori) => (
                 <option key={kategori} value={kategori}>
-{KELUHAN_KATEGORI_LABELS[kategori]}
+                  {KELUHAN_KATEGORI_LABELS[kategori]}
                 </option>
               ))}
             </select>
