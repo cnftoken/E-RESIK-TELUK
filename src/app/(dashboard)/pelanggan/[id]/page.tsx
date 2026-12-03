@@ -20,10 +20,7 @@ export default async function DetailPelangganPage({ params }: { params: Promise<
 
   const wilayahScope = getUserWilayahId(session.user);
   if (isFieldOfficer(session.user)) {
-    if (
-      !wilayahScope ||
-      pelanggan.wilayahId !== wilayahScope
-    ) {
+    if (!wilayahScope || pelanggan.wilayahId !== wilayahScope) {
       notFound();
     }
   }
