@@ -74,7 +74,7 @@ export default async function KeluhanPage({
                       {row.nomorTiket} · {row.judul}
                     </Link>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {KELUHAN_KATEGORI_LABELS[row.kategori]}{' · '}
+                      {KELUHAN_KATEGORI_LABELS[row.kategori as KeluhanKategori]}{' · '}
                       {STATUS_LABELS[row.status] ?? row.status}{' · '}
                       {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
                     </p>
