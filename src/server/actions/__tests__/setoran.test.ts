@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
 import { SetoranStatus, UserRole } from '@/lib/domain';
+import { formatWIB } from '@/lib/wib';
 import { createSetoran, rejectSetoran } from '@/server/actions/setoran';
 import { withAudit } from '@/server/services/audit';
-import { formatWIB } from '@/lib/wib';
 
 const mocks = vi.hoisted(() => ({
   transaction: vi.fn(),
@@ -60,7 +60,6 @@ describe('setoran segregation of duties', () => {
     expect(withAuditMock).not.toHaveBeenCalled();
   });
 });
-
 
 describe('setoran submission and pending payment cancellation', () => {
   it('does not submit a draft containing a payment with a pending cancellation request', async () => {
