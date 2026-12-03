@@ -111,7 +111,7 @@ export async function listPelanggan(
     wilayahKode: p.wilayahKode,
     kategoriNama: p.kategoriNama,
     status: p.status,
-    statusLayanan: p.statusLayanan,
+    statusLayanan: p.statusLayanan as StatusLayananPelanggan,
     tanggalMulaiLayanan: p.tanggalMulaiLayanan?.toISOString().slice(0, 10) ?? null,
     tanggalMulaiPenagihan: p.tanggalMulaiPenagihan?.toISOString().slice(0, 10) ?? null,
     noTelp: p.noTelp,
