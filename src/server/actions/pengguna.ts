@@ -64,17 +64,22 @@ export async function setPenggunaWilayahAction(
         .limit(1);
       if (!target) throw new Error('Pengguna tidak ditemukan.');
       if (![UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(target.role as UserRole)) {
-        throw new Error('Penempatan wilayah hanya berlaku untuk Seksi Iuran dan Seksi Operasional.');
+        throw new Error(
+          'Penempatan wilayah hanya berlaku untuk Seksi Iuran dan Seksi Operasional.'
+        );
       }
       const [assignedWilayah] = await tx
         .select({ id: wilayah.id, nama: wilayah.nama, isActive: wilayah.isActive })
         .from(wilayah)
         .where(eq(wilayah.id, parsedWilayahId.data))
         .limit(1);
-      if (!assignedWilayah || !assignedWilayah.isActive) throw new Error('Wilayah aktif tidak ditemukan.');
+      if (!assignedWilayah || !assignedWilayah.isActive) {
+        throw new Error('Wilayah aktif tidak ditemukan.');
+      }
       if (target.wilayahId === assignedWilayah.id) return;
 
-      await tx.update(users)
+      await tx
+        .update(users)
         .set({ wilayahId: assignedWilayah.id, updatedAt: new Date() })
         .where(eq(users.id, target.id));
       await withAudit(tx, {
@@ -83,7 +88,11 @@ export async function setPenggunaWilayahAction(
         entitas: 'users',
         entitasId: target.id,
         dataLama: { role: target.role, wilayahId: target.wilayahId },
-        dataBaru: { role: target.role, wilayahId: assignedWilayah.id, wilayahNama: assignedWilayah.nama },
+        dataBaru: {
+          role: target.role,
+          wilayahId: assignedWilayah.id,
+          wilayahNama: assignedWilayah.nama,
+        },
       });
     });
     revalidatePath('/pengguna');
