@@ -11,17 +11,19 @@ import { Permission, TarifStatus } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
-const createTarifSchema = z.object({
-  nama: z.string().min(1).max(100),
-  kategoriId: z.string().uuid(),
-  nominal: z.coerce.number().int().positive(),
-  berlakuMulai: z.iso.date(),
-  berlakuSampai: z.iso.date().optional().nullable(),
-  catatan: z.string().max(1000).optional().nullable(),
-}).refine((data) => !data.berlakuSampai || data.berlakuSampai >= data.berlakuMulai, {
-  path: ['berlakuSampai'],
-  message: 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
-});
+const createTarifSchema = z
+  .object({
+    nama: z.string().min(1).max(100),
+    kategoriId: z.string().uuid(),
+    nominal: z.coerce.number().int().positive(),
+    berlakuMulai: z.iso.date(),
+    berlakuSampai: z.iso.date().optional().nullable(),
+    catatan: z.string().max(1000).optional().nullable(),
+  })
+  .refine((data) => !data.berlakuSampai || data.berlakuSampai >= data.berlakuMulai, {
+    path: ['berlakuSampai'],
+    message: 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
+  });
 
 const editTarifSchema = z.object({
   nama: z.string().min(1).max(100),
