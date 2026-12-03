@@ -36,11 +36,12 @@ Navigasi telah diselaraskan dengan permission baca dan workflow yang relevan:
 - Tagihan ditampilkan untuk permission baca, generate, terbitkan, atau batalkan.
 - Pembayaran ditampilkan untuk permission baca/catat/pengajuan pembatalan/persetujuan pembatalan; validasi pembayaran pelanggan dilakukan Seksi Iuran, sedangkan Bendahara hanya memvalidasi setoran melalui modul Setoran.
 - Tunggakan ditampilkan berdasarkan `tunggakan.baca`.
-- Setoran ditampilkan untuk permission `setoran.baca`, `setoran.ajukan`, atau `setoran.verifikasi`; pembaca hanya dapat melihat, pengaju hanya melihat setoran sendiri, dan verifikator dapat memeriksa setoran pihak lain sesuai segregation of duties.
+- Setoran ditampilkan untuk permission `setoran.baca`, `setoran.ajukan`, atau `setoran.verifikasi`; pembaca hanya dapat melihat, pengaju hanya melihat setoran sendiri, dan verifikator dapat memeriksa setoran pihak lain. Ekspor/rekap laporan setoran memerlukan `setoran.ajukan` atau `setoran.verifikasi`.
 - Kas ditampilkan untuk permission baca atau tulis.
 - Modul Keuangan internal (`/keuangan`) ditampilkan hanya untuk Bendahara melalui permission `keuangan.baca`; server page dan action juga memeriksa role Bendahara.
 - Keluhan dirutekan berdasarkan kategori terstruktur; Sekretaris menangani umum/administrasi, Seksi Iuran tagihan/pembayaran, Seksi Operasional pengangkutan/kebersihan, dan Ketua seluruh kategori. Query, detail, forwarding, dan server action membatasi kategori serta wilayah.
 - Seksi Penyuluhan hanya dapat membuat, melihat, menerbitkan, dan mengarsipkan pengumuman jenis umum/penyuluhan; Ketua dan Sekretaris dapat mengelola semua jenis.
+- Halaman Audit hanya dapat diakses Ketua dan Pelindung sesuai spesifikasi `docs/specifications/audit`; aktivitas role lain tetap dicatat tanpa memberi akses baca audit.
 
 Halaman Setoran juga membedakan permission baca, pengajuan, dan verifikasi. Permission `setoran.baca` diberikan kepada Pelindung, Ketua, Sekretaris, Bendahara, dan Seksi Iuran; Sekretaris juga memiliki `kas.baca` tanpa hak mutasi. Menu Wilayah dan Kategori mengikuti `dashboard.baca`, sesuai guard halaman dan list action; seluruh role pengurus dapat melihat data master tersebut, tetapi hanya Ketua dan Sekretaris yang memiliki `wilayah.kelola` untuk melakukan perubahan. Hak mutasi tetap dibatasi oleh pemeriksaan permission masing-masing di server action/service.
 
