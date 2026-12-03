@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { getServerSession } from '@/lib/auth-server';
 import { KeluhanKategori, KeluhanStatus, UserRole } from '@/lib/domain';
 import { getKeluhanCategories, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
-import { createKeluhan, processKeluhan } from '@/server/services/keluhan';
+import { createKeluhan, forwardKeluhan, processKeluhan } from '@/server/services/keluhan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 const createSchema = z.object({
@@ -64,6 +64,41 @@ export async function createKeluhanAction(formData: FormData) {
   redirect(`/keluhan/${id}`);
 }
 
+export async function forwardKeluhanAction(
+  id: string,
+  formData: FormData
+): Promise<void> {
+  const session = await getServerSession();
+  if (!session?.user) redirect('/dashboard');
+
+  const kategoriDiizinkan = getKeluhanCategories(session.user);
+  if (kategoriDiizinkan.length === 0) redirect('/dashboard');
+
+  const parsed = z
+    .object({ kategori: z.nativeEnum(KeluhanKategori) })
+    .safeParse({ kategori: formData.get('kategori') });
+  if (!parsed.success) redirect(`/keluhan/${id}?error=forward`);
+
+  const wilayahId = getUserWilayahId(session.user) ?? undefined;
+  if (isFieldOfficer(session.user) && !wilayahId) redirect('/dashboard');
+
+  try {
+    await forwardKeluhan(
+      id,
+      parsed.data.kategori,
+      session.user.id,
+      wilayahId,
+      kategoriDiizinkan
+    );
+  } catch {
+    redirect(`/keluhan/${id}?error=forward`);
+  }
+
+  revalidatePath('/keluhan');
+  revalidatePath(`/keluhan/${id}`);
+  redirect(`/keluhan/${id}`);
+}
+
 export async function processKeluhanAction(id: string, formData: FormData): Promise<void> {
   const session = await getServerSession();
   if (!session?.user) {
@@ -81,6 +116,12 @@ export async function processKeluhanAction(id: string, formData: FormData): Prom
 
   if (!parsed.success) {
     redirect(`/keluhan/${id}?error=invalid`);
+  }
+  if (
+    (parsed.data.status === KeluhanStatus.SELESAI || parsed.data.status === KeluhanStatus.DITOLAK) &&
+    !parsed.data.catatanPenanganan?.trim()
+  ) {
+    redirect(`/keluhan/${id}?error=reason`);
   }
 
   const wilayahId = getUserWilayahId(session.user) ?? undefined;
