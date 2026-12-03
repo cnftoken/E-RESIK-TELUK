@@ -41,7 +41,7 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 
 ## 8. Aturan bisnis dan alur
 
-Status: baru, diproses, selesai, ditolak. Setiap transisi menyimpan pelaku/waktu/catatan. Kategori minimal: tagihan/pembayaran, pengangkutan/kebersihan, umum/administrasi. Routing role mengikuti kategori. SLA dan prioritas numerik adalah **Perlu keputusan bisnis**.
+Status: baru, diproses, selesai, ditolak. Setiap transisi menyimpan pelaku/waktu/catatan. Kategori disimpan sebagai data terstruktur: `tagihan_pembayaran`, `pengangkutan_kebersihan`, `umum_administrasi`. Routing role mengikuti kategori: Seksi Iuran hanya kategori tagihan/pembayaran, Seksi Operasional hanya pengangkutan/kebersihan, Sekretaris hanya umum/administrasi, dan Ketua dapat menangani seluruh kategori. Kategori dan wilayah diperiksa pada query serta server action; UI tidak menjadi batas keamanan. SLA dan prioritas numerik adalah **Perlu keputusan bisnis**.
 
 ## 9. Keamanan, privasi, dan audit
 
