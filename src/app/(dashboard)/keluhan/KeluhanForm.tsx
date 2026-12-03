@@ -83,7 +83,9 @@ export function KeluhanForm({
               defaultValue=""
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             >
-              <option value="" disabled>Pilih kategori</option>
+              <option value="" disabled>
+                Pilih kategori
+              </option>
               {kategoriOptions.map((kategori) => (
                 <option key={kategori} value={kategori}>
 {KELUHAN_KATEGORI_LABELS[kategori]}
