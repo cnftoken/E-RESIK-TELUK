@@ -57,7 +57,19 @@ export function canManageUsers(user: RoleCarrier | null | undefined): boolean {
 }
 
 export function canManageSettings(user: RoleCarrier | null | undefined): boolean {
-  return userHasPermission(user, Permission.PENGATURAN_UBAH);
+  return (
+    canManageAdministrativeSettings(user) ||
+    canManageFinancialSettings(user) ||
+    userHasPermission(user, Permission.PENGATURAN_UBAH)
+  );
+}
+
+export function canManageAdministrativeSettings(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.PENGATURAN_ADMIN_UBAH);
+}
+
+export function canManageFinancialSettings(user: RoleCarrier | null | undefined): boolean {
+  return userHasPermission(user, Permission.PENGATURAN_KEUANGAN_UBAH);
 }
 
 export function canViewAudit(user: RoleCarrier | null | undefined): boolean {
