@@ -103,13 +103,21 @@ export function getKeluhanCategories(user: RoleCarrier | null | undefined): Kelu
   if (!user) return [];
   switch (user.role) {
     case UserRole.KETUA:
-      return Object.values(KeluhanKategori);
+      return userHasPermission(user, Permission.KELUAHAN_PROSES)
+        ? Object.values(KeluhanKategori)
+        : [];
     case UserRole.SEKRETARIS:
-      return [KeluhanKategori.UMUM_ADMINISTRASI];
+      return userHasPermission(user, Permission.KELUHAN_UMUM_PROSES)
+        ? [KeluhanKategori.UMUM_ADMINISTRASI]
+        : [];
     case UserRole.SEKSI_IURAN:
-      return [KeluhanKategori.TAGIHAN_PEMBAYARAN];
+      return userHasPermission(user, Permission.KELUHAN_IURAN_PROSES)
+        ? [KeluhanKategori.TAGIHAN_PEMBAYARAN]
+        : [];
     case UserRole.SEKSI_OPERASIONAL:
-      return [KeluhanKategori.PENGANGKUTAN_KEBERSIHAN];
+      return userHasPermission(user, Permission.KELUHAN_OPERASIONAL_PROSES)
+        ? [KeluhanKategori.PENGANGKUTAN_KEBERSIHAN]
+        : [];
     default:
       return [];
   }
