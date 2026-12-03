@@ -54,8 +54,13 @@ export async function listPelanggan(
   if (status) {
     conditions.push(eq(pelanggan.status, status as PelangganStatus));
   }
-  if (wilayahIds) conditions.push(wilayahIds.length ? inArray(pelanggan.wilayahId, wilayahIds) : sql`false`);
-  else if (wilayahId) conditions.push(eq(pelanggan.wilayahId, wilayahId));
+  if (wilayahIds) {
+    conditions.push(
+      wilayahIds.length ? inArray(pelanggan.wilayahId, wilayahIds) : sql`false`
+    );
+  } else if (wilayahId) {
+    conditions.push(eq(pelanggan.wilayahId, wilayahId));
+  }
   if (pelangganId) conditions.push(eq(pelanggan.id, pelangganId));
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
@@ -126,9 +131,17 @@ export async function listPelangganDropdown(
   return db
     .select({ id: pelanggan.id, nama: pelanggan.nama })
     .from(pelanggan)
-    .where(and(
-      params.wilayahIds ? (params.wilayahIds.length ? inArray(pelanggan.wilayahId, params.wilayahIds) : sql`false`) : params.wilayahId ? eq(pelanggan.wilayahId, params.wilayahId) : undefined,
-      params.pelangganId ? eq(pelanggan.id, params.pelangganId) : undefined
-    ))
+    .where(
+      and(
+        params.wilayahIds
+          ? params.wilayahIds.length
+            ? inArray(pelanggan.wilayahId, params.wilayahIds)
+            : sql`false`
+          : params.wilayahId
+            ? eq(pelanggan.wilayahId, params.wilayahId)
+            : undefined,
+        params.pelangganId ? eq(pelanggan.id, params.pelangganId) : undefined
+      )
+    )
     .orderBy(pelanggan.nama);
 }
