@@ -37,7 +37,7 @@ Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan.
 | Pembayaran | Melihat, mencatat, dan memproses transaksi sesuai prosedur; menyetujui atau menolak permohonan pembatalan yang diajukan pihak lain. |
 | Tunggakan | Melihat, memantau, dan menindaklanjuti tunggakan. |
 | Setoran | Melihat, mengajukan, memverifikasi, dan mengoreksi setoran sesuai prosedur. |
-| Kas | Melihat dan mengawasi buku kas; menyetujui hanya pengeluaran khusus di atas ambang nominal yang ditetapkan; koreksi tetap melalui mekanisme penyesuaian yang sah. |
+| Kas | Melihat dan mengawasi buku kas serta membuka kembali periode sesuai kewenangan. Pencatatan pengeluaran rutin dan penutupan periode tetap dilakukan Bendahara; persetujuan pengeluaran khusus menunggu definisi dan ambang nominal organisasi. |
 | Operasional | Mengelola rute, petugas, jadwal, realisasi pengangkutan, dokumentasi, dan kendala operasional. |
 | Keluhan | Melihat, membuat, memproses, mengubah status, dan menyelesaikan keluhan. |
 | Penyuluhan | Mengelola program, jadwal, kegiatan, peserta, dan dokumentasi penyuluhan. |
@@ -120,8 +120,6 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 | `setoran.ajukan` | Mengajukan setoran bila diperlukan untuk pengambilalihan tugas. |
 | `setoran.verifikasi` | Memverifikasi setoran yang diajukan pengguna lain; tidak dapat memverifikasi setoran sendiri. |
 | `kas.baca` | Membaca buku kas. |
-| `kas.tulis` | Mencatat dan mengelola transaksi kas sesuai alur. |
-| `periode.tutup` | Menutup periode/buku kas setelah rekonsiliasi. |
 | `wilayah.kelola` | Mengelola wilayah dan kategori. |
 | `periode.buka` | Membuka kembali periode/buku kas sesuai aturan. |
 | `operasional.tulis` | Mengelola rute, jadwal, penugasan, realisasi, dokumentasi, dan kendala operasional lintas wilayah. |
@@ -136,9 +134,9 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 
 Persetujuan tarif juga menerapkan pemisahan pengusul dan pemberi keputusan: Ketua dapat mengusulkan tarif saat mengambil alih tugas, tetapi hanya Ketua lain yang dapat menyetujui atau menolak usulan tersebut. Nama pengusul ditampilkan pada daftar dan detail tarif serta disimpan pada kolom `diusulkanOleh`.
 
-Total permission Ketua: **30**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
+Total permission Ketua: **28**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
 
 Batas spesifikasi yang masih berlaku:
 - Role akun ditetapkan saat undangan dan tidak dapat diedit bebas dari daftar pengguna (`docs/specifications/pengguna/index.md` bagian 6). Karena belum ada alur transisi role yang terdefinisi, perubahan role akun aktif belum dibuka sebagai tindakan UI/API. Pengangkatan dan penetapan role pengurus dilakukan melalui undangan.
 - Permission diberikan berdasarkan matriks role, bukan permission kustom per akun. Pengaturan permission individual belum menjadi fitur spesifikasi.
-- Persetujuan pengeluaran khusus di atas ambang nominal belum dapat diaktifkan sampai definisi pengeluaran khusus dan nilai ambang diputuskan organisasi.
+- Pencatatan pengeluaran rutin dan penutupan periode tetap menjadi kewenangan Bendahara; persetujuan pengeluaran khusus oleh Ketua belum dapat diaktifkan sampai definisi pengeluaran khusus dan nilai ambang diputuskan organisasi.
