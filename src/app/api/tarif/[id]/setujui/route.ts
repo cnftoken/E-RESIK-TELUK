@@ -8,7 +8,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: 'Permintaan tidak valid' }, { status: 403 });
   }
   const { id } = await params;
-  const result = await approveTarif(id);
+  const result = await approveTarif(id, await request.formData());
 
   if (!result || 'error' in result) {
     if (request.headers.get('accept')?.includes('application/json')) {
