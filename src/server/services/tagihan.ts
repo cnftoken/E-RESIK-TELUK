@@ -389,7 +389,15 @@ export async function publishTagihan(
 
   const run = async (tx: TagihanExecutor): Promise<typeof tagihan.$inferSelect> => {
     const [current] = await tx
-      .select({ id: tagihan.id, status: tagihan.status, dibayar: tagihan.dibayar })
+      .select({
+        id: tagihan.id,
+        status: tagihan.status,
+        dibayar: tagihan.dibayar,
+        periode: tagihan.periode,
+        statusPelanggan: pelanggan.status,
+        statusLayanan: pelanggan.statusLayanan,
+        tanggalMulaiPenagihan: pelanggan.tanggalMulaiPenagihan,
+      })
       .from(tagihan)
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
       .where(and(eq(tagihan.id, id), wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined))
@@ -402,6 +410,15 @@ export async function publishTagihan(
 
     if (current.status !== TagihanStatus.DRAFT) {
       throw new Error('Hanya tagihan draf yang dapat diterbitkan.');
+    }
+    const periodeMulai = new Date(`${current.periode}-01T00:00:00.000Z`);
+    if (
+      current.statusPelanggan !== PelangganStatus.AKTIF ||
+      current.statusLayanan !== StatusLayananPelanggan.AKTIF ||
+      !current.tanggalMulaiPenagihan ||
+      current.tanggalMulaiPenagihan > periodeMulai
+    ) {
+      throw new Error('Layanan tidak aktif atau belum memasuki periode penagihan; tagihan tidak dapat diterbitkan.');
     }
 
     const [published] = await tx
