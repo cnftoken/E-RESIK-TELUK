@@ -162,29 +162,29 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
               className="space-y-3 border-t pt-4"
             >
               <div className="grid gap-3 md:grid-cols-2">
-              <div>
-                <label className="text-sm" htmlFor="status">
-                  Status Baru *
-                </label>
-                <select
-                  id="status"
-                  name="status"
-                  defaultValue={availableTransitions[0]}
-                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                >
-                  {availableTransitions.map((s) => (
-                    <option key={s} value={s}>
-                      {STATUS_LABELS[s] ?? s}
-                    </option>
-                  ))}
-                </select>
+                <div>
+                  <label className="text-sm" htmlFor="status">
+                    Status Baru *
+                  </label>
+                  <select
+                    id="status"
+                    name="status"
+                    defaultValue={availableTransitions[0]}
+                    className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    {availableTransitions.map((s) => (
+                      <option key={s} value={s}>
+                        {STATUS_LABELS[s] ?? s}
+                      </option>
+                    ))}
+                  </select>
               </div>
-              <div className="flex items-end">
-                <p className="text-sm text-muted-foreground">
-                  Tindakan akan dicatat atas nama akun yang sedang masuk.
-                </p>
+                <div className="flex items-end">
+                  <p className="text-sm text-muted-foreground">
+                    Tindakan akan dicatat atas nama akun yang sedang masuk.
+                  </p>
+                </div>
               </div>
-            </div>
               <div>
                 <label className="text-sm" htmlFor="catatanPenanganan">
                   Catatan Tanggapan
