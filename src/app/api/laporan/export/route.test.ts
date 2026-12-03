@@ -58,6 +58,19 @@ afterEach(() => {
   vi.clearAllMocks();
   countRowsMock.mockResolvedValue(2);
   rateLimitMock.mockResolvedValue({ allowed: true, retryAfterMs: 0 });
+  reportAccessMock.mockResolvedValue({
+    canRead: true,
+    scope: 'all',
+    wilayahId: null,
+    revenue: true,
+    arrears: true,
+    payments: true,
+    customers: true,
+    deposits: true,
+    collections: true,
+    operations: true,
+    education: true,
+  });
 });
 
 describe('GET /api/laporan/export (FR-LAP-07)', () => {
