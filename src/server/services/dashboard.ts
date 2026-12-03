@@ -113,6 +113,24 @@ export interface ComplaintDashboardStats {
   inProgressCount: number;
 }
 
+export interface DashboardAccess {
+  customers: boolean;
+  bills: boolean;
+  payments: boolean;
+  arrears: boolean;
+  complaints: boolean;
+  deposits: boolean;
+}
+
+const DEFAULT_DASHBOARD_ACCESS: DashboardAccess = {
+  customers: true,
+  bills: true,
+  payments: true,
+  arrears: true,
+  complaints: true,
+  deposits: true,
+};
+
 export interface DashboardParams {
   periode: string;
   wilayahId?: string;
@@ -164,7 +182,10 @@ export async function getWilayahList(wilayahId?: string): Promise<WilayahOption[
     .orderBy(wilayah.nama);
 }
 
-export async function getDashboardStats(params: DashboardParams): Promise<DashboardStats> {
+export async function getDashboardStats(
+  params: DashboardParams,
+  access: DashboardAccess = DEFAULT_DASHBOARD_ACCESS
+): Promise<DashboardStats> {
   const { periode, wilayahId } = params;
   const now = new Date();
   const { start: todayStart, end: todayEnd } = getWibDayBounds(now);
@@ -194,144 +215,164 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
     complaintActivity,
     depositActivity,
   ] = await Promise.all([
-    db
-      .select({ count: count() })
-      .from(pelanggan)
-      .where(
-        wilayahFilter
-          ? and(eq(pelanggan.status, PelangganStatus.AKTIF), wilayahFilter)
-          : eq(pelanggan.status, PelangganStatus.AKTIF)
-      ),
+    access.customers
+      ? db
+          .select({ count: count() })
+          .from(pelanggan)
+          .where(
+            wilayahFilter
+              ? and(eq(pelanggan.status, PelangganStatus.AKTIF), wilayahFilter)
+              : eq(pelanggan.status, PelangganStatus.AKTIF)
+          )
+      : Promise.resolve([{ count: 0 }]),
 
-    db
-      .select({
-        total: sql<number>`coalesce(sum(${tagihan.nominal}), 0)`,
-        paid: sql<number>`coalesce(sum(${tagihan.dibayar}), 0)`,
-        count: count(),
-      })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(currentBillsFilter),
+    access.bills
+      ? db
+          .select({
+            total: sql<number>`coalesce(sum(${tagihan.nominal}), 0)`,
+            paid: sql<number>`coalesce(sum(${tagihan.dibayar}), 0)`,
+            count: count(),
+          })
+          .from(tagihan)
+          .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+          .where(currentBillsFilter)
+      : Promise.resolve([]),
 
-    db
-      .select({
-        total: sql<number>`coalesce(sum(${pembayaran.nominal}), 0)`,
-        count: count(),
-      })
-      .from(pembayaran)
-      .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-      .where(
-        and(
-          eq(pembayaran.status, StatusPembayaran.AKTIF),
-          gte(pembayaran.dicatatPada, todayStart),
-          lt(pembayaran.dicatatPada, todayEnd),
-          wilayahFilter
-        )
-      ),
+    access.payments
+      ? db
+          .select({
+            total: sql<number>`coalesce(sum(${pembayaran.nominal}), 0)`,
+            count: count(),
+          })
+          .from(pembayaran)
+          .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+          .where(
+            and(
+              eq(pembayaran.status, StatusPembayaran.AKTIF),
+              gte(pembayaran.dicatatPada, todayStart),
+              lt(pembayaran.dicatatPada, todayEnd),
+              wilayahFilter
+            )
+          )
+      : Promise.resolve([]),
 
-    db
-      .select({
-        total: sql<number>`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)`,
-        count: count(),
-      })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(overdueFilter),
+    access.arrears
+      ? db
+          .select({
+            total: sql<number>`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)`,
+            count: count(),
+          })
+          .from(tagihan)
+          .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+          .where(overdueFilter)
+      : Promise.resolve([]),
 
-    db
-      .select({
-        periode: tagihan.periode,
-        total: sql<number>`coalesce(sum(${tagihan.dibayar}), 0)`,
-      })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(
-        and(
-          gte(tagihan.periode, firstRevenuePeriod),
-          lte(tagihan.periode, periode),
-          inArray(tagihan.status, [...BILLABLE_INVOICE_STATUSES]),
-          wilayahFilter
-        )
-      )
-      .groupBy(tagihan.periode)
-      .orderBy(tagihan.periode),
+    access.payments || access.bills
+      ? db
+          .select({
+            periode: tagihan.periode,
+            total: sql<number>`coalesce(sum(${tagihan.dibayar}), 0)`,
+          })
+          .from(tagihan)
+          .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+          .where(
+            and(
+              gte(tagihan.periode, firstRevenuePeriod),
+              lte(tagihan.periode, periode),
+              inArray(tagihan.status, [...BILLABLE_INVOICE_STATUSES]),
+              wilayahFilter
+            )
+          )
+          .groupBy(tagihan.periode)
+          .orderBy(tagihan.periode)
+      : Promise.resolve([]),
 
-    db
-      .select({
-        wilayahNama: wilayah.nama,
-        wilayahKode: wilayah.kode,
-        totalArrears: sql<number>`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)`,
-        count: count(),
-      })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .where(overdueFilter)
-      .groupBy(wilayah.id, wilayah.nama, wilayah.kode)
-      .orderBy(desc(sql`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)`))
-      .limit(10),
+    access.arrears
+      ? db
+          .select({
+            wilayahNama: wilayah.nama,
+            wilayahKode: wilayah.kode,
+            totalArrears: sql<number>`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)`,
+            count: count(),
+          })
+          .from(tagihan)
+          .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+          .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
+          .where(overdueFilter)
+          .groupBy(wilayah.id, wilayah.nama, wilayah.kode)
+          .orderBy(desc(sql`coalesce(sum(${tagihan.nominal} - ${tagihan.dibayar}), 0)`))
+          .limit(10)
+      : Promise.resolve([]),
 
-    db
-      .select({
-        id: pembayaran.id,
-        nomor: pembayaran.nomorPembayaran,
-        nominal: pembayaran.nominal,
-        metode: pembayaran.metode,
-        status: pembayaran.status,
-        occurredAt: pembayaran.dicatatPada,
-        pelangganNama: pelanggan.nama,
-      })
-      .from(pembayaran)
-      .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
-      .where(wilayahFilter ? wilayahFilter : undefined)
-      .orderBy(desc(pembayaran.dicatatPada))
-      .limit(20),
+    access.payments
+      ? db
+          .select({
+            id: pembayaran.id,
+            nomor: pembayaran.nomorPembayaran,
+            nominal: pembayaran.nominal,
+            metode: pembayaran.metode,
+            status: pembayaran.status,
+            occurredAt: pembayaran.dicatatPada,
+            pelangganNama: pelanggan.nama,
+          })
+          .from(pembayaran)
+          .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+          .where(wilayahFilter ? wilayahFilter : undefined)
+          .orderBy(desc(pembayaran.dicatatPada))
+          .limit(20)
+      : Promise.resolve([]),
 
-    db
-      .select({
-        id: tagihan.id,
-        nomor: tagihan.nomorTagihan,
-        periode: tagihan.periode,
-        nominal: tagihan.nominal,
-        status: tagihan.status,
-        occurredAt: tagihan.createdAt,
-        pelangganNama: pelanggan.nama,
-      })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .where(wilayahFilter ? wilayahFilter : undefined)
-      .orderBy(desc(tagihan.createdAt))
-      .limit(20),
+    access.bills
+      ? db
+          .select({
+            id: tagihan.id,
+            nomor: tagihan.nomorTagihan,
+            periode: tagihan.periode,
+            nominal: tagihan.nominal,
+            status: tagihan.status,
+            occurredAt: tagihan.createdAt,
+            pelangganNama: pelanggan.nama,
+          })
+          .from(tagihan)
+          .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+          .where(wilayahFilter ? wilayahFilter : undefined)
+          .orderBy(desc(tagihan.createdAt))
+          .limit(20)
+      : Promise.resolve([]),
 
-    db
-      .select({
-        id: keluhan.id,
-        nomor: keluhan.nomorTiket,
-        judul: keluhan.judul,
-        status: keluhan.status,
-        occurredAt: keluhan.createdAt,
-        pelangganNama: pelanggan.nama,
-      })
-      .from(keluhan)
-      .innerJoin(pelanggan, eq(keluhan.pelangganId, pelanggan.id))
-      .where(wilayahFilter ? wilayahFilter : undefined)
-      .orderBy(desc(keluhan.createdAt))
-      .limit(20),
+    access.complaints
+      ? db
+          .select({
+            id: keluhan.id,
+            nomor: keluhan.nomorTiket,
+            judul: keluhan.judul,
+            status: keluhan.status,
+            occurredAt: keluhan.createdAt,
+            pelangganNama: pelanggan.nama,
+          })
+          .from(keluhan)
+          .innerJoin(pelanggan, eq(keluhan.pelangganId, pelanggan.id))
+          .where(wilayahFilter ? wilayahFilter : undefined)
+          .orderBy(desc(keluhan.createdAt))
+          .limit(20)
+      : Promise.resolve([]),
 
-    db
-      .select({
-        id: setoran.id,
-        nomor: setoran.nomorSetoran,
-        status: setoran.status,
-        nominal: setoran.totalNominal,
-        occurredAt: setoran.createdAt,
-        petugasNama: users.name,
-      })
-      .from(setoran)
-      .leftJoin(users, eq(setoran.petugasId, users.id))
-      .where(getSetoranWilayahFilter(wilayahId))
-      .orderBy(desc(setoran.createdAt))
-      .limit(20),
+    access.deposits
+      ? db
+          .select({
+            id: setoran.id,
+            nomor: setoran.nomorSetoran,
+            status: setoran.status,
+            nominal: setoran.totalNominal,
+            occurredAt: setoran.createdAt,
+            petugasNama: users.name,
+          })
+          .from(setoran)
+          .leftJoin(users, eq(setoran.petugasId, users.id))
+          .where(getSetoranWilayahFilter(wilayahId))
+          .orderBy(desc(setoran.createdAt))
+          .limit(20)
+      : Promise.resolve([]),
   ]);
 
   const recentActivity: DashboardActivity[] = [
