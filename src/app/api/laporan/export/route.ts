@@ -10,6 +10,7 @@ import { getCurrentPeriod } from '@/lib/wib';
 import { createAuditLog } from '@/server/services/audit';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { createReportExportJob } from '@/server/services/laporan-export';
+import { buildReportAccess } from '@/server/services/laporan-access';
 import {
   countReportExportRows,
   generateReportExport,
@@ -110,7 +111,8 @@ export async function GET(request: Request) {
     tanggalMulai: parsed.data.tanggalMulai,
     tanggalSelesai: parsed.data.tanggalSelesai,
   };
-  const rowCount = await countReportRows(filters);
+  const access = buildReportAccess(user);
+  const rowCount = await countReportRows(filters, access);
   if (rowCount > 10_000) {
     return NextResponse.json(
       { error: 'Ekspor melebihi 10.000 baris. Gunakan permintaan ekspor asinkron.' },
@@ -118,7 +120,7 @@ export async function GET(request: Request) {
     );
   }
 
-  const reports = await getReports(filters);
+  const reports = await getReports(filters, access);
   const generated = generateReportExport(reports, parsed.data.format);
   await createAuditLog({
     userId: user.id,
