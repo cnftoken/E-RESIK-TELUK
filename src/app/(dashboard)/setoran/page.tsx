@@ -142,7 +142,9 @@ export default async function SetoranPage({
               </Select>
             </div>
             <div className="w-44">
-              <Label htmlFor="tanggalDari" className="sr-only">Tanggal dari</Label>
+              <Label htmlFor="tanggalDari" className="sr-only">
+                Tanggal dari
+              </Label>
               <Input
                 id="tanggalDari"
                 name="tanggalDari"
@@ -152,7 +154,9 @@ export default async function SetoranPage({
               />
             </div>
             <div className="w-44">
-              <Label htmlFor="tanggalSampai" className="sr-only">Tanggal sampai</Label>
+              <Label htmlFor="tanggalSampai" className="sr-only">
+                Tanggal sampai
+              </Label>
               <Input
                 id="tanggalSampai"
                 name="tanggalSampai"
