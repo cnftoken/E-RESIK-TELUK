@@ -8,12 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DataTable } from '@/components/ui/server-data-table';
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
+import { canManageUserRole, UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
 import { listActiveWilayahAssignmentAction } from '@/server/actions/wilayah-list';
 import { canManageUsers } from '@/server/auth/page-access';
 
+import { PenggunaRevokeSessionsButton } from './PenggunaRevokeSessionsButton';
 import { PenggunaStatusButton } from './PenggunaStatusButton';
 import { PenggunaWilayahButton } from './PenggunaWilayahButton';
 import { ResetPelangganPasswordButton } from './ResetPelangganPasswordButton';
@@ -116,8 +117,11 @@ export default async function PenggunaPage({
               wilayahOptions={wilayahOptions}
             />
           ) : null}
-          {row.id !== session.user.id ? (
-            <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
+          {row.id !== session.user.id && canManageUserRole(session.user.role, row.role) ? (
+            <>
+              <PenggunaRevokeSessionsButton userId={row.id} />
+              <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
+            </>
           ) : null}
         </div>
       ),
