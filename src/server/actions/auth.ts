@@ -209,10 +209,9 @@ export async function acceptInvitationAction(formData: FormData) {
         throw new Error('Undangan tidak lagi memiliki otorisasi peran yang valid');
       }
 
-      const requiresWilayah = [
-        UserRole.SEKSI_IURAN,
-        UserRole.SEKSI_OPERASIONAL,
-      ].includes(currentInvitation.role as UserRole);
+      const requiresWilayah = [UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(
+        currentInvitation.role as UserRole
+      );
       if (requiresWilayah && !currentInvitation.wilayahId) {
         throw new Error('Undangan petugas belum memiliki wilayah tugas.');
       }
