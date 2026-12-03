@@ -3,7 +3,7 @@ import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { kategori, pelanggan, users, wilayah } from '@/db/schema';
 import { decryptNIK } from '@/lib/crypto';
-import { PelangganStatus } from '@/lib/domain';
+import { PelangganStatus, StatusLayananPelanggan } from '@/lib/domain';
 
 export interface PelangganRow {
   id: string;
@@ -14,6 +14,9 @@ export interface PelangganRow {
   wilayahKode: string | null;
   kategoriNama: string | null;
   status: string;
+  statusLayanan: StatusLayananPelanggan;
+  tanggalMulaiLayanan: string | null;
+  tanggalMulaiPenagihan: string | null;
   noTelp: string | null;
   email: string | null;
   tanggalDaftar: string;
@@ -68,6 +71,9 @@ export async function listPelanggan(
         nikAuthTag: pelanggan.nikAuthTag,
         nikKeyVersion: pelanggan.nikKeyVersion,
         status: pelanggan.status,
+        statusLayanan: pelanggan.statusLayanan,
+        tanggalMulaiLayanan: pelanggan.tanggalMulaiLayanan,
+        tanggalMulaiPenagihan: pelanggan.tanggalMulaiPenagihan,
         noTelp: pelanggan.noTelp,
         email: pelanggan.email,
         tanggalDaftar: pelanggan.tanggalDaftar,
@@ -105,6 +111,9 @@ export async function listPelanggan(
     wilayahKode: p.wilayahKode,
     kategoriNama: p.kategoriNama,
     status: p.status,
+    statusLayanan: p.statusLayanan,
+    tanggalMulaiLayanan: p.tanggalMulaiLayanan?.toISOString().slice(0, 10) ?? null,
+    tanggalMulaiPenagihan: p.tanggalMulaiPenagihan?.toISOString().slice(0, 10) ?? null,
     noTelp: p.noTelp,
     email: p.email,
     tanggalDaftar: p.tanggalDaftar.toISOString(),
