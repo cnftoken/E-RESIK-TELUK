@@ -23,7 +23,7 @@ Filter tanggal, aktor, role, aksi, modul, entitas; pencarian ID; sorting terbaru
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
 ## 6. Tombol dan tindakan
-Lihat daftar dan detail; ekspor hanya bila secara eksplisit diberi izin dan aman. Tidak ada edit/delete/restore audit log.
+Lihat daftar dan detail dengan `audit.baca`; ekspor CSV hanya dengan permission terpisah `audit.ekspor`. Permission baca tidak otomatis memberikan hak ekspor. Tidak ada edit/delete/restore audit log.
 
 Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
 
