@@ -17,6 +17,7 @@
 | `pembayaran.baca`         | Membaca pembayaran.                            |
 | `tagihan.baca`            | Membaca tagihan.                               |
 | `tunggakan.baca`          | Membaca tunggakan.                             |
+| `tunggakan.proses`         | Memulai penagihan dan mencatat riwayat tindak lanjut di wilayah tugas. |
 | `tagihan.generate`        | Membuat/generate tagihan.                      |
 | `pembayaran.catat`        | Memvalidasi dan mencatat pembayaran pelanggan. |
 | `pembayaran.ajukan_batal` | Mengajukan pembatalan pembayaran kepada Ketua. |
@@ -25,7 +26,7 @@
 | `keluhan.iuran.proses`    | Membaca dan memproses keluhan tagihan/pembayaran di wilayah tugas. |
 | `laporan.baca`            | Membaca laporan.                               |
 
-Total: 13 permission yang tercantum pada matriks role saat ini. Keluhan dibatasi pada kategori tagihan/pembayaran dan wilayah tugas melalui query, service, dan server action. Pencatatan pembayaran rutin dilakukan Seksi Iuran tanpa approval Bendahara per pembayaran.
+Total: 14 permission yang tercantum pada matriks role saat ini. Keluhan dibatasi pada kategori tagihan/pembayaran dan wilayah tugas melalui query, service, dan server action. Pencatatan pembayaran rutin dilakukan Seksi Iuran tanpa approval Bendahara per pembayaran.
 
 ## 3. Tugas dan kewenangan yang ditetapkan
 
@@ -58,7 +59,8 @@ Seksi Iuran melihat status layanan dan tanggal mulai penagihan sebagai dasar pen
 
 ### 3.4 Tunggakan dan keluhan
 
-- Melihat dan menindaklanjuti tunggakan warga di wilayah tugasnya.
+- Melihat tunggakan warga di wilayah tugasnya.
+- Memulai penagihan serta mencatat tanggal, hasil komunikasi/kunjungan, catatan, dan petugas pada riwayat tindak lanjut yang tidak menghapus catatan sebelumnya.
 - Hanya boleh melihat dan memproses keluhan yang berkaitan langsung dengan tagihan atau pembayaran.
 - Tidak berwenang melihat atau menangani keluhan umum warga maupun keluhan operasional di luar urusan tagihan/pembayaran.
 - Keluhan yang berada di luar kewenangannya diteruskan kepada role atau bagian yang berwenang.
