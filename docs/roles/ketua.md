@@ -99,7 +99,7 @@ Menu aktual dapat berubah mengikuti struktur navigasi aplikasi, tetapi tidak bol
 
 **Penting: bagian ini membedakan kesepakatan rancangan dari perilaku kode saat ini.** Enam kewenangan dan matriks pada bagian 2–6 adalah target kewenangan Ketua yang disepakati dalam pembahasan. Semuanya belum otomatis berarti sudah tersedia di aplikasi.
 
-Berdasarkan matriks permission yang saat ini tercatat di `src/lib/domain/index.ts`, Ketua masih memiliki kewenangan terbatas. Permission eksplisit yang tercatat adalah:
+Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenangan target pada bagian 2–7. Ketua memperoleh permission lintas modul dan lintas wilayah, tetapi tetap tunduk pada validasi status, transaksi, audit, dan segregation of duties yang ditetapkan modul. Permission eksplisit Ketua adalah:
 
 | Permission saat ini | Fungsi |
 | --- | --- |
@@ -107,13 +107,26 @@ Berdasarkan matriks permission yang saat ini tercatat di `src/lib/domain/index.t
 | `pelanggan.baca` | Membaca data pelanggan. |
 | `pelanggan.ubah` | Mengubah dan mengelola data pelanggan sesuai service. |
 | `tarif.baca` | Membaca tarif. |
-| `pembayaran.baca` | Membaca pembayaran. |
-| `tagihan.baca` | Membaca tagihan. |
-| `tunggakan.baca` | Membaca tunggakan. |
-| `kas.baca` | Membaca buku kas. |
-| `wilayah.kelola` | Mengelola wilayah dan kategori. |
+| `tarif.usul` | Membuat dan mengajukan usulan tarif sesuai alur modul. |
 | `tarif.setujui` | Menyetujui atau menolak usulan tarif sesuai alur. |
+| `tagihan.baca` | Membaca tagihan. |
+| `tagihan.generate` | Membuat/generate tagihan sesuai periode dan validasi. |
+| `tagihan.terbitkan` | Menerbitkan tagihan. |
+| `tagihan.batalkan` | Membatalkan tagihan sesuai status dan alasan. |
+| `pembayaran.baca` | Membaca pembayaran. |
+| `pembayaran.catat` | Mencatat pembayaran yang diterima sesuai validasi modul. |
+| `tunggakan.baca` | Membaca tunggakan. |
+| `tunggakan.batalkan` | Membatalkan tunggakan sesuai aturan ledger. |
+| `setoran.ajukan` | Mengajukan setoran bila diperlukan untuk pengambilalihan tugas. |
+| `setoran.verifikasi` | Memverifikasi setoran yang diajukan pengguna lain; tidak dapat memverifikasi setoran sendiri. |
+| `kas.baca` | Membaca buku kas. |
+| `kas.tulis` | Mencatat dan mengelola transaksi kas sesuai alur. |
+| `periode.tutup` | Menutup periode/buku kas setelah rekonsiliasi. |
+| `wilayah.kelola` | Mengelola wilayah dan kategori. |
 | `periode.buka` | Membuka kembali periode/buku kas sesuai aturan. |
+| `operasional.tulis` | Mengelola rute, jadwal, penugasan, realisasi, dokumentasi, dan kendala operasional lintas wilayah. |
+| `penyuluhan.tulis` | Mengelola kegiatan, peserta, kehadiran, dan dokumentasi penyuluhan. |
+| `keluhan.proses` | Memproses keluhan sesuai kategori dan alur modul. |
 | `pengumuman.tulis` | Membuat dan mengelola pengumuman. |
 | `pengguna.kelola` | Mengelola pengguna dan undangan sesuai aturan yang berlaku. |
 | `pengaturan.ubah` | Mengubah pengaturan sistem. |
@@ -121,4 +134,4 @@ Berdasarkan matriks permission yang saat ini tercatat di `src/lib/domain/index.t
 | `audit.baca` | Membaca audit log. |
 | `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran. |
 
-Total permission Ketua saat ini: **17**.
+Total permission Ketua: **30**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
