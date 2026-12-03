@@ -1,6 +1,10 @@
 export default function KeuanganLoading() {
   return (
-    <div className="mx-auto max-w-7xl space-y-6" aria-busy="true" aria-label="Memuat modul Keuangan">
+    <div
+      className="mx-auto max-w-7xl space-y-6"
+      aria-busy="true"
+      aria-label="Memuat modul Keuangan"
+    >
       <div className="h-9 w-48 animate-pulse rounded-md bg-muted" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
