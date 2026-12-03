@@ -212,7 +212,7 @@ export async function startPenagihan(id: string, _formData: FormData) {
 
 export async function cancelTunggakan(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_BATALKAN)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TUNGGAKAN_BATALKAN)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
