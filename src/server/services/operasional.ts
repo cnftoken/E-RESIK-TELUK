@@ -25,6 +25,7 @@ import {
 } from '@/lib/domain';
 import { WIB_TIMEZONE } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
+import { generateNomorBerurutan } from '@/server/services/nomor-generator';
 
 export async function getOperasionalData(wilayahId?: string) {
   const [wilayahList, routes, vehicles, fieldStaff, schedules, issues] = await Promise.all([
@@ -289,7 +290,6 @@ export async function setOperationalAssetActive(
 
 export async function createTransportSchedule(
   input: {
-    nomorJadwal: string;
     wilayahId: string;
     ruteId: string;
     kendaraanId: string;
@@ -349,10 +349,11 @@ export async function createTransportSchedule(
       }
     }
 
+    const nomorJadwal = await generateNomorBerurutan(tx, 'JDL', scheduleDate);
     const [created] = await tx
       .insert(pengangkutan)
       .values({
-        nomorJadwal: input.nomorJadwal,
+        nomorJadwal,
         targetWilayahId: input.wilayahId,
         tanggal: scheduleDate,
         rute: route.nama,
@@ -546,7 +547,6 @@ export async function updateOperationalIssue(
 
 export async function createEducationActivity(
   input: {
-    nomorKegiatan: string;
     judul: string;
     jenis: PenyuluhanJenis;
     tanggalLokal: string;
@@ -569,10 +569,11 @@ export async function createEducationActivity(
         .limit(1);
       if (!responsibleUser) throw new Error('Penanggung jawab tidak ditemukan atau tidak aktif');
     }
+    const nomorKegiatan = await generateNomorBerurutan(tx, 'KGT', activityDate);
     const [created] = await tx
       .insert(penyuluhan)
       .values({
-        nomorKegiatan: input.nomorKegiatan,
+        nomorKegiatan,
         judul: input.judul,
         jenis: input.jenis,
         tanggal: activityDate,
