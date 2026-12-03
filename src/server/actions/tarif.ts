@@ -175,8 +175,16 @@ export async function updateTarif(id: string, formData: FormData) {
 
   try {
     await db.transaction(async (tx) => {
-      const [lockedTarif] = await tx.select().from(tarif).where(eq(tarif.id, id)).for('update').limit(1);
-      if (!lockedTarif || (lockedTarif.status !== TarifStatus.DRAFT && lockedTarif.status !== TarifStatus.DITOLAK)) {
+      const [lockedTarif] = await tx
+        .select()
+        .from(tarif)
+        .where(eq(tarif.id, id))
+        .for('update')
+        .limit(1);
+      if (
+        !lockedTarif ||
+        (lockedTarif.status !== TarifStatus.DRAFT && lockedTarif.status !== TarifStatus.DITOLAK)
+      ) {
         throw new Error('Tarif berubah dan tidak lagi dapat diedit. Muat ulang halaman.');
       }
 
@@ -286,7 +294,11 @@ export async function approveTarif(id: string, formData: FormData) {
           status: currentTarif.status,
           diusulkanOleh: currentTarif.diusulkanOleh,
         },
-        dataBaru: { status: TarifStatus.DISETUJUI, approvedBy: session.user.id, alasan: parsed.data.alasan },
+        dataBaru: {
+          status: TarifStatus.DISETUJUI,
+          approvedBy: session.user.id,
+          alasan: parsed.data.alasan,
+        },
       });
     });
   } catch {
