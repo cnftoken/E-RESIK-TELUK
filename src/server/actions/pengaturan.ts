@@ -5,40 +5,64 @@ import { revalidatePath } from 'next/cache';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
-import { updatePengaturanUmum, validatePengaturan } from '@/server/services/pengaturan';
+import {
+  getPengaturanUmum,
+  updatePengaturanUmum,
+  validatePengaturan,
+  type PengaturanUmum,
+} from '@/server/services/pengaturan';
 
 export async function updatePengaturanAction(
   _previousState: { error?: string; success?: string },
   formData: FormData
 ): Promise<{ error?: string; success?: string }> {
   const session = await getServerSession();
-  if (!session?.user || !userHasPermission(session.user, Permission.PENGATURAN_UBAH)) {
+  if (!session?.user) return { error: 'Tidak berhak mengubah pengaturan sistem.' };
+
+  const fullAccess = userHasPermission(session.user, Permission.PENGATURAN_UBAH);
+  const canEditAdministrative =
+    fullAccess || userHasPermission(session.user, Permission.PENGATURAN_ADMIN_UBAH);
+  const canEditFinancial =
+    fullAccess || userHasPermission(session.user, Permission.PENGATURAN_KEUANGAN_UBAH);
+
+  if (!canEditAdministrative && !canEditFinancial) {
     return { error: 'Tidak berhak mengubah pengaturan sistem.' };
   }
 
-  const parsed = validatePengaturan({
-    namaKelurahan: formData.get('namaKelurahan'),
-    alamat: formData.get('alamat'),
-    kontak: formData.get('kontak'),
-    tanggalJatuhTempo: Number(formData.get('tanggalJatuhTempo')),
-    dendaAktif: formData.get('dendaAktif') === 'on',
-    dendaPerPeriode: formData.get('dendaPerPeriode'),
-    dendaMaksimum: formData.get('dendaMaksimum'),
-    namaBank: formData.get('namaBank'),
-    nomorRekening: formData.get('nomorRekening'),
-    namaPemilikRekening: formData.get('namaPemilikRekening'),
-    ambangPersetujuanPembatalan: formData.get('ambangPersetujuanPembatalan'),
-    penandaTanganNama: formData.get('penandaTanganNama'),
-    penandaTanganJabatan: formData.get('penandaTanganJabatan'),
-    kopSurat: formData.get('kopSurat'),
-  });
+  const changes: Partial<PengaturanUmum> = {};
+  if (canEditAdministrative) {
+    Object.assign(changes, {
+      namaKelurahan: String(formData.get('namaKelurahan') ?? ''),
+      alamat: String(formData.get('alamat') ?? ''),
+      kontak: String(formData.get('kontak') ?? ''),
+      kopSurat: String(formData.get('kopSurat') ?? ''),
+      penandaTanganNama: String(formData.get('penandaTanganNama') ?? ''),
+      penandaTanganJabatan: String(formData.get('penandaTanganJabatan') ?? ''),
+    });
+  }
+  if (canEditFinancial) {
+    Object.assign(changes, {
+      tanggalJatuhTempo: Number(formData.get('tanggalJatuhTempo')),
+      dendaAktif: formData.get('dendaAktif') === 'on',
+      dendaPerPeriode: String(formData.get('dendaPerPeriode') ?? ''),
+      dendaMaksimum: String(formData.get('dendaMaksimum') ?? ''),
+      namaBank: String(formData.get('namaBank') ?? ''),
+      nomorRekening: String(formData.get('nomorRekening') ?? ''),
+      namaPemilikRekening: String(formData.get('namaPemilikRekening') ?? ''),
+      ambangPersetujuanPembatalan: String(
+        formData.get('ambangPersetujuanPembatalan') ?? ''
+      ),
+    });
+  }
 
+  const current = await getPengaturanUmum();
+  const parsed = validatePengaturan({ ...current, ...changes });
   if (!parsed.success) {
-    return { error: 'Data pengaturan tidak valid. Periksa kembali seluruh kolom.' };
+    return { error: 'Data pengaturan tidak valid. Periksa kembali kolom yang dapat Anda ubah.' };
   }
 
   try {
-    await updatePengaturanUmum(session.user.id, parsed.data);
+    await updatePengaturanUmum(session.user.id, changes);
     revalidatePath('/settings');
     revalidatePath('/tagihan');
     revalidatePath('/dashboard');
