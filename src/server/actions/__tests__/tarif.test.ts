@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
 import { TarifStatus, UserRole } from '@/lib/domain';
-import { approveTarif, createTarif, rejectTarif } from '@/server/actions/tarif';
+import {
+  approveTarif,
+  createTarif,
+  rejectTarif,
+  submitForApproval,
+} from '@/server/actions/tarif';
 import { withAudit } from '@/server/services/audit';
 
 const mocks = vi.hoisted(() => ({
@@ -74,6 +79,42 @@ describe('createTarif', () => {
     );
     expect(sequenceQuery.onConflictDoUpdate).toHaveBeenCalledOnce();
     expect(withAuditMock).toHaveBeenCalledOnce();
+  });
+
+  it('records the current proposer and clears an earlier decision when resubmitting', async () => {
+    const selectQuery = {
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue([
+        {
+          id: 'tarif-id',
+          status: TarifStatus.DITOLAK,
+          diusulkanOleh: 'bendahara-id',
+          approvedBy: 'ketua-lama',
+          approvedAt: new Date('2026-01-01T00:00:00.000Z'),
+        },
+      ]),
+    };
+    const updateQuery = {
+      set: vi.fn().mockReturnThis(),
+      where: vi.fn().mockResolvedValue(undefined),
+    };
+    const transaction = { update: vi.fn().mockReturnValue(updateQuery) };
+
+    sessionMock.mockResolvedValue({
+      user: { id: 'ketua-id', role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    mocks.select.mockReturnValue(selectQuery);
+    mocks.transaction.mockImplementation(async (callback) => callback(transaction));
+    withAuditMock.mockResolvedValue(undefined);
+
+    await expect(submitForApproval('tarif-id')).resolves.toEqual({ success: true });
+    expect(updateQuery.set).toHaveBeenCalledWith({
+      status: TarifStatus.MENUNGGU_PERSETUJUAN,
+      diusulkanOleh: 'ketua-id',
+      approvedBy: null,
+      approvedAt: null,
+    });
   });
 
   it('does not allow a Ketua to reject their own tariff proposal', async () => {
