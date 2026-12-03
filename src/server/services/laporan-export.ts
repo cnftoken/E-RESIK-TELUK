@@ -1,10 +1,12 @@
 import { and, eq, isNotNull, lt, lte, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
-import { reportExportJob } from '@/db/schema';
+import { reportExportJob, users } from '@/db/schema';
 import { getStorage } from '@/lib/storage';
 import { withAudit } from '@/server/services/audit';
 import { getReports, type ReportFilters } from '@/server/services/laporan';
+import { buildReportAccess } from '@/server/services/laporan-access';
+import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import {
   generateReportExport,
   type ReportExportFormat,
@@ -118,7 +120,18 @@ export async function processReportExportJob(jobId: string, userId?: string) {
 
   let storageLocation: string | null = null;
   try {
-    const reports = await getReports(job.filters);
+    const [owner] = await db
+      .select({ role: users.role, wilayahId: users.wilayahId })
+      .from(users)
+      .where(eq(users.id, job.userId))
+      .limit(1);
+    if (
+      !owner ||
+      !hasPermission(owner.role as UserRole, Permission.LAPORAN_BACA)
+    ) {
+      throw new Error('Pemilik ekspor tidak lagi memiliki akses laporan');
+    }
+    const reports = await getReports(job.filters, buildReportAccess(owner));
     const generated = generateReportExport(reports, job.format as ReportExportFormat);
     const rowCount =
       reports.revenue.length +
