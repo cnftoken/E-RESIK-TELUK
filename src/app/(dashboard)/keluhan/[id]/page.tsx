@@ -96,6 +96,7 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <p className="text-xs text-muted-foreground">Kategori: {row.kategori}</p>
           <p className="text-sm whitespace-pre-wrap">{row.deskripsi}</p>
           <p className="text-xs text-muted-foreground">
             Dibuat {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
@@ -134,7 +135,6 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
                 <p className="text-sm text-muted-foreground">
                   Tindakan akan dicatat atas nama akun yang sedang masuk.
                 </p>
-              </div>
               </div>
             </div>
             <div>
