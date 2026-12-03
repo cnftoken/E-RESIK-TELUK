@@ -70,7 +70,9 @@ export function LayananPelangganForm({
         <form action={submit} className="grid gap-4 border-t pt-4 sm:grid-cols-2">
           <input type="hidden" name="id" value={pelangganId} />
           <div className="space-y-2">
-            <label htmlFor="statusLayanan" className="text-sm font-medium">Status layanan</label>
+            <label htmlFor="statusLayanan" className="text-sm font-medium">
+              Status layanan
+            </label>
             <select
               id="statusLayanan"
               name="statusLayanan"
@@ -79,12 +81,16 @@ export function LayananPelangganForm({
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             >
               {Object.values(StatusLayananPelanggan).map((value) => (
-                <option key={value} value={value}>{labels[value]}</option>
+                <option key={value} value={value}>
+                  {labels[value]}
+                </option>
               ))}
             </select>
           </div>
           <div className="space-y-2">
-            <label htmlFor="tanggalMulaiLayanan" className="text-sm font-medium">Tanggal mulai layanan</label>
+            <label htmlFor="tanggalMulaiLayanan" className="text-sm font-medium">
+              Tanggal mulai layanan
+            </label>
             <input
               id="tanggalMulaiLayanan"
               name="tanggalMulaiLayanan"
@@ -96,7 +102,9 @@ export function LayananPelangganForm({
             />
           </div>
           <div className="space-y-2">
-            <label htmlFor="tanggalMulaiPenagihan" className="text-sm font-medium">Tanggal mulai penagihan</label>
+            <label htmlFor="tanggalMulaiPenagihan" className="text-sm font-medium">
+              Tanggal mulai penagihan
+            </label>
             <input
               id="tanggalMulaiPenagihan"
               name="tanggalMulaiPenagihan"
@@ -107,11 +115,20 @@ export function LayananPelangganForm({
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             />
             <p className="text-xs text-muted-foreground">
-              Tagihan bulanan pertama dibuat pada periode yang tanggal awalnya sama dengan atau setelah tanggal ini. Tidak ada prorata otomatis.
+              Tagihan bulanan pertama dibuat pada periode yang tanggal awalnya sama dengan atau
+              setelah tanggal ini. Tidak ada prorata otomatis.
             </p>
           </div>
-          {error ? <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p> : null}
-          {success ? <p role="status" className="text-sm text-green-700 sm:col-span-2">{success}</p> : null}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive sm:col-span-2">
+              {error}
+            </p>
+          ) : null}
+          {success ? (
+            <p role="status" className="text-sm text-green-700 sm:col-span-2">
+              {success}
+            </p>
+          ) : null}
           <div className="sm:col-span-2">
             <Button type="submit" disabled={pending}>
               {pending ? 'Menyimpan...' : 'Simpan Status Layanan'}
