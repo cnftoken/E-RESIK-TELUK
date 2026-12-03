@@ -70,11 +70,11 @@ export async function setPenggunaWilayahAction(
         throw new Error('Wilayah wajib ditetapkan untuk petugas lapangan.');
       }
       const [assignedWilayah] = await tx
-        .select({ id: wilayah.id, nama: wilayah.nama })
+        .select({ id: wilayah.id, nama: wilayah.nama, isActive: wilayah.isActive })
         .from(wilayah)
         .where(eq(wilayah.id, parsedWilayahId!.data))
         .limit(1);
-      if (!assignedWilayah) throw new Error('Wilayah tidak ditemukan.');
+      if (!assignedWilayah || !assignedWilayah.isActive) throw new Error('Wilayah aktif tidak ditemukan.');
       if (target.wilayahId === assignedWilayah.id) return;
 
       await tx.update(users)
