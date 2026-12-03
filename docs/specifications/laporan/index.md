@@ -45,7 +45,19 @@ Job: berjalan, selesai, gagal. Rekap pembayaran berasal dari transaksi yang dica
 
 ## 9. Keamanan, privasi, dan audit
 
-Permission laporan tidak berarti akses semua domain. Pelindung baca laporan sesuai aksesnya; Seksi Iuran/Operasional scope wilayah; data NIK/kontak harus disamarkan kecuali ada kebutuhan dan otorisasi khusus. Audit pembuatan dan unduhan.
+Permission `laporan.baca` menjadi prasyarat untuk seluruh tampilan dan ekspor. Permission tersebut tidak berarti akses semua domain; setiap kelompok data mengikuti permission modul sumber:
+
+- Pendapatan memerlukan akses baca tagihan dan pembayaran.
+- Tunggakan dan penagihan memerlukan akses baca tunggakan.
+- Pembayaran memerlukan akses baca pembayaran.
+- Pelanggan memerlukan akses baca pelanggan.
+- Setoran memerlukan akses pengajuan atau verifikasi setoran.
+- Pengangkutan memerlukan akses tulis operasional.
+- Penyuluhan memerlukan akses tulis penyuluhan.
+
+Seksi Iuran dan Seksi Operasional dibatasi pada wilayah penugasan terkini yang dibaca dari database. Jika wilayah belum ditetapkan, laporan tidak mengembalikan data. Perubahan wilayah berlaku pada permintaan berikutnya tanpa bergantung pada salinan wilayah di sesi lama. Role lain tetap mengikuti permission modul masing-masing dan scope organisasi yang berlaku.
+
+Akses laporan, ekspor, daftar job, status job, proses job, dan unduhan harus memeriksa status akun serta permission terkini di server. Worker ekspor wajib memeriksa ulang akses pemilik saat job diproses; job yang antre tidak mempertahankan akses yang sudah dicabut. Data NIK/kontak harus disamarkan kecuali ada kebutuhan dan otorisasi khusus. Audit pembuatan dan unduhan.
 
 ## 10. Relasi modul
 
