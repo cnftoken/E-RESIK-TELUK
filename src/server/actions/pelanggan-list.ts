@@ -32,7 +32,6 @@ export async function listPelangganAction(params: {
   }
 
   const wilayahIds = wilayahId ? await getWilayahScopeIds(wilayahId) : undefined;
-  const wilayahIds = wilayahId ? await getWilayahScopeIds(wilayahId) : undefined;
   const pelangganId = session.user.role === UserRole.WARGA
     ? await getPelangganIdForUser(session.user.id)
     : undefined;
@@ -59,6 +58,7 @@ export async function listPelangganDropdownAction(): Promise<
   if (isFieldOfficer(session.user) && !wilayahId) {
     return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
   }
+  const wilayahIds = wilayahId ? await getWilayahScopeIds(wilayahId) : undefined;
   const pelangganId = session.user.role === UserRole.WARGA
     ? await getPelangganIdForUser(session.user.id)
     : undefined;
