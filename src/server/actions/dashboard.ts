@@ -47,7 +47,7 @@ export async function getDashboardAction(params: {
       wilayahId: effectiveWilayahId,
     }),
     userHasPermission(session.user, Permission.OPERASIONAL_TULIS)
-      ? getOperationalDashboardStats(fieldOfficer ? effectiveWilayahId : undefined)
+      ? getOperationalDashboardStats(effectiveWilayahId)
       : undefined,
     userHasPermission(session.user, Permission.PENYULUHAN_TULIS)
       ? getEducationDashboardStats()
