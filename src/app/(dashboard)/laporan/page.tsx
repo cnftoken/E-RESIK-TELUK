@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
-import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { getCurrentPeriod } from '@/lib/wib';
 import { getReports } from '@/server/services/laporan';
@@ -80,9 +79,9 @@ function ReportTable({
 
 export default async function LaporanPage({ searchParams }: { searchParams: SearchParams }) {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
-    redirect('/dashboard');
-  }
+  if (!session?.user) redirect('/dashboard');
+  const access = await getReportAccessForUser(session.user.id);
+  if (!access.canRead) redirect('/dashboard');
 
   const params = await searchParams;
   const periode = /^\d{4}-(0[1-9]|1[0-2])$/.test(params.periode ?? '')
@@ -99,7 +98,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
 
   const reports = await getReports(
     { periode, tanggalMulai, tanggalSelesai },
-    await getReportAccessForUser(session.user.id)
+    access
   );
 
   return (
