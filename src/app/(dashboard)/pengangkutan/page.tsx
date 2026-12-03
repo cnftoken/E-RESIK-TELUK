@@ -12,11 +12,13 @@ import { getOperasionalData } from '@/server/services/operasional';
 import {
   AssetActiveForm,
   FieldStaffForm,
+  FieldStaffRegionForm,
   IssueForm,
   IssueStatusForm,
   PublishScheduleForm,
   RealizationForm,
   RouteForm,
+  RouteRegionForm,
   ScheduleForm,
   VehicleForm,
   VehicleRegionForm,
@@ -59,9 +61,17 @@ export default async function PengangkutanPage() {
           <CardContent className="space-y-3">
             {data.routes.map((route) => (
               <div key={route.id} className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  {route.kode} · {route.nama} · {route.aktif ? 'Aktif' : 'Nonaktif'}
-                </span>
+                <div>
+                  <span>
+                    {route.kode} · {route.nama} · {route.aktif ? 'Aktif' : 'Nonaktif'}
+                  </span>
+                  {!route.wilayahId ? (
+                    <p className="text-xs text-amber-700">Wilayah rute belum ditetapkan.</p>
+                  ) : null}
+                  {session.user.role === UserRole.KETUA ? (
+                    <RouteRegionForm id={route.id} wilayahId={route.wilayahId} wilayah={data.wilayahList} />
+                  ) : null}
+                </div>
                 <AssetActiveForm kind="rute" id={route.id} aktif={route.aktif} />
               </div>
             ))}
@@ -103,9 +113,17 @@ export default async function PengangkutanPage() {
           <CardContent className="space-y-3">
             {data.fieldStaff.map((staff) => (
               <div key={staff.id} className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  {staff.nama} · {staff.aktif ? 'Aktif' : 'Nonaktif'}
-                </span>
+                <div>
+                  <span>
+                    {staff.nama} · {staff.aktif ? 'Aktif' : 'Nonaktif'}
+                  </span>
+                  {!staff.wilayahId ? (
+                    <p className="text-xs text-amber-700">Wilayah petugas belum ditetapkan.</p>
+                  ) : null}
+                  {session.user.role === UserRole.KETUA ? (
+                    <FieldStaffRegionForm id={staff.id} wilayahId={staff.wilayahId} wilayah={data.wilayahList} />
+                  ) : null}
+                </div>
                 <AssetActiveForm kind="petugas_lapangan" id={staff.id} aktif={staff.aktif} />
               </div>
             ))}
