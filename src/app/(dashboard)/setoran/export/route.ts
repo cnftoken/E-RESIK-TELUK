@@ -32,14 +32,31 @@ export async function GET(request: NextRequest) {
   const filterPetugasId = params.get('filterPetugasId') ?? '';
   const tanggalDari = params.get('tanggalDari') ?? '';
   const tanggalSampai = params.get('tanggalSampai') ?? '';
-  const validDate = (value: string) =>
-    !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00+07:00`)));
+  const validDate = (value: string) => {
+    if (!value) return true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split('-').map(Number);
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    return (
+      parsed.getUTCFullYear() === year &&
+      parsed.getUTCMonth() === month - 1 &&
+      parsed.getUTCDate() === day
+    );
+  };
+  const validPetugasId =
+    !filterPetugasId ||
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      filterPetugasId
+    );
   if (
     !validDate(tanggalDari) ||
     !validDate(tanggalSampai) ||
-    (tanggalDari && tanggalSampai && tanggalDari > tanggalSampai)
+    (tanggalDari && tanggalSampai && tanggalDari > tanggalSampai) ||
+    (periode && !/^\d{4}-\d{2}$/.test(periode)) ||
+    (status && !Object.values(SetoranStatus).includes(status as SetoranStatus)) ||
+    !validPetugasId
   ) {
-    return NextResponse.json({ error: 'Rentang tanggal setoran tidak valid.' }, { status: 400 });
+    return NextResponse.json({ error: 'Filter setoran tidak valid.' }, { status: 400 });
   }
 
   const conditions = [];
