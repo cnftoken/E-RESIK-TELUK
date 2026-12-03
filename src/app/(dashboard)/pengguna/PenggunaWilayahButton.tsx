@@ -24,7 +24,9 @@ export function PenggunaWilayahButton({
   const [error, setError] = useState<string | null>(null);
 
   function changeWilayah(nextWilayahId: string) {
-    if (!nextWilayahId || nextWilayahId === wilayahId) return;
+    if (!nextWilayahId || nextWilayahId === wilayahId) {
+      return;
+    }
     const label = wilayahOptions.find((item) => item.id === nextWilayahId)?.nama ?? 'wilayah baru';
     if (
       !window.confirm(
