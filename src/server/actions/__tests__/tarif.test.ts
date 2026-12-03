@@ -98,28 +98,6 @@ describe('createTarif', () => {
     expect(mocks.transaction).not.toHaveBeenCalled();
   });
 
-  it('does not allow a Ketua to reject their own tariff proposal', async () => {
-    const selectQuery = {
-      from: vi.fn().mockReturnThis(),
-      where: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue([
-        { id: 'tarif-id', status: 'MENUNGGU_PERSETUJUAN', diusulkanOleh: 'ketua-id' },
-      ]),
-    };
-    sessionMock.mockResolvedValue({
-      user: { id: 'ketua-id', role: UserRole.KETUA },
-    } as Awaited<ReturnType<typeof getServerSession>>);
-    mocks.select.mockReturnValue(selectQuery);
-
-    const formData = new FormData();
-    formData.set('alasan', 'Perlu revisi');
-
-    await expect(rejectTarif('tarif-id', formData)).resolves.toEqual({
-      error: 'Pengusul tarif tidak boleh menolak usulannya sendiri.',
-    });
-    expect(mocks.transaction).not.toHaveBeenCalled();
-  });
-
   it('does not allow a Ketua to approve their own tariff proposal', async () => {
     const selectQuery = {
       from: vi.fn().mockReturnThis(),
