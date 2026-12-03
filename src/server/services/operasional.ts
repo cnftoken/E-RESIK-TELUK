@@ -163,7 +163,7 @@ export async function getPenyuluhanData() {
 }
 
 export async function createRoute(
-  input: { kode: string; nama: string; deskripsi: string | null; wilayahId: string },
+  input: { nama: string; deskripsi: string | null; wilayahId: string },
   actorId: string,
   assignedWilayahId?: string
 ) {
@@ -177,7 +177,8 @@ export async function createRoute(
       .where(and(eq(wilayah.id, input.wilayahId), eq(wilayah.isActive, true)))
       .limit(1);
     if (!region) throw new Error('Wilayah tidak ditemukan atau tidak aktif');
-    const [created] = await tx.insert(rute).values(input).returning();
+    const kode = await generateNomorBerurutan(tx, 'RTE', new Date());
+    const [created] = await tx.insert(rute).values({ ...input, kode }).returning();
     await withAudit(tx, {
       userId: actorId,
       aksi: 'create',
