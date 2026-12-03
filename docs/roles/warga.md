@@ -54,7 +54,7 @@ Portal Warga ditampilkan khusus untuk role Warga. Menu Keluhan ditampilkan untuk
 
 ## 6. Batasan
 
-Pada modul Manajemen Pelanggan, akun Warga hanya dapat melihat satu data pelanggan yang tertaut melalui `pelanggan.userId`. Mengubah ID pada URL atau parameter tidak boleh membuka data pelanggan lain. Warga tanpa relasi pelanggan tidak memperoleh daftar pelanggan apa pun.
+Pada Portal Warga, akun Warga hanya dapat melihat satu data pelanggan yang tertaut melalui `pelanggan.userId`. Mengubah ID pada URL atau parameter tidak boleh membuka data pelanggan lain. Warga tanpa relasi pelanggan tidak memperoleh daftar pelanggan apa pun.
 
 Warga tidak memiliki permission untuk:
 
