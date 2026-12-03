@@ -61,6 +61,35 @@ describe('server-side list authorization', () => {
     });
   });
 
+  it('applies the assigned region to operational customer lists', async () => {
+    sessionMock.mockResolvedValue({
+      user: { role: UserRole.SEKSI_OPERASIONAL, wilayahId: 'region-b' },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    listPelangganMock.mockResolvedValue({ rows: [], total: 0 });
+    mocks.getWilayahScopeIds.mockResolvedValue(['region-b', 'region-b-rt-01']);
+
+    await listPelangganAction({});
+
+    expect(listPelangganMock).toHaveBeenCalledWith({
+      pelangganId: undefined,
+      page: undefined,
+      pageSize: undefined,
+      search: undefined,
+      status: undefined,
+      wilayahIds: ['region-b', 'region-b-rt-01'],
+    });
+  });
+
+  it('returns no customer data to an unlinked resident account', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'resident-user', role: UserRole.WARGA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    mocks.getPelangganIdForUser.mockResolvedValue(null);
+
+    expect(await listPelangganAction({})).toEqual({ rows: [], total: 0 });
+    expect(listPelangganMock).not.toHaveBeenCalled();
+  });
+
   it('limits residents to their own linked customer record', async () => {
     sessionMock.mockResolvedValue({
       user: { id: 'resident-user', role: UserRole.WARGA },
