@@ -9,22 +9,22 @@
 
 ## 2. Permission eksplisit saat ini
 
-| Permission                | Fungsi                                         |
-| ------------------------- | ---------------------------------------------- |
-| `dashboard.baca`          | Membaca dashboard.                             |
-| `pelanggan.baca`          | Membaca data pelanggan.                        |
-| `tarif.baca`              | Membaca tarif.                                 |
-| `pembayaran.baca`         | Membaca pembayaran.                            |
-| `tagihan.baca`            | Membaca tagihan.                               |
-| `tunggakan.baca`          | Membaca tunggakan.                             |
+| Permission                 | Fungsi                                                              |
+| -------------------------- | ------------------------------------------------------------------- |
+| `dashboard.baca`           | Membaca dashboard.                                                  |
+| `pelanggan.baca`           | Membaca data pelanggan.                                             |
+| `tarif.baca`               | Membaca tarif.                                                      |
+| `pembayaran.baca`          | Membaca pembayaran.                                                 |
+| `tagihan.baca`             | Membaca tagihan.                                                    |
+| `tunggakan.baca`           | Membaca tunggakan.                                                  |
 | `tunggakan.proses`         | Memulai penagihan dan mencatat riwayat tindak lanjut di wilayah tugas. |
-| `tagihan.generate`        | Membuat/generate tagihan.                      |
-| `pembayaran.catat`        | Memvalidasi dan mencatat pembayaran pelanggan. |
-| `pembayaran.ajukan_batal` | Mengajukan pembatalan pembayaran kepada Ketua. |
-| `setoran.baca`            | Membaca daftar dan detail setoran milik sendiri.     |
-| `setoran.ajukan`          | Mengajukan setoran.                            |
-| `keluhan.iuran.proses`    | Membaca dan memproses keluhan tagihan/pembayaran di wilayah tugas. |
-| `laporan.baca`            | Membaca laporan.                               |
+| `tagihan.generate`         | Membuat/generate tagihan.                                           |
+| `pembayaran.catat`         | Memvalidasi dan mencatat pembayaran pelanggan.                     |
+| `pembayaran.ajukan_batal`  | Mengajukan pembatalan pembayaran kepada Ketua.                     |
+| `setoran.baca`             | Membaca daftar dan detail setoran milik sendiri.                    |
+| `setoran.ajukan`           | Mengajukan setoran.                                                 |
+| `keluhan.iuran.proses`     | Membaca dan memproses keluhan tagihan/pembayaran di wilayah tugas.  |
+| `laporan.baca`             | Membaca laporan.                                                    |
 
 Total: 14 permission yang tercantum pada matriks role saat ini. Keluhan dibatasi pada kategori tagihan/pembayaran dan wilayah tugas melalui query, service, dan server action. Pencatatan pembayaran rutin dilakukan Seksi Iuran tanpa approval Bendahara per pembayaran.
 
