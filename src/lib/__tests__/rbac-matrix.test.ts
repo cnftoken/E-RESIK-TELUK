@@ -13,7 +13,7 @@ import {
   hasAnyPermission,
 } from '@/lib/domain';
 
-// Matriks hak akses PRD Bagian 4.2 + Lampiran B sebagai satu sumber kebenaran.
+// Matriks hak akses role yang disepakati dan didokumentasikan.
 // Setiap sel (peran x permission) diuji eksplisit, termasuk yang ditolak.
 const EXPECTED: Record<UserRole, Permission[]> = {
   [UserRole.PELINDUNG]: [
@@ -170,6 +170,14 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
   it('denies unknown roles', () => {
     expect(hasPermission('tidak_ada' as UserRole, Permission.DASHBOARD_BACA)).toBe(false);
     expect(getPermissions('tidak_ada' as UserRole)).toEqual([]);
+  });
+
+  it('grants Ketua all module permissions while preserving protected operations', () => {
+    expect(getPermissions(UserRole.KETUA)).toHaveLength(30);
+    expect(hasPermission(UserRole.KETUA, Permission.PEMBAYARAN_AJUKAN_BATAL)).toBe(false);
+    expect(hasPermission(UserRole.KETUA, Permission.PELANGGAN_HAPUS)).toBe(false);
+    expect(hasPermission(UserRole.KETUA, Permission.SETORAN_AJUHKAN)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.SETORAN_VERIFIKASI)).toBe(true);
   });
 
   it('keeps maker-checker separation for payment cancellation', () => {
