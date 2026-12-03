@@ -167,6 +167,8 @@ export enum Permission {
   SETORAN_VERIFIKASI = 'setoran.verifikasi',
   KAS_TULIS = 'kas.tulis',
   KAS_BACA = 'kas.baca',
+  KEUANGAN_BACA = 'keuangan.baca',
+  KEUANGAN_TULIS = 'keuangan.tulis',
   PERIODE_TUTUP = 'periode.tutup',
   PERIODE_BUKA = 'periode.buka',
   OPERASIONAL_TULIS = 'operasional.tulis',
