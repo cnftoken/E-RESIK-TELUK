@@ -29,6 +29,21 @@ beforeEach(() => {
 });
 
 describe('createTarif', () => {
+  it('requires a rationale when creating a tariff proposal', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'bendahara-id', role: UserRole.BENDAHARA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    const formData = new FormData();
+    formData.set('nama', 'Tarif Rumah Tangga');
+    formData.set('kategoriId', 'c4f4e3c2-c0d5-4c1a-8ae6-a281e47419b6');
+    formData.set('nominal', '25000');
+    formData.set('berlakuMulai', '2026-02-01');
+
+    await expect(createTarif(formData)).resolves.toMatchObject({ error: 'Data tidak valid' });
+    expect(mocks.select).not.toHaveBeenCalled();
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
   it('uses the transactionally allocated code and accepts date-input values', async () => {
     const categoryId = 'c4f4e3c2-c0d5-4c1a-8ae6-a281e47419b6';
     const selectQuery = {
@@ -135,6 +150,19 @@ describe('createTarif', () => {
       error: 'Pengusul tarif tidak boleh menolak usulannya sendiri.',
     });
     expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it('requires a substantive reason before rejecting a tariff', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'ketua-id', role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    const formData = new FormData();
+    formData.set('alasan', 'Tidak');
+
+    await expect(rejectTarif('tarif-id', formData)).resolves.toEqual({
+      error: 'Alasan penolakan wajib diisi (5–1000 karakter).',
+    });
+    expect(mocks.select).not.toHaveBeenCalled();
   });
 
   it('requires a substantive reason before approving a tariff', async () => {
