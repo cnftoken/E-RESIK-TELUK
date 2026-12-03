@@ -11,9 +11,9 @@ import {
 } from '@/lib/crypto';
 import { PelangganStatus, UserRole, Permission, hasPermission } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
+import { generateNomorPelanggan } from '@/server/services/nomor-pelanggan';
 
 export interface PelangganInput {
-  nomorPelanggan: string;
   nama: string;
   nik: string;
   alamat: string;
@@ -304,21 +304,17 @@ export async function createPelanggan(
   input: PelangganInput,
   actorId: string
 ): Promise<PelangganRow> {
-  const existingNomor = await getPelangganByNomor(input.nomorPelanggan);
-  if (existingNomor) {
-    throw new Error('Nomor pelanggan sudah digunakan');
-  }
-
   const encrypted = encryptNIK(input.nik);
   const normalizedPhone = input.noTelp ? normalizePhoneNumber(input.noTelp) : null;
   await assertUniqueCustomerIdentity(input.nik, normalizedPhone);
   await assertUniqueCustomerEmail(input.email, undefined, input.userId);
 
   const row = await db.transaction(async (tx) => {
+    const nomorPelanggan = await generateNomorPelanggan(tx);
     const [inserted] = await tx
       .insert(pelanggan)
       .values({
-        nomorPelanggan: input.nomorPelanggan,
+        nomorPelanggan,
         nama: input.nama,
         nikEncrypted: encrypted.ciphertext,
         nikIv: encrypted.iv,
@@ -361,7 +357,7 @@ export async function createPelanggan(
       entitas: 'pelanggan',
       entitasId: inserted.id,
       dataBaru: {
-        nomorPelanggan: input.nomorPelanggan,
+        nomorPelanggan,
         nama: input.nama,
         nikLast4: encrypted.ciphertext.slice(-4),
         wilayahId: input.wilayahId,
