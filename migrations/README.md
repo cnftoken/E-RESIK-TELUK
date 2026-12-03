@@ -49,6 +49,7 @@ or use `db:push` to force a schema change on production data.
 - `0028` enforces case-insensitive unique email indexes for user accounts and customer records. Apply it only through `pnpm db:migrate`, which records the migration checksum in `_e_resik_migrations`.
 - `0029` ensures the resident-registration review-state and attempt-counter constraints exist on databases created from the migration history. It adds only missing constraints and rejects pre-existing invalid rows instead of rewriting them.
 - `0030` adds the customer service lifecycle, separate service activation and billing start dates, and preserves current active customers by backfilling their existing registration date. New customers start in `menunggu_aktivasi` and are excluded from invoice generation until explicitly activated.
+- `0031` adds append-only expense records for operational spending, monthly salary/honor payments, and other expenses. Each record is linked atomically to an outgoing cash-book journal transaction, with period, positive-amount, salary-recipient uniqueness, and referential constraints.
 
 ## Run
 
