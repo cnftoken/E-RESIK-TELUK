@@ -70,7 +70,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.KELUAHAN_PROSES,
     Permission.PENGUMUMAN_TULIS,
     Permission.PENGGUNA_KELOLA,
-    Permission.PENGATURAN_UBAH,
+    Permission.PENGATURAN_ADMIN_UBAH,
     Permission.LAPORAN_BACA,
   ],
   [UserRole.BENDAHARA]: [
@@ -86,7 +86,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.KAS_TULIS,
     Permission.PERIODE_TUTUP,
     Permission.KAS_BACA,
-    Permission.PENGATURAN_UBAH,
+    Permission.PENGATURAN_KEUANGAN_UBAH,
     Permission.LAPORAN_BACA,
     Permission.AUDIT_BACA,
     Permission.AUDIT_EKSPOR,
@@ -178,6 +178,20 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
     expect(hasPermission(UserRole.KETUA, Permission.KAS_TULIS)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PERIODE_TUTUP)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PERIODE_BUKA)).toBe(true);
+  });
+
+  it('separates administrative and financial settings permissions', () => {
+    expect(hasPermission(UserRole.KETUA, Permission.PENGATURAN_UBAH)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.PENGATURAN_ADMIN_UBAH)).toBe(false);
+    expect(hasPermission(UserRole.KETUA, Permission.PENGATURAN_KEUANGAN_UBAH)).toBe(false);
+
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.PENGATURAN_ADMIN_UBAH)).toBe(true);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.PENGATURAN_KEUANGAN_UBAH)).toBe(false);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.PENGATURAN_UBAH)).toBe(false);
+
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PENGATURAN_ADMIN_UBAH)).toBe(false);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PENGATURAN_KEUANGAN_UBAH)).toBe(true);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PENGATURAN_UBAH)).toBe(false);
   });
 
   it('keeps maker-checker separation for payment cancellation', () => {
