@@ -29,6 +29,12 @@ export async function updatePengaturanAction(
     return { error: 'Tidak berhak mengubah pengaturan sistem.' };
   }
 
+  const reasonValue = formData.get('alasanPerubahan');
+  const reason = typeof reasonValue === 'string' ? reasonValue.trim() : '';
+  if (reason.length < 5 || reason.length > 500) {
+    return { error: 'Alasan perubahan wajib diisi (5–500 karakter).' };
+  }
+
   const changes: Partial<PengaturanUmum> = {};
   if (canEditAdministrative) {
     Object.assign(changes, {
@@ -60,7 +66,7 @@ export async function updatePengaturanAction(
       return { error: 'Data pengaturan tidak valid. Periksa kembali kolom yang dapat Anda ubah.' };
     }
 
-    await updatePengaturanUmum(session.user.id, changes);
+    await updatePengaturanUmum(session.user.id, changes, reason);
     revalidatePath('/settings');
     revalidatePath('/tagihan');
     revalidatePath('/dashboard');
