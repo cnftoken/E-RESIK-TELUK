@@ -19,6 +19,8 @@ export interface PelangganRow {
   wilayahKode: string | null;
   kategoriNama: string | null;
   status: string;
+  statusLayanan: string;
+  tanggalMulaiPenagihan: string | null;
   noTelp: string | null;
   email: string | null;
   tanggalDaftar: string;
@@ -37,11 +39,15 @@ interface PelangganTableProps {
 function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {
     aktif: 'bg-green-100 text-green-800',
+    menunggu_aktivasi: 'bg-yellow-100 text-yellow-800',
+    ditangguhkan: 'bg-orange-100 text-orange-800',
     nonaktif: 'bg-red-100 text-red-800',
     menunggu_verifikasi: 'bg-yellow-100 text-yellow-800',
   };
   const labels: Record<string, string> = {
     aktif: 'Aktif',
+    menunggu_aktivasi: 'Menunggu Aktivasi',
+    ditangguhkan: 'Ditangguhkan',
     nonaktif: 'Nonaktif',
     menunggu_verifikasi: 'Menunggu Verifikasi',
   };
@@ -121,6 +127,18 @@ export function PelangganTable({
       key: 'status',
       header: 'Status',
       render: (row: PelangganRow) => <StatusBadge status={row.status.toLowerCase()} />,
+    },
+    {
+      key: 'statusLayanan',
+      header: 'Layanan',
+      render: (row: PelangganRow) => (
+        <div className="text-sm">
+          <StatusBadge status={row.statusLayanan} />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Tagihan: {row.tanggalMulaiPenagihan ?? 'Belum ditetapkan'}
+          </p>
+        </div>
+      ),
     },
     {
       key: 'kontak',
