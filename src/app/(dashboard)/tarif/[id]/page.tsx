@@ -187,7 +187,7 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
               {canApprove &&
                 t.status === 'MENUNGGU_PERSETUJUAN' &&
                 t.proposerId !== session.user.id && (
-                <div className="flex gap-2 border-t pt-2">
+                  <div className="flex gap-2 border-t pt-2">
                   <form action={`/api/tarif/${t.id}/setujui`} method="POST">
                     <Button
                       type="submit"
