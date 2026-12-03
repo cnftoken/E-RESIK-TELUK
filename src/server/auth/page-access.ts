@@ -32,6 +32,10 @@ export function canViewTunggakan(user: RoleCarrier | null | undefined): boolean 
   return userHasPermission(user, Permission.TUNGGAKAN_BACA);
 }
 
+export function canAccessKeuangan(user: RoleCarrier | null | undefined): boolean {
+  return user?.role === UserRole.BENDAHARA && userHasPermission(user, Permission.KEUANGAN_BACA);
+}
+
 export function canViewBukuKas(user: RoleCarrier | null | undefined): boolean {
   return userHasPermission(user, Permission.KAS_BACA);
 }
