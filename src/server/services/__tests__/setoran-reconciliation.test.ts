@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Permission, SetoranStatus, UserRole, hasPermission } from '@/lib/domain';
-const auditMocks = vi.hoisted(() => ({ withAudit: vi.fn() }));
-
-vi.mock('@/db', () => ({ db: { transaction: vi.fn() } }));
-vi.mock('@/server/services/audit', () => ({ withAudit: auditMocks.withAudit }));
-
 import {
   areSetoranPaymentsConsistent,
   detachPaymentFromDraftSetoran,
   hasValidDiscrepancyReason,
   reconcileSetoran,
 } from '@/server/services/setoran-reconciliation';
+
+const auditMocks = vi.hoisted(() => ({ withAudit: vi.fn() }));
+
+vi.mock('@/db', () => ({ db: { transaction: vi.fn() } }));
+vi.mock('@/server/services/audit', () => ({ withAudit: auditMocks.withAudit }));
 
 describe('setoran reconciliation', () => {
   it('allows officers to create and read setoran but reserves verification for finance admins', () => {
