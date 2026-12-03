@@ -28,6 +28,7 @@ import {
   SetoranStatus,
   BukuKasStatus,
   KeluhanStatus,
+  KeluhanKategori,
   PengumumanJenis,
   PengangkutanStatus,
   PengangkutanRealisasiStatus,
@@ -736,6 +737,9 @@ export const keluhan = pgTable(
     pelangganId: uuid('pelanggan_id').notNull(),
     judul: varchar('judul', { length: 255 }).notNull(),
     deskripsi: text('deskripsi').notNull(),
+    kategori: varchar('kategori', { length: 40 })
+      .notNull()
+      .default(KeluhanKategori.UMUM_ADMINISTRASI),
     status: keluhanStatusEnum('status').notNull().default(KeluhanStatus.BARU),
     ditanganiOleh: uuid('ditangani_oleh'),
     ditanganiPada: timestamp('ditangani_pada', { withTimezone: true }),
@@ -748,6 +752,11 @@ export const keluhan = pgTable(
     nomorIdx: uniqueIndex('keluhan_nomor_idx').on(table.nomorTiket),
     pelangganIdx: index('keluhan_pelanggan_idx').on(table.pelangganId),
     statusIdx: index('keluhan_status_idx').on(table.status),
+    kategoriStatusIdx: index('keluhan_kategori_status_idx').on(table.kategori, table.status),
+    kategoriCheck: check(
+      'keluhan_kategori_check',
+      sql`${table.kategori} IN ('tagihan_pembayaran', 'pengangkutan_kebersihan', 'umum_administrasi')`
+    ),
   })
 );
 
