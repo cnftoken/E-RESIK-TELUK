@@ -15,6 +15,8 @@ import {
 import { userHasPermission } from '@/server/auth/access';
 import {
   addEducationParticipant,
+  assignFieldStaffRegion,
+  assignRouteRegion,
   assignVehicleRegion,
   createEducationActivity,
   createFieldStaff,
@@ -55,7 +57,7 @@ const vehicleSchema = z.object({
 const staffSchema = z.object({
   nama: z.string().trim().min(1, 'Nama petugas wajib diisi').max(255),
   kontak: z.string().trim().max(50).nullable(),
-  wilayahId: z.string().uuid().nullable(),
+  wilayahId: z.string().uuid('Pilih wilayah tugas petugas'),
 });
 
 const scheduleSchema = z.object({
@@ -173,6 +175,60 @@ export async function createVehicleAction(
   );
 }
 
+export async function assignRouteRegionAction(
+  _previousState: OperationalActionState,
+  formData: FormData
+): Promise<OperationalActionState> {
+  const parsed = z
+    .object({ id: z.string().uuid(), wilayahId: z.string().uuid() })
+    .safeParse({ id: formData.get('id'), wilayahId: formData.get('wilayahId') });
+  if (!parsed.success) return { error: 'Data penempatan rute tidak valid.' };
+
+  const session = await getServerSession();
+  if (
+    !session?.user ||
+    session.user.role !== UserRole.KETUA ||
+    !userHasPermission(session.user, Permission.OPERASIONAL_TULIS)
+  ) {
+    return { error: 'Hanya Ketua yang dapat mengubah penempatan wilayah rute.' };
+  }
+  try {
+    await assignRouteRegion(parsed.data.id, parsed.data.wilayahId, session.user.id);
+    revalidatePath('/pengangkutan');
+    revalidatePath('/laporan');
+    return { success: 'Wilayah rute berhasil diperbarui.' };
+  } catch (error) {
+    return { error: databaseErrorMessage(error) };
+  }
+}
+
+export async function assignFieldStaffRegionAction(
+  _previousState: OperationalActionState,
+  formData: FormData
+): Promise<OperationalActionState> {
+  const parsed = z
+    .object({ id: z.string().uuid(), wilayahId: z.string().uuid() })
+    .safeParse({ id: formData.get('id'), wilayahId: formData.get('wilayahId') });
+  if (!parsed.success) return { error: 'Data penempatan petugas tidak valid.' };
+
+  const session = await getServerSession();
+  if (
+    !session?.user ||
+    session.user.role !== UserRole.KETUA ||
+    !userHasPermission(session.user, Permission.OPERASIONAL_TULIS)
+  ) {
+    return { error: 'Hanya Ketua yang dapat mengubah penempatan wilayah petugas.' };
+  }
+  try {
+    await assignFieldStaffRegion(parsed.data.id, parsed.data.wilayahId, session.user.id);
+    revalidatePath('/pengangkutan');
+    revalidatePath('/laporan');
+    return { success: 'Wilayah petugas berhasil diperbarui.' };
+  } catch (error) {
+    return { error: databaseErrorMessage(error) };
+  }
+}
+
 export async function assignVehicleRegionAction(
   _previousState: OperationalActionState,
   formData: FormData
@@ -207,7 +263,7 @@ export async function createFieldStaffAction(
   const parsed = staffSchema.safeParse({
     nama: formData.get('nama'),
     kontak: formData.get('kontak') || null,
-    wilayahId: formData.get('wilayahId') || null,
+    wilayahId: formData.get('wilayahId'),
   });
   if (!parsed.success)
     return { error: parsed.error.issues[0]?.message ?? 'Data petugas tidak valid' };
