@@ -58,7 +58,7 @@ Berdasarkan filter navigasi di `DashboardLayout.tsx`, menu yang ditampilkan untu
 - Laporan
 - Audit
 
-Menu Setoran dan Kas ditampilkan berdasarkan permission baca yang dimiliki Pelindung. Akses langsung ke tindakan mutasi tetap ditolak oleh pemeriksaan permission server.
+Menu Setoran dan Kas ditampilkan berdasarkan permission baca yang dimiliki Pelindung. Setoran hanya dapat dibaca pada halaman daftar/detail; ekspor, cetak bukti, ringkasan dashboard, dan laporan setoran memerlukan permission pengaju atau verifikator. Akses mutasi tetap ditolak oleh pemeriksaan permission server.
 
 ## 5. Batasan
 
