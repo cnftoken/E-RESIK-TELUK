@@ -279,4 +279,3 @@ export async function updateWilayah(
 
   return row as unknown as WilayahRow;
 }
-
