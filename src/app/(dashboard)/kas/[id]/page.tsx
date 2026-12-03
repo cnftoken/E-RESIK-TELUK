@@ -200,7 +200,9 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="truncate font-medium">{s.nomorSetoran}</p>
-                        <Badge variant={s.status === SetoranStatus.SELISIH ? 'destructive' : 'secondary'}>
+                        <Badge
+                          variant={s.status === SetoranStatus.SELISIH ? 'destructive' : 'secondary'}
+                        >
                           {s.status === SetoranStatus.SELISIH ? 'Ada Selisih' : 'Sesuai'}
                         </Badge>
                       </div>
@@ -209,7 +211,10 @@ export default async function KasDetailPage({ params }: KasDetailPageProps) {
                       </p>
                       {s.status === SetoranStatus.SELISIH && (
                         <p className="mt-1 text-xs text-destructive">
-                          Selisih {formatRupiah(s.totalDisetor !== null ? s.totalDisetor - s.totalNominal : 0n)}
+                          Selisih{' '}
+                          {formatRupiah(
+                            s.totalDisetor !== null ? s.totalDisetor - s.totalNominal : 0n
+                          )}
                           {s.alasanSelisih ? ` — ${s.alasanSelisih}` : ''}
                         </p>
                       )}
