@@ -105,9 +105,13 @@ export function RouteRegionForm({
         aria-label="Wilayah rute"
         className="h-9 rounded-md border bg-background px-2 text-xs"
       >
-        <option value="" disabled>Pilih wilayah</option>
+        <option value="" disabled>
+          Pilih wilayah
+        </option>
         {wilayah.map((row) => (
-          <option key={row.id} value={row.id}>{row.nama}</option>
+          <option key={row.id} value={row.id}>
+            {row.nama}
+          </option>
         ))}
       </select>
       <Button type="submit" disabled={pending} variant="outline" size="sm">
