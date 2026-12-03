@@ -173,6 +173,19 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
     expect(hasAnyPermission('tidak_ada' as UserRole, [Permission.DASHBOARD_BACA])).toBe(false);
   });
 
+  it('separates complaint handling by category', () => {
+    expect(hasPermission(UserRole.KETUA, Permission.KELUAHAN_PROSES)).toBe(true);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.KELUHAN_UMUM_PROSES)).toBe(true);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.KELUHAN_IURAN_PROSES)).toBe(false);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.KELUHAN_OPERASIONAL_PROSES)).toBe(false);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.KELUHAN_IURAN_PROSES)).toBe(true);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.KELUHAN_OPERASIONAL_PROSES)).toBe(false);
+    expect(hasPermission(UserRole.SEKSI_OPERASIONAL, Permission.KELUHAN_OPERASIONAL_PROSES)).toBe(
+      true
+    );
+    expect(hasPermission(UserRole.SEKSI_OPERASIONAL, Permission.KELUHAN_IURAN_PROSES)).toBe(false);
+  });
+
   it('denies unknown roles', () => {
     expect(hasPermission('tidak_ada' as UserRole, Permission.DASHBOARD_BACA)).toBe(false);
     expect(getPermissions('tidak_ada' as UserRole)).toEqual([]);
