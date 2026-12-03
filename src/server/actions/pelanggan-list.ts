@@ -1,8 +1,9 @@
 'use server';
 
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
-import { canAccessDashboard, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
+import { Permission, UserRole } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
+import { getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { listPelanggan, listPelangganDropdown } from '@/server/services/pelanggan-list';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
@@ -22,7 +23,7 @@ export async function listPelangganAction(params: {
   status?: string;
 }): Promise<PelangganListActionResult | { error: string }> {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.PELANGGAN_BACA)) {
     return { error: 'Tidak berhak mengakses' };
   }
   const wilayahId = getUserWilayahId(session.user);
