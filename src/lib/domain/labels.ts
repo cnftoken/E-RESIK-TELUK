@@ -14,6 +14,7 @@ import {
   PendaftaranWargaStatus,
   SetoranStatus,
   StatusPembayaran,
+  StatusLayananPelanggan,
   TagihanStatus,
   TarifStatus,
   TunggakanStatus,
@@ -35,6 +36,14 @@ const PELANGGAN_LABELS: Record<string, string> = {
   [PelangganStatus.AKTIF]: 'Aktif',
   [PelangganStatus.NONAKTIF]: 'Nonaktif',
   [PelangganStatus.PINDAH]: 'Pindah',
+};
+
+const LAYANAN_LABELS: Record<string, string> = {
+  [StatusLayananPelanggan.MENUNGGU_AKTIVASI]: 'Menunggu Aktivasi',
+  [StatusLayananPelanggan.AKTIF]: 'Aktif',
+  [StatusLayananPelanggan.DITANGGUHKAN]: 'Ditangguhkan',
+  [StatusLayananPelanggan.NONAKTIF]: 'Nonaktif',
+  [StatusLayananPelanggan.PINDAH]: 'Pindah',
 };
 
 const TARIF_LABELS: Record<string, string> = {
@@ -143,6 +152,7 @@ const PENDAFTARAN_WARGA_LABELS: Record<string, string> = {
 export const STATUS_LABELS: Record<string, string> = Object.assign(
   {},
   PELANGGAN_LABELS,
+  LAYANAN_LABELS,
   TARIF_LABELS,
   TAGIHAN_LABELS,
   PEMBAYARAN_LABELS,
@@ -168,6 +178,11 @@ export const STATUS_COLORS: Record<string, StatusColor> = Object.assign(
     [PelangganStatus.AKTIF]: 'success',
     [PelangganStatus.NONAKTIF]: 'default',
     [PelangganStatus.PINDAH]: 'warning',
+    [StatusLayananPelanggan.MENUNGGU_AKTIVASI]: 'warning',
+    [StatusLayananPelanggan.AKTIF]: 'success',
+    [StatusLayananPelanggan.DITANGGUHKAN]: 'warning',
+    [StatusLayananPelanggan.NONAKTIF]: 'default',
+    [StatusLayananPelanggan.PINDAH]: 'warning',
   },
   {
     [TarifStatus.DRAFT]: 'default',
@@ -250,6 +265,7 @@ export const ENTITY_LABELS: Record<string, string> = {
   tunggakan: 'Tunggakan',
   setoran: 'Setoran',
   kas: 'Buku Kas',
+  pengeluaran_keuangan: 'Pengeluaran Keuangan',
   laporan: 'Laporan',
   keluhan: 'Keluhan',
   pengangkutan: 'Pengangkutan',
