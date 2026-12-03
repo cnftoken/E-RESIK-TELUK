@@ -116,9 +116,11 @@ describe('createTarif', () => {
     const selectQuery = {
       from: vi.fn().mockReturnThis(),
       where: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue([
-        { id: 'tarif-id', status: TarifStatus.MENUNGGU_PERSETUJUAN, diusulkanOleh: 'ketua-id' },
-      ]),
+      limit: vi
+        .fn()
+        .mockResolvedValue([
+          { id: 'tarif-id', status: TarifStatus.MENUNGGU_PERSETUJUAN, diusulkanOleh: 'ketua-id' },
+        ]),
     };
     sessionMock.mockResolvedValue({
       user: { id: 'ketua-id', role: UserRole.KETUA },
