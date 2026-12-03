@@ -49,9 +49,7 @@ export async function updatePengaturanAction(
       namaBank: String(formData.get('namaBank') ?? ''),
       nomorRekening: String(formData.get('nomorRekening') ?? ''),
       namaPemilikRekening: String(formData.get('namaPemilikRekening') ?? ''),
-      ambangPersetujuanPembatalan: String(
-        formData.get('ambangPersetujuanPembatalan') ?? ''
-      ),
+      ambangPersetujuanPembatalan: String(formData.get('ambangPersetujuanPembatalan') ?? ''),
     });
   }
 
