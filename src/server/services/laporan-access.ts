@@ -42,8 +42,7 @@ export function buildReportAccess(user: ReportUser | null | undefined): ReportAc
     customers: canRead && hasPermission(role, Permission.PELANGGAN_BACA),
     deposits:
       canRead &&
-      (hasPermission(role, Permission.SETORAN_BACA) ||
-        hasPermission(role, Permission.SETORAN_AJUHKAN) ||
+      (hasPermission(role, Permission.SETORAN_AJUHKAN) ||
         hasPermission(role, Permission.SETORAN_VERIFIKASI)),
     collections: canRead && hasPermission(role, Permission.TUNGGAKAN_BACA),
     operations: canRead && hasPermission(role, Permission.OPERASIONAL_TULIS),
