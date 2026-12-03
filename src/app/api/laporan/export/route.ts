@@ -10,7 +10,7 @@ import { getCurrentPeriod } from '@/lib/wib';
 import { createAuditLog } from '@/server/services/audit';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { createReportExportJob } from '@/server/services/laporan-export';
-import { buildReportAccess } from '@/server/services/laporan-access';
+import { getReportAccessForUser } from '@/server/services/laporan-access';
 import {
   countReportExportRows,
   generateReportExport,
@@ -111,7 +111,7 @@ export async function GET(request: Request) {
     tanggalMulai: parsed.data.tanggalMulai,
     tanggalSelesai: parsed.data.tanggalSelesai,
   };
-  const access = buildReportAccess(user);
+  const access = await getReportAccessForUser(user.id);
   const rowCount = await countReportRows(filters, access);
   if (rowCount > 10_000) {
     return NextResponse.json(
