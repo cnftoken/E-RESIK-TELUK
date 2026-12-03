@@ -98,9 +98,10 @@ export default async function KeluhanPage({
 
   const { page = '1', search = '', status = '', kategori = '' } = await searchParams;
   const currentPage = Math.max(1, parseInt(page, 10) || 1);
-  const statusFilter = status && Object.values(KeluhanStatus).includes(status as KeluhanStatus)
-    ? (status as KeluhanStatus)
-    : undefined;
+  const statusFilter =
+    status && Object.values(KeluhanStatus).includes(status as KeluhanStatus)
+      ? (status as KeluhanStatus)
+      : undefined;
   const allowedCategories = getKeluhanCategories(session.user);
   const kategoriFilter = allowedCategories.includes(kategori as KeluhanKategori)
     ? (kategori as KeluhanKategori)
@@ -112,14 +113,14 @@ export default async function KeluhanPage({
   }
 
   const { rows, total } = await listKeluhanAdmin({
-      page: currentPage,
-      pageSize: PAGE_SIZE,
-      search,
-      status: statusFilter,
-      wilayahId,
-      kategori: allowedCategories,
-      kategoriFilter,
-    });
+    page: currentPage,
+    pageSize: PAGE_SIZE,
+    search,
+    status: statusFilter,
+    wilayahId,
+    kategori: allowedCategories,
+    kategoriFilter,
+  });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const pageHref = (target: number) => {
@@ -159,7 +160,9 @@ export default async function KeluhanPage({
               />
             </div>
             <div>
-              <label className="text-sm" htmlFor="kategori">Kategori</label>
+              <label className="text-sm" htmlFor="kategori">
+                Kategori
+              </label>
               <select
                 id="kategori"
                 name="kategori"
