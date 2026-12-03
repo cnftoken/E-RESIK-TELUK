@@ -62,6 +62,7 @@ describe('createTarif', () => {
     formData.set('nominal', '25000');
     formData.set('berlakuMulai', '2026-02-01');
     formData.set('berlakuSampai', '');
+    formData.set('alasan', 'Penyesuaian tarif berdasarkan evaluasi biaya operasional.');
 
     await expect(createTarif(formData)).resolves.toEqual({ success: true, id: 'tarif-id' });
     expect(tariffQuery.values).toHaveBeenCalledWith(
@@ -136,6 +137,19 @@ describe('createTarif', () => {
     expect(mocks.transaction).not.toHaveBeenCalled();
   });
 
+  it('requires a substantive reason before approving a tariff', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'ketua-id', role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    const formData = new FormData();
+    formData.set('alasan', '   ');
+
+    await expect(approveTarif('tarif-id', formData)).resolves.toEqual({
+      error: 'Alasan persetujuan wajib diisi (5–1000 karakter).',
+    });
+    expect(mocks.select).not.toHaveBeenCalled();
+  });
+
   it('does not allow a Ketua to approve their own tariff proposal', async () => {
     const selectQuery = {
       from: vi.fn().mockReturnThis(),
@@ -151,7 +165,10 @@ describe('createTarif', () => {
     } as Awaited<ReturnType<typeof getServerSession>>);
     mocks.select.mockReturnValue(selectQuery);
 
-    await expect(approveTarif('tarif-id')).resolves.toEqual({
+    const formData = new FormData();
+    formData.set('alasan', 'Usulan sesuai hasil rapat pengurus.');
+
+    await expect(approveTarif('tarif-id', formData)).resolves.toEqual({
       error: 'Pengusul tarif tidak boleh menyetujui usulannya sendiri.',
     });
     expect(mocks.transaction).not.toHaveBeenCalled();
