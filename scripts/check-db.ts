@@ -106,7 +106,7 @@ const expectedMigrations = [
   '0027_better_auth_admin_password_reset.sql',
   '0028_case_insensitive_customer_email.sql',
   '0029_registration_integrity_constraints.sql',
-  '0030_lifecycle_layanan_pelanggan.sql',
+  '0030_customer_service_lifecycle.sql',
   '0031_modul_keuangan_pengeluaran.sql',
 ];
 
