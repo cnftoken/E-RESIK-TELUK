@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { KeluhanKategori } from '@/lib/domain';
+import { KELUHAN_KATEGORI_LABELS } from '@/lib/domain/labels';
 import { createKeluhanAction } from '@/server/actions/keluhan';
 
 interface FormState {
@@ -85,11 +86,7 @@ export function KeluhanForm({
               <option value="" disabled>Pilih kategori</option>
               {kategoriOptions.map((kategori) => (
                 <option key={kategori} value={kategori}>
-                  {kategori === KeluhanKategori.TAGIHAN_PEMBAYARAN
-                    ? 'Tagihan / Pembayaran'
-                    : kategori === KeluhanKategori.PENGANGKUTAN_KEBERSIHAN
-                      ? 'Pengangkutan / Kebersihan'
-                      : 'Umum / Administrasi'}
+{KELUHAN_KATEGORI_LABELS[kategori]}
                 </option>
               ))}
             </select>
