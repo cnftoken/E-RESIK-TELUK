@@ -3,14 +3,17 @@ import { notFound, redirect } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { db } from '@/db';
-import { users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { KeluhanStatus, UserRole } from '@/lib/domain';
+import { KeluhanKategori, KeluhanStatus, UserRole } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { processKeluhanAction } from '@/server/actions/keluhan';
-import { canProcessKeluhan, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
+import {
+  canProcessKeluhan,
+  getKeluhanCategories,
+  getUserWilayahId,
+  isFieldOfficer,
+} from '@/server/auth/page-access';
 import { getKeluhan } from '@/server/services/keluhan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
@@ -30,10 +33,10 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
   if (isFieldOfficer(session.user) && !wilayahId) {
     redirect('/dashboard');
   }
-  const [row, userList] = await Promise.all([
-    getKeluhan(id, wilayahId),
-    isWarga ? Promise.resolve([]) : db.select({ id: users.id, name: users.name }).from(users),
-  ]);
+  const allowedCategories = isWarga
+    ? Object.values(KeluhanKategori)
+    : getKeluhanCategories(session.user);
+  const row = await getKeluhan(id, wilayahId, allowedCategories);
   if (!row) {
     notFound();
   }
@@ -59,6 +62,7 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <p className="text-xs text-muted-foreground">Kategori: {row.kategori}</p>
             <p className="text-sm whitespace-pre-wrap">{row.deskripsi}</p>
             <p className="text-xs text-muted-foreground">
               Dibuat {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
@@ -126,26 +130,11 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="text-sm" htmlFor="ditanganiOleh">
-                  Ditangani Oleh *
-                </label>
-                <select
-                  id="ditanganiOleh"
-                  name="ditanganiOleh"
-                  defaultValue={row.ditanganiOleh ?? ''}
-                  required
-                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                >
-                  <option value="" disabled>
-                    Pilih petugas
-                  </option>
-                  {userList.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name}
-                    </option>
-                  ))}
-                </select>
+              <div className="flex items-end">
+                <p className="text-sm text-muted-foreground">
+                  Tindakan akan dicatat atas nama akun yang sedang masuk.
+                </p>
+              </div>
               </div>
             </div>
             <div>
