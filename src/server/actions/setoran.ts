@@ -302,27 +302,52 @@ export async function verifySetoran(id: string, _formData: FormData) {
 
   try {
     const result = await db.transaction(async (tx) => {
-      const [current] = await tx.select().from(setoran).where(eq(setoran.id, id)).for('update');
-      if (!current) {
-        return { error: 'Setoran tidak ditemukan' };
-      }
-      if (current.petugasId === session.user.id) {
-        return { error: 'Pengaju setoran tidak boleh memverifikasi setoran sendiri.' };
-      }
-      if (current.status !== SetoranStatus.DIAJUKAN) {
-        return { error: 'Setoran sudah diverifikasi atau ditolak' };
-      }
+      const [snapshot] = await tx
+        .select({ periode: setoran.periode })
+        .from(setoran)
+        .where(eq(setoran.id, id))
+        .limit(1);
+      if (!snapshot) return { error: 'Setoran tidak ditemukan' };
 
       const [cashBook] = await tx
         .select({ status: bukuKas.status })
         .from(bukuKas)
-        .where(eq(bukuKas.periode, current.periode))
+        .where(eq(bukuKas.periode, snapshot.periode))
         .for('update')
         .limit(1);
       if (cashBook?.status === BukuKasStatus.DITUTUP) {
         return {
           error: 'Buku kas periode ini sudah ditutup. Buka kembali sebelum memverifikasi setoran.',
         };
+      }
+
+      const paymentIds = await tx
+        .select({ id: setoranPembayaran.pembayaranId })
+        .from(setoranPembayaran)
+        .where(eq(setoranPembayaran.setoranId, id))
+        .orderBy(setoranPembayaran.pembayaranId);
+
+      if (paymentIds.length > 0) {
+        await tx
+          .select({ id: pembayaran.id })
+          .from(pembayaran)
+          .where(inArray(pembayaran.id, paymentIds.map((payment) => payment.id)))
+          .orderBy(pembayaran.id)
+          .for('update');
+      }
+
+      const [current] = await tx
+        .select()
+        .from(setoran)
+        .where(eq(setoran.id, id))
+        .for('update')
+        .limit(1);
+      if (!current) return { error: 'Setoran tidak ditemukan' };
+      if (current.petugasId === session.user.id) {
+        return { error: 'Pengaju setoran tidak boleh memverifikasi setoran sendiri.' };
+      }
+      if (current.status !== SetoranStatus.DIAJUKAN) {
+        return { error: 'Setoran sudah diverifikasi atau ditolak' };
       }
 
       const linkedPayments = await tx
@@ -335,8 +360,7 @@ export async function verifySetoran(id: string, _formData: FormData) {
         })
         .from(setoranPembayaran)
         .innerJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
-        .where(eq(setoranPembayaran.setoranId, id))
-        .for('update');
+        .where(eq(setoranPembayaran.setoranId, id));
 
       if (!areSetoranPaymentsConsistent(current.totalNominal, current.petugasId, linkedPayments)) {
         return {
