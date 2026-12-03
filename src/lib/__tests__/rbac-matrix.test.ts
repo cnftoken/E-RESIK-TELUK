@@ -179,7 +179,7 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
   });
 
   it('grants Ketua all module permissions while preserving protected operations', () => {
-    expect(getPermissions(UserRole.KETUA)).toHaveLength(29);
+    expect(getPermissions(UserRole.KETUA)).toHaveLength(30);
     expect(hasPermission(UserRole.KETUA, Permission.PEMBAYARAN_AJUKAN_BATAL)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PELANGGAN_HAPUS)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.SETORAN_AJUHKAN)).toBe(true);
