@@ -28,7 +28,7 @@ Portal Warga menampilkan status layanan, tanggal mulai layanan, dan tanggal mula
   - Melihat pengumuman aktif yang sesuai target wilayah/kategori.
   - Melihat keluhan yang dibuat akun/pelanggan tersebut dan status penanganannya.
 - **Keluhan (`/keluhan`):**
-  - Membuat keluhan dengan judul dan deskripsi.
+  - Membuat keluhan dengan judul, deskripsi, dan kategori tagihan/pembayaran, pengangkutan/kebersihan, atau umum/administrasi.
   - Melihat keluhan milik sendiri dan perkembangan penanganannya.
   - Tidak memperoleh kewenangan pemrosesan keluhan pengurus.
 
