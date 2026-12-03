@@ -96,9 +96,9 @@ describe('draft setoran payment detachment', () => {
     const linkQuery = {
       from: vi.fn().mockReturnThis(),
       where: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue([
-        { id: 'link-id', setoranId: 'deposit-id', nominal: 50000n },
-      ]),
+      limit: vi
+        .fn()
+        .mockResolvedValue([{ id: 'link-id', setoranId: 'deposit-id', nominal: 50000n }]),
     };
     const depositQuery = {
       from: vi.fn().mockReturnThis(),
