@@ -19,6 +19,7 @@ import {
 } from '@/db/schema';
 import {
   KendalaOperasionalStatus,
+  KeluhanKategori,
   KeluhanStatus,
   PengangkutanStatus,
   PelangganStatus,
@@ -119,6 +120,7 @@ export interface DashboardAccess {
   payments: boolean;
   arrears: boolean;
   complaints: boolean;
+  complaintCategories?: readonly KeluhanKategori[];
   deposits: boolean;
   depositOwnerId?: string;
 }
@@ -332,7 +334,7 @@ export async function getDashboardStats(
           .limit(20)
       : Promise.resolve([]),
 
-    access.complaints
+    access.complaints && (access.complaintCategories?.length ?? 0) > 0
       ? db
           .select({
             id: keluhan.id,
@@ -344,7 +346,12 @@ export async function getDashboardStats(
           })
           .from(keluhan)
           .innerJoin(pelanggan, eq(keluhan.pelangganId, pelanggan.id))
-          .where(wilayahFilter ? wilayahFilter : undefined)
+          .where(
+            and(
+              inArray(keluhan.kategori, [...(access.complaintCategories ?? [])]),
+              wilayahFilter
+            )
+          )
           .orderBy(desc(keluhan.createdAt))
           .limit(20)
       : Promise.resolve([]),
@@ -554,8 +561,10 @@ export async function getSetoranDashboardStats(
 }
 
 export async function getComplaintDashboardStats(
-  wilayahId?: string
+  wilayahId: string | undefined,
+  kategori: readonly KeluhanKategori[]
 ): Promise<ComplaintDashboardStats> {
+  if (kategori.length === 0) return { newCount: 0, inProgressCount: 0 };
   const [result] = await db
     .select({
       newCount: sql<number>`count(*) filter (where ${keluhan.status} = ${KeluhanStatus.BARU})`,
@@ -566,6 +575,7 @@ export async function getComplaintDashboardStats(
     .where(
       and(
         inArray(keluhan.status, [KeluhanStatus.BARU, KeluhanStatus.DIPROSES]),
+        inArray(keluhan.kategori, [...kategori]),
         wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined
       )
     );
