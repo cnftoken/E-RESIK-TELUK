@@ -36,6 +36,10 @@ Tidak ada approval berlapis untuk setoran yang sudah cocok. Bendahara tidak bole
 - Kategori pengeluaran, definisi pengeluaran khusus, dan ambang nominal persetujuan Ketua masih **Perlu keputusan bisnis**.
 - Penerimaan pembayaran warga dan setoran tidak boleh dicatat ulang sebagai pemasukan manual yang menduplikasi transaksi sumber.
 - Koreksi transaksi dilakukan melalui jurnal pembalik/penyesuaian, bukan menghapus atau menimpa riwayat.
+- Modul **Keuangan** di route `/keuangan` hanya dapat dibuka Bendahara. Modul ini mencatat pengeluaran operasional, gaji bulanan per penerima, honor, dan pengeluaran lainnya.
+- Setiap pengeluaran harus terhubung ke buku kas pada periode tanggal transaksi yang masih draft atau dibuka kembali. Sistem menolak pencatatan jika saldo kas yang dapat direkonsiliasi tidak mencukupi.
+- Pembayaran gaji dicatat per penerima; satu penerima hanya boleh memiliki satu catatan gaji per periode. Pencatatan tidak mengirim uang secara otomatis.
+- Pengeluaran disimpan sebagai transaksi keluar pada buku kas dan dicatat pada audit log dalam satu transaksi database. Riwayat yang sudah tercatat tidak dapat dihapus atau ditimpa.
 
 ### D. Tarif
 
@@ -68,7 +72,8 @@ Bendahara memeriksa rekap pembayaran, setoran, pengeluaran, dan saldo sebelum me
 | Pembayaran     | Membaca rekap/detail untuk rekonsiliasi; tidak memvalidasi atau menyetujui pembayaran pelanggan satu per satu |
 | Tunggakan      | Memantau rekap tunggakan                                                                                      |
 | Setoran        | Memeriksa rekap, mengonfirmasi setoran cocok, mencatat selisih                                                |
-| Kas            | Mencatat pengeluaran rutin sesuai anggaran, mengelola buku kas, dan menutup periode                           |
+| Kas            | Mengelola buku kas dan menutup periode                                                                        |
+| Keuangan       | Mencatat pengeluaran operasional, gaji/honor per penerima, dan pengeluaran lainnya                            |
 | Laporan        | Menyusun dan membaca laporan keuangan                                                                         |
 | Audit          | Membaca aktivitas sesuai permission                                                                           |
 
@@ -128,6 +133,7 @@ Bendahara tidak berwenang untuk:
 - Tunggakan
 - Setoran
 - Kas
+- Keuangan (khusus Bendahara)
 - Laporan
 - Audit (baca sesuai permission)
 
@@ -150,13 +156,15 @@ Permission Bendahara pada matriks kode:
 | `setoran.verifikasi`       | Memvalidasi dan mengonfirmasi setoran atau mencatat selisih                           |
 | `kas.tulis`                | Mencatat transaksi/pengelolaan buku kas                                               |
 | `kas.baca`                 | Membaca buku kas                                                                      |
+| `keuangan.baca`             | Membuka dashboard dan riwayat pengeluaran internal (khusus Bendahara)                 |
+| `keuangan.tulis`            | Mencatat pengeluaran operasional, gaji/honor, dan pengeluaran lainnya                 |
 | `periode.tutup`            | Menutup periode/buku kas                                                              |
 | `pengaturan.keuangan.ubah` | Mengubah jatuh tempo, denda, rekening, dan ambang persetujuan keuangan                |
 | `laporan.baca`             | Membaca laporan                                                                       |
 | `audit.baca`               | Membaca audit log                                                                     |
 | `audit.ekspor`             | Mengekspor audit log ke CSV                                                           |
 
-Total: **16 permission**. Bendahara tidak memiliki `pembayaran.catat`, `pembayaran.setujui_batal`, `tagihan.terbitkan`, maupun `tunggakan.batalkan`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran, penerbitan tagihan, dan pembatalan tunggakan merupakan kewenangan Ketua.
+Total: **18 permission**. Bendahara tidak memiliki `pembayaran.catat`, `pembayaran.setujui_batal`, `tagihan.terbitkan`, maupun `tunggakan.batalkan`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran, penerbitan tagihan, dan pembatalan tunggakan merupakan kewenangan Ketua.
 
 ## 9. Sumber implementasi
 
@@ -164,4 +172,6 @@ Total: **16 permission**. Bendahara tidak memiliki `pembayaran.catat`, `pembayar
 - `src/server/actions/setoran.ts`, `pembayaran.ts`, dan modul kas — operasi transaksi keuangan.
 - `src/components/layout/DashboardLayout.tsx` — navigasi.
 
-Jika implementasi dilakukan, permission, guard, server action/service, UI, dan pengujian RBAC harus diselaraskan dengan alur sederhana pada dokumen ini.
+Permission `keuangan.baca` dan `keuangan.tulis` hanya diberikan kepada Bendahara. Ketua tidak diberi akses ke route `/keuangan`; pengawasan keuangan dilakukan melalui kewenangan dan laporan pada modul yang sudah tersedia.
+
+Implementasi modul Keuangan berada di `src/app/(dashboard)/keuangan`, `src/server/actions/keuangan.ts`, dan tabel `pengeluaran_keuangan` yang terhubung ke jurnal buku kas.
