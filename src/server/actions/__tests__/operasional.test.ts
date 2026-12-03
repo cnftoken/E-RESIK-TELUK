@@ -45,14 +45,14 @@ describe('operational actions region authorization', () => {
       user: {
         id: 'officer-id',
         role: UserRole.SEKSI_OPERASIONAL,
-        wilayahId: 'region-a',
+        wilayahId: '123e4567-e89b-42d3-a456-426614174000',
       },
     } as Awaited<ReturnType<typeof getServerSession>>);
 
     const formData = new FormData();
     formData.set('kode', 'R-01');
     formData.set('nama', 'Rute 01');
-    formData.set('wilayahId', 'region-a');
+    formData.set('wilayahId', '123e4567-e89b-42d3-a456-426614174000');
 
     const result = await createRouteAction({}, formData);
 
@@ -62,10 +62,10 @@ describe('operational actions region authorization', () => {
         kode: 'R-01',
         nama: 'Rute 01',
         deskripsi: null,
-        wilayahId: 'region-a',
+        wilayahId: '123e4567-e89b-42d3-a456-426614174000',
       },
       'officer-id',
-      'region-a'
+      '123e4567-e89b-42d3-a456-426614174000'
     );
   });
 
@@ -77,7 +77,7 @@ describe('operational actions region authorization', () => {
     const formData = new FormData();
     formData.set('kode', 'R-01');
     formData.set('nama', 'Rute 01');
-    formData.set('wilayahId', 'region-a');
+    formData.set('wilayahId', '123e4567-e89b-42d3-a456-426614174000');
 
     expect(await createRouteAction({}, formData)).toEqual({
       error: 'Tidak berhak mengakses',
@@ -90,7 +90,7 @@ describe('operational actions region authorization', () => {
       user: {
         id: 'officer-id',
         role: UserRole.SEKSI_OPERASIONAL,
-        wilayahId: 'region-a',
+        wilayahId: '123e4567-e89b-42d3-a456-426614174000',
       },
     } as Awaited<ReturnType<typeof getServerSession>>);
 
@@ -103,7 +103,7 @@ describe('operational actions region authorization', () => {
     expect(mocks.publishTransportSchedule).toHaveBeenCalledWith(
       '123e4567-e89b-42d3-a456-426614174000',
       'officer-id',
-      'region-a'
+      '123e4567-e89b-42d3-a456-426614174000'
     );
   });
 });
