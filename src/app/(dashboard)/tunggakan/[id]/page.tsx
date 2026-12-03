@@ -13,7 +13,7 @@ import { Permission, TunggakanStatus, TagihanStatus, UserRole } from '@/lib/doma
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { userHasPermission } from '@/server/auth/access';
-import { addTunggakanFollowUp } from '@/server/actions/tunggakan';
+import { TunggakanFollowUpForm } from './TunggakanFollowUpForm';
 import { canViewTunggakan } from '@/server/auth/page-access';
 
 interface TunggakanDetailPageProps {
@@ -353,49 +353,12 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
             </ol>
           )}
 
-          {canFollowUp && (
-            <form action={addTunggakanFollowUp.bind(null, id)} className="space-y-3 border-t pt-4">
-              <h3 className="font-medium">Catat Hasil Penagihan</h3>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="space-y-1 text-sm">
-                  Tanggal tindak lanjut
-                  <input
-                    type="date"
-                    name="tanggal"
-                    required
-                    defaultValue={formatWIB(new Date(), 'yyyy-MM-dd')}
-                    className="h-10 w-full rounded-md border border-input bg-background px-3"
-                  />
-                </label>
-                <label className="space-y-1 text-sm">
-                  Hasil komunikasi/kunjungan
-                  <input
-                    type="text"
-                    name="hasil"
-                    required
-                    maxLength={80}
-                    placeholder="Contoh: bertemu warga, tidak di rumah"
-                    className="h-10 w-full rounded-md border border-input bg-background px-3"
-                  />
-                </label>
-              </div>
-              <label className="block space-y-1 text-sm">
-                Catatan tindak lanjut
-                <textarea
-                  name="catatan"
-                  required
-                  minLength={1}
-                  maxLength={2000}
-                  rows={3}
-                  placeholder="Tuliskan hasil pembicaraan, komitmen pembayaran, atau langkah berikutnya."
-                  className="w-full rounded-md border border-input bg-background px-3 py-2"
-                />
-              </label>
-              <div className="flex justify-end">
-                <Button type="submit">Simpan Tindak Lanjut</Button>
-              </div>
-            </form>
-          )}
+          {canFollowUp ? (
+            <TunggakanFollowUpForm
+              tunggakanId={id}
+              defaultDate={formatWIB(new Date(), 'yyyy-MM-dd')}
+            />
+          ) : null}
         </CardContent>
       </Card>
 
