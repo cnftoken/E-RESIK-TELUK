@@ -19,6 +19,7 @@ import {
   RouteForm,
   ScheduleForm,
   VehicleForm,
+  VehicleRegionForm,
 } from './OperationalForms';
 
 export default async function PengangkutanPage() {
@@ -46,7 +47,7 @@ export default async function PengangkutanPage() {
 
       <div className="grid gap-4 xl:grid-cols-3">
         <RouteForm wilayah={data.wilayahList} />
-        <VehicleForm />
+        <VehicleForm wilayah={data.wilayahList} />
         <FieldStaffForm wilayah={data.wilayahList} />
       </div>
 
@@ -73,9 +74,17 @@ export default async function PengangkutanPage() {
           <CardContent className="space-y-3">
             {data.vehicles.map((vehicle) => (
               <div key={vehicle.id} className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  {vehicle.nomorPolisi} · {vehicle.jenis} · {vehicle.aktif ? 'Aktif' : 'Nonaktif'}
-                </span>
+                <div>
+                  <span>
+                    {vehicle.nomorPolisi} · {vehicle.jenis} · {vehicle.aktif ? 'Aktif' : 'Nonaktif'}
+                  </span>
+                  {!vehicle.wilayahId ? (
+                    <p className="text-xs text-amber-700">Wilayah belum ditetapkan; kendaraan belum dapat dijadwalkan.</p>
+                  ) : null}
+                  {session.user.role === UserRole.KETUA ? (
+                    <VehicleRegionForm id={vehicle.id} wilayahId={vehicle.wilayahId} wilayah={data.wilayahList} />
+                  ) : null}
+                </div>
                 <AssetActiveForm kind="kendaraan" id={vehicle.id} aktif={vehicle.aktif} />
               </div>
             ))}
