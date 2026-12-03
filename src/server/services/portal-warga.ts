@@ -34,6 +34,10 @@ export async function getPortalWargaData(userId: string) {
       rw: pelanggan.rw,
       wilayahId: pelanggan.wilayahId,
       kategoriId: pelanggan.kategoriId,
+      status: pelanggan.status,
+      statusLayanan: pelanggan.statusLayanan,
+      tanggalMulaiLayanan: pelanggan.tanggalMulaiLayanan,
+      tanggalMulaiPenagihan: pelanggan.tanggalMulaiPenagihan,
       wilayahNama: wilayah.nama,
       wilayahKode: wilayah.kode,
     })
