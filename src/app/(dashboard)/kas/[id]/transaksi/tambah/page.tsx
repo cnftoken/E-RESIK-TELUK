@@ -57,8 +57,9 @@ export default async function KasTransaksiTambahPage({ params }: KasTransaksiTam
           <CardHeader>
             <CardTitle>Rincian Transaksi</CardTitle>
             <CardDescription>
-              Catat pemasukan non-pembayaran warga atau pengeluaran manual. Penerimaan pembayaran
-              warga sudah masuk ke kas melalui setoran terverifikasi dan tidak boleh dicatat ulang.
+              Catat pemasukan lain di luar iuran warga. Seluruh pengeluaran operasional, gaji, honor,
+              dan pengeluaran lainnya dicatat melalui modul Keuangan. Penerimaan iuran masuk ke kas
+              melalui setoran terverifikasi dan tidak boleh dicatat ulang.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -72,7 +73,6 @@ export default async function KasTransaksiTambahPage({ params }: KasTransaksiTam
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="PEMASUKAN">Pemasukan</option>
-                <option value="PENGELUARAN">Pengeluaran</option>
               </select>
             </div>
             <div className="space-y-2">
@@ -101,7 +101,7 @@ export default async function KasTransaksiTambahPage({ params }: KasTransaksiTam
                 maxLength={500}
                 rows={4}
                 required
-                placeholder="Jelaskan sumber pemasukan atau keperluan pengeluaran."
+                placeholder="Jelaskan sumber pemasukan di luar iuran warga."
               />
             </div>
           </CardContent>
