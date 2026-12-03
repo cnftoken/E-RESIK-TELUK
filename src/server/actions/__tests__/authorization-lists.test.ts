@@ -16,15 +16,11 @@ const mocks = vi.hoisted(() => ({
   listPelanggan: vi.fn(),
   listTagihan: vi.fn(),
   listTunggakan: vi.fn(),
-  getWilayahScopeIds: vi.fn(),
   getPelangganIdForUser: vi.fn(),
 }));
 
 vi.mock('@/lib/auth-server', () => ({ getServerSession: vi.fn() }));
 vi.mock('@/server/services/buku-kas-list', () => ({ listBukuKas: mocks.listBukuKas }));
-vi.mock('@/server/services/wilayah-scope', () => ({
-  getWilayahScopeIds: mocks.getWilayahScopeIds,
-}));
 vi.mock('@/server/services/portal-warga', () => ({
   getPelangganIdForUser: mocks.getPelangganIdForUser,
 }));
@@ -51,7 +47,6 @@ describe('server-side list authorization', () => {
       user: { role: UserRole.SEKSI_IURAN, wilayahId: 'region-a' },
     } as Awaited<ReturnType<typeof getServerSession>>);
     listPelangganMock.mockResolvedValue({ rows: [], total: 0 });
-    mocks.getWilayahScopeIds.mockResolvedValue(['region-a', 'region-a-child']);
 
     await listPelangganAction({ page: 1, pageSize: 25 });
 
@@ -61,7 +56,7 @@ describe('server-side list authorization', () => {
       search: undefined,
       status: undefined,
       pelangganId: undefined,
-      wilayahIds: ['region-a', 'region-a-child'],
+      wilayahId: 'region-a',
     });
   });
 
@@ -70,7 +65,6 @@ describe('server-side list authorization', () => {
       user: { role: UserRole.SEKSI_OPERASIONAL, wilayahId: 'region-b' },
     } as Awaited<ReturnType<typeof getServerSession>>);
     listPelangganMock.mockResolvedValue({ rows: [], total: 0 });
-    mocks.getWilayahScopeIds.mockResolvedValue(['region-b', 'region-b-rt-01']);
 
     await listPelangganAction({});
 
@@ -80,7 +74,7 @@ describe('server-side list authorization', () => {
       pageSize: undefined,
       search: undefined,
       status: undefined,
-      wilayahIds: ['region-b', 'region-b-rt-01'],
+      wilayahId: 'region-b',
     });
   });
 
@@ -109,7 +103,7 @@ describe('server-side list authorization', () => {
       pageSize: undefined,
       search: undefined,
       status: undefined,
-      wilayahIds: undefined,
+      wilayahId: undefined,
     });
   });
 
