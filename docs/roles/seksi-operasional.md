@@ -275,7 +275,7 @@ Ketetapan role di bagian 2–6 lebih rinci daripada permission dan workflow aktu
 5. **Kendali perubahan historis:** jadwal, penugasan, realisasi, kendala, dokumentasi, dan catatan perawatan harus memiliki jejak perubahan dan tidak dapat dihapus untuk menghilangkan riwayat.
 6. **Laporan:** `laporan.baca` hanya menunjukkan permission baca; kemampuan menyusun/mengelola laporan operasional sesuai ketetapan perlu diperiksa dari implementasi.
 
-Dokumen ini tidak menyatakan bahwa kesenjangan tersebut sudah diperbaiki. Penyesuaian permission, query, service, server action, UI, dan pengujian akses harus dilakukan melalui pekerjaan implementasi terpisah.
+Kesenjangan yang tersisa dibatasi pada model akun/aktor petugas lapangan dan pemisahan pencatatan-konfirmasi realisasi; pembatasan kategori keluhan dan wilayah aset sudah diterapkan pada server.
 
 ## 11. Sumber implementasi
 
