@@ -101,8 +101,13 @@ export async function getPengaturanUmum(): Promise<PengaturanUmum> {
 
 export async function updatePengaturanUmum(
   actorId: string,
-  changes: Partial<PengaturanUmum>
+  changes: Partial<PengaturanUmum>,
+  reason: string
 ): Promise<void> {
+  const normalizedReason = reason.trim();
+  if (normalizedReason.length < 5 || normalizedReason.length > 500) {
+    throw new Error('Alasan perubahan harus berisi 5–500 karakter.');
+  }
   await db.transaction(async (tx) => {
     const [current] = await tx
       .select({ value: settings.value })
@@ -138,13 +143,18 @@ export async function updatePengaturanUmum(
         },
       });
 
+    const auditSnapshot = (value: PengaturanUmum) => ({
+      ...value,
+      nomorRekening: value.nomorRekening ? `••••${value.nomorRekening.slice(-4)}` : '',
+    });
+
     await withAudit(tx, {
       userId: actorId,
       aksi: 'PENGATURAN_UMUM_UPDATE',
       entitas: 'settings',
       entitasId: 'umum',
-      dataLama: previous,
-      dataBaru: parsed,
+      dataLama: auditSnapshot(previous),
+      dataBaru: { ...auditSnapshot(parsed), alasanPerubahan: normalizedReason },
     });
   });
 }
