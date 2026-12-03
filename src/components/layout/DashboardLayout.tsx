@@ -181,7 +181,11 @@ const navigation = [
     name: 'Pengaturan',
     href: '/settings',
     icon: Settings,
-    permission: Permission.PENGATURAN_UBAH,
+    permission: [
+      Permission.PENGATURAN_UBAH,
+      Permission.PENGATURAN_ADMIN_UBAH,
+      Permission.PENGATURAN_KEUANGAN_UBAH,
+    ],
   },
 ];
 
