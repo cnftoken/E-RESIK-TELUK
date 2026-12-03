@@ -193,6 +193,27 @@ export function PengaturanForm({
         </Card>
       ) : null}
 
+      <Card>
+        <CardHeader>
+          <CardTitle>Alasan Perubahan</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <Label htmlFor="alasanPerubahan">Jelaskan alasan perubahan pengaturan</Label>
+          <textarea
+            id="alasanPerubahan"
+            name="alasanPerubahan"
+            required
+            minLength={5}
+            maxLength={500}
+            rows={3}
+            placeholder="Contoh: Penyesuaian ketentuan berdasarkan keputusan rapat pengurus."
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+          />
+          <p className="text-xs text-muted-foreground">
+            Alasan disimpan dalam audit aktivitas. Nomor rekening disamarkan pada catatan audit.
+          </p>
+        </CardContent>
+      </Card>
       {state.error ? (
         <p role="alert" className="text-sm text-destructive">
           {state.error}
