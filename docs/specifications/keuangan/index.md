@@ -1,0 +1,86 @@
+# Spesifikasi Modul: Keuangan Internal
+
+## 1. Identitas
+
+- **Nama:** Keuangan
+- **Route:** /keuangan
+- **Modul:** keuangan
+- **Jenis:** spesifikasi fungsional normatif.
+
+## 2. Tujuan
+
+Mencatat pengeluaran organisasi secara terstruktur, termasuk kebutuhan operasional, gaji bulanan, honor, dan pengeluaran lainnya. Semua pengeluaran harus terhubung ke buku kas sehingga saldo dan laporan kas dapat direkonsiliasi dari jurnal sumber.
+
+## 3. Aktor dan hak akses
+
+- **Bendahara:** satu-satunya role yang dapat membuka /keuangan, membaca data, dan mencatat transaksi.
+- **Ketua, Pelindung, Sekretaris, seluruh Seksi, dan Warga:** tidak memiliki akses ke route, data, maupun server action modul ini.
+- Akses ditegakkan pada navigasi, server page, dan server action. Pemeriksaan role Bendahara dilakukan bersama permission keuangan.baca atau keuangan.tulis; menyembunyikan menu bukan kontrol keamanan.
+
+## 4. Ringkasan tampilan
+
+Dashboard periode menampilkan total pengeluaran, total gaji/honor, total operasional, jumlah transaksi, form pencatatan, dan riwayat pengeluaran. Periode dapat dipilih menggunakan kalender bulan.
+
+Riwayat memuat tanggal, jenis, kategori/komponen, penerima, keterangan, nominal, nomor bukti, dan pencatat. Maksimal 100 transaksi terbaru ditampilkan untuk satu periode.
+
+## 5. Jenis dan kategori pengeluaran
+
+Jenis transaksi:
+
+1. **Operasional:** BBM, perawatan kendaraan, alat kebersihan, perlengkapan petugas, listrik/komunikasi, ATK/administrasi, dan kebutuhan rutin lainnya.
+2. **Gaji:** gaji bulanan per penerima.
+3. **Lainnya:** honor kegiatan, tunjangan, kegiatan sosial, perbaikan fasilitas, biaya tak terduga, dan pengeluaran insidental.
+
+Kategori/komponen disimpan sebagai teks terkontrol panjang maksimal 100 karakter agar dapat mengikuti kebutuhan organisasi. Penerima wajib diisi untuk transaksi gaji.
+
+## 6. Formulir dan validasi
+
+Form wajib berisi buku kas, tanggal transaksi, jenis, kategori, nominal, dan keterangan. Nomor bukti dan penerima selain gaji bersifat opsional.
+
+Validasi server:
+
+- Nominal berupa integer rupiah positif maksimal 15 digit.
+- Tanggal kalender valid dan harus berada pada periode buku kas yang dipilih.
+- Buku kas harus berstatus draft atau dibuka kembali.
+- Saldo tersedia dihitung dari saldo awal, setoran terverifikasi/berselisih yang sudah disetor, dan seluruh jurnal kas pada buku tersebut. Pengeluaran yang melebihi saldo ditolak.
+- Pencatatan gaji memerlukan nama penerima dan dibatasi satu catatan per penerima (normalisasi huruf besar/kecil dan spasi) per periode.
+- Keterangan minimal 3 dan maksimal 500 karakter; nomor bukti maksimal 100 karakter.
+- Tidak ada nilai saldo atau pencatat yang dipercaya dari client.
+
+## 7. Alur bisnis
+
+1. Bendahara memilih periode dan buku kas yang masih terbuka.
+2. Bendahara memilih jenis dan kategori pengeluaran, mengisi rincian, nominal, tanggal, serta penerima jika gaji.
+3. Server mengunci baris buku kas untuk mencegah dua pengeluaran bersamaan melewati validasi saldo.
+4. Server memeriksa status buku, kecocokan periode, saldo kas, dan duplikasi gaji.
+5. Dalam satu transaksi database, sistem membuat jurnal PENGELUARAN, menyimpan rincian pengeluaran yang merujuk jurnal tersebut, dan menulis audit log.
+6. Jurnal otomatis diperhitungkan dalam total pengeluaran dan saldo akhir ketika buku kas ditutup.
+7. Buku kas yang sudah ditutup tidak dapat menerima transaksi baru sampai dibuka kembali melalui alur periode yang berlaku.
+
+Pembayaran gaji dicatat sebagai bukti bahwa pembayaran telah dilakukan secara manual oleh organisasi. Modul tidak mengirim transfer, menjalankan payroll otomatis, atau menandai pembayaran eksternal tanpa tindakan Bendahara.
+
+## 8. Integritas, koreksi, dan audit
+
+- Nilai rupiah disimpan sebagai bigint dalam satuan rupiah.
+- Setiap catatan pengeluaran memiliki satu referensi unik ke jurnal kas keluar.
+- Penghapusan atau pengubahan transaksi final tidak disediakan. Koreksi harus dilakukan melalui jurnal pembalik/penyesuaian yang mempertahankan transaksi asal dan alasan koreksi.
+- Audit mencatat aktor, waktu, periode, jenis, kategori, penerima, nominal, nomor bukti, dan referensi jurnal.
+- Pengeluaran tidak boleh dicatat ulang sebagai pemasukan atau mengubah transaksi pembayaran iuran/setoran.
+
+## 9. Relasi modul
+
+- **Kas:** jurnal kas keluar dan penutupan periode.
+- **Setoran:** sumber penerimaan kas yang dipakai dalam validasi saldo.
+- **Audit:** jejak pencatatan transaksi.
+- **Laporan:** ringkasan arus kas dan pengeluaran per kategori/periode.
+
+## 10. Kriteria penerimaan
+
+- Hanya role Bendahara dapat membuka halaman dan menjalankan action modul Keuangan.
+- Role lain ditolak meskipun memanggil server action secara langsung.
+- Pengeluaran tersimpan sebagai rincian dan jurnal kas dalam satu transaksi atomik.
+- Periode buku kas harus sama dengan bulan tanggal transaksi dan buku kas tidak boleh tertutup.
+- Saldo yang tidak cukup menolak transaksi tanpa meninggalkan jurnal atau audit parsial.
+- Satu penerima tidak dapat dicatat dua kali sebagai gaji pada periode yang sama, termasuk variasi kapitalisasi/spasi.
+- Penutupan buku kas menghitung pengeluaran Keuangan tepat satu kali.
+- Riwayat, audit, kondisi kosong, validasi, dan pesan kegagalan tersedia.
