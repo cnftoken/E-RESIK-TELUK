@@ -89,12 +89,15 @@ describe('draft setoran payment detachment', () => {
     auditMocks.withAudit.mockResolvedValue(undefined);
   });
 
-  function createExecutor(deposit: Record<string, unknown> | null) {
+  function createExecutor(
+    deposit: Record<string, unknown> | null,
+    depositPaymentNominals: bigint[] = [50000n]
+  ) {
     const linkQuery = {
       from: vi.fn().mockReturnThis(),
       where: vi.fn().mockReturnThis(),
       limit: vi.fn().mockResolvedValue([
-        { id: 'link-id', setoranId: 'deposit-id' },
+        { id: 'link-id', setoranId: 'deposit-id', nominal: 50000n },
       ]),
     };
     const depositQuery = {
@@ -103,13 +106,23 @@ describe('draft setoran payment detachment', () => {
       for: vi.fn().mockReturnThis(),
       limit: vi.fn().mockResolvedValue(deposit ? [deposit] : []),
     };
+    const paymentsQuery = {
+      from: vi.fn().mockReturnThis(),
+      where: vi.fn().mockReturnThis(),
+      then: (resolve: (rows: Array<{ nominal: bigint }>) => unknown) =>
+        Promise.resolve(depositPaymentNominals.map((nominal) => ({ nominal }))).then(resolve),
+    };
     const deleteWhere = vi.fn().mockResolvedValue(undefined);
     const deleteMock = vi.fn().mockReturnValue({ where: deleteWhere });
     const updateWhere = vi.fn().mockResolvedValue(undefined);
     const updateSet = vi.fn().mockReturnValue({ where: updateWhere });
     const updateMock = vi.fn().mockReturnValue({ set: updateSet });
     const tx = {
-      select: vi.fn().mockReturnValueOnce(linkQuery).mockReturnValueOnce(depositQuery),
+      select: vi
+        .fn()
+        .mockReturnValueOnce(linkQuery)
+        .mockReturnValueOnce(depositQuery)
+        .mockReturnValueOnce(paymentsQuery),
       delete: deleteMock,
       update: updateMock,
     };
@@ -117,13 +130,16 @@ describe('draft setoran payment detachment', () => {
   }
 
   it('reduces the draft deposit and records an audit event when other payments remain', async () => {
-    const executor = createExecutor({
+    const executor = createExecutor(
+      {
       id: 'deposit-id',
       nomorSetoran: 'STR-202612-000001',
       totalNominal: 150000n,
       totalDisetor: null,
       status: SetoranStatus.DIAJUKAN,
-    });
+      },
+      [50000n, 100000n]
+    );
 
     await expect(
       detachPaymentFromDraftSetoran(executor.tx as never, {
