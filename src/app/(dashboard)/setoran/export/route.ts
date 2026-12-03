@@ -77,7 +77,9 @@ export async function GET(request: NextRequest) {
     conditions.push(eq(setoran.petugasId, filterPetugasId));
   }
   if (tanggalDari) {
-    conditions.push(gte(setoran.disetorPada, fromZonedTime(`${tanggalDari}T00:00:00`, 'Asia/Jakarta')));
+    conditions.push(
+      gte(setoran.disetorPada, fromZonedTime(`${tanggalDari}T00:00:00`, 'Asia/Jakarta'))
+    );
   }
   if (tanggalSampai) {
     const nextDay = new Date(`${tanggalSampai}T00:00:00+07:00`);
