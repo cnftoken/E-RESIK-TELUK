@@ -207,7 +207,7 @@ export async function cancelPembayaran(id: string, formData: FormData) {
     revalidatePath('/pembayaran');
     return {
       success: true,
-      message: 'Permintaan pembatalan diajukan. Menunggu persetujuan Bendahara/Ketua.',
+      message: 'Permintaan pembatalan diajukan. Menunggu persetujuan Ketua.',
     };
   } catch (error) {
     if (
