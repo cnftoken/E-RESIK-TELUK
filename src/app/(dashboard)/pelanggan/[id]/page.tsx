@@ -128,7 +128,9 @@ export default async function DetailPelangganPage({ params }: { params: Promise<
             pelangganId={pelanggan.id}
             status={pelanggan.statusLayanan}
             tanggalMulaiLayanan={pelanggan.tanggalMulaiLayanan?.toISOString().slice(0, 10) ?? ''}
-            tanggalMulaiPenagihan={pelanggan.tanggalMulaiPenagihan?.toISOString().slice(0, 10) ?? ''}
+            tanggalMulaiPenagihan={
+              pelanggan.tanggalMulaiPenagihan?.toISOString().slice(0, 10) ?? ''
+            }
             canManage={canEdit}
           />
           {pelanggan.layananDiaktifkanPada ? (
