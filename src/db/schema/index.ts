@@ -679,8 +679,13 @@ export const pengeluaranKeuangan = pgTable(
   'pengeluaran_keuangan',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    bukuKasId: uuid('buku_kas_id').notNull().references(() => bukuKas.id, { onDelete: 'restrict' }),
-    kasTransaksiId: uuid('kas_transaksi_id').notNull().unique().references(() => kasTransaksi.id, { onDelete: 'restrict' }),
+    bukuKasId: uuid('buku_kas_id')
+      .notNull()
+      .references(() => bukuKas.id, { onDelete: 'restrict' }),
+    kasTransaksiId: uuid('kas_transaksi_id')
+      .notNull()
+      .unique()
+      .references(() => kasTransaksi.id, { onDelete: 'restrict' }),
     jenis: varchar('jenis', { length: 20 }).notNull(),
     kategori: varchar('kategori', { length: 100 }).notNull(),
     tanggal: date('tanggal', { mode: 'date' }).notNull(),
@@ -689,22 +694,43 @@ export const pengeluaranKeuangan = pgTable(
     nominal: bigint('nominal', { mode: 'bigint' }).notNull(),
     nomorBukti: varchar('nomor_bukti', { length: 100 }),
     keterangan: varchar('keterangan', { length: 500 }).notNull(),
-    dicatatOleh: uuid('dicatat_oleh').notNull().references(() => users.id, { onDelete: 'restrict' }),
+    dicatatOleh: uuid('dicatat_oleh')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
     dicatatPada: timestamp('dicatat_pada', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
-    periodeTanggalIdx: index('pengeluaran_keuangan_periode_tanggal_idx').on(table.periode, table.tanggal),
+    periodeTanggalIdx: index('pengeluaran_keuangan_periode_tanggal_idx').on(
+      table.periode,
+      table.tanggal
+    ),
     jenisIdx: index('pengeluaran_keuangan_jenis_idx').on(table.jenis),
     gajiUnikIdx: uniqueIndex('pengeluaran_keuangan_gaji_unik_idx')
       .on(table.periode, sql`lower(btrim(${table.penerima}))`)
       .where(sql`${table.jenis} = 'gaji'`),
-    nominalPositiveCheck: check('pengeluaran_keuangan_nominal_positive', sql`${table.nominal} > 0`),
-    jenisCheck: check('pengeluaran_keuangan_jenis_check', sql`${table.jenis} in ('operasional', 'gaji', 'lainnya')`),
-    periodeCheck: check('pengeluaran_keuangan_periode_check', sql`length(${table.periode}) = 7`),
-    gajiFieldsCheck: check('pengeluaran_keuangan_gaji_fields_check', sql`${table.jenis} <> 'gaji' or (${table.penerima} is not null and length(btrim(${table.penerima})) > 0)`),
-    tanggalPeriodeCheck: check('pengeluaran_keuangan_tanggal_periode_check', sql`to_char(${table.tanggal}, 'YYYY-MM') = ${table.periode}`),
+    nominalPositiveCheck: check(
+      'pengeluaran_keuangan_nominal_positive',
+      sql`${table.nominal} > 0`
+    ),
+    jenisCheck: check(
+      'pengeluaran_keuangan_jenis_check',
+      sql`${table.jenis} in ('operasional', 'gaji', 'lainnya')`
+    ),
+    periodeCheck: check(
+      'pengeluaran_keuangan_periode_check',
+      sql`length(${table.periode}) = 7`
+    ),
+    gajiFieldsCheck: check(
+      'pengeluaran_keuangan_gaji_fields_check',
+      sql`${table.jenis} <> 'gaji' or (${table.penerima} is not null and length(btrim(${table.penerima})) > 0)`
+    ),
+    tanggalPeriodeCheck: check(
+      'pengeluaran_keuangan_tanggal_periode_check',
+      sql`to_char(${table.tanggal}, 'YYYY-MM') = ${table.periode}`
+    ),
   })
 );
+
 export const keluhan = pgTable(
   'keluhan',
   {
