@@ -665,7 +665,8 @@ async function verifyMigration(connectionString: string): Promise<void> {
          'public.pengangkutan'::regclass,
          'public.penyuluhan'::regclass,
          'public.user_registration_request'::regclass,
-         'public.registration_attempt'::regclass
+         'public.registration_attempt'::regclass,
+         'public.pengeluaran_keuangan'::regclass
        )`
     );
     const actualConstraints = new Set(constraintResult.rows.map((row) => row.conname));
