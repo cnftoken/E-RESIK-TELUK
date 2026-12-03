@@ -90,7 +90,13 @@ export function KeuanganExpenseForm({
                 onChange={(event) => {
                   const value = event.target.value;
                   setJenis(value);
-                  setKategori(value === 'gaji' ? 'Gaji bulanan' : value === 'lainnya' ? 'Pengeluaran lainnya' : 'BBM kendaraan');
+                  setKategori(
+                    value === 'gaji'
+                      ? 'Gaji bulanan'
+                      : value === 'lainnya'
+                        ? 'Pengeluaran lainnya'
+                        : 'BBM kendaraan'
+                  );
                 }}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
@@ -147,7 +153,12 @@ export function KeuanganExpenseForm({
             </div>
             <div className="space-y-2">
               <Label htmlFor="nomorBukti">Nomor bukti (opsional)</Label>
-              <Input id="nomorBukti" name="nomorBukti" maxLength={100} placeholder="Nomor kuitansi / referensi" />
+              <Input
+                id="nomorBukti"
+                name="nomorBukti"
+                maxLength={100}
+                placeholder="Nomor kuitansi / referensi"
+              />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="keterangan">Keterangan *</Label>
