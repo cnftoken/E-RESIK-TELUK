@@ -1,4 +1,4 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import { ArrowLeft, AlertTriangle, Users, AlertCircle, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
@@ -7,13 +7,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
-import { tunggakan, tagihan, pelanggan, users } from '@/db/schema';
+import { tunggakan, tunggakanTindakLanjut, tagihan, pelanggan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, TunggakanStatus, TagihanStatus, UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 import { userHasPermission } from '@/server/auth/access';
-import { canCancelPembayaran, canViewTunggakan } from '@/server/auth/page-access';
+import { addTunggakanFollowUp } from '@/server/actions/tunggakan';
+import { canViewTunggakan } from '@/server/auth/page-access';
 
 interface TunggakanDetailPageProps {
   params: Promise<{ id: string }>;
@@ -68,6 +69,19 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
 
   const t = tunggakanResult[0];
 
+  const followUps = await db
+    .select({
+      id: tunggakanTindakLanjut.id,
+      tanggal: tunggakanTindakLanjut.tanggal,
+      hasil: tunggakanTindakLanjut.hasil,
+      catatan: tunggakanTindakLanjut.catatan,
+      petugasNama: users.name,
+    })
+    .from(tunggakanTindakLanjut)
+    .leftJoin(users, eq(tunggakanTindakLanjut.petugasId, users.id))
+    .where(eq(tunggakanTindakLanjut.tunggakanId, id))
+    .orderBy(desc(tunggakanTindakLanjut.tanggal), desc(tunggakanTindakLanjut.createdAt));
+
   const tagihanIds = t.tagihanIds as string[];
   const tagihanResult =
     tagihanIds.length > 0
@@ -87,10 +101,13 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
       : [];
 
   const canStartPenagihan =
-    userHasPermission(session.user, Permission.TAGIHAN_GENERATE) &&
+    userHasPermission(session.user, Permission.TUNGGAKAN_PROSES) &&
     t.status === TunggakanStatus.TERBUKA;
+  const canFollowUp =
+    userHasPermission(session.user, Permission.TUNGGAKAN_PROSES) &&
+    (t.status === TunggakanStatus.TERBUKA || t.status === TunggakanStatus.DALAM_PENAGIHAN);
   const canCancel =
-    canCancelPembayaran(session.user) &&
+    userHasPermission(session.user, Permission.TUNGGAKAN_BATALKAN) &&
     t.status !== TunggakanStatus.LUNAS &&
     t.status !== TunggakanStatus.DIBATALKAN;
 
@@ -305,6 +322,80 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
               })
             )}
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-medium">Riwayat Tindak Lanjut Penagihan</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {followUps.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Belum ada catatan komunikasi atau kunjungan penagihan.
+            </p>
+          ) : (
+            <ol className="space-y-4">
+              {followUps.map((item) => (
+                <li key={item.id} className="border-l-2 border-muted pl-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-medium">{item.hasil}</p>
+                    <time className="text-xs text-muted-foreground">
+                      {formatWIB(item.tanggal, 'dd MMM yyyy')}
+                    </time>
+                  </div>
+                  <p className="mt-1 whitespace-pre-wrap text-sm">{item.catatan}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Dicatat oleh {item.petugasNama ?? 'Petugas'}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {canFollowUp && (
+            <form action={addTunggakanFollowUp.bind(null, id)} className="space-y-3 border-t pt-4">
+              <h3 className="font-medium">Catat Hasil Penagihan</h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="space-y-1 text-sm">
+                  Tanggal tindak lanjut
+                  <input
+                    type="date"
+                    name="tanggal"
+                    required
+                    defaultValue={formatWIB(new Date(), 'yyyy-MM-dd')}
+                    className="h-10 w-full rounded-md border border-input bg-background px-3"
+                  />
+                </label>
+                <label className="space-y-1 text-sm">
+                  Hasil komunikasi/kunjungan
+                  <input
+                    type="text"
+                    name="hasil"
+                    required
+                    maxLength={80}
+                    placeholder="Contoh: bertemu warga, tidak di rumah"
+                    className="h-10 w-full rounded-md border border-input bg-background px-3"
+                  />
+                </label>
+              </div>
+              <label className="block space-y-1 text-sm">
+                Catatan tindak lanjut
+                <textarea
+                  name="catatan"
+                  required
+                  minLength={1}
+                  maxLength={2000}
+                  rows={3}
+                  placeholder="Tuliskan hasil pembicaraan, komitmen pembayaran, atau langkah berikutnya."
+                  className="w-full rounded-md border border-input bg-background px-3 py-2"
+                />
+              </label>
+              <div className="flex justify-end">
+                <Button type="submit">Simpan Tindak Lanjut</Button>
+              </div>
+            </form>
+          )}
         </CardContent>
       </Card>
 
