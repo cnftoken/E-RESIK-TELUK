@@ -158,7 +158,7 @@ export async function updateTarif(id: string, formData: FormData) {
   const kat = await db
     .select({ id: kategori.id })
     .from(kategori)
-    .where(eq(kategori.id, kategoriId))
+    .where(and(eq(kategori.id, kategoriId), eq(kategori.isActive, true)))
     .limit(1);
 
   if (kat.length === 0) {
@@ -177,6 +177,8 @@ export async function updateTarif(id: string, formData: FormData) {
           berlakuSampai: berlakuSampai ? new Date(berlakuSampai) : null,
           catatan,
           diusulkanOleh: session.user.id,
+          approvedBy: null,
+          approvedAt: null,
           status: TarifStatus.DRAFT,
         })
         .where(eq(tarif.id, id));
@@ -379,8 +381,16 @@ export async function submitForApproval(id: string) {
         aksi: 'TARIF_SUBMIT',
         entitas: 'tarif',
         entitasId: id,
-        dataLama: { status: currentTarif.status },
-        dataBaru: { status: TarifStatus.MENUNGGU_PERSETUJUAN },
+        dataLama: {
+          status: currentTarif.status,
+          approvedBy: currentTarif.approvedBy,
+          approvedAt: currentTarif.approvedAt?.toISOString() ?? null,
+        },
+        dataBaru: {
+          status: TarifStatus.MENUNGGU_PERSETUJUAN,
+          approvedBy: null,
+          approvedAt: null,
+        },
       });
 
       revalidatePath('/tarif');
