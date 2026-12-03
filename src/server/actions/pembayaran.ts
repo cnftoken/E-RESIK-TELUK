@@ -158,6 +158,22 @@ export async function cancelPembayaran(id: string, formData: FormData) {
         .for('update')
         .limit(1);
       if (!payment) throw new Error('Pembayaran tidak ditemukan.');
+
+      // A fee officer may only request cancellation for payments belonging to
+      // the currently assigned region. Re-check the customer's region while
+      // holding a row lock so a forged payment ID cannot cross the region boundary.
+      if (session.user.role === UserRole.SEKSI_IURAN) {
+        const [customer] = await tx
+          .select({ wilayahId: pelanggan.wilayahId })
+          .from(pelanggan)
+          .where(eq(pelanggan.id, payment.pelangganId))
+          .for('update')
+          .limit(1);
+        if (!session.user.wilayahId || customer?.wilayahId !== session.user.wilayahId) {
+          throw new Error('Pembayaran tidak ditemukan.');
+        }
+      }
+
       if (payment.dibatalkanPada) throw new Error('Pembayaran sudah dibatalkan.');
 
       const [depositLink] = await tx
