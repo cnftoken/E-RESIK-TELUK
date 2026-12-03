@@ -78,6 +78,7 @@ export async function detachPaymentFromDraftSetoran(
     .select({
       id: setoranPembayaran.id,
       setoranId: setoranPembayaran.setoranId,
+      nominal: setoranPembayaran.nominal,
     })
     .from(setoranPembayaran)
     .where(eq(setoranPembayaran.pembayaranId, input.pembayaranId))
@@ -102,8 +103,13 @@ export async function detachPaymentFromDraftSetoran(
   if (deposit.status !== SetoranStatus.DIAJUKAN || deposit.totalDisetor !== null) {
     throw new Error('PAYMENT_SETORAN_REKONSILIASI_REQUIRED');
   }
-  if (deposit.totalNominal < input.nominal) {
-    throw new Error('Total setoran draft tidak konsisten dengan pembayaran.');
+  const depositPayments = await tx
+    .select({ nominal: setoranPembayaran.nominal })
+    .from(setoranPembayaran)
+    .where(eq(setoranPembayaran.setoranId, deposit.id));
+  const linkedTotal = depositPayments.reduce((sum, payment) => sum + payment.nominal, 0n);
+  if (link.nominal !== input.nominal || linkedTotal !== deposit.totalNominal) {
+    throw new Error('Total setoran draft tidak konsisten dengan rincian pembayaran.');
   }
 
   const totalNominalSisa = deposit.totalNominal - input.nominal;
