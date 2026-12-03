@@ -87,9 +87,7 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
     .orderBy(pembayaran.dicatatPada);
 
   const canVerify =
-    canVerifyRole &&
-    s.petugasId !== session.user.id &&
-    s.status === SetoranStatus.DIAJUKAN;
+    canVerifyRole && s.petugasId !== session.user.id && s.status === SetoranStatus.DIAJUKAN;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
