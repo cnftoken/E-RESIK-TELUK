@@ -387,16 +387,16 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
 }
 
 export async function getOperationalDashboardStats(
-  wilayahId: string,
+  wilayahId?: string,
   now: Date = new Date()
 ): Promise<OperationalDashboardStats> {
   const { start: todayStart, end: todayEnd } = getWibDayBounds(now);
   const activeIssuesFilter = and(
-    eq(kendalaOperasional.wilayahId, wilayahId),
+    wilayahId ? eq(kendalaOperasional.wilayahId, wilayahId) : undefined,
     inArray(kendalaOperasional.status, [...OPEN_OPERATIONAL_ISSUE_STATUSES])
   );
   const todaySchedulesFilter = and(
-    eq(pengangkutan.targetWilayahId, wilayahId),
+    wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined,
     inArray(pengangkutan.status, [...ACTIVE_SCHEDULE_STATUSES]),
     gte(pengangkutan.tanggal, todayStart),
     lt(pengangkutan.tanggal, todayEnd)
@@ -441,7 +441,7 @@ export async function getOperationalDashboardStats(
         .from(pengangkutan)
         .where(
           and(
-            eq(pengangkutan.targetWilayahId, wilayahId),
+            wilayahId ? eq(pengangkutan.targetWilayahId, wilayahId) : undefined,
             eq(pengangkutan.status, PengangkutanStatus.DIPUBLIKASIKAN),
             gte(pengangkutan.tanggal, now)
           )
