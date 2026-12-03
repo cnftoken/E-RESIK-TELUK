@@ -15,7 +15,7 @@ Bendahara menjadi pengusul rutin; Ketua menjadi approver. Ketua dapat mengambil 
 Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
 
 ## 4. Ringkasan tampilan dan data
-Daftar: kode/nama tarif, kategori, nominal rupiah, tanggal mulai/akhir, status, pengusul, pemberi persetujuan. Detail menampilkan histori perubahan dan alasan.
+Daftar: kode/nama tarif, kategori, nominal rupiah, tanggal mulai/akhir, status, pengusul, pemberi keputusan. Detail menampilkan histori perubahan dan alasan.
 
 ## 5. Pencarian, filter, dan navigasi data
 Cari kode/kategori; filter status, masa berlaku, kategori; sorting nominal/tanggal; pagination.
