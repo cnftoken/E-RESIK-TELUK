@@ -8,6 +8,7 @@ import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { PembayaranMetode, StatusPembayaran, TagihanStatus } from '@/lib/domain';
 import { getStorage } from '@/lib/storage';
+import { buildReportAccess } from '@/server/services/laporan-access';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { buildReportAccess } from '@/server/services/laporan-access';
 import {
@@ -222,6 +223,35 @@ describe('FR-LAP-01 sampai FR-LAP-06 report queries', () => {
     expect(reports.customers).toHaveLength(1);
     expect(rowCount).toBe(actualRows);
     expect(rowCount).toBe(4);
+  });
+
+  it('menerapkan scope wilayah petugas pada seluruh agregat laporan', async () => {
+    const filters = {
+      periode: '2099-12',
+      tanggalMulai: '2099-12-01',
+      tanggalSelesai: '2099-12-01',
+    };
+    const assignedAccess = buildReportAccess({
+      role: 'seksi_iuran',
+      wilayahId: ids.wilayah,
+    });
+    const otherRegionAccess = buildReportAccess({
+      role: 'seksi_iuran',
+      wilayahId: randomUUID(),
+    });
+
+    const assignedReports = await getReports(filters, assignedAccess);
+    expect(assignedReports.revenue).toHaveLength(1);
+    expect(assignedReports.payments).toHaveLength(1);
+    expect(assignedReports.monthlyPayments).toHaveLength(1);
+    expect(assignedReports.customers).toHaveLength(1);
+    expect(assignedReports.operations).toHaveLength(0);
+    expect(assignedReports.education).toHaveLength(0);
+
+    const otherRegionReports = await getReports(filters, otherRegionAccess);
+    const otherRegionCount = await countReportRows(filters, otherRegionAccess);
+    expect(Object.values(otherRegionReports).every((rows) => rows.length === 0)).toBe(true);
+    expect(otherRegionCount).toBe(0);
   });
 
   it('memproses ekspor besar sebagai job persisten dan menghapus berkas setelah kedaluwarsa', async () => {
