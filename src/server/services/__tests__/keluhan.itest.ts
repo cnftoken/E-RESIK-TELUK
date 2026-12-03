@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { KeluhanStatus } from '@/lib/domain';
+import { KeluhanKategori, KeluhanStatus } from '@/lib/domain';
 import { createKeluhan, getKeluhan, processKeluhan } from '@/server/services/keluhan';
 
 const connectionString = process.env.CHECK_DATABASE_URL;
@@ -62,13 +62,13 @@ afterAll(async () => {
 describe('createKeluhan (FR-KLH-01 nomor tiket KLH-YYYY-NNNNNN)', () => {
   it('menerbitkan nomor tiket dan status baru tanpa membuat notifikasi otomatis', async () => {
     const { id, nomorTiket } = await createKeluhan(
-      { pelangganId, judul: 'Jalan rusak', deskripsi: 'Detail' },
+      { pelangganId, judul: 'Jalan rusak', deskripsi: 'Detail', kategori: KeluhanKategori.UMUM_ADMINISTRASI },
       actorId
     );
 
     expect(nomorTiket).toMatch(/^KLH-\d{4}-\d{6}$/);
 
-    const row = await getKeluhan(id);
+    const row = await getKeluhan(id, undefined, [KeluhanKategori.UMUM_ADMINISTRASI]);
     expect(row?.status).toBe(KeluhanStatus.BARU);
 
     const outbox = await pool.query('SELECT count(*)::int AS c FROM outbox_notifikasi');
@@ -79,13 +79,23 @@ describe('createKeluhan (FR-KLH-01 nomor tiket KLH-YYYY-NNNNNN)', () => {
 describe('processKeluhan (FR-KLH-02 siklus status BR-23)', () => {
   it('mengubah status tanpa membuat notifikasi otomatis', async () => {
     const { id } = await createKeluhan(
-      { pelangganId, judul: 'Lampu mati', deskripsi: 'Detail' },
+      { pelangganId, judul: 'Lampu mati', deskripsi: 'Detail', kategori: KeluhanKategori.UMUM_ADMINISTRASI },
       actorId
     );
 
-    await processKeluhan(id, { status: KeluhanStatus.DIPROSES, ditanganiOleh: actorId }, actorId);
+    await processKeluhan(
+      id,
+      {
+        status: KeluhanStatus.DIPROSES,
+        ditanganiOleh: actorId,
+        catatanPenanganan: 'Sedang ditindaklanjuti',
+      },
+      actorId,
+      undefined,
+      [KeluhanKategori.UMUM_ADMINISTRASI]
+    );
 
-    const row = await getKeluhan(id);
+    const row = await getKeluhan(id, undefined, [KeluhanKategori.UMUM_ADMINISTRASI]);
     expect(row?.status).toBe(KeluhanStatus.DIPROSES);
     expect(row?.ditanganiOleh).toBe(actorId);
 
