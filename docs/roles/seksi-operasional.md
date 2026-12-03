@@ -256,24 +256,23 @@ Tampilan menu bukan pengganti pemeriksaan otorisasi pada halaman dan backend. Se
 
 - Helper `getUserWilayahId` dan `getWilayahFilter` mengambil `wilayahId` akun untuk Seksi Operasional.
 - Halaman Pengangkutan menolak akses Seksi Operasional jika `wilayahId` belum ditetapkan.
-- Data rute, petugas lapangan, jadwal, dan kendala pada query operasional difilter berdasarkan wilayah yang diberikan.
-- Pembuatan rute, kendaraan, dan petugas mewajibkan wilayah aktif; server action memvalidasi bahwa Seksi Operasional hanya menggunakan wilayah tugas akunnya.
-- Layanan keluhan membatasi daftar, detail, dan pemrosesan berdasarkan wilayah pelanggan serta kategori yang diizinkan.
-- Rute, kendaraan, dan petugas lapangan kini difilter berdasarkan wilayah tugas. Pembuatan ketiganya mewajibkan wilayah; Ketua dapat menetapkan wilayah untuk data lama. Jadwal memeriksa bahwa rute, kendaraan, petugas, dan jadwal berada pada wilayah yang sama.
-- Keluhan kini memiliki kategori tersimpan dan server membatasi Seksi Operasional pada kategori pengangkutan/kebersihan serta wilayah tugasnya.
+- Data rute, kendaraan, petugas lapangan, jadwal, dan kendala difilter berdasarkan wilayah tugas.
+- Pembuatan rute, kendaraan, dan petugas mewajibkan wilayah aktif; penempatan wilayah data lama hanya dapat dilakukan Ketua.
+- Pembuatan jadwal memverifikasi bahwa rute, kendaraan, petugas, dan jadwal berada pada wilayah yang sama.
+- Keluhan membatasi daftar, detail, pemrosesan, dan forwarding berdasarkan kategori serta wilayah pelanggan.
 
-Karena itu, jangan menganggap seluruh data dan tindakan telah sepenuhnya terisolasi per wilayah hanya berdasarkan adanya helper wilayah atau filter pada halaman.
+Cakupan wilayah ditegakkan pada service/server action, bukan hanya pada filter tampilan.
 
 ## 10. Kesenjangan kewenangan yang perlu diselaraskan
 
-Ketetapan role di bagian 2–6 lebih rinci daripada permission dan workflow aktual. Hal-hal berikut perlu ditinjau pada perubahan kode terpisah:
+Sebagian besar cakupan wilayah dan kategori telah diterapkan. Hal-hal berikut tetap perlu ditinjau atau menunggu keputusan bisnis:
 
 1. **Realisasi oleh petugas lapangan:** rancangan menetapkan petugas mencatat hasil dan Seksi Operasional memeriksa/mengonfirmasi. Implementasi halaman saat ini menyediakan form realisasi pada modul yang diakses dengan `operasional.tulis`; pemisahan pencatat dan pemeriksa belum dibuktikan sebagai workflow terpisah.
 2. **Klasifikasi keluhan:** sudah diterapkan melalui kategori `pengangkutan_kebersihan` dan permission `keluhan.operasional.proses`; akses detail dan pemrosesan memeriksa kategori serta wilayah pada server.
 3. **Cakupan aset operasional:** rute, kendaraan, dan petugas memiliki pemeriksaan wilayah. Kendaraan lama yang belum memiliki wilayah harus dipetakan oleh Ketua melalui migrasi `0032` dan halaman Pengangkutan sebelum dapat digunakan.
 4. **Cakupan perubahan aset:** penempatan wilayah untuk rute, kendaraan, dan petugas hanya dapat diubah oleh Ketua; penonaktifan oleh Seksi Operasional juga memeriksa wilayah pada server.
-5. **Kendali perubahan historis:** jadwal, penugasan, realisasi, kendala, dokumentasi, dan catatan perawatan harus memiliki jejak perubahan dan tidak dapat dihapus untuk menghilangkan riwayat.
-6. **Laporan:** `laporan.baca` hanya menunjukkan permission baca; kemampuan menyusun/mengelola laporan operasional sesuai ketetapan perlu diperiksa dari implementasi.
+5. **Kendali perubahan historis:** verifikasi akhir perlu memastikan seluruh perubahan jadwal, penugasan, realisasi, kendala, dokumentasi, dan perawatan tercatat pada audit serta tidak menghilangkan riwayat.
+6. **Laporan:** akses laporan operasional dibatasi pada data wilayah tugas; laporan bersifat baca dan tidak memberi kewenangan mutasi data operasional.
 
 Kesenjangan yang tersisa dibatasi pada model akun/aktor petugas lapangan dan pemisahan pencatatan-konfirmasi realisasi; pembatasan kategori keluhan dan wilayah aset sudah diterapkan pada server.
 
