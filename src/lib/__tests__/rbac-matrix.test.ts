@@ -184,6 +184,15 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
     expect(hasPermission(UserRole.SEKSI_OPERASIONAL, Permission.KELUHAN_IURAN_PROSES)).toBe(false);
   });
 
+  it('restricts audit access to Ketua and Pelindung', () => {
+    expect(hasPermission(UserRole.KETUA, Permission.AUDIT_BACA)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.AUDIT_EKSPOR)).toBe(true);
+    expect(hasPermission(UserRole.PELINDUNG, Permission.AUDIT_BACA)).toBe(true);
+    expect(hasPermission(UserRole.PELINDUNG, Permission.AUDIT_EKSPOR)).toBe(false);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.AUDIT_BACA)).toBe(false);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.AUDIT_BACA)).toBe(false);
+  });
+
   it('denies unknown roles', () => {
     expect(hasPermission('tidak_ada' as UserRole, Permission.DASHBOARD_BACA)).toBe(false);
     expect(getPermissions('tidak_ada' as UserRole)).toEqual([]);
