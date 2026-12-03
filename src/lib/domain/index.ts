@@ -275,8 +275,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PERIODE_TUTUP,
     Permission.PENGATURAN_KEUANGAN_UBAH,
     Permission.LAPORAN_BACA,
-    Permission.AUDIT_BACA,
-    Permission.AUDIT_EKSPOR,
   ],
   [UserRole.SEKSI_IURAN]: [
     Permission.DASHBOARD_BACA,
