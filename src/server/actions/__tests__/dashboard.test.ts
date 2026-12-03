@@ -4,6 +4,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { getDashboardAction } from '@/server/actions/dashboard';
 import {
+  getCashDashboardStats,
   getDashboardPeriodOptions,
   getDashboardStats,
   getEducationDashboardStats,
@@ -17,6 +18,7 @@ vi.mock('@/server/services/dashboard', () => ({
   getDashboardStats: vi.fn(),
   getEducationDashboardStats: vi.fn(),
   getOperationalDashboardStats: vi.fn(),
+  getCashDashboardStats: vi.fn(),
   getWilayahList: vi.fn(),
 }));
 
@@ -25,6 +27,7 @@ const dashboardStatsMock = vi.mocked(getDashboardStats);
 const wilayahListMock = vi.mocked(getWilayahList);
 const operationalStatsMock = vi.mocked(getOperationalDashboardStats);
 const educationStatsMock = vi.mocked(getEducationDashboardStats);
+const cashStatsMock = vi.mocked(getCashDashboardStats);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -37,6 +40,11 @@ beforeEach(() => {
   educationStatsMock.mockResolvedValue(
     {} as Awaited<ReturnType<typeof getEducationDashboardStats>>
   );
+  cashStatsMock.mockResolvedValue({
+    periode: '2026-06',
+    saldoAkhir: 0,
+    status: 'DRAFT',
+  });
 });
 
 describe('getDashboardAction', () => {
@@ -53,6 +61,7 @@ describe('getDashboardAction', () => {
       wilayahId: 'region-a',
     });
     expect(operationalStatsMock).toHaveBeenCalledWith('region-a');
+    expect(cashStatsMock).not.toHaveBeenCalled();
   });
 
   it('does not query any regions when a field officer has no assigned region', async () => {
@@ -81,6 +90,7 @@ describe('getDashboardAction', () => {
     });
     expect(operationalStatsMock).toHaveBeenCalledWith('region-c');
     expect(educationStatsMock).toHaveBeenCalledWith();
+    expect(cashStatsMock).toHaveBeenCalledWith();
   });
 
   it('provides organization-wide operational summaries to Ketua without a region filter', async () => {
@@ -92,6 +102,7 @@ describe('getDashboardAction', () => {
 
     expect(operationalStatsMock).toHaveBeenCalledWith(undefined);
     expect(educationStatsMock).toHaveBeenCalledWith();
+    expect(cashStatsMock).toHaveBeenCalledWith();
   });
 
   it('rejects periods outside the available period options', async () => {
