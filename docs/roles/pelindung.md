@@ -19,11 +19,12 @@ Didefinisikan dalam `ROLE_PERMISSIONS[PELINDUNG]`:
 | `pembayaran.baca` | Membaca data pembayaran. |
 | `tagihan.baca`    | Membaca data tagihan.    |
 | `tunggakan.baca`  | Membaca data tunggakan.  |
+| `setoran.baca`    | Membaca data setoran.    |
 | `kas.baca`        | Membaca buku kas.        |
 | `laporan.baca`    | Membaca laporan.         |
 | `audit.baca`      | Membaca audit log.       |
 
-Total: 9 permission. Role ini tidak diberi permission tulis, persetujuan, pengelolaan pengguna, atau pengaturan.
+Total: 10 permission. Role ini tidak diberi permission tulis, persetujuan, pengelolaan pengguna, atau pengaturan.
 
 ## 3. Modul dan fungsi
 
@@ -35,6 +36,7 @@ Total: 9 permission. Role ini tidak diberi permission tulis, persetujuan, pengel
 | Tagihan    | Memiliki permission baca tagihan. Tidak dapat generate, menerbitkan, atau membatalkan melalui permission role.   |
 | Pembayaran | Memiliki permission baca pembayaran. Tidak dapat mencatat atau membatalkan pembayaran melalui permission role.   |
 | Tunggakan  | Memiliki permission baca tunggakan. Tidak memiliki permission untuk tindakan generate/penagihan khusus.          |
+| Setoran    | Membaca daftar dan detail setoran; tidak dapat mengajukan atau memverifikasi setoran.                                |
 | Kas        | Memiliki permission baca buku kas. Tidak memiliki `kas.tulis` atau `periode.tutup`.                              |
 | Laporan    | Membaca laporan.                                                                                                 |
 | Audit      | Membaca audit log.                                                                                               |
@@ -51,11 +53,12 @@ Berdasarkan filter navigasi di `DashboardLayout.tsx`, menu yang ditampilkan untu
 - Tagihan
 - Pembayaran
 - Tunggakan
+- Setoran
 - Kas
 - Laporan
 - Audit
 
-Menu keuangan ditampilkan berdasarkan permission baca yang dimiliki Pelindung. Akses langsung ke tindakan mutasi tetap ditolak oleh pemeriksaan permission server.
+Menu Setoran dan Kas ditampilkan berdasarkan permission baca yang dimiliki Pelindung. Akses langsung ke tindakan mutasi tetap ditolak oleh pemeriksaan permission server.
 
 ## 5. Batasan
 
