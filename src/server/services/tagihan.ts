@@ -374,6 +374,7 @@ export async function publishTagihan(
       .from(tagihan)
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
       .where(and(eq(tagihan.id, id), wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined))
+      .for('update')
       .limit(1);
 
     if (!current) {
@@ -391,8 +392,12 @@ export async function publishTagihan(
         diterbitkanPada: new Date(),
         updatedAt: new Date(),
       })
-      .where(eq(tagihan.id, id))
+      .where(and(eq(tagihan.id, id), eq(tagihan.status, TagihanStatus.DRAFT)))
       .returning();
+
+    if (!published) {
+      throw new Error('Status tagihan berubah; muat ulang sebelum menerbitkan.');
+    }
 
     await withAudit(tx, {
       userId: actorId,
@@ -421,6 +426,7 @@ export async function cancelTagihan(
       .select({ id: tagihan.id, status: tagihan.status, dibayar: tagihan.dibayar })
       .from(tagihan)
       .where(eq(tagihan.id, id))
+      .for('update')
       .limit(1);
 
     if (!current) {
@@ -444,8 +450,12 @@ export async function cancelTagihan(
         alasanPembatalan: alasan,
         updatedAt: new Date(),
       })
-      .where(eq(tagihan.id, id))
+      .where(and(eq(tagihan.id, id), eq(tagihan.status, TagihanStatus.TERBIT)))
       .returning();
+
+    if (!canceled) {
+      throw new Error('Status tagihan berubah; muat ulang sebelum membatalkan.');
+    }
 
     await withAudit(tx, {
       userId: actorId,
