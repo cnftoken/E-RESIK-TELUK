@@ -521,7 +521,8 @@ export async function createTransportSchedule(
             eq(petugasLapangan.wilayahId, input.wilayahId),
             assignedWilayahId ? eq(petugasLapangan.wilayahId, assignedWilayahId) : undefined
           )
-        );
+        )
+        .for('update');
       if (activeStaff.length !== input.petugasIds.length) {
         throw new Error('Satu atau lebih petugas tidak ditemukan atau tidak aktif');
       }
