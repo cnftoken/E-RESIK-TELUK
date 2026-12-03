@@ -104,6 +104,7 @@ const expectedMigrations = [
   '0026_self_service_customer_accounts.sql',
   '0027_better_auth_admin_password_reset.sql',
   '0028_case_insensitive_customer_email.sql',
+  '0029_registration_integrity_constraints.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
