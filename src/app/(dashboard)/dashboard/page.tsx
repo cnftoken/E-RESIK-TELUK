@@ -23,8 +23,10 @@ import {
   getDashboardPeriodOptions,
   type DashboardActivity,
   type CashDashboardStats,
+  type ComplaintDashboardStats,
   type EducationDashboardStats,
   type OperationalDashboardStats,
+  type SetoranDashboardStats,
 } from '@/server/services/dashboard';
 
 interface SummaryCardProps {
@@ -105,7 +107,15 @@ export default async function DashboardPage({
     );
   }
 
-  const { wilayahList, stats, operationalStats, educationStats, cashStats } = result;
+  const {
+    wilayahList,
+    stats,
+    operationalStats,
+    educationStats,
+    cashStats,
+    setoranStats,
+    complaintStats,
+  } = result;
   const {
     activeCustomers,
     currentBills,
@@ -185,11 +195,29 @@ export default async function DashboardPage({
         />
         {cashStats && (
           <SummaryCard
-            title="Saldo Kas Periode Aktif"
+            title="Saldo Kas Organisasi"
             value={formatRupiah(BigInt(cashStats.saldoAkhir))}
             icon={<Wallet className="size-6 text-emerald-600" />}
             trend={`${cashStats.periode} · ${cashStats.status === 'belum_dibuka' ? 'Belum dibuka' : getStatusLabel(cashStats.status)}`}
             href="/kas"
+          />
+        )}
+        {setoranStats && (
+          <SummaryCard
+            title="Setoran Perlu Validasi"
+            value={setoranStats.pendingCount + setoranStats.differenceCount}
+            icon={<CheckCircle2 className="size-6 text-amber-600" />}
+            trend={`${setoranStats.pendingCount} diajukan · ${setoranStats.differenceCount} berselisih`}
+            href="/setoran"
+          />
+        )}
+        {complaintStats && (
+          <SummaryCard
+            title="Keluhan Aktif"
+            value={complaintStats.newCount + complaintStats.inProgressCount}
+            icon={<AlertTriangle className="size-6 text-red-500" />}
+            trend={`${complaintStats.newCount} baru · ${complaintStats.inProgressCount} diproses`}
+            href="/keluhan"
           />
         )}
       </div>
