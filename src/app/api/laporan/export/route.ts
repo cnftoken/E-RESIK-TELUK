@@ -178,7 +178,8 @@ export async function POST(request: Request) {
     tanggalMulai: parsed.data.tanggalMulai,
     tanggalSelesai: parsed.data.tanggalSelesai,
   };
-  const rowCount = await countReportRows(filters);
+  const access = buildReportAccess(user);
+  const rowCount = await countReportRows(filters, access);
   if (rowCount > 10_000) {
     const job = await createReportExportJob({
       userId: user.id,
@@ -192,7 +193,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const reports = await getReports(filters);
+  const reports = await getReports(filters, access);
   const generated = generateReportExport(reports, parsed.data.format);
   await createAuditLog({
     userId: user.id,
