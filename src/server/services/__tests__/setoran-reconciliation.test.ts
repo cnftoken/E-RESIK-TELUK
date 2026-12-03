@@ -138,7 +138,7 @@ describe('draft setoran payment detachment', () => {
       totalNominalSisa: 100000n,
     });
 
-    expect(executor.deleteMock).toHaveBeenCalledOnce();
+    expect(executor.deleteMock).toHaveBeenCalledTimes(2);
     expect(executor.updateSet).toHaveBeenCalledWith({
       totalNominal: 100000n,
       updatedAt: expect.any(Date),
@@ -168,7 +168,7 @@ describe('draft setoran payment detachment', () => {
       alasan: 'Pembayaran salah catat.',
     });
 
-    expect(executor.deleteMock).toHaveBeenCalledTimes(2);
+    expect(executor.deleteMock).toHaveBeenCalledTimes(3);
     expect(executor.updateMock).not.toHaveBeenCalled();
   });
 
