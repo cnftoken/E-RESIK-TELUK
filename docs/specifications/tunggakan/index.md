@@ -10,7 +10,7 @@
 Memantau dan menindaklanjuti tagihan yang belum lunas.
 
 ## 3. Aktor dan hak akses
-Seksi Iuran menindaklanjuti tunggakan di wilayah tugas; Bendahara membaca rekap untuk pemantauan keuangan; Ketua dan Pelindung membaca sesuai permission.
+Seksi Iuran menindaklanjuti tunggakan di wilayah tugas; Bendahara membaca rekap untuk pemantauan keuangan; Ketua dapat membatalkan tunggakan sesuai permission dan alasan yang diaudit, serta Pelindung membaca sesuai permission.
 
 Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
 
@@ -23,7 +23,7 @@ Cari pelanggan/nomor; filter wilayah, periode, umur tunggakan, status; sorting s
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
 ## 6. Tombol dan tindakan
-Mulai penagihan; catat hasil komunikasi/tindak lanjut; lihat detail. Pembayaran dicatat di modul Pembayaran. Pembatalan hanya melalui tindakan berizin dan alasan yang tercatat.
+Mulai penagihan; catat hasil komunikasi/tindak lanjut; lihat detail. Pembayaran dicatat di modul Pembayaran. Ketua dapat membatalkan tunggakan dengan alasan yang tercatat; pembatalan tidak menghapus tagihan, pembayaran, atau histori ledger.
 
 Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
 
@@ -36,7 +36,7 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 Status: terbuka, dalam_penagihan, lunas, dibatalkan. Status lunas mengikuti ledger pembayaran, bukan diubah manual. Tagihan dibatalkan memperbarui status tunggakan melalui workflow yang sama.
 
 ## 9. Keamanan, privasi, dan audit
-Seksi Iuran hanya wilayah assignment; tidak melihat detail keluhan operasional atau kas. Bendahara menggunakan ringkasan tunggakan untuk laporan dan tidak perlu menyetujui tindak lanjut penagihan. Catatan tidak boleh memuat data sensitif berlebihan. Setiap tindak lanjut dicatat.
+Seksi Iuran hanya wilayah assignment; tidak melihat detail keluhan operasional atau kas. Ketua memiliki cakupan lintas wilayah dan dapat melakukan pembatalan tunggakan yang diizinkan dengan alasan serta audit. Bendahara menggunakan ringkasan tunggakan untuk laporan dan tidak perlu menyetujui tindak lanjut penagihan. Catatan tidak boleh memuat data sensitif berlebihan. Setiap tindak lanjut dicatat.
 
 ## 10. Relasi modul
 Relasi: tagihan, pelanggan, pembayaran, keluhan tagihan, laporan.
