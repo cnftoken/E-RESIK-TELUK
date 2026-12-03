@@ -136,7 +136,7 @@ export async function createSetoran(formData: FormData) {
             eq(permintaanPersetujuan.jenis, 'PEMBAYARAN_BATAL'),
             eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
             inArray(
-              sql<string>`${permintaanPersetujuan.payload}->>'pembayaranId'`,
+              sql<string>`${permintaanPersetujuan.payload}::jsonb ->> 'pembayaranId'`,
               pembayaranIds
             )
           )
