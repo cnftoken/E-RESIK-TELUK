@@ -9,7 +9,13 @@ import {
   hashPhoneNumber,
   normalizePhoneNumber,
 } from '@/lib/crypto';
-import { PelangganStatus, StatusLayananPelanggan, UserRole, Permission, hasPermission } from '@/lib/domain';
+import {
+  PelangganStatus,
+  StatusLayananPelanggan,
+  UserRole,
+  Permission,
+  hasPermission,
+} from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 import { generateNomorPelanggan } from '@/server/services/nomor-pelanggan';
 
@@ -563,7 +569,6 @@ export async function updatePelangganStatus(
   return row as unknown as PelangganRow;
 }
 
-
 export async function updateStatusLayananPelanggan(
   id: string,
   statusLayanan: StatusLayananPelanggan,
@@ -604,13 +609,16 @@ export async function updateStatusLayananPelanggan(
       if (!tanggalMulaiLayanan || !tanggalMulaiPenagihan) {
         throw new Error('Tanggal mulai layanan dan tanggal mulai penagihan wajib diisi.');
       }
-      if (!mulaiLayanan || !mulaiPenagihan ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(tanggalMulaiLayanan) ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(tanggalMulaiPenagihan) ||
-          Number.isNaN(mulaiLayanan?.getTime()) ||
-          Number.isNaN(mulaiPenagihan?.getTime()) ||
-          mulaiLayanan?.toISOString().slice(0, 10) !== tanggalMulaiLayanan ||
-          mulaiPenagihan?.toISOString().slice(0, 10) !== tanggalMulaiPenagihan) {
+      if (
+        !mulaiLayanan ||
+        !mulaiPenagihan ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(tanggalMulaiLayanan) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(tanggalMulaiPenagihan) ||
+        Number.isNaN(mulaiLayanan.getTime()) ||
+        Number.isNaN(mulaiPenagihan.getTime()) ||
+        mulaiLayanan.toISOString().slice(0, 10) !== tanggalMulaiLayanan ||
+        mulaiPenagihan.toISOString().slice(0, 10) !== tanggalMulaiPenagihan
+      ) {
         throw new Error('Format tanggal layanan tidak valid.');
       }
       if (mulaiPenagihan < mulaiLayanan) {
