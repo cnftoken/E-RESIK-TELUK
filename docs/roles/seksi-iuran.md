@@ -25,7 +25,7 @@
 | `keluhan.iuran.proses`    | Membaca dan memproses keluhan tagihan/pembayaran di wilayah tugas. |
 | `laporan.baca`            | Membaca laporan.                               |
 
-Total: 13 permission yang tercantum pada matriks role saat ini. Target alur menempatkan pencatatan pembayaran rutin pada Seksi Iuran dan tidak mensyaratkan approval Bendahara per pembayaran. Permission eksplisit tidak dengan sendirinya menjamin pembatasan data per wilayah atau jenis keluhan; pembatasan tersebut harus ditegakkan pada query, service, dan server action.
+Total: 13 permission yang tercantum pada matriks role saat ini. Keluhan dibatasi pada kategori tagihan/pembayaran dan wilayah tugas melalui query, service, dan server action. Pencatatan pembayaran rutin dilakukan Seksi Iuran tanpa approval Bendahara per pembayaran.
 
 ## 3. Tugas dan kewenangan yang ditetapkan
 
