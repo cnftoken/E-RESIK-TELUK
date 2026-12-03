@@ -218,15 +218,13 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   const filteredNav = navigation.filter(
     (item) =>
       !('hideWarga' in item && item.hideWarga && user.role === UserRole.WARGA) &&
-      (
-        ('wargaOnly' in item && item.wargaOnly && user.role === UserRole.WARGA) ||
-        (!('wargaOnly' in item) &&
-          hasAnyPermission(
-            user.role as UserRole,
-            Array.isArray(item.permission) ? item.permission : [item.permission]
-          )) ||
-        ('allowWarga' in item && item.allowWarga && user.role === UserRole.WARGA)
-      )
+      (('wargaOnly' in item && item.wargaOnly && user.role === UserRole.WARGA) ||
+          (!('wargaOnly' in item) &&
+            hasAnyPermission(
+              user.role as UserRole,
+              Array.isArray(item.permission) ? item.permission : [item.permission]
+            )) ||
+          ('allowWarga' in item && item.allowWarga && user.role === UserRole.WARGA))
   );
   const sections = [...new Set(filteredNav.map((item) => item.section))];
 
