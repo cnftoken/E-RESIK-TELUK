@@ -12,7 +12,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { canManageUserRole, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
-import { setPenggunaActive } from '@/server/services/pengguna';
+import { revokePenggunaSessions, setPenggunaActive } from '@/server/services/pengguna';
 
 const userIdSchema = z.string().uuid();
 
@@ -36,6 +36,32 @@ export async function setPenggunaActiveAction(
     return { success: true };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'Gagal memperbarui status pengguna' };
+  }
+}
+
+export async function revokePenggunaSessionsAction(
+  targetUserId: string
+): Promise<{ success: true; revoked: number } | { error: string }> {
+  const session = await getServerSession();
+  if (!session?.user || !userHasPermission(session.user, Permission.PENGGUNA_KELOLA)) {
+    return { error: 'Tidak berhak mengelola pengguna' };
+  }
+
+  const parsedId = userIdSchema.safeParse(targetUserId);
+  if (!parsedId.success) return { error: 'Data pengguna tidak valid' };
+
+  try {
+    const revoked = await revokePenggunaSessions(
+      parsedId.data,
+      session.user.id,
+      session.user.role
+    );
+    revalidatePath('/pengguna');
+    return { success: true, revoked };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : 'Gagal mencabut sesi pengguna',
+    };
   }
 }
 
