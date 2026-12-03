@@ -76,11 +76,11 @@ export async function inviteUserAction(formData: FormData) {
     const wilayahId = parsed.data.wilayahId ?? null;
     if (wilayahId) {
       const [assignedWilayah] = await db
-        .select({ id: wilayah.id })
+        .select({ id: wilayah.id, isActive: wilayah.isActive })
         .from(wilayah)
         .where(eq(wilayah.id, wilayahId))
         .limit(1);
-      if (!assignedWilayah) return { error: 'Wilayah yang dipilih tidak ditemukan.' };
+      if (!assignedWilayah || !assignedWilayah.isActive) return { error: 'Wilayah aktif yang dipilih tidak ditemukan.' };
     }
 
     // Generate cryptographic invitation token
