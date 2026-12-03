@@ -5,6 +5,7 @@ import { users } from '@/db/schema';
 import { Permission, UserRole, hasPermission } from '@/lib/domain';
 
 export interface ReportAccess {
+  canRead: boolean;
   scope: 'all' | 'wilayah' | 'none';
   wilayahId: string | null;
   revenue: boolean;
@@ -26,24 +27,26 @@ export function buildReportAccess(user: ReportUser | null | undefined): ReportAc
   const role = user?.role as UserRole | undefined;
   const wilayahBound = role === UserRole.SEKSI_IURAN || role === UserRole.SEKSI_OPERASIONAL;
   const wilayahId = user?.wilayahId ?? null;
+  const canRead = !!role && hasPermission(role, Permission.LAPORAN_BACA);
 
   return {
+    canRead,
     scope: wilayahBound ? (wilayahId ? 'wilayah' : 'none') : 'all',
     wilayahId: wilayahBound ? wilayahId : null,
     revenue:
-      !!role &&
+      canRead &&
       hasPermission(role, Permission.TAGIHAN_BACA) &&
       hasPermission(role, Permission.PEMBAYARAN_BACA),
-    arrears: !!role && hasPermission(role, Permission.TUNGGAKAN_BACA),
-    payments: !!role && hasPermission(role, Permission.PEMBAYARAN_BACA),
-    customers: !!role && hasPermission(role, Permission.PELANGGAN_BACA),
+    arrears: canRead && hasPermission(role, Permission.TUNGGAKAN_BACA),
+    payments: canRead && hasPermission(role, Permission.PEMBAYARAN_BACA),
+    customers: canRead && hasPermission(role, Permission.PELANGGAN_BACA),
     deposits:
-      !!role &&
+      canRead &&
       (hasPermission(role, Permission.SETORAN_AJUHKAN) ||
         hasPermission(role, Permission.SETORAN_VERIFIKASI)),
-    collections: !!role && hasPermission(role, Permission.TUNGGAKAN_BACA),
-    operations: !!role && hasPermission(role, Permission.OPERASIONAL_TULIS),
-    education: !!role && hasPermission(role, Permission.PENYULUHAN_TULIS),
+    collections: canRead && hasPermission(role, Permission.TUNGGAKAN_BACA),
+    operations: canRead && hasPermission(role, Permission.OPERASIONAL_TULIS),
+    education: canRead && hasPermission(role, Permission.PENYULUHAN_TULIS),
   };
 }
 
