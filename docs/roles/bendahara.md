@@ -137,10 +137,10 @@ Menu hanya mengatur navigasi. Seluruh akses data dan mutasi wajib diperiksa kemb
 
 Permission Bendahara pada matriks kode:
 
-| Permission                | Fungsi                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------- |
-| `dashboard.baca`          | Membaca dashboard                                                                     |
-| `pelanggan.baca`          | Membaca data pelanggan untuk rekonsiliasi                                             |
+| Permission                 | Fungsi                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `dashboard.baca`           | Membaca dashboard                                                                     |
+| `pelanggan.baca`           | Membaca data pelanggan untuk rekonsiliasi                                             |
 | `tarif.baca`               | Membaca tarif                                                                         |
 | `pembayaran.baca`          | Membaca rekap/detail pembayaran; bukan mencatat atau memvalidasi pembayaran pelanggan |
 | `tagihan.baca`             | Membaca tagihan                                                                       |
