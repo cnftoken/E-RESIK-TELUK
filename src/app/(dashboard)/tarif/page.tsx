@@ -53,6 +53,7 @@ export default async function TarifPage({
       : undefined;
 
   const proposer = alias(users, 'tarif_proposer');
+  const approver = alias(users, 'tarif_approver');
   const [tarifResult, totalResult] = await Promise.all([
     db
       .select({
@@ -66,10 +67,12 @@ export default async function TarifPage({
         berlakuSampai: tarif.berlakuSampai,
         proposerId: tarif.diusulkanOleh,
         proposerName: proposer.name,
+        approverName: approver.name,
       })
       .from(tarif)
       .leftJoin(kategori, eq(tarif.kategoriId, kategori.id))
       .leftJoin(proposer, eq(tarif.diusulkanOleh, proposer.id))
+      .leftJoin(approver, eq(tarif.approvedBy, approver.id))
       .where(whereClause)
       .orderBy(desc(tarif.createdAt))
       .limit(PAGE_SIZE)
@@ -88,6 +91,7 @@ export default async function TarifPage({
     kategoriNama: row.kategoriNama,
     pengusulId: row.proposerId,
     pengusulNama: row.proposerName,
+    penyetujuNama: row.approverName,
     nominal: row.nominal.toString(),
     status: row.status,
     berlakuMulai: row.berlakuMulai.toISOString(),
