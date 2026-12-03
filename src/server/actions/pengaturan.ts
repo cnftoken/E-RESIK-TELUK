@@ -55,13 +55,13 @@ export async function updatePengaturanAction(
     });
   }
 
-  const current = await getPengaturanUmum();
-  const parsed = validatePengaturan({ ...current, ...changes });
-  if (!parsed.success) {
-    return { error: 'Data pengaturan tidak valid. Periksa kembali kolom yang dapat Anda ubah.' };
-  }
-
   try {
+    const current = await getPengaturanUmum();
+    const parsed = validatePengaturan({ ...current, ...changes });
+    if (!parsed.success) {
+      return { error: 'Data pengaturan tidak valid. Periksa kembali kolom yang dapat Anda ubah.' };
+    }
+
     await updatePengaturanUmum(session.user.id, changes);
     revalidatePath('/settings');
     revalidatePath('/tagihan');
