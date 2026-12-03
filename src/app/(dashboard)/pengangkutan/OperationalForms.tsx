@@ -103,8 +103,14 @@ export function VehicleForm({ wilayah }: { wilayah: Option[] }) {
               defaultValue=""
               className="h-10 rounded-md border bg-background px-3 text-sm"
             >
-              <option value="" disabled>Pilih wilayah kendaraan</option>
-              {wilayah.map((row) => <option key={row.id} value={row.id}>{row.nama}</option>)}
+              <option value="" disabled>
+                Pilih wilayah kendaraan
+              </option>
+              {wilayah.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.nama}
+                </option>
+              ))}
             </select>
           </div>
           <Button type="submit" disabled={pending} className="btn btn-primary">
@@ -136,9 +142,13 @@ export function VehicleRegionForm({
         aria-label="Wilayah kendaraan"
         className="h-9 rounded-md border bg-background px-2 text-xs"
       >
-        <option value="" disabled>Pilih wilayah</option>
+        <option value="" disabled>
+          Pilih wilayah
+        </option>
         {wilayah.map((row) => (
-          <option key={row.id} value={row.id}>{row.nama}</option>
+          <option key={row.id} value={row.id}>
+            {row.nama}
+          </option>
         ))}
       </select>
       <Button type="submit" disabled={pending} variant="outline" size="sm">
