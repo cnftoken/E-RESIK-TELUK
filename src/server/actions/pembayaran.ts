@@ -23,6 +23,7 @@ import {
   PelangganStatus,
   Permission,
   PermintaanPersetujuanStatus,
+  SetoranStatus,
   StatusPembayaran,
   TagihanStatus,
   UserRole,
@@ -176,7 +177,7 @@ export async function cancelPembayaran(id: string, formData: FormData) {
           .limit(1);
         if (
           !deposit ||
-          deposit.status !== 'diajukan' ||
+          deposit.status !== SetoranStatus.DIAJUKAN ||
           deposit.totalDisetor !== null
         ) {
           throw new Error('PAYMENT_SETORAN_REKONSILIASI_REQUIRED');
