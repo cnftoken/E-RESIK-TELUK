@@ -4,10 +4,11 @@ import { notFound, redirect } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
+import { PengumumanJenis } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { archivePengumumanAction, publishPengumumanAction } from '@/server/actions/pengumuman';
-import { canWritePengumuman } from '@/server/auth/page-access';
+import { canWritePengumuman, getAllowedPengumumanJenis } from '@/server/auth/page-access';
 import { getPengumuman } from '@/server/services/pengumuman';
 
 export default async function PengumumanDetailPage({
@@ -22,7 +23,10 @@ export default async function PengumumanDetailPage({
 
   const { id } = await params;
   const row = await getPengumuman(id);
-  if (!row) {
+  if (
+    !row ||
+    !getAllowedPengumumanJenis(session.user).includes(row.jenis as PengumumanJenis)
+  ) {
     notFound();
   }
 
