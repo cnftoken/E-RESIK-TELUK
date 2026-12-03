@@ -23,6 +23,17 @@ export interface DashboardData {
   cashStats?: Awaited<ReturnType<typeof getCashDashboardStats>>;
   setoranStats?: Awaited<ReturnType<typeof getSetoranDashboardStats>>;
   complaintStats?: Awaited<ReturnType<typeof getComplaintDashboardStats>>;
+  permissions: {
+    customers: boolean;
+    bills: boolean;
+    payments: boolean;
+    arrears: boolean;
+    complaints: boolean;
+    deposits: boolean;
+    cash: boolean;
+    operational: boolean;
+    education: boolean;
+  };
 }
 
 export async function getDashboardAction(params: {
@@ -45,6 +56,19 @@ export async function getDashboardAction(params: {
     return { error: 'Wilayah belum ditetapkan untuk akun petugas ini' };
   }
   const effectiveWilayahId = fieldOfficer ? (userWilayahId ?? undefined) : params.wilayahId;
+  const permissions = {
+    customers: userHasPermission(session.user, Permission.PELANGGAN_BACA),
+    bills: userHasPermission(session.user, Permission.TAGIHAN_BACA),
+    payments: userHasPermission(session.user, Permission.PEMBAYARAN_BACA),
+    arrears: userHasPermission(session.user, Permission.TUNGGAKAN_BACA),
+    complaints: userHasPermission(session.user, Permission.KELUAHAN_PROSES),
+    deposits:
+      userHasPermission(session.user, Permission.SETORAN_AJUHKAN) ||
+      userHasPermission(session.user, Permission.SETORAN_VERIFIKASI),
+    cash: userHasPermission(session.user, Permission.KAS_BACA),
+    operational: userHasPermission(session.user, Permission.OPERASIONAL_TULIS),
+    education: userHasPermission(session.user, Permission.PENYULUHAN_TULIS),
+  };
 
   const [
     wilayahList,
@@ -56,23 +80,27 @@ export async function getDashboardAction(params: {
     complaintStats,
   ] = await Promise.all([
     getWilayahList(fieldOfficer ? effectiveWilayahId : undefined),
-    getDashboardStats({
-      periode: params.periode,
-      wilayahId: effectiveWilayahId,
-    }),
-    userHasPermission(session.user, Permission.OPERASIONAL_TULIS)
-      ? getOperationalDashboardStats(effectiveWilayahId)
-      : undefined,
-    userHasPermission(session.user, Permission.PENYULUHAN_TULIS)
-      ? getEducationDashboardStats()
-      : undefined,
-    userHasPermission(session.user, Permission.KAS_BACA) ? getCashDashboardStats() : undefined,
+    getDashboardStats(
+      {
+        periode: params.periode,
+        wilayahId: effectiveWilayahId,
+      },
+      {
+        customers: permissions.customers,
+        bills: permissions.bills,
+        payments: permissions.payments,
+        arrears: permissions.arrears,
+        complaints: permissions.complaints,
+        deposits: permissions.deposits,
+      }
+    ),
+    permissions.operational ? getOperationalDashboardStats(effectiveWilayahId) : undefined,
+    permissions.education ? getEducationDashboardStats() : undefined,
+    permissions.cash ? getCashDashboardStats() : undefined,
     userHasPermission(session.user, Permission.SETORAN_VERIFIKASI)
       ? getSetoranDashboardStats(params.periode, effectiveWilayahId)
       : undefined,
-    userHasPermission(session.user, Permission.KELUAHAN_PROSES)
-      ? getComplaintDashboardStats(effectiveWilayahId)
-      : undefined,
+    permissions.complaints ? getComplaintDashboardStats(effectiveWilayahId) : undefined,
   ]);
 
   return {
@@ -83,5 +111,6 @@ export async function getDashboardAction(params: {
     cashStats,
     setoranStats,
     complaintStats,
+    permissions,
   };
 }
