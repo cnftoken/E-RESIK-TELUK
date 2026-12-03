@@ -135,7 +135,9 @@ export function InviteForm({ actorRole, wilayahOptions }: { actorRole: string; w
 
       {needsWilayah ? (
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-foreground" htmlFor="wilayahId">Wilayah tugas</label>
+          <label className="block text-sm font-medium text-foreground" htmlFor="wilayahId">
+            Wilayah tugas
+          </label>
           <select
             id="wilayahId"
             name="wilayahId"
@@ -147,11 +149,15 @@ export function InviteForm({ actorRole, wilayahOptions }: { actorRole: string; w
           >
             <option value="">Pilih wilayah tugas</option>
             {wilayahOptions.map((item) => (
-              <option key={item.id} value={item.id}>{item.nama}</option>
+              <option key={item.id} value={item.id}>
+                {item.nama}
+              </option>
             ))}
           </select>
           {wilayahOptions.length === 0 ? (
-            <p className="text-xs text-destructive">Belum ada wilayah aktif. Buat atau aktifkan wilayah terlebih dahulu.</p>
+            <p className="text-xs text-destructive">
+              Belum ada wilayah aktif. Buat atau aktifkan wilayah terlebih dahulu.
+            </p>
           ) : (
             <p className="text-xs text-muted-foreground">Akun hanya dapat mengakses pelanggan dan pekerjaan pada wilayah ini.</p>
           )}
@@ -161,7 +167,7 @@ export function InviteForm({ actorRole, wilayahOptions }: { actorRole: string; w
       <div className="space-y-2">
         <button
           type="submit"
-          disabled={isLoading || roleOptions.length === 0}
+          disabled={isLoading || roleOptions.length === 0 || (needsWilayah && wilayahOptions.length === 0)}
           className="flex w-full justify-center rounded-md border border-transparent bg-primary px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
         >
           {isLoading ? 'Mengirim...' : 'Kirim Undangan'}
