@@ -718,7 +718,8 @@ export const pengeluaranKeuangan = pgTable(
     ),
     periodeCheck: check(
       'pengeluaran_keuangan_periode_check',
-      sql`${table.periode} ~ '^[0-9]{4}-(0[1-9]|1[0-2])
+      sql`length(${table.periode}) = 7`
+    ),
     ),
     gajiFieldsCheck: check(
       'pengeluaran_keuangan_gaji_fields_check',
