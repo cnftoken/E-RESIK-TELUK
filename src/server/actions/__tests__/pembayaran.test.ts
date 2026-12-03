@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import {
+  cancelPembayaran,
   createPembayaran,
   getPembayaranDetailAction,
   listActivePelangganAction,
@@ -119,15 +120,14 @@ describe('payment authorization', () => {
     chain.for.mockReturnValue(chain);
 
     const tx = { select: vi.fn().mockReturnValue(chain) };
-    mocks.dbTransaction.mockImplementation(async (callback) => callback(tx as never));
+    mocks.dbTransaction.mockImplementation(
+      (callback: (...args: never[]) => Promise<unknown>) => callback(tx as never)
+    );
 
     const formData = new FormData();
     formData.set('alasan', 'Salah pencatatan transaksi');
 
-    const result = await (await import('@/server/actions/pembayaran')).cancelPembayaran(
-      'payment-id',
-      formData
-    );
+    const result = await cancelPembayaran('payment-id', formData);
 
     expect(result).toEqual({ error: 'Transaksi pembayaran gagal diproses.' });
     expect(tx.select).toHaveBeenCalledTimes(2);
