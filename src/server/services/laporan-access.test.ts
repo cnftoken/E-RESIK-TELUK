@@ -69,6 +69,16 @@ describe('buildReportAccess', () => {
     });
   });
 
+  it('memberi akses baca setoran kepada Sekretaris tanpa membuka laporan setoran', () => {
+    const access = buildReportAccess({ role: UserRole.SEKRETARIS });
+
+    expect(access.canRead).toBe(true);
+    expect(access.customers).toBe(true);
+    expect(access.deposits).toBe(false);
+    expect(access.operations).toBe(false);
+    expect(access.education).toBe(false);
+  });
+
   it('tidak memberi akses laporan kepada warga meskipun warga memiliki akses profil pelanggan', () => {
     const access = buildReportAccess({ role: UserRole.WARGA });
 
