@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { KeluhanKategori, Permission, UserRole } from '@/lib/domain';
+import { KeluhanKategori, PengumumanJenis, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 
 interface RoleCarrier {
@@ -88,6 +88,19 @@ export function canViewAudit(user: RoleCarrier | null | undefined): boolean {
 
 export function canWritePengumuman(user: RoleCarrier | null | undefined): boolean {
   return userHasPermission(user, Permission.PENGUMUMAN_TULIS);
+}
+
+export function getAllowedPengumumanJenis(
+  user: RoleCarrier | null | undefined
+): PengumumanJenis[] {
+  if (!user || !userHasPermission(user, Permission.PENGUMUMAN_TULIS)) return [];
+  if (user.role === UserRole.KETUA || user.role === UserRole.SEKRETARIS) {
+    return Object.values(PengumumanJenis);
+  }
+  if (user.role === UserRole.SEKSI_PENYULUHAN) {
+    return [PengumumanJenis.UMUM, PengumumanJenis.PENYULUHAN];
+  }
+  return [];
 }
 
 export function canProcessKeluhan(user: RoleCarrier | null | undefined): boolean {
