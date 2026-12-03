@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { Tag, ArrowLeft, Edit, CheckCircle, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
@@ -31,6 +32,7 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
   }
 
   const { id } = await params;
+  const proposer = alias(users, 'tarif_proposer');
   const tarifResult = await db
     .select({
       id: tarif.id,
@@ -43,6 +45,8 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
       berlakuSampai: tarif.berlakuSampai,
       approvedBy: tarif.approvedBy,
       approvedAt: tarif.approvedAt,
+      proposerId: tarif.diusulkanOleh,
+      proposerName: proposer.name,
       catatan: tarif.catatan,
       createdAt: tarif.createdAt,
       updatedAt: tarif.updatedAt,
@@ -52,6 +56,7 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
     })
     .from(tarif)
     .leftJoin(kategori, eq(tarif.kategoriId, kategori.id))
+    .leftJoin(proposer, eq(tarif.diusulkanOleh, proposer.id))
     .leftJoin(users, eq(tarif.approvedBy, users.id))
     .where(eq(tarif.id, id))
     .limit(1);
@@ -146,6 +151,10 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
           <CardContent className="space-y-4">
             <dl className="space-y-4">
               <div>
+                <dt className="text-sm text-muted-foreground">Diusulkan Oleh</dt>
+                <dd>{t.proposerName ?? 'Pengusul historis tidak tercatat'}</dd>
+              </div>
+              <div>
                 <dt className="text-sm text-muted-foreground">Dibuat Pada</dt>
                 <dd>{formatWIB(new Date(t.createdAt), 'dd MMMM yyyy HH:mm')}</dd>
               </div>
@@ -175,7 +184,9 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                   </Button>
                 </form>
               )}
-              {canApprove && t.status === 'MENUNGGU_PERSETUJUAN' && (
+              {canApprove &&
+                t.status === 'MENUNGGU_PERSETUJUAN' &&
+                t.proposerId !== session.user.id && (
                 <div className="flex gap-2 border-t pt-2">
                   <form action={`/api/tarif/${t.id}/setujui`} method="POST">
                     <Button
