@@ -1,4 +1,5 @@
 import { eq, ilike, or, desc, count, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { Tag, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -8,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { db } from '@/db';
-import { tarif, kategori } from '@/db/schema';
+import { tarif, kategori, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, TarifStatus } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
@@ -51,6 +52,7 @@ export default async function TarifPage({
       ? conditions.reduce((acc, c) => (acc ? sql`${acc} AND ${c}` : c))
       : undefined;
 
+  const proposer = alias(users, 'tarif_proposer');
   const [tarifResult, totalResult] = await Promise.all([
     db
       .select({
@@ -62,9 +64,12 @@ export default async function TarifPage({
         status: tarif.status,
         berlakuMulai: tarif.berlakuMulai,
         berlakuSampai: tarif.berlakuSampai,
+        proposerId: tarif.diusulkanOleh,
+        proposerName: proposer.name,
       })
       .from(tarif)
       .leftJoin(kategori, eq(tarif.kategoriId, kategori.id))
+      .leftJoin(proposer, eq(tarif.diusulkanOleh, proposer.id))
       .where(whereClause)
       .orderBy(desc(tarif.createdAt))
       .limit(PAGE_SIZE)
@@ -81,6 +86,8 @@ export default async function TarifPage({
     kode: row.kode,
     nama: row.nama,
     kategoriNama: row.kategoriNama,
+    pengusulId: row.proposerId,
+    pengusulNama: row.proposerName,
     nominal: row.nominal.toString(),
     status: row.status,
     berlakuMulai: row.berlakuMulai.toISOString(),
@@ -174,6 +181,7 @@ export default async function TarifPage({
             status={status}
             canEdit={canEdit}
             canApprove={canApprove}
+            currentUserId={session.user.id}
           />
         </CardContent>
       </Card>
