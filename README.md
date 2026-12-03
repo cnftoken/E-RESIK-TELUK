@@ -62,7 +62,7 @@ pnpm db:migrate
 
 ### 5. Setup Akun Ketua Pertama
 
-Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil dan development server berjalan, buka `/setup` untuk membuat akun Ketua pertama. Halaman ini hanya tersedia jika belum ada pengguna. Warga baru mendaftar melalui `/register` dengan data pelanggan lengkap. Sistem membuat data pelanggan dan akun warga aktif dalam satu transaksi; nomor pelanggan dibuat otomatis dengan format `PLG-YYYY-NNNNNN` dan tidak bergantung pada nomor telepon. NIK dan nomor telepon yang sudah tercatat ditolak agar tidak membuat pelanggan ganda. Pelanggan lama tidak mendaftar ulang; reset password diajukan kepada admin. Pendaftaran melalui endpoint Better Auth langsung tetap ditolak, dan akun pengurus tetap dibuat melalui undangan.
+Tidak ada perintah seed untuk mengisi data domain. Setelah migrasi berhasil dan development server berjalan, buka `/setup` untuk membuat akun Ketua pertama. Halaman ini hanya tersedia jika belum ada pengguna. Warga baru mendaftar melalui `/register` dengan data pelanggan lengkap. Sistem membuat data pelanggan dan akun warga aktif dalam satu transaksi; nomor pelanggan dibuat otomatis dengan format `PLG-YYYY-NNNNNN` dan tidak bergantung pada nomor telepon. Migrasi database juga menormalkan nomor pelanggan lama ke format ini. NIK dan nomor telepon yang sudah tercatat ditolak agar tidak membuat pelanggan ganda. Pelanggan lama tidak mendaftar ulang; reset password diajukan kepada admin. Pendaftaran melalui endpoint Better Auth langsung tetap ditolak, dan akun pengurus tetap dibuat melalui undangan.
 
 Untuk setup offline, bootstrap CLI tetap tersedia sebagai alternatif eksplisit. Atur variabel berikut hanya pada environment lokal yang dituju:
 
