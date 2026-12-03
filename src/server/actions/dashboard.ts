@@ -3,7 +3,12 @@
 import { getServerSession } from '@/lib/auth-server';
 import { Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
-import { canAccessDashboard, getWilayahFilter, isFieldOfficer } from '@/server/auth/page-access';
+import {
+  canAccessDashboard,
+  getKeluhanCategories,
+  getWilayahFilter,
+  isFieldOfficer,
+} from '@/server/auth/page-access';
 import {
   getCashDashboardStats,
   getComplaintDashboardStats,
@@ -97,6 +102,7 @@ export async function getDashboardAction(params: {
         payments: permissions.payments,
         arrears: permissions.arrears,
         complaints: permissions.complaints,
+        complaintCategories: getKeluhanCategories(session.user),
         deposits: permissions.deposits,
         depositOwnerId:
           permissions.deposits && session.user.role === 'seksi_iuran' ? session.user.id : undefined,
@@ -106,7 +112,9 @@ export async function getDashboardAction(params: {
     permissions.education ? getEducationDashboardStats() : undefined,
     permissions.cash ? getCashDashboardStats(params.periode) : undefined,
     canVerifyDeposits ? getSetoranDashboardStats(params.periode, effectiveWilayahId) : undefined,
-    permissions.complaints ? getComplaintDashboardStats(effectiveWilayahId) : undefined,
+    permissions.complaints
+      ? getComplaintDashboardStats(effectiveWilayahId, getKeluhanCategories(session.user))
+      : undefined,
   ]);
 
   return {
