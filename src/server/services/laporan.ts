@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, lt, ne, notExists, sql, sum } from 'drizzle-orm';
+import { and, eq, exists, gte, inArray, isNull, lt, ne, notExists, sql, sum } from 'drizzle-orm';
 
 import { db } from '@/db';
 import {
@@ -24,6 +24,7 @@ import {
   TagihanStatus,
 } from '@/lib/domain';
 import { nowWIB, toUTC } from '@/lib/wib';
+import type { ReportAccess } from '@/server/services/laporan-access';
 
 export interface ReportFilters {
   periode: string;
@@ -36,7 +37,19 @@ function dateBoundary(value: string, endExclusive = false): Date {
   return toUTC(new Date(year, month - 1, day + (endExclusive ? 1 : 0)));
 }
 
-export async function getReports(filters: ReportFilters) {
+function customerScope(access: ReportAccess, allowed: boolean) {
+  if (!allowed || access.scope === 'none') return sql`false`;
+  if (access.scope === 'all') return sql`true`;
+  return eq(pelanggan.wilayahId, access.wilayahId!);
+}
+
+function operationScope(access: ReportAccess) {
+  if (!access.operations || access.scope === 'none') return sql`false`;
+  if (access.scope === 'all') return sql`true`;
+  return eq(pengangkutan.targetWilayahId, access.wilayahId!);
+}
+
+export async function getReports(filters: ReportFilters, access: ReportAccess) {
   const paymentStart = dateBoundary(filters.tanggalMulai);
   const paymentEnd = dateBoundary(filters.tanggalSelesai, true);
   const currentWib = nowWIB();
@@ -86,7 +99,7 @@ export async function getReports(filters: ReportFilters) {
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
       .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
       .innerJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
-      .where(and(eq(tagihan.periode, filters.periode), inArray(tagihan.status, issuedStatuses)))
+      .where(and(eq(tagihan.periode, filters.periode), inArray(tagihan.status, issuedStatuses), customerScope(access, access.revenue)))
       .groupBy(tagihan.periode, wilayah.nama, kategori.nama)
       .orderBy(wilayah.nama, kategori.nama),
 
@@ -108,7 +121,8 @@ export async function getReports(filters: ReportFilters) {
           eq(tagihan.periode, filters.periode),
           inArray(tagihan.status, issuedStatuses),
           eq(pembayaran.status, StatusPembayaran.AKTIF),
-          validAllocation
+          validAllocation,
+          customerScope(access, access.revenue)
         )
       )
       .groupBy(tagihan.periode, wilayah.nama, kategori.nama),
@@ -132,7 +146,8 @@ export async function getReports(filters: ReportFilters) {
         and(
           inArray(tagihan.status, [TagihanStatus.TERBIT, TagihanStatus.SEBAGIAN]),
           lt(tagihan.jatuhTempo, today),
-          sql`${tagihan.nominal} > ${tagihan.dibayar}`
+          sql`${tagihan.nominal} > ${tagihan.dibayar}`,
+          customerScope(access, access.arrears)
         )
       )
       .groupBy(wilayah.nama, sql`2`)
@@ -146,11 +161,13 @@ export async function getReports(filters: ReportFilters) {
         total: sql<string>`coalesce(sum(${pembayaran.nominal}), 0)::text`,
       })
       .from(pembayaran)
+      .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
       .where(
         and(
           eq(pembayaran.status, StatusPembayaran.AKTIF),
           gte(pembayaran.dicatatPada, paymentStart),
-          lt(pembayaran.dicatatPada, paymentEnd)
+          lt(pembayaran.dicatatPada, paymentEnd),
+          customerScope(access, access.payments)
         )
       )
       .groupBy(sql`1`, pembayaran.metode)
@@ -164,11 +181,13 @@ export async function getReports(filters: ReportFilters) {
         total: sql<string>`coalesce(sum(${pembayaran.nominal}), 0)::text`,
       })
       .from(pembayaran)
+      .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
       .where(
         and(
           eq(pembayaran.status, StatusPembayaran.AKTIF),
           gte(pembayaran.dicatatPada, paymentStart),
-          lt(pembayaran.dicatatPada, paymentEnd)
+          lt(pembayaran.dicatatPada, paymentEnd),
+          customerScope(access, access.payments)
         )
       )
       .groupBy(sql`1`, pembayaran.metode)
@@ -184,6 +203,7 @@ export async function getReports(filters: ReportFilters) {
       .from(pelanggan)
       .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
       .innerJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
+      .where(customerScope(access, access.customers))
       .groupBy(wilayah.nama, kategori.nama, pelanggan.status)
       .orderBy(wilayah.nama, kategori.nama, pelanggan.status),
 
@@ -199,7 +219,29 @@ export async function getReports(filters: ReportFilters) {
       .from(setoran)
       .leftJoin(users, eq(setoran.petugasId, users.id))
       .leftJoin(depositPaymentTotals, eq(depositPaymentTotals.setoranId, setoran.id))
-      .where(and(gte(setoran.disetorPada, paymentStart), lt(setoran.disetorPada, paymentEnd)))
+      .where(
+        and(
+          gte(setoran.disetorPada, paymentStart),
+          lt(setoran.disetorPada, paymentEnd),
+          access.deposits && access.scope === 'all'
+            ? sql`true`
+            : access.deposits && access.scope === 'wilayah'
+              ? exists(
+                  db
+                    .select({ id: setoranPembayaran.id })
+                    .from(setoranPembayaran)
+                    .innerJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
+                    .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+                    .where(
+                      and(
+                        eq(setoranPembayaran.setoranId, setoran.id),
+                        eq(pelanggan.wilayahId, access.wilayahId!)
+                      )
+                    )
+                )
+              : sql`false`
+        )
+      )
       .groupBy(setoran.petugasId, users.name, setoran.periode)
       .orderBy(users.name, setoran.periode),
 
@@ -234,7 +276,8 @@ export async function getReports(filters: ReportFilters) {
         and(
           gte(pengangkutan.tanggal, paymentStart),
           lt(pengangkutan.tanggal, paymentEnd),
-          ne(pengangkutan.status, PengangkutanStatus.DRAFT)
+          ne(pengangkutan.status, PengangkutanStatus.DRAFT),
+          operationScope(access)
         )
       )
       .groupBy(wilayah.nama, sql`2`)
@@ -260,12 +303,12 @@ export async function getReports(filters: ReportFilters) {
         and(
           gte(penyuluhan.tanggal, paymentStart),
           lt(penyuluhan.tanggal, paymentEnd),
-          inArray(penyuluhan.status, [
+          access.education ? inArray(penyuluhan.status, [
             PenyuluhanStatus.TERJADWAL,
             PenyuluhanStatus.BERLANGSUNG,
             PenyuluhanStatus.SELESAI,
             PenyuluhanStatus.DIBATALKAN,
-          ])
+          ]) : sql`false`
         )
       )
       .groupBy(penyuluhan.status, sql`2`)
@@ -279,13 +322,15 @@ export async function getReports(filters: ReportFilters) {
         totalTertagih: sql<string>`coalesce(sum(${tunggakan.totalNominal}), 0)::text`,
       })
       .from(tunggakan)
+      .innerJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
       .leftJoin(users, eq(tunggakan.ditagihOleh, users.id))
       .where(
         and(
           gte(tunggakan.ditagihPada, paymentStart),
           lt(tunggakan.ditagihPada, paymentEnd),
           isNull(tunggakan.lunasPada),
-          inArray(tunggakan.status, ['terbuka', 'dalam_penagihan'])
+          inArray(tunggakan.status, ['terbuka', 'dalam_penagihan']),
+          customerScope(access, access.collections)
         )
       )
       .groupBy(tunggakan.ditagihOleh, users.name)
@@ -325,139 +370,20 @@ export async function getReports(filters: ReportFilters) {
   };
 }
 
-export async function countReportRows(filters: ReportFilters): Promise<number> {
-  const paymentStart = dateBoundary(filters.tanggalMulai);
-  const paymentEnd = dateBoundary(filters.tanggalSelesai, true);
-  const currentWib = nowWIB();
-  const today = toUTC(
-    new Date(currentWib.getFullYear(), currentWib.getMonth(), currentWib.getDate())
+export async function countReportRows(
+  filters: ReportFilters,
+  access: ReportAccess
+): Promise<number> {
+  const reports = await getReports(filters, access);
+  return (
+    reports.revenue.length +
+    reports.arrears.length +
+    reports.payments.length +
+    reports.monthlyPayments.length +
+    reports.customers.length +
+    reports.deposits.length +
+    reports.collections.length +
+    reports.operations.length +
+    reports.education.length
   );
-  const issuedStatuses = [TagihanStatus.TERBIT, TagihanStatus.SEBAGIAN, TagihanStatus.LUNAS];
-
-  const groupedCounts = await Promise.all([
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .innerJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
-      .where(and(eq(tagihan.periode, filters.periode), inArray(tagihan.status, issuedStatuses)))
-      .groupBy(tagihan.periode, wilayah.nama, kategori.nama),
-
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(tagihan)
-      .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
-      .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .where(
-        and(
-          inArray(tagihan.status, [TagihanStatus.TERBIT, TagihanStatus.SEBAGIAN]),
-          lt(tagihan.jatuhTempo, today),
-          sql`${tagihan.nominal} > ${tagihan.dibayar}`
-        )
-      )
-      .groupBy(
-        wilayah.nama,
-        sql`case
-          when ${tagihan.jatuhTempo} >= ${today}::timestamptz - interval '30 days' then '1-30'
-          when ${tagihan.jatuhTempo} >= ${today}::timestamptz - interval '60 days' then '31-60'
-          when ${tagihan.jatuhTempo} >= ${today}::timestamptz - interval '90 days' then '61-90'
-          else '>90'
-        end`
-      ),
-
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(pembayaran)
-      .where(
-        and(
-          eq(pembayaran.status, StatusPembayaran.AKTIF),
-          gte(pembayaran.dicatatPada, paymentStart),
-          lt(pembayaran.dicatatPada, paymentEnd)
-        )
-      )
-      .groupBy(
-        sql`to_char(${pembayaran.dicatatPada} at time zone 'Asia/Jakarta', 'YYYY-MM-DD')`,
-        pembayaran.metode
-      ),
-
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(pembayaran)
-      .where(
-        and(
-          eq(pembayaran.status, StatusPembayaran.AKTIF),
-          gte(pembayaran.dicatatPada, paymentStart),
-          lt(pembayaran.dicatatPada, paymentEnd)
-        )
-      )
-      .groupBy(
-        sql`to_char(${pembayaran.dicatatPada} at time zone 'Asia/Jakarta', 'YYYY-MM')`,
-        pembayaran.metode
-      ),
-
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(pelanggan)
-      .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
-      .innerJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
-      .groupBy(wilayah.nama, kategori.nama, pelanggan.status),
-
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(setoran)
-      .where(and(gte(setoran.disetorPada, paymentStart), lt(setoran.disetorPada, paymentEnd)))
-      .groupBy(setoran.petugasId, setoran.periode),
-
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(tunggakan)
-      .where(
-        and(
-          gte(tunggakan.ditagihPada, paymentStart),
-          lt(tunggakan.ditagihPada, paymentEnd),
-          isNull(tunggakan.lunasPada),
-          inArray(tunggakan.status, ['terbuka', 'dalam_penagihan'])
-        )
-      )
-      .groupBy(tunggakan.ditagihOleh),
-
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(pengangkutan)
-      .leftJoin(wilayah, eq(pengangkutan.targetWilayahId, wilayah.id))
-      .where(
-        and(
-          gte(pengangkutan.tanggal, paymentStart),
-          lt(pengangkutan.tanggal, paymentEnd),
-          ne(pengangkutan.status, PengangkutanStatus.DRAFT)
-        )
-      )
-      .groupBy(
-        wilayah.nama,
-        sql`to_char(${pengangkutan.tanggal} at time zone 'Asia/Jakarta', 'YYYY-MM')`
-      ),
-
-    db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(penyuluhan)
-      .where(
-        and(
-          gte(penyuluhan.tanggal, paymentStart),
-          lt(penyuluhan.tanggal, paymentEnd),
-          inArray(penyuluhan.status, [
-            PenyuluhanStatus.TERJADWAL,
-            PenyuluhanStatus.BERLANGSUNG,
-            PenyuluhanStatus.SELESAI,
-            PenyuluhanStatus.DIBATALKAN,
-          ])
-        )
-      )
-      .groupBy(
-        penyuluhan.status,
-        sql`to_char(${penyuluhan.tanggal} at time zone 'Asia/Jakarta', 'YYYY-MM')`
-      ),
-  ]);
-
-  return groupedCounts.reduce((total, rows) => total + rows.length, 0);
 }
