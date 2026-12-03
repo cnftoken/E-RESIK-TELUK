@@ -174,7 +174,7 @@ function checkNoAny() {
 function checkStatusLabels() {
   console.log('🔍 Checking status labels consistency...');
 
-  const nonStatusEnums = ['UserRole', 'Permission'];
+  const nonStatusEnums = ['UserRole', 'Permission', 'KeluhanKategori'];
 
   let missingLabels = 0;
 
