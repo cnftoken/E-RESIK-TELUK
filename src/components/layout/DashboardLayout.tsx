@@ -108,7 +108,7 @@ const navigation = [
     permission: [
       Permission.PEMBAYARAN_BACA,
       Permission.PEMBAYARAN_CATAT,
-      Permission.PEMBAYARAN_BATALKAN,
+      Permission.PEMBAYARAN_AJUKAN_BATAL,
       Permission.PEMBAYARAN_SETUJUI_BATAL,
     ],
   },
