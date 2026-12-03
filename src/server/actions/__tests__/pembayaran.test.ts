@@ -94,7 +94,6 @@ describe('payment authorization', () => {
     });
   });
 
-
   it('blocks fee officers from requesting cancellation outside their assigned region', async () => {
     sessionMock.mockResolvedValue({
       user: { id: 'officer-id', role: UserRole.SEKSI_IURAN, wilayahId: 'region-a' },
