@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { Permission, UserRole } from '@/lib/domain';
+import { KeluhanKategori, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 
 interface RoleCarrier {
@@ -91,7 +91,28 @@ export function canWritePengumuman(user: RoleCarrier | null | undefined): boolea
 }
 
 export function canProcessKeluhan(user: RoleCarrier | null | undefined): boolean {
-  return userHasPermission(user, Permission.KELUAHAN_PROSES);
+  return [
+    Permission.KELUAHAN_PROSES,
+    Permission.KELUHAN_UMUM_PROSES,
+    Permission.KELUHAN_IURAN_PROSES,
+    Permission.KELUHAN_OPERASIONAL_PROSES,
+  ].some((permission) => userHasPermission(user, permission));
+}
+
+export function getKeluhanCategories(user: RoleCarrier | null | undefined): KeluhanKategori[] {
+  if (!user) return [];
+  switch (user.role) {
+    case UserRole.KETUA:
+      return Object.values(KeluhanKategori);
+    case UserRole.SEKRETARIS:
+      return [KeluhanKategori.UMUM_ADMINISTRASI];
+    case UserRole.SEKSI_IURAN:
+      return [KeluhanKategori.TAGIHAN_PEMBAYARAN];
+    case UserRole.SEKSI_OPERASIONAL:
+      return [KeluhanKategori.PENGANGKUTAN_KEBERSIHAN];
+    default:
+      return [];
+  }
 }
 
 export function isFieldOfficer(user: RoleCarrier | null | undefined): boolean {
