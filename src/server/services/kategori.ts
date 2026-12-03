@@ -204,21 +204,3 @@ export async function updateKategori(
   return row as unknown as KategoriRow;
 }
 
-export async function deleteKategori(id: string, actorId: string): Promise<void> {
-  const current = await getKategoriById(id);
-  if (!current) {
-    throw new Error('Kategori tidak ditemukan');
-  }
-
-  await db.transaction(async (tx) => {
-    await tx.delete(kategori).where(eq(kategori.id, id));
-
-    await withAudit(tx, {
-      userId: actorId,
-      aksi: 'KATEGORI_DELETE',
-      entitas: 'kategori',
-      entitasId: id,
-      dataLama: { kode: current.kode, nama: current.nama },
-    });
-  });
-}
