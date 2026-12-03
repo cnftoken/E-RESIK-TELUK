@@ -5,21 +5,21 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-import { KeluhanStatus, Permission, UserRole } from '@/lib/domain';
+import { KeluhanKategori, KeluhanStatus, Permission, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
-import { getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
+import { getKeluhanCategories, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { createKeluhan, processKeluhan } from '@/server/services/keluhan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
 const createSchema = z.object({
   pelangganId: z.string().uuid(),
   judul: z.string().min(1).max(255),
-  deskripsi: z.string().min(1),
+  deskripsi: z.string().min(1).max(5000),
+  kategori: z.nativeEnum(KeluhanKategori),
 });
 
 const processSchema = z.object({
   status: z.nativeEnum(KeluhanStatus),
-  ditanganiOleh: z.string().uuid(),
   catatanPenanganan: z.string().max(2000).optional().nullable(),
 });
 
@@ -30,7 +30,9 @@ export async function createKeluhanAction(formData: FormData) {
   }
 
   const isWarga = session.user.role === UserRole.WARGA;
-  if (!isWarga && !userHasPermission(session.user, Permission.KELUAHAN_PROSES)) {
+  const allowedCategories = getKeluhanCategories(session.user);
+  const canCreateAsStaff = allowedCategories.length > 0;
+  if (!isWarga && !canCreateAsStaff) {
     return { error: 'Tidak berhak mengajukan keluhan' };
   }
 
@@ -43,13 +45,17 @@ export async function createKeluhanAction(formData: FormData) {
     pelangganId: isWarga ? linkedPelangganId : formData.get('pelangganId'),
     judul: formData.get('judul'),
     deskripsi: formData.get('deskripsi'),
+    kategori: formData.get('kategori'),
   });
 
   if (!parsed.success) {
     return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
   }
+  if (!isWarga && !allowedCategories.includes(parsed.data.kategori)) {
+    return { error: 'Kategori keluhan berada di luar kewenangan akun Anda.' };
+  }
 
-  let id: string;
+  let id;
   try {
     const wilayahId = getUserWilayahId(session.user) ?? undefined;
     if (isFieldOfficer(session.user) && !wilayahId) {
@@ -67,13 +73,16 @@ export async function createKeluhanAction(formData: FormData) {
 
 export async function processKeluhanAction(id: string, formData: FormData): Promise<void> {
   const session = await getServerSession();
-  if (!session?.user || !userHasPermission(session.user, Permission.KELUAHAN_PROSES)) {
+  if (!session?.user) {
+    redirect('/dashboard');
+  }
+  const allowedCategories = getKeluhanCategories(session.user);
+  if (allowedCategories.length === 0) {
     redirect('/dashboard');
   }
 
   const parsed = processSchema.safeParse({
     status: formData.get('status'),
-    ditanganiOleh: formData.get('ditanganiOleh'),
     catatanPenanganan: formData.get('catatanPenanganan') || null,
   });
 
@@ -87,7 +96,13 @@ export async function processKeluhanAction(id: string, formData: FormData): Prom
   }
 
   try {
-    await processKeluhan(id, parsed.data, session.user.id, wilayahId);
+    await processKeluhan(
+      id,
+      { ...parsed.data, ditanganiOleh: session.user.id },
+      session.user.id,
+      wilayahId,
+      allowedCategories
+    );
   } catch {
     redirect(`/keluhan/${id}?error=process`);
   }
