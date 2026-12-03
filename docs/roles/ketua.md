@@ -48,6 +48,7 @@ Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan.
 ## 4. Cakupan lintas wilayah dan pengambilalihan tugas
 
 - Ketua memiliki cakupan akses seluruh wilayah dan tidak dibatasi oleh penempatan wilayah kerja.
+- Ketua menetapkan dan dapat mengubah wilayah tugas Seksi Iuran maupun Seksi Operasional melalui Manajemen Pengguna. Perubahan cakupan langsung memengaruhi data pelanggan yang dapat diakses petugas dan wajib tercatat pada audit log.
 - Ketua dapat menjalankan tindakan administratif yang tersedia pada seluruh modul, termasuk tindakan yang menjadi pekerjaan rutin Sekretaris, Bendahara, Seksi Iuran, Seksi Operasional, dan Seksi Penyuluhan.
 - Ketua dapat mengambil alih penanganan administratif atau menyelesaikan masalah lintas seksi.
 - Aktivitas pengambilalihan tetap dilakukan atas identitas akun Ketua sendiri dan harus tercatat; sistem tidak boleh menyamarkan Ketua sebagai petugas lain.
