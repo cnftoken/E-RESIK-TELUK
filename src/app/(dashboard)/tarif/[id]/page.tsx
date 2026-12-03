@@ -198,17 +198,8 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                         Setujui
                       </Button>
                     </form>
-                    <form
-                      action={`/api/tarif/${t.id}/tolak`}
-                      method="POST"
-                      className="flex gap-2"
-                    >
-                      <Input
-                        name="alasan"
-                        required
-                        minLength={1}
-                        placeholder="Alasan penolakan"
-                      />
+                    <form action={`/api/tarif/${t.id}/tolak`} method="POST" className="flex gap-2">
+                      <Input name="alasan" required minLength={1} placeholder="Alasan penolakan" />
                       <Button type="submit" variant="destructive" className="btn-destructive">
                         <XCircle className="mr-2 size-4" />
                         Tolak
