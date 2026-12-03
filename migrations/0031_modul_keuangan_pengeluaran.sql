@@ -17,21 +17,7 @@ CREATE TABLE IF NOT EXISTS pengeluaran_keuangan (
   CONSTRAINT pengeluaran_keuangan_nominal_positive
     CHECK (nominal > 0),
   CONSTRAINT pengeluaran_keuangan_periode_check
-    CHECK (periode ~ '^[0-9]{4}-(0[1-9]|1[0-2])),
-  CONSTRAINT pengeluaran_keuangan_gaji_fields_check
-    CHECK (jenis <> 'gaji' OR (penerima IS NOT NULL AND length(btrim(penerima)) > 0)),
-  CONSTRAINT pengeluaran_keuangan_tanggal_periode_check
-    CHECK (to_char(tanggal, 'YYYY-MM') = periode)
-);
-
-CREATE INDEX IF NOT EXISTS pengeluaran_keuangan_periode_tanggal_idx
-  ON pengeluaran_keuangan(periode, tanggal DESC);
-CREATE INDEX IF NOT EXISTS pengeluaran_keuangan_jenis_idx
-  ON pengeluaran_keuangan(jenis);
-CREATE UNIQUE INDEX IF NOT EXISTS pengeluaran_keuangan_gaji_unik_idx
-  ON pengeluaran_keuangan(periode, lower(btrim(penerima)))
-  WHERE jenis = 'gaji';
-),
+    CHECK (periode ~ '^[0-9]{4}-(0[1-9]|1[0-2])' AND length(periode) = 7),
   CONSTRAINT pengeluaran_keuangan_gaji_fields_check
     CHECK (jenis <> 'gaji' OR (penerima IS NOT NULL AND length(btrim(penerima)) > 0)),
   CONSTRAINT pengeluaran_keuangan_tanggal_periode_check
