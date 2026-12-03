@@ -346,12 +346,7 @@ export async function getDashboardStats(
           })
           .from(keluhan)
           .innerJoin(pelanggan, eq(keluhan.pelangganId, pelanggan.id))
-          .where(
-            and(
-              inArray(keluhan.kategori, [...(access.complaintCategories ?? [])]),
-              wilayahFilter
-            )
-          )
+          .where(and(inArray(keluhan.kategori, [...(access.complaintCategories ?? [])]), wilayahFilter))
           .orderBy(desc(keluhan.createdAt))
           .limit(20)
       : Promise.resolve([]),
