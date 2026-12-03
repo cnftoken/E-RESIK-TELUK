@@ -14,7 +14,7 @@ Ketua bertanggung jawab memimpin, mengelola, mengendalikan, dan mengawasi seluru
 
 | No. | Kewenangan | Ruang lingkup |
 | --- | --- | --- |
-| 1 | **Mengelola seluruh pengguna** | Menambah dan mengubah pengguna, menonaktifkan akun, mengangkat pengurus, mengubah role, serta mengatur hak akses. |
+| 1 | **Mengelola seluruh pengguna** | Mengundang pengurus, menetapkan role saat undangan, mengaktifkan/menonaktifkan akun sesuai delegasi, mengatur penempatan wilayah petugas, serta mengelola akses berdasarkan matriks role. |
 | 2 | **Mengelola seluruh data organisasi** | Melihat, menambah, mengubah, dan mengelola data warga/pelanggan, wilayah, kategori, serta administrasi organisasi. |
 | 3 | **Mengelola seluruh keuangan** | Melihat, mencatat, memverifikasi, mengoreksi, dan mengelola pembayaran, setoran, kas, serta laporan keuangan sesuai prosedur. |
 | 4 | **Mengelola seluruh kegiatan operasional** | Membuat dan mengubah rute serta jadwal pengangkutan, menetapkan petugas, mencatat realisasi, dan menangani kendala operasional. |
@@ -29,7 +29,7 @@ Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan.
 | --- | --- |
 | Dashboard | Melihat ringkasan seluruh organisasi dan seluruh wilayah. |
 | Data Warga/Pelanggan | Melihat, menambah, mengubah, mengaktifkan, dan menonaktifkan data. |
-| Pengguna | Melihat, menambah, mengundang, mengubah, menonaktifkan, mengangkat pengurus, serta mengatur role dan hak akses. |
+| Pengguna | Melihat, mengundang, menetapkan role saat undangan, mengaktifkan/menonaktifkan akun, mengatur penempatan wilayah petugas, serta mengelola akses berdasarkan matriks role. |
 | Wilayah | Melihat, menambah, mengubah, dan menonaktifkan wilayah. |
 | Kategori | Melihat, menambah, mengubah, dan menonaktifkan kategori. |
 | Tarif | Melihat, mengelola usulan, serta menyetujui atau menolak perubahan tarif sesuai alur. |
@@ -137,6 +137,6 @@ Persetujuan tarif juga menerapkan pemisahan pengusul dan pemberi keputusan: Ketu
 Total permission Ketua: **28**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
 
 Batas spesifikasi yang masih berlaku:
-- Role akun ditetapkan saat undangan dan tidak dapat diedit bebas dari daftar pengguna (`docs/specifications/pengguna/index.md` bagian 6). Karena belum ada alur transisi role yang terdefinisi, perubahan role akun aktif belum dibuka sebagai tindakan UI/API. Pengangkatan dan penetapan role pengurus dilakukan melalui undangan.
+- Role akun ditetapkan saat undangan dan tidak dapat diedit bebas dari daftar pengguna (`docs/specifications/pengguna/index.md` bagian 6). Perubahan role akun aktif belum tersedia; pengangkatan dan penetapan role pengurus dilakukan melalui undangan baru sesuai kebijakan organisasi.
 - Permission diberikan berdasarkan matriks role, bukan permission kustom per akun. Pengaturan permission individual belum menjadi fitur spesifikasi.
 - Pencatatan pengeluaran rutin dan penutupan periode tetap menjadi kewenangan Bendahara; persetujuan pengeluaran khusus oleh Ketua belum dapat diaktifkan sampai definisi pengeluaran khusus dan nilai ambang diputuskan organisasi.
