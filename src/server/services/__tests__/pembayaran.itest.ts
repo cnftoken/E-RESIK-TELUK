@@ -6,9 +6,10 @@ import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import * as schema from '@/db/schema';
-import { PembayaranMetode, TagihanStatus } from '@/lib/domain';
+import { PembayaranMetode, SetoranStatus, TagihanStatus } from '@/lib/domain';
 import { markTunggakan } from '@/server/services/cron';
 import { recordPayment } from '@/server/services/pembayaran';
+import { detachPaymentFromDraftSetoran } from '@/server/services/setoran-reconciliation';
 
 const connectionString = process.env.CHECK_DATABASE_URL;
 if (!connectionString) {
@@ -193,6 +194,67 @@ describe('recordPayment concurrency (TC-01/TC-02)', () => {
     const second = await db.transaction((tx) => recordPayment(tx, input));
     expect(second.id).toBe(first.id);
     expect(second.nomorKuitansi).toBe(first.nomorKuitansi);
+  });
+
+  it('detaches a cancelled payment from an unsubmitted deposit without changing other linked payments', async () => {
+    const paymentInput = {
+      pelangganId: ids.pelanggan,
+      nominal: 1000n,
+      metode: PembayaranMetode.TUNAI,
+      referensi: null,
+      dicatatPada: new Date('2026-12-15T02:00:00Z'),
+      dicatatOleh: ids.user,
+      isFieldOfficer: false,
+    };
+    const first = await db.transaction((tx) =>
+      recordPayment(tx, { ...paymentInput, idempotencyKey: `it-${randomUUID()}-draft-a` })
+    );
+    const second = await db.transaction((tx) =>
+      recordPayment(tx, { ...paymentInput, idempotencyKey: `it-${randomUUID()}-draft-b` })
+    );
+
+    const [deposit] = await db
+      .insert(schema.setoran)
+      .values({
+        nomorSetoran: `IT-STR-${randomUUID().slice(0, 8)}`,
+        petugasId: ids.user,
+        periode: '2026-12',
+        totalNominal: 2000n,
+        totalDisetor: null,
+        status: SetoranStatus.DIAJUKAN,
+        disetorPada: new Date(),
+      })
+      .returning({ id: schema.setoran.id });
+    await db.insert(schema.setoranPembayaran).values([
+      { setoranId: deposit.id, pembayaranId: first.id, nominal: 1000n },
+      { setoranId: deposit.id, pembayaranId: second.id, nominal: 1000n },
+    ]);
+
+    const result = await db.transaction((tx) =>
+      detachPaymentFromDraftSetoran(tx, {
+        pembayaranId: first.id,
+        nominal: 1000n,
+        userId: ids.user,
+        alasan: 'Pembayaran salah catat.',
+      })
+    );
+
+    expect(result).toEqual({
+      setoranId: deposit.id,
+      nomorSetoran: expect.stringMatching(/^IT-STR-/),
+      totalNominalSisa: 1000n,
+    });
+    const [remainingDeposit] = await db
+      .select({ totalNominal: schema.setoran.totalNominal })
+      .from(schema.setoran)
+      .where(eq(schema.setoran.id, deposit.id));
+    expect(remainingDeposit.totalNominal).toBe(1000n);
+
+    const remainingLinks = await db
+      .select({ pembayaranId: schema.setoranPembayaran.pembayaranId })
+      .from(schema.setoranPembayaran)
+      .where(eq(schema.setoranPembayaran.setoranId, deposit.id));
+    expect(remainingLinks).toEqual([{ pembayaranId: second.id }]);
   });
 });
 
