@@ -8,10 +8,12 @@ import { db } from '@/db';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, PengumumanJenis } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
+import { getAllowedPengumumanJenis } from '@/server/auth/page-access';
 import { withAudit } from '@/server/services/audit';
 import {
   archivePengumuman,
   createPengumuman,
+  getPengumuman,
   publishPengumuman,
 } from '@/server/services/pengumuman';
 
@@ -45,6 +47,10 @@ export async function createPengumumanAction(formData: FormData) {
     return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
   }
 
+  const allowedJenis = getAllowedPengumumanJenis(session.user);
+  if (!allowedJenis.includes(parsed.data.jenis)) {
+    return { error: 'Jenis pengumuman berada di luar kewenangan akun Anda.' };
+  }
   const input = parsed.data;
 
   let id: string;
@@ -90,6 +96,10 @@ export async function publishPengumumanAction(id: string): Promise<void> {
     redirect('/dashboard');
   }
 
+  const row = await getPengumuman(id);
+  if (!row || !getAllowedPengumumanJenis(session.user).includes(row.jenis as PengumumanJenis)) {
+    redirect('/pengumuman');
+  }
   try {
     await db.transaction(async (tx) => {
       await publishPengumuman(id);
@@ -116,6 +126,10 @@ export async function archivePengumumanAction(id: string): Promise<void> {
     redirect('/dashboard');
   }
 
+  const row = await getPengumuman(id);
+  if (!row || !getAllowedPengumumanJenis(session.user).includes(row.jenis as PengumumanJenis)) {
+    redirect('/pengumuman');
+  }
   try {
     await db.transaction(async (tx) => {
       await archivePengumuman(id);
