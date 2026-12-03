@@ -2,7 +2,11 @@
 
 import { getServerSession } from '@/lib/auth-server';
 import { canAccessDashboard } from '@/server/auth/page-access';
-import { listWilayah, listWilayahDropdown } from '@/server/services/wilayah-list';
+import {
+  listActiveWilayahDropdown,
+  listWilayah,
+  listWilayahDropdown,
+} from '@/server/services/wilayah-list';
 
 export interface WilayahListActionResult {
   rows: Awaited<ReturnType<typeof listWilayah>>['rows'];
@@ -28,6 +32,17 @@ export async function listWilayahAction(params: {
     pageSize: params.pageSize,
     search: params.search,
   });
+}
+
+export async function listActiveWilayahAssignmentAction(): Promise<
+  WilayahDropdownActionResult | { error: string }
+> {
+  const session = await getServerSession();
+  if (!session?.user || !canAccessDashboard(session.user)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  return { wilayah: await listActiveWilayahDropdown() };
 }
 
 export async function listWilayahDropdownAction(): Promise<
