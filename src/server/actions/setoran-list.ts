@@ -45,10 +45,14 @@ export async function listSetoranAction(params: {
     (params.status !== undefined &&
       params.status !== '' &&
       !Object.values(SetoranStatus).includes(params.status as SetoranStatus)) ||
-    (params.periode !== undefined && params.periode !== '' && !/^\d{4}-\d{2}$/.test(params.periode)) ||
+    (params.periode !== undefined &&
+      params.periode !== '' &&
+      !/^\d{4}-\d{2}$/.test(params.periode)) ||
     (params.filterPetugasId !== undefined &&
       params.filterPetugasId !== '' &&
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(params.filterPetugasId)) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        params.filterPetugasId
+      )) ||
     !validDate(params.tanggalDari) ||
     !validDate(params.tanggalSampai) ||
     (params.tanggalDari && params.tanggalSampai && params.tanggalDari > params.tanggalSampai)
