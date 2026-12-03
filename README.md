@@ -269,7 +269,7 @@ Preview dan Production saat ini harus memakai `NOTIF_DRIVER=dry-run`; adapter pr
 
 ## 📚 Dokumentasi Role
 
-Dokumentasi detail untuk masing-masing role (Pelindung, Ketua, Sekretaris, Bendahara, Seksi Iuran, Seksi Operasional, Seksi Penyuluhan, dan Warga) tersedia di [`docs/roles/README.md`](docs/roles/README.md). Dokumen mencatat permission, fitur, fungsi, batasan, dan menu aktual berdasarkan implementasi branch `main`.
+Dokumentasi detail untuk masing-masing role (Pelindung, Ketua, Sekretaris, Bendahara, Seksi Iuran, Seksi Operasional, Seksi Penyuluhan, dan Warga) tersedia di [`docs/roles/README.md`](docs/roles/README.md). Otorisasi ditegakkan melalui permission, page guard, server action/service, serta scope wilayah dan kepemilikan data; cakupan fungsional mengacu pada `docs/specifications`. Keputusan bisnis yang masih diperlukan adalah ambang persetujuan pengeluaran khusus dan model akun petugas lapangan untuk memisahkan pencatatan dari konfirmasi realisasi.
 
 ## 📝 Lisensi
 
