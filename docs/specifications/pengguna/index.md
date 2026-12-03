@@ -15,7 +15,7 @@ Ketua mengelola seluruh akun; Sekretaris mengelola akun sesuai delegasi dan tida
 Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
 
 ## 4. Ringkasan tampilan dan data
-Daftar: nama, email, role, status, wilayah tugas, verifikasi, terakhir aktif jika tersedia. Detail: role, status, undangan, wilayah assignment, histori tindakan yang diizinkan.
+Daftar: nama, email, role, status, wilayah tugas, verifikasi, terakhir aktif jika tersedia. Detail: role, status, undangan, wilayah assignment, histori tindakan yang diizinkan. Ketua dapat mengubah penempatan wilayah Seksi Iuran dan Seksi Operasional langsung dari manajemen pengguna; Sekretaris tidak dapat mengubah assignment wilayah.
 
 ## 5. Pencarian, filter, dan navigasi data
 Cari nama/email; filter role, status, wilayah, status undangan; sorting; pagination.
@@ -28,7 +28,7 @@ Undang pengurus; lihat status undangan; nonaktif/aktifkan akun sesuai delegasi; 
 Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
 
 ## 7. Formulir dan validasi
-Form undangan: nama, email, role target, wilayah tugas jika role membutuhkan, masa berlaku undangan. Validasi email unik, role target diizinkan, assignment wilayah valid, Sekretaris hanya mengundang Seksi Iuran/Operasional/Penyuluhan. Warga tidak diundang; Warga daftar mandiri.
+Form undangan: nama, email, role target, wilayah tugas jika role membutuhkan, masa berlaku undangan. Wilayah tugas wajib dipilih dari daftar wilayah aktif untuk Seksi Iuran dan Seksi Operasional; role lain tidak menerima assignment wilayah. Ketua dapat mengubah assignment kedua role tersebut pada daftar pengguna, dengan audit nilai lama/baru. Validasi email unik, role target diizinkan, assignment wilayah valid, Sekretaris hanya mengundang Seksi Iuran/Operasional/Penyuluhan. Warga tidak diundang; Warga daftar mandiri.
 
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
@@ -53,7 +53,7 @@ Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut 
 - **Konflik data:** tampilkan bahwa data berubah atau status tidak lagi memenuhi syarat; minta pengguna memuat ulang.
 
 ## 12. Kriteria penerimaan
-Delegasi undangan diuji; role target ilegal ditolak; Sekretaris tidak dapat memodifikasi Ketua/Pelindung; undangan sekali pakai/kedaluwarsa; reset setelah verifikasi mencabut sesi.
+Delegasi undangan diuji; role target ilegal ditolak; Sekretaris tidak dapat memodifikasi Ketua/Pelindung atau assignment wilayah; Ketua dapat mengubah assignment Seksi Iuran/Operasional; kedua role wajib memiliki wilayah aktif; perubahan assignment diaudit; undangan sekali pakai/kedaluwarsa; reset setelah verifikasi mencabut sesi.
 
 Tambahan wajib:
 - Uji role yang diizinkan dan role yang ditolak, termasuk akses langsung ke URL/action.
