@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
+import { TarifStatus, UserRole } from '@/lib/domain';
 import { approveTarif, createTarif, rejectTarif } from '@/server/actions/tarif';
 import { withAudit } from '@/server/services/audit';
 
@@ -81,7 +81,7 @@ describe('createTarif', () => {
       from: vi.fn().mockReturnThis(),
       where: vi.fn().mockReturnThis(),
       limit: vi.fn().mockResolvedValue([
-        { id: 'tarif-id', status: 'MENUNGGU_PERSETUJUAN', diusulkanOleh: 'ketua-id' },
+        { id: 'tarif-id', status: TarifStatus.MENUNGGU_PERSETUJUAN, diusulkanOleh: 'ketua-id' },
       ]),
     };
     sessionMock.mockResolvedValue({
