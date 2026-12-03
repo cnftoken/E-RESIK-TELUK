@@ -72,7 +72,14 @@ export async function getReports(filters: ReportFilters, access: ReportAccess) {
     })
     .from(setoranPembayaran)
     .innerJoin(pembayaran, eq(setoranPembayaran.pembayaranId, pembayaran.id))
-    .where(and(eq(pembayaran.status, StatusPembayaran.AKTIF), eq(pembayaran.metode, 'tunai')))
+    .innerJoin(pelanggan, eq(pembayaran.pelangganId, pelanggan.id))
+    .where(
+      and(
+        eq(pembayaran.status, StatusPembayaran.AKTIF),
+        eq(pembayaran.metode, 'tunai'),
+        customerScope(access, access.deposits)
+      )
+    )
     .groupBy(setoranPembayaran.setoranId)
     .as('deposit_payment_totals');
 
