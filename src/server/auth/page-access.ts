@@ -49,7 +49,7 @@ export function canReopenPeriod(user: RoleCarrier | null | undefined): boolean {
 }
 
 export function canCancelPembayaran(user: RoleCarrier | null | undefined): boolean {
-  return userHasPermission(user, Permission.PEMBAYARAN_BATALKAN);
+  return userHasPermission(user, Permission.PEMBAYARAN_AJUKAN_BATAL);
 }
 
 export function canManageUsers(user: RoleCarrier | null | undefined): boolean {
