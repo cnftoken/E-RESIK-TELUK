@@ -32,7 +32,7 @@ export async function listSetoranAction(params: {
   const isFieldOfficer = role === UserRole.SEKSI_IURAN;
   const validDate = (value?: string) => {
     if (!value) return true;
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const [year, month, day] = value.split('-').map(Number);
     const parsed = new Date(Date.UTC(year, month - 1, day));
     return (
@@ -45,7 +45,7 @@ export async function listSetoranAction(params: {
     (params.status !== undefined &&
       params.status !== '' &&
       !Object.values(SetoranStatus).includes(params.status as SetoranStatus)) ||
-    (params.periode !== undefined && params.periode !== '' && !/^\\d{4}-\\d{2}$/.test(params.periode)) ||
+    (params.periode !== undefined && params.periode !== '' && !/^\d{4}-\d{2}$/.test(params.periode)) ||
     (params.filterPetugasId !== undefined &&
       params.filterPetugasId !== '' &&
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(params.filterPetugasId)) ||
