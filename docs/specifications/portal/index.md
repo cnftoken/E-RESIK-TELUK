@@ -19,6 +19,8 @@ Akses final harus mengikuti permission eksplisit dan guard server. Daftar role d
 
 ## 4. Ringkasan tampilan dan data
 
+Portal juga menampilkan status layanan pelanggan (menunggu aktivasi, aktif, ditangguhkan, nonaktif, atau pindah), tanggal mulai layanan, dan tanggal mulai penagihan. Informasi tersebut hanya berasal dari pelanggan yang tertaut pada akun Warga.
+
 Profil ringkas: nomor pelanggan, nama, alamat, wilayah, kategori, status. Ringkasan tagihan belum lunas, riwayat tagihan, pembayaran/kuitansi, pengangkutan yang dipublikasikan untuk wilayah, kegiatan publik, pengumuman aktif yang cocok dengan target, dan tiket keluhan milik sendiri.
 
 ## 5. Pencarian, filter, dan navigasi data
