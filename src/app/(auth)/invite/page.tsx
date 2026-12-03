@@ -3,8 +3,8 @@ import { Suspense } from 'react';
 
 import { BrandWordmark } from '@/components/branding/BrandWordmark';
 import { getServerSession } from '@/lib/auth-server';
-import { canManageUsers } from '@/server/auth/page-access';
 import { listWilayahDropdownAction } from '@/server/actions/wilayah-list';
+import { canManageUsers } from '@/server/auth/page-access';
 
 import { InviteForm } from './InviteForm';
 
