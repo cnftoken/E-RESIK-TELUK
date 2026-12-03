@@ -166,14 +166,14 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
               {t.approvedAt && (
                 <>
                   <div>
-                    <dt className="text-sm text-muted-foreground">Disetujui Oleh</dt>
+                    <dt className="text-sm text-muted-foreground">Diputuskan Oleh</dt>
                     <dd className="flex items-center gap-2">
                       <CheckCircle className="size-4 text-green-600" />
                       <span>{t.approvedByName || 'Sistem'}</span>
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-muted-foreground">Disetujui Pada</dt>
+                    <dt className="text-sm text-muted-foreground">Diputuskan Pada</dt>
                     <dd>{formatWIB(new Date(t.approvedAt), 'dd MMMM yyyy HH:mm')}</dd>
                   </div>
                 </>
