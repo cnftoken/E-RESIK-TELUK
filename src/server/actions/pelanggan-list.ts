@@ -61,6 +61,9 @@ export async function listPelangganDropdownAction(): Promise<
   if (session.user.role === UserRole.WARGA && !pelangganId) return { pelanggan: [] };
 
   return {
-    pelanggan: await listPelangganDropdown({ wilayahId: wilayahId ?? undefined, pelangganId: pelangganId ?? undefined }),
+    pelanggan: await listPelangganDropdown({
+      wilayahId: wilayahId ?? undefined,
+      pelangganId: pelangganId ?? undefined,
+    }),
   };
 }
