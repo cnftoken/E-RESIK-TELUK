@@ -21,6 +21,14 @@ export enum PelangganStatus {
   PINDAH = 'pindah',
 }
 
+export enum StatusLayananPelanggan {
+  MENUNGGU_AKTIVASI = 'menunggu_aktivasi',
+  AKTIF = 'aktif',
+  DITANGGUHKAN = 'ditangguhkan',
+  NONAKTIF = 'nonaktif',
+  PINDAH = 'pindah',
+}
+
 export enum TarifStatus {
   DRAFT = 'draft',
   MENUNGGU_PERSETUJUAN = 'menunggu_persetujuan',
