@@ -25,7 +25,7 @@ const PAGE_SIZE = 25;
 export default async function SetoranPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string }>;
+  searchParams: Promise<{ page?: string; search?: string; status?: string; periode?: string; filterPetugasId?: string; tanggalDari?: string; tanggalSampai?: string }>;
 }) {
   const session = await getServerSession();
   if (!session?.user) {
@@ -37,7 +37,15 @@ export default async function SetoranPage({
     redirect('/dashboard');
   }
 
-  const { page = '1', search = '', status = '', periode = '' } = await searchParams;
+  const {
+    page = '1',
+    search = '',
+    status = '',
+    periode = '',
+    filterPetugasId = '',
+    tanggalDari = '',
+    tanggalSampai = '',
+  } = await searchParams;
   const currentPage = parseInt(page, 10);
 
   const result = await listSetoranAction({
@@ -46,13 +54,16 @@ export default async function SetoranPage({
     search: search || undefined,
     status: status || undefined,
     periode: periode || undefined,
+    filterPetugasId: filterPetugasId || undefined,
+    tanggalDari: tanggalDari || undefined,
+    tanggalSampai: tanggalSampai || undefined,
   });
 
   if ('error' in result) {
     redirect('/dashboard');
   }
 
-  const { rows: setoranResult, total, periodeOptions } = result;
+  const { rows: setoranResult, total, periodeOptions, petugasOptions } = result;
 
   const statusOptions = [
     { value: SetoranStatus.DIAJUKAN, label: 'Menunggu' },
@@ -85,6 +96,9 @@ export default async function SetoranPage({
               <Input type="hidden" name="search" value={search} />
               <Input type="hidden" name="status" value={status} />
               <Input type="hidden" name="periode" value={periode} />
+              <Input type="hidden" name="filterPetugasId" value={filterPetugasId} />
+              <Input type="hidden" name="tanggalDari" value={tanggalDari} />
+              <Input type="hidden" name="tanggalSampai" value={tanggalSampai} />
               <Button type="submit" variant="outline" size="sm">
                 <Download className="mr-2 size-4" />
                 Ekspor CSV
@@ -119,6 +133,30 @@ export default async function SetoranPage({
                 </SelectContent>
               </Select>
             </div>
+            <div className="w-44">
+              <Label htmlFor="tanggalDari" className="sr-only">Tanggal dari</Label>
+              <Input id="tanggalDari" name="tanggalDari" type="date" defaultValue={tanggalDari} aria-label="Tanggal dari" />
+            </div>
+            <div className="w-44">
+              <Label htmlFor="tanggalSampai" className="sr-only">Tanggal sampai</Label>
+              <Input id="tanggalSampai" name="tanggalSampai" type="date" defaultValue={tanggalSampai} aria-label="Tanggal sampai" />
+            </div>
+            {canVerify && (
+              <div className="w-52">
+                <Select name="filterPetugasId" defaultValue={filterPetugasId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Semua Petugas" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {petugasOptions.map((petugas) => (
+                      <SelectItem key={petugas.id} value={petugas.id}>
+                        {petugas.nama ?? 'Pengguna tidak tersedia'}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="w-48">
               <Select name="periode" defaultValue={periode}>
                 <SelectTrigger>
@@ -137,7 +175,7 @@ export default async function SetoranPage({
               <Search className="mr-2 size-4" />
               Cari
             </Button>
-            {(search || status || periode) && (
+            {(search || status || periode || filterPetugasId || tanggalDari || tanggalSampai) && (
               <a href="/setoran" className="btn btn-outline">
                 Reset
               </a>
@@ -237,6 +275,9 @@ export default async function SetoranPage({
                 if (search) params.set('search', search);
                 if (status) params.set('status', status);
                 if (periode) params.set('periode', periode);
+                if (filterPetugasId) params.set('filterPetugasId', filterPetugasId);
+                if (tanggalDari) params.set('tanggalDari', tanggalDari);
+                if (tanggalSampai) params.set('tanggalSampai', tanggalSampai);
                 return `/setoran?${params.toString()}`;
               },
             }}
