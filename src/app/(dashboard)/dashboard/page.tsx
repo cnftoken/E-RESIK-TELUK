@@ -143,7 +143,7 @@ export default async function DashboardPage({
           <DashboardFilters
             isFieldOfficer={isFieldOfficer}
             wilayahList={wilayahList}
-            selectedWilayah={selectedWilayah ?? ''}
+            selectedWilayah={isFieldOfficer ? (wilayahList[0]?.id ?? '') : (selectedWilayah ?? '')}
             selectedPeriode={selectedPeriode}
             currentPeriod={currentPeriod}
             periodOptions={periodOptions}
