@@ -767,7 +767,7 @@ export const rute = pgTable(
     kode: varchar('kode', { length: 30 }).notNull().unique(),
     nama: varchar('nama', { length: 255 }).notNull(),
     deskripsi: text('deskripsi'),
-    wilayahId: uuid('wilayah_id').references(() => wilayah.id, { onDelete: 'restrict' }),
+    wilayahId: uuid('wilayah_id'),
     aktif: boolean('aktif').notNull().default(true),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -793,6 +793,11 @@ export const kendaraan = pgTable(
   (table) => ({
     aktifIdx: index('kendaraan_aktif_idx').on(table.aktif),
     wilayahIdx: index('kendaraan_wilayah_idx').on(table.wilayahId),
+    wilayahFk: foreignKey({
+      name: 'kendaraan_wilayah_id_fkey',
+      columns: [table.wilayahId],
+      foreignColumns: [wilayah.id],
+    }).onDelete('restrict'),
   })
 );
 
