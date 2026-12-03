@@ -95,6 +95,8 @@ export async function createTarif(formData: FormData) {
           kategoriId,
           nominal: BigInt(nominal),
           diusulkanOleh: session.user.id,
+          approvedBy: null,
+          approvedAt: null,
           status: TarifStatus.DRAFT,
           berlakuMulai: new Date(berlakuMulai),
           berlakuSampai: berlakuSampai ? new Date(berlakuSampai) : null,
@@ -192,6 +194,8 @@ export async function updateTarif(id: string, formData: FormData) {
           berlakuSampai: currentTarif.berlakuSampai?.toISOString() ?? null,
           catatan: currentTarif.catatan,
           status: currentTarif.status,
+          approvedBy: currentTarif.approvedBy,
+          approvedAt: currentTarif.approvedAt?.toISOString() ?? null,
         },
         dataBaru: {
           nama,
@@ -201,6 +205,8 @@ export async function updateTarif(id: string, formData: FormData) {
           berlakuSampai,
           catatan,
           status: TarifStatus.DRAFT,
+          approvedBy: null,
+          approvedAt: null,
         },
       });
     });
@@ -363,6 +369,8 @@ export async function submitForApproval(id: string) {
         .set({
           status: TarifStatus.MENUNGGU_PERSETUJUAN,
           diusulkanOleh: session.user.id,
+          approvedBy: null,
+          approvedAt: null,
         })
         .where(eq(tarif.id, id));
 
