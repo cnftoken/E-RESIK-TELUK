@@ -8,6 +8,7 @@ export interface SetoranListActionResult {
   rows: Awaited<ReturnType<typeof listSetoran>>['rows'];
   total: number;
   periodeOptions: Awaited<ReturnType<typeof listSetoran>>['periodeOptions'];
+  petugasOptions: Awaited<ReturnType<typeof listSetoran>>['petugasOptions'];
 }
 
 export async function listSetoranAction(params: {
@@ -16,6 +17,9 @@ export async function listSetoranAction(params: {
   search?: string;
   status?: string;
   periode?: string;
+  filterPetugasId?: string;
+  tanggalDari?: string;
+  tanggalSampai?: string;
 }): Promise<SetoranListActionResult | { error: string }> {
   const session = await getServerSession();
   const role = session?.user?.role as UserRole | undefined;
@@ -26,6 +30,15 @@ export async function listSetoranAction(params: {
   }
 
   const isFieldOfficer = role === UserRole.SEKSI_IURAN;
+  const validDate = (value?: string) =>
+    !value || (/^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00+07:00`)));
+  if (
+    !validDate(params.tanggalDari) ||
+    !validDate(params.tanggalSampai) ||
+    (params.tanggalDari && params.tanggalSampai && params.tanggalDari > params.tanggalSampai)
+  ) {
+    return { error: 'Rentang tanggal setoran tidak valid.' };
+  }
 
   return listSetoran({
     page: params.page,
@@ -34,5 +47,8 @@ export async function listSetoranAction(params: {
     status: params.status,
     periode: params.periode,
     petugasId: isFieldOfficer ? session.user.id : undefined,
+    filterPetugasId: isFieldOfficer ? undefined : params.filterPetugasId,
+    tanggalDari: params.tanggalDari,
+    tanggalSampai: params.tanggalSampai,
   });
 }
