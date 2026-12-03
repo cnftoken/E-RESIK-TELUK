@@ -12,7 +12,7 @@ import {
   pengangkutan,
   penyuluhan,
   setoran,
-  setoranDetail,
+  setoranPembayaran,
   tagihan,
   users,
   wilayah,
@@ -483,10 +483,10 @@ function getSetoranWilayahFilter(wilayahId?: string) {
   if (!wilayahId) return undefined;
   return sql`exists (
     select 1
-    from ${setoranDetail}
-    inner join ${pembayaran} on ${pembayaran.id} = ${setoranDetail.pembayaranId}
+    from ${setoranPembayaran}
+    inner join ${pembayaran} on ${pembayaran.id} = ${setoranPembayaran.pembayaranId}
     inner join ${pelanggan} on ${pelanggan.id} = ${pembayaran.pelangganId}
-    where ${setoranDetail.setoranId} = ${setoran.id}
+    where ${setoranPembayaran.setoranId} = ${setoran.id}
       and ${pelanggan.wilayahId} = ${wilayahId}
   )`;
 }
