@@ -22,8 +22,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/auth-server', () => ({ getServerSession: vi.fn() }));
 vi.mock('@/server/services/buku-kas-list', () => ({ listBukuKas: mocks.listBukuKas }));
-vi.mock('@/server/services/wilayah-scope', () => ({ getWilayahScopeIds: mocks.getWilayahScopeIds }));
-vi.mock('@/server/services/portal-warga', () => ({ getPelangganIdForUser: mocks.getPelangganIdForUser }));
+vi.mock('@/server/services/wilayah-scope', () => ({
+  getWilayahScopeIds: mocks.getWilayahScopeIds,
+}));
+vi.mock('@/server/services/portal-warga', () => ({
+  getPelangganIdForUser: mocks.getPelangganIdForUser,
+}));
 vi.mock('@/server/services/pelanggan-list', () => ({
   listPelanggan: mocks.listPelanggan,
   listPelangganDropdown: vi.fn(),
