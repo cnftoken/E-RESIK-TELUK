@@ -144,7 +144,8 @@ export async function createSetoran(formData: FormData) {
         .limit(1);
       if (pendingCancellation.length > 0) {
         return {
-          error: 'Pembayaran dengan permintaan pembatalan tertunda tidak dapat diserahkan sebagai setoran.',
+          error:
+            'Pembayaran dengan permintaan pembatalan tertunda tidak dapat diserahkan sebagai setoran.',
         };
       }
 
@@ -353,7 +354,9 @@ export async function verifySetoran(id: string, _formData: FormData) {
         await tx
           .select({ id: pembayaran.id })
           .from(pembayaran)
-          .where(inArray(pembayaran.id, paymentIds.map((payment) => payment.id)))
+          .where(
+            inArray(pembayaran.id, paymentIds.map((payment) => payment.id))
+          )
           .orderBy(pembayaran.id)
           .for('update');
       }
