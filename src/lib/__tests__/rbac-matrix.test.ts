@@ -23,6 +23,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.PEMBAYARAN_BACA,
     Permission.TAGIHAN_BACA,
     Permission.TUNGGAKAN_BACA,
+    Permission.SETORAN_BACA,
     Permission.KAS_BACA,
     Permission.LAPORAN_BACA,
     Permission.AUDIT_BACA,
@@ -41,6 +42,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.TAGIHAN_TERBITKAN,
     Permission.TAGIHAN_BATALKAN,
     Permission.TUNGGAKAN_BACA,
+    Permission.SETORAN_BACA,
     Permission.TUNGGAKAN_BATALKAN,
     Permission.SETORAN_AJUHKAN,
     Permission.SETORAN_VERIFIKASI,
@@ -65,6 +67,8 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.PEMBAYARAN_BACA,
     Permission.TAGIHAN_BACA,
     Permission.TUNGGAKAN_BACA,
+    Permission.SETORAN_BACA,
+    Permission.KAS_BACA,
     Permission.PELANGGAN_UBAH,
     Permission.WILAYAH_KELOLA,
     Permission.KELUAHAN_PROSES,
@@ -80,6 +84,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.PEMBAYARAN_BACA,
     Permission.TAGIHAN_BACA,
     Permission.TUNGGAKAN_BACA,
+    Permission.SETORAN_BACA,
     Permission.TARIFF_USUL,
     Permission.PEMBAYARAN_AJUKAN_BATAL,
     Permission.SETORAN_VERIFIKASI,
@@ -100,6 +105,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.PEMBAYARAN_BACA,
     Permission.TAGIHAN_BACA,
     Permission.TUNGGAKAN_BACA,
+    Permission.SETORAN_BACA,
     Permission.TAGIHAN_GENERATE,
     Permission.PEMBAYARAN_CATAT,
     Permission.PEMBAYARAN_AJUKAN_BATAL,
@@ -157,6 +163,7 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
         Permission.SETORAN_VERIFIKASI,
       ])
     ).toBe(true);
+    expect(hasAnyPermission(UserRole.SEKRETARIS, [Permission.SETORAN_BACA])).toBe(true);
     expect(
       hasAnyPermission(UserRole.SEKRETARIS, [
         Permission.SETORAN_AJUHKAN,
@@ -183,6 +190,8 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
     expect(hasPermission(UserRole.BENDAHARA, Permission.KEUANGAN_BACA)).toBe(true);
     expect(hasPermission(UserRole.BENDAHARA, Permission.KEUANGAN_TULIS)).toBe(true);
     expect(hasPermission(UserRole.SEKRETARIS, Permission.KEUANGAN_BACA)).toBe(false);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.KAS_BACA)).toBe(true);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.SETORAN_BACA)).toBe(true);
     expect(hasPermission(UserRole.SEKSI_IURAN, Permission.KEUANGAN_TULIS)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PERIODE_TUTUP)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PERIODE_BUKA)).toBe(true);
