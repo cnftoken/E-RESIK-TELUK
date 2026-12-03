@@ -4,7 +4,6 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { isSameOriginRequest } from '@/lib/security/origin';
 import { getCurrentPeriod } from '@/lib/wib';
 import { createAuditLog } from '@/server/services/audit';
@@ -59,10 +58,10 @@ function exportResponse(bytes: Uint8Array, contentType: string, filename: string
 
 async function authorizedUser() {
   const session = await getServerSession();
-  if (!session?.user || !hasPermission(session.user.role as UserRole, Permission.LAPORAN_BACA)) {
-    return null;
-  }
-  return session.user;
+  if (!session?.user) return null;
+  const access = await getReportAccessForUser(session.user.id);
+  if (!access.canRead) return null;
+  return { user: session.user, access };
 }
 
 function parseInput(value: unknown) {
@@ -70,10 +69,11 @@ function parseInput(value: unknown) {
 }
 
 export async function GET(request: Request) {
-  const user = await authorizedUser();
-  if (!user) {
+  const authorized = await authorizedUser();
+  if (!authorized) {
     return NextResponse.json({ error: 'Tidak berhak mengakses laporan' }, { status: 403 });
   }
+  const { user, access } = authorized;
 
   const params = new URL(request.url).searchParams;
   const periode = params.get('periode') ?? getCurrentPeriod();
@@ -111,7 +111,6 @@ export async function GET(request: Request) {
     tanggalMulai: parsed.data.tanggalMulai,
     tanggalSelesai: parsed.data.tanggalSelesai,
   };
-  const access = await getReportAccessForUser(user.id);
   const rowCount = await countReportRows(filters, access);
   if (rowCount > 10_000) {
     return NextResponse.json(
@@ -140,10 +139,11 @@ export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {
     return NextResponse.json({ error: 'Origin permintaan tidak valid' }, { status: 403 });
   }
-  const user = await authorizedUser();
-  if (!user) {
+  const authorized = await authorizedUser();
+  if (!authorized) {
     return NextResponse.json({ error: 'Tidak berhak mengakses laporan' }, { status: 403 });
   }
+  const { user, access } = authorized;
 
   let body: unknown;
   try {
@@ -178,7 +178,6 @@ export async function POST(request: Request) {
     tanggalMulai: parsed.data.tanggalMulai,
     tanggalSelesai: parsed.data.tanggalSelesai,
   };
-  const access = await getReportAccessForUser(user.id);
   const rowCount = await countReportRows(filters, access);
   if (rowCount > 10_000) {
     const job = await createReportExportJob({
