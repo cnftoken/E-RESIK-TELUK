@@ -17,6 +17,7 @@ Dokumen dalam folder ini adalah **acuan normatif untuk implementasi berikutnya**
 | Tunggakan          | [tunggakan](./tunggakan/index.md)       |
 | Setoran            | [setoran](./setoran/index.md)           |
 | Kas                | [kas](./kas/index.md)                   |
+| Keuangan           | [keuangan](./keuangan/index.md)         |
 | Keluhan            | [keluhan](./keluhan/index.md)           |
 | Pengangkutan       | [pengangkutan](./pengangkutan/index.md) |
 | Penyuluhan         | [penyuluhan](./penyuluhan/index.md)     |
@@ -50,7 +51,7 @@ Setiap dokumen menetapkan identitas dan route, tujuan, aktor/akses, ringkasan UI
 - **Pelindung:** pemantauan baca sesuai permission; tidak melakukan mutasi.
 - **Ketua:** otoritas organisasi lintas wilayah dan modul, termasuk persetujuan yang ditetapkan.
 - **Sekretaris:** administrasi organisasi, pelanggan, wilayah, kategori, pengguna sesuai batas delegasi, keluhan, pengumuman, dan laporan.
-- **Bendahara:** pembukuan keuangan sederhana, pemeriksaan rekap pembayaran, konfirmasi setoran, pencatatan pengeluaran rutin, usulan tarif, dan laporan.
+- **Bendahara:** pembukuan keuangan, pemeriksaan rekap pembayaran, konfirmasi setoran, pengelolaan pengeluaran operasional dan gaji/honor melalui modul Keuangan, usulan tarif, dan laporan. Modul `/keuangan` hanya dapat diakses Bendahara; Ketua dan role lain tidak memiliki permission modul tersebut.
 - **Seksi Iuran:** penagihan, pencatatan pembayaran warga, dan pengajuan setoran di wilayah tugas; tidak mengubah tarif, memverifikasi setoran sendiri, atau menyetujui pembatalan pembayaran.
 - **Seksi Operasional:** jadwal/rute/realisasi/kendala/aset dan keluhan operasional di wilayah tugas.
 - **Seksi Penyuluhan:** kegiatan penyuluhan, peserta, dokumentasi, dan pengumuman.
