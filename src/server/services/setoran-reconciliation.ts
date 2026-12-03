@@ -114,9 +114,7 @@ export async function detachPaymentFromDraftSetoran(
 
   const totalNominalSisa = deposit.totalNominal - input.nominal;
   await tx.delete(setoranPembayaran).where(eq(setoranPembayaran.id, link.id));
-  await tx
-    .delete(setoranDetail)
-    .where(eq(setoranDetail.pembayaranId, input.pembayaranId));
+  await tx.delete(setoranDetail).where(eq(setoranDetail.pembayaranId, input.pembayaranId));
 
   await withAudit(tx, {
     userId: input.userId,
