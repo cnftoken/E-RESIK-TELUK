@@ -203,16 +203,23 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                         TARIF_REJECT: 'Usulan ditolak',
                       };
                       return (
-                        <li key={`${entry.action}-${entry.createdAt.toISOString()}-${index}`} className="rounded-md bg-muted/50 p-3">
+                        <li
+                          key={`${entry.action}-${entry.createdAt.toISOString()}-${index}`}
+                          className="rounded-md bg-muted/50 p-3"
+                        >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-sm font-medium">{labels[entry.action] ?? entry.action}</span>
+                            <span className="text-sm font-medium">
+                              {labels[entry.action] ?? entry.action}
+                            </span>
                             <time className="text-xs text-muted-foreground">
                               {formatWIB(new Date(entry.createdAt), 'dd MMM yyyy HH:mm')}
                             </time>
                           </div>
-                          <p className="mt-1 text-xs text-muted-foreground">{entry.actorName ?? 'Pengguna tidak tersedia'}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {entry.actorName ?? 'Pengguna tidak tersedia'}
+                          </p>
                           {typeof data.alasan === 'string' && (
-                            <p className="mt-2 whitespace-pre-wrap text-sm">{data.alasan}</p>
+                            <p className="mt-2 text-sm whitespace-pre-wrap">{data.alasan}</p>
                           )}
                         </li>
                       );
@@ -232,7 +239,11 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                 t.status === TarifStatus.MENUNGGU_PERSETUJUAN &&
                 t.proposerId !== session.user.id && (
                   <div className="flex gap-2 border-t pt-2">
-                    <form action={`/api/tarif/${t.id}/setujui`} method="POST" className="flex flex-col gap-2">
+                    <form
+                      action={`/api/tarif/${t.id}/setujui`}
+                      method="POST"
+                      className="flex flex-col gap-2"
+                    >
                       <Input
                         name="alasan"
                         required
