@@ -44,6 +44,7 @@ const expectedTables = [
   'tagihan',
   'pembayaran',
   'tunggakan',
+  'tunggakan_tindak_lanjut',
   'setoran',
   'setoran_detail',
   'buku_kas',
@@ -111,6 +112,7 @@ const expectedMigrations = [
   '0031_modul_keuangan_pengeluaran.sql',
   '0032_operasional_vehicle_region.sql',
   '0033_keluhan_category_routing.sql',
+  '0034_tunggakan_follow_up_history.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -168,6 +170,8 @@ const expectedConstraints = [
   'pengeluaran_keuangan_gaji_fields_check',
   'pengeluaran_keuangan_tanggal_periode_check',
   'keluhan_kategori_check',
+  'tunggakan_tindak_lanjut_hasil_check',
+  'tunggakan_tindak_lanjut_catatan_check',
 ];
 
 const expectedIndexes = [
@@ -220,6 +224,8 @@ const expectedIndexes = [
   'pengeluaran_keuangan_periode_tanggal_idx',
   'pengeluaran_keuangan_jenis_idx',
   'pengeluaran_keuangan_gaji_unik_idx',
+  'tunggakan_tindak_lanjut_parent_date_idx',
+  'tunggakan_tindak_lanjut_petugas_idx',
 ];
 
 function requireDisposableLocalDatabase(): string {
@@ -432,7 +438,57 @@ async function verifyConstraintBehavior(pool: Pool): Promise<void> {
   );
 
   await verifyAuditLogAppendOnly(pool);
+  await verifyTunggakanFollowUpAppendOnly(pool);
   await verifyCreditLedgerAppendOnly(pool);
+}
+
+async function verifyTunggakanFollowUpAppendOnly(pool: Pool): Promise<void> {
+  const client = await pool.connect();
+  try {
+    for (const operation of ['UPDATE', 'DELETE'] as const) {
+      await client.query('BEGIN');
+      const arrears = await client.query<{ id: string }>(
+        `INSERT INTO public.tunggakan
+          (nomor_tunggakan, pelanggan_id, tagihan_ids, total_nominal, status)
+         VALUES ($1, '44444444-4444-4444-4444-444444444444', ARRAY[]::uuid[], 1000, 'dalam_penagihan')
+         RETURNING id`,
+        [`CHECK-TNG-FOLLOW-UP-${randomUUID()}`]
+      );
+      const entry = await client.query<{ id: string }>(
+        `INSERT INTO public.tunggakan_tindak_lanjut
+          (tunggakan_id, petugas_id, tanggal, hasil, catatan)
+         VALUES ($1, '33333333-3333-3333-3333-333333333333', now(), 'Bertemu warga', 'Warga menyanggupi pembayaran.')
+         RETURNING id`,
+        [arrears.rows[0].id]
+      );
+
+      let actualCode: string | undefined;
+      try {
+        if (operation === 'UPDATE') {
+          await client.query(
+            'UPDATE public.tunggakan_tindak_lanjut SET catatan = $1 WHERE id = $2',
+            ['Catatan diubah', entry.rows[0].id]
+          );
+        } else {
+          await client.query('DELETE FROM public.tunggakan_tindak_lanjut WHERE id = $1', [
+            entry.rows[0].id,
+          ]);
+        }
+      } catch (error) {
+        actualCode = getPostgresErrorCode(error);
+      }
+      await client.query('ROLLBACK');
+
+      if (actualCode !== 'P0001') {
+        throw new Error(
+          `Tunggakan follow-up history must reject ${operation}; received ${actualCode ?? 'no error'}`
+        );
+      }
+      console.log(`✓ Tunggakan follow-up history rejects ${operation}`);
+    }
+  } finally {
+    client.release();
+  }
 }
 
 async function verifyCreditLedgerAppendOnly(pool: Pool): Promise<void> {
@@ -719,6 +775,7 @@ async function verifyMigration(connectionString: string): Promise<void> {
           'tagihan_saldo_historis_no_insert',
           'pembayaran_reversal_state_check',
           'pembayaran_alokasi_reversal_state_check',
+      'tunggakan_follow_up_append_only',
         ],
       ]
     );
