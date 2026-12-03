@@ -6,10 +6,12 @@ import { userHasPermission } from '@/server/auth/access';
 import { canAccessDashboard, getWilayahFilter, isFieldOfficer } from '@/server/auth/page-access';
 import {
   getCashDashboardStats,
+  getComplaintDashboardStats,
   getDashboardPeriodOptions,
   getDashboardStats,
   getEducationDashboardStats,
   getOperationalDashboardStats,
+  getSetoranDashboardStats,
   getWilayahList,
 } from '@/server/services/dashboard';
 
@@ -19,6 +21,8 @@ export interface DashboardData {
   operationalStats?: Awaited<ReturnType<typeof getOperationalDashboardStats>>;
   educationStats?: Awaited<ReturnType<typeof getEducationDashboardStats>>;
   cashStats?: Awaited<ReturnType<typeof getCashDashboardStats>>;
+  setoranStats?: Awaited<ReturnType<typeof getSetoranDashboardStats>>;
+  complaintStats?: Awaited<ReturnType<typeof getComplaintDashboardStats>>;
 }
 
 export async function getDashboardAction(params: {
@@ -42,7 +46,15 @@ export async function getDashboardAction(params: {
   }
   const effectiveWilayahId = fieldOfficer ? (userWilayahId ?? undefined) : params.wilayahId;
 
-  const [wilayahList, stats, operationalStats, educationStats, cashStats] = await Promise.all([
+  const [
+    wilayahList,
+    stats,
+    operationalStats,
+    educationStats,
+    cashStats,
+    setoranStats,
+    complaintStats,
+  ] = await Promise.all([
     getWilayahList(fieldOfficer ? effectiveWilayahId : undefined),
     getDashboardStats({
       periode: params.periode,
@@ -55,7 +67,21 @@ export async function getDashboardAction(params: {
       ? getEducationDashboardStats()
       : undefined,
     userHasPermission(session.user, Permission.KAS_BACA) ? getCashDashboardStats() : undefined,
+    userHasPermission(session.user, Permission.SETORAN_VERIFIKASI)
+      ? getSetoranDashboardStats(params.periode, effectiveWilayahId)
+      : undefined,
+    userHasPermission(session.user, Permission.KELUAHAN_PROSES)
+      ? getComplaintDashboardStats(effectiveWilayahId)
+      : undefined,
   ]);
 
-  return { wilayahList, stats, operationalStats, educationStats, cashStats };
+  return {
+    wilayahList,
+    stats,
+    operationalStats,
+    educationStats,
+    cashStats,
+    setoranStats,
+    complaintStats,
+  };
 }
