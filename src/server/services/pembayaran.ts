@@ -530,5 +530,5 @@ export function canRecordPembayaran(role: string): boolean {
 }
 
 export function canCancelPembayaran(role: string): boolean {
-  return hasPermission(role as UserRole, Permission.PEMBAYARAN_BATALKAN);
+  return hasPermission(role as UserRole, Permission.PEMBAYARAN_AJUKAN_BATAL);
 }
