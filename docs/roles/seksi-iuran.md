@@ -71,7 +71,7 @@ Total: 12 permission yang tercantum pada matriks role saat ini. Target alur mene
 
 - Seksi Iuran hanya boleh mengakses data warga, tagihan, pembayaran, tunggakan, dan keluhan terkait iuran/pembayaran yang berada di wilayah tugas akunnya.
 - Seksi Iuran tidak boleh melihat atau memproses data dari wilayah lain.
-- Akun Seksi Iuran wajib memiliki satu wilayah tugas aktif yang ditetapkan saat undangan atau diubah oleh Ketua melalui Manajemen Pengguna. Wilayah tugas mencakup wilayah tersebut beserta seluruh turunannya. Akun tanpa wilayah tugas tidak boleh memperoleh akses lintas wilayah sebagai fallback.
+- Akun Seksi Iuran wajib memiliki satu wilayah tugas aktif yang ditetapkan saat undangan atau diubah oleh Ketua melalui Manajemen Pengguna. Wilayah tugas membatasi akses pada pelanggan yang terdaftar tepat pada wilayah tersebut. Akun tanpa wilayah tugas tidak boleh memperoleh akses lintas wilayah sebagai fallback.
 - Pembatasan wilayah wajib ditegakkan di sisi server pada seluruh query, service, server action, endpoint, dan laporan yang menyajikan data warga atau transaksi. Menyembunyikan data hanya pada UI tidak cukup.
 
 ## 5. Batasan kewenangan
