@@ -55,9 +55,8 @@ export async function listPelangganDropdownAction(): Promise<
   if (isFieldOfficer(session.user) && !wilayahId) {
     return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
   }
-  const pelangganId = session.user.role === UserRole.WARGA
-    ? await getPelangganIdForUser(session.user.id)
-    : undefined;
+  const pelangganId =
+    session.user.role === UserRole.WARGA ? await getPelangganIdForUser(session.user.id) : undefined;
   if (session.user.role === UserRole.WARGA && !pelangganId) return { pelanggan: [] };
 
   return {
