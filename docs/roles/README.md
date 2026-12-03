@@ -32,6 +32,7 @@ Dokumentasi ini merekam implementasi yang ditemukan, bukan rancangan kewenangan 
 ## Catatan konsistensi yang ditemukan
 
 Navigasi telah diselaraskan dengan permission baca dan workflow yang relevan:
+
 - Tagihan ditampilkan untuk permission baca, generate, terbitkan, atau batalkan.
 - Pembayaran ditampilkan untuk permission baca/catat/pengajuan pembatalan/persetujuan pembatalan; validasi pembayaran pelanggan dilakukan Seksi Iuran, sedangkan Bendahara hanya memvalidasi setoran melalui modul Setoran.
 - Tunggakan ditampilkan berdasarkan `tunggakan.baca`.
@@ -45,6 +46,7 @@ Beberapa halaman administratif (misalnya Pelanggan, Wilayah, dan Kategori) memak
 ## Prosedur pemeliharaan
 
 Setiap perubahan role atau permission harus memperbarui:
+
 1. `ROLE_PERMISSIONS` dan/atau definisi `Permission`.
 2. Guard halaman dan server action/service yang terkait.
 3. Navigasi dan kontrol UI.

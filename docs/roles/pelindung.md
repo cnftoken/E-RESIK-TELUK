@@ -42,6 +42,7 @@ Total: 9 permission. Role ini tidak diberi permission tulis, persetujuan, pengel
 ## 4. Menu sidebar aktual
 
 Berdasarkan filter navigasi di `DashboardLayout.tsx`, menu yang ditampilkan untuk role ini adalah:
+
 - Dashboard
 - Pelanggan
 - Wilayah (lihat saja)

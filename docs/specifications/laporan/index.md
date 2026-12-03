@@ -1,49 +1,60 @@
 # Spesifikasi Halaman: Laporan & Ekspor
 
 ## 1. Identitas
+
 - **Nama:** Laporan & Ekspor
 - **Route utama:** `/laporan`
 - **Modul:** laporan
 - **Jenis dokumen:** spesifikasi fungsional normatif untuk implementasi.
 
 ## 2. Tujuan
+
 Menyajikan laporan administrasi, keuangan, dan operasional serta ekspor terkontrol.
 
 ## 3. Aktor dan hak akses
+
 Role dengan laporan.baca; jenis laporan dan kolom dibatasi sesuai kewenangan dan scope.
 
 Akses final harus mengikuti permission eksplisit dan guard server. Daftar role di atas menjelaskan kebutuhan bisnis, bukan pengganti matriks permission. Bila matriks teknis belum memiliki permission yang diperlukan, tambahkan permission dan pengujian RBAC sebelum fitur diaktifkan. Akses yang tidak disebutkan ditolak.
 
 ## 4. Ringkasan tampilan dan data
+
 Katalog laporan: pelanggan, tagihan, pembayaran, tunggakan, setoran, kas, pengangkutan, keluhan, penyuluhan. Ringkasan total, tabel detail, periode, metadata pembuat dan waktu. Ringkasan keuangan Bendahara menampilkan total pembayaran yang dicatat Seksi Iuran, setoran diajukan/terkonfirmasi/berselisih, total pengeluaran, saldo kas, dan item yang perlu tindak lanjut.
 
 ## 5. Pencarian, filter, dan navigasi data
+
 Filter tanggal/periode, wilayah, kategori, status, jenis laporan. Filter tidak boleh memperluas scope role. Sorting/pagination server-side.
 
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
 ## 6. Tombol dan tindakan
+
 Pilih laporan; jalankan; pratinjau; ekspor CSV/XLSX/PDF; pantau job ekspor besar; unduh hasil privat. Tidak ada mutasi data transaksi dari laporan.
 
 Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi tetap memeriksa ulang sesi, permission, scope, status entitas, dan validasi pada server. Tampilkan konfirmasi untuk aksi destruktif/berdampak keuangan; jangan menyediakan penghapusan historis tanpa jejak.
 
 ## 7. Formulir dan validasi
+
 Form parameter laporan sesuai jenis. Validasi rentang tanggal, filter wilayah, ukuran hasil, kolom sensitif, format ekspor. Ekspor <=10.000 baris langsung; lebih besar dibuat job persisten.
 
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
 ## 8. Aturan bisnis dan alur
+
 Job: berjalan, selesai, gagal. Rekap pembayaran berasal dari transaksi yang dicatat Seksi Iuran; rekap setoran menampilkan status dan selisih; laporan kas membedakan pengeluaran rutin dan pengeluaran khusus yang memerlukan persetujuan. File besar tersedia privat 24 jam; unduhan memerlukan sesi pemilik job, permission laporan, signature belum kedaluwarsa. Scheduler otomatis tidak diasumsikan aktif; pemrosesan sesuai mekanisme worker.
 
 ## 9. Keamanan, privasi, dan audit
+
 Permission laporan tidak berarti akses semua domain. Pelindung baca laporan sesuai aksesnya; Seksi Iuran/Operasional scope wilayah; data NIK/kontak harus disamarkan kecuali ada kebutuhan dan otorisasi khusus. Audit pembuatan dan unduhan.
 
 ## 10. Relasi modul
+
 Relasi seluruh modul sumber; job ekspor dan storage privat.
 
 Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut saldo, status, alokasi, atau relasi yang harus atomik. Gunakan constraint database untuk aturan integritas yang dapat ditegakkan pada tingkat penyimpanan.
 
 ## 11. Kondisi halaman dan notifikasi
+
 - **Loading:** tampilkan skeleton/indikator pada area data; cegah submit ganda.
 - **Empty:** jelaskan bahwa belum ada data dan tampilkan aksi awal hanya jika pengguna berhak.
 - **Error:** tampilkan pesan aman, pertahankan filter/form yang valid, dan sediakan retry.
@@ -53,9 +64,11 @@ Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut 
 - **Konflik data:** tampilkan bahwa data berubah atau status tidak lagi memenuhi syarat; minta pengguna memuat ulang.
 
 ## 12. Kriteria penerimaan
+
 Angka laporan cocok query sumber; filter scope server-side; file tidak dapat diunduh pengguna lain; link kedaluwarsa ditolak; format CSV/XLSX/PDF valid; ekspor besar tidak memblokir request.
 
 Tambahan wajib:
+
 - Uji role yang diizinkan dan role yang ditolak, termasuk akses langsung ke URL/action.
 - Uji scope wilayah dan kepemilikan data dengan manipulasi parameter.
 - Uji validasi, status transisi, operasi duplikat, dan kondisi konkurensi.
@@ -63,4 +76,5 @@ Tambahan wajib:
 - Pastikan seluruh perubahan penting memiliki audit trail dan tidak mencatat secret/data sensitif mentah.
 
 ## 13. Ketentuan perubahan spesifikasi
+
 Perubahan aturan bisnis harus direview dan dicatat sebelum implementasi. Perubahan implementasi yang menyimpang dari dokumen ini harus dianggap sebagai gap, bukan otomatis mengubah spesifikasi. Aturan yang ditandai **Perlu keputusan bisnis** tidak boleh diputuskan diam-diam oleh implementer.

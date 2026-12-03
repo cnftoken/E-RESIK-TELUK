@@ -59,18 +59,18 @@ Bendahara memeriksa rekap pembayaran, setoran, pengeluaran, dan saldo sebelum me
 
 ## 3. Kewenangan Bendahara
 
-| Modul | Kewenangan |
-|---|---|
-| Dashboard | Melihat ringkasan keuangan, setoran yang perlu diperiksa, selisih, dan saldo |
-| Data pelanggan | Membaca seperlunya untuk rekonsiliasi |
-| Tarif | Membuat dan mengajukan usulan; tidak menyetujui |
-| Tagihan | Memantau tagihan dan hasil penerbitan |
-| Pembayaran | Membaca rekap/detail untuk rekonsiliasi; tidak memvalidasi atau menyetujui pembayaran pelanggan satu per satu |
-| Tunggakan | Memantau rekap tunggakan |
-| Setoran | Memeriksa rekap, mengonfirmasi setoran cocok, mencatat selisih |
-| Kas | Mencatat pengeluaran rutin sesuai anggaran, mengelola buku kas, dan menutup periode |
-| Laporan | Menyusun dan membaca laporan keuangan |
-| Audit | Membaca aktivitas sesuai permission |
+| Modul          | Kewenangan                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| Dashboard      | Melihat ringkasan keuangan, setoran yang perlu diperiksa, selisih, dan saldo                                  |
+| Data pelanggan | Membaca seperlunya untuk rekonsiliasi                                                                         |
+| Tarif          | Membuat dan mengajukan usulan; tidak menyetujui                                                               |
+| Tagihan        | Memantau tagihan dan hasil penerbitan                                                                         |
+| Pembayaran     | Membaca rekap/detail untuk rekonsiliasi; tidak memvalidasi atau menyetujui pembayaran pelanggan satu per satu |
+| Tunggakan      | Memantau rekap tunggakan                                                                                      |
+| Setoran        | Memeriksa rekap, mengonfirmasi setoran cocok, mencatat selisih                                                |
+| Kas            | Mencatat pengeluaran rutin sesuai anggaran, mengelola buku kas, dan menutup periode                           |
+| Laporan        | Menyusun dan membaca laporan keuangan                                                                         |
+| Audit          | Membaca aktivitas sesuai permission                                                                           |
 
 ## 4. Batas kewenangan
 
@@ -88,20 +88,20 @@ Bendahara tidak berwenang untuk:
 
 ## 5. Pembagian tanggung jawab lintas role
 
-| Aktivitas | Penanggung jawab |
-|---|---|
-| Menerima dan mencatat pembayaran warga | Seksi Iuran |
-| Memvalidasi pembayaran pelanggan terhadap tagihan dan uang yang diterima | Seksi Iuran |
-| Memvalidasi setoran dengan mencocokkan rekap dan uang fisik | Bendahara |
-| Mengajukan setoran | Seksi Iuran |
-| Mengonfirmasi setoran cocok / mencatat selisih | Bendahara |
-| Mencatat pengeluaran rutin sesuai anggaran | Bendahara |
-| Menyetujui pengeluaran khusus di atas ambang | Ketua |
-| Mengusulkan tarif | Bendahara |
-| Menyetujui/menolak tarif | Ketua |
-| Mengajukan pembatalan pembayaran | Bendahara atau Seksi Iuran |
-| Menyetujui/menolak pembatalan pembayaran | Ketua |
-| Menutup periode setelah rekonsiliasi | Bendahara |
+| Aktivitas                                                                | Penanggung jawab           |
+| ------------------------------------------------------------------------ | -------------------------- |
+| Menerima dan mencatat pembayaran warga                                   | Seksi Iuran                |
+| Memvalidasi pembayaran pelanggan terhadap tagihan dan uang yang diterima | Seksi Iuran                |
+| Memvalidasi setoran dengan mencocokkan rekap dan uang fisik              | Bendahara                  |
+| Mengajukan setoran                                                       | Seksi Iuran                |
+| Mengonfirmasi setoran cocok / mencatat selisih                           | Bendahara                  |
+| Mencatat pengeluaran rutin sesuai anggaran                               | Bendahara                  |
+| Menyetujui pengeluaran khusus di atas ambang                             | Ketua                      |
+| Mengusulkan tarif                                                        | Bendahara                  |
+| Menyetujui/menolak tarif                                                 | Ketua                      |
+| Mengajukan pembatalan pembayaran                                         | Bendahara atau Seksi Iuran |
+| Menyetujui/menolak pembatalan pembayaran                                 | Ketua                      |
+| Menutup periode setelah rekonsiliasi                                     | Bendahara                  |
 
 ## 6. Prinsip akuntabilitas
 
@@ -137,26 +137,27 @@ Menu hanya mengatur navigasi. Seluruh akses data dan mutasi wajib diperiksa kemb
 
 Permission Bendahara pada matriks kode:
 
-| Permission | Fungsi |
-|---|---|
-| `dashboard.baca` | Membaca dashboard |
-| `pelanggan.baca` | Membaca data pelanggan untuk rekonsiliasi |
-| `tarif.baca` | Membaca tarif |
-| `pembayaran.baca` | Membaca rekap/detail pembayaran; bukan mencatat atau memvalidasi pembayaran pelanggan |
-| `tagihan.baca` | Membaca tagihan |
-| `tunggakan.baca` | Membaca tunggakan |
-| `tarif.usul` | Mengusulkan tarif |
-| `pembayaran.ajukan_batal` | Mengajukan pembatalan pembayaran; keputusan tetap pada Ketua |
-| `setoran.verifikasi` | Memvalidasi dan mengonfirmasi setoran atau mencatat selisih |
-| `kas.tulis` | Mencatat transaksi/pengelolaan buku kas |
-| `kas.baca` | Membaca buku kas |
-| `periode.tutup` | Menutup periode/buku kas |
-| `pengaturan.ubah` | Mengubah pengaturan sistem |
-| `laporan.baca` | Membaca laporan |
-| `audit.baca` | Membaca audit log |
-| `audit.ekspor` | Mengekspor audit log ke CSV |
+| Permission                | Fungsi                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `dashboard.baca`          | Membaca dashboard                                                                     |
+| `pelanggan.baca`          | Membaca data pelanggan untuk rekonsiliasi                                             |
+| `tarif.baca`              | Membaca tarif                                                                         |
+| `pembayaran.baca`         | Membaca rekap/detail pembayaran; bukan mencatat atau memvalidasi pembayaran pelanggan |
+| `tagihan.baca`            | Membaca tagihan                                                                       |
+| `tunggakan.baca`          | Membaca tunggakan                                                                     |
+| `tarif.usul`              | Mengusulkan tarif                                                                     |
+| `pembayaran.ajukan_batal` | Mengajukan pembatalan pembayaran; keputusan tetap pada Ketua                          |
+| `setoran.verifikasi`      | Memvalidasi dan mengonfirmasi setoran atau mencatat selisih                           |
+| `kas.tulis`               | Mencatat transaksi/pengelolaan buku kas                                               |
+| `kas.baca`                | Membaca buku kas                                                                      |
+| `periode.tutup`           | Menutup periode/buku kas                                                              |
+| `pengaturan.ubah`         | Mengubah pengaturan sistem                                                            |
+| `laporan.baca`            | Membaca laporan                                                                       |
+| `audit.baca`              | Membaca audit log                                                                     |
+| `audit.ekspor`            | Mengekspor audit log ke CSV                                                           |
 
 Total: **16 permission**. Bendahara tidak memiliki `pembayaran.catat`, `pembayaran.setujui_batal`, `tagihan.terbitkan`, maupun `tunggakan.batalkan`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran, penerbitan tagihan, dan pembatalan tunggakan merupakan kewenangan Ketua.
+
 ## 9. Sumber implementasi
 
 - `src/lib/domain/index.ts` — definisi permission dan matriks role.

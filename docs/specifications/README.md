@@ -4,27 +4,27 @@ Dokumen dalam folder ini adalah **acuan normatif untuk implementasi berikutnya**
 
 ## Cakupan
 
-| Halaman/modul | Dokumen |
-|---|---|
-| Dashboard pengurus | [dashboard](./dashboard/index.md) |
-| Portal warga | [portal](./portal/index.md) |
-| Pelanggan | [pelanggan](./pelanggan/index.md) |
-| Wilayah | [wilayah](./wilayah/index.md) |
-| Kategori pelanggan | [kategori](./kategori/index.md) |
-| Tarif | [tarif](./tarif/index.md) |
-| Tagihan | [tagihan](./tagihan/index.md) |
-| Pembayaran | [pembayaran](./pembayaran/index.md) |
-| Tunggakan | [tunggakan](./tunggakan/index.md) |
-| Setoran | [setoran](./setoran/index.md) |
-| Kas | [kas](./kas/index.md) |
-| Keluhan | [keluhan](./keluhan/index.md) |
-| Pengangkutan | [pengangkutan](./pengangkutan/index.md) |
-| Penyuluhan | [penyuluhan](./penyuluhan/index.md) |
-| Pengumuman | [pengumuman](./pengumuman/index.md) |
-| Laporan | [laporan](./laporan/index.md) |
-| Pengguna | [pengguna](./pengguna/index.md) |
-| Pengaturan | [pengaturan](./pengaturan/index.md) |
-| Audit | [audit](./audit/index.md) |
+| Halaman/modul      | Dokumen                                 |
+| ------------------ | --------------------------------------- |
+| Dashboard pengurus | [dashboard](./dashboard/index.md)       |
+| Portal warga       | [portal](./portal/index.md)             |
+| Pelanggan          | [pelanggan](./pelanggan/index.md)       |
+| Wilayah            | [wilayah](./wilayah/index.md)           |
+| Kategori pelanggan | [kategori](./kategori/index.md)         |
+| Tarif              | [tarif](./tarif/index.md)               |
+| Tagihan            | [tagihan](./tagihan/index.md)           |
+| Pembayaran         | [pembayaran](./pembayaran/index.md)     |
+| Tunggakan          | [tunggakan](./tunggakan/index.md)       |
+| Setoran            | [setoran](./setoran/index.md)           |
+| Kas                | [kas](./kas/index.md)                   |
+| Keluhan            | [keluhan](./keluhan/index.md)           |
+| Pengangkutan       | [pengangkutan](./pengangkutan/index.md) |
+| Penyuluhan         | [penyuluhan](./penyuluhan/index.md)     |
+| Pengumuman         | [pengumuman](./pengumuman/index.md)     |
+| Laporan            | [laporan](./laporan/index.md)           |
+| Pengguna           | [pengguna](./pengguna/index.md)         |
+| Pengaturan         | [pengaturan](./pengaturan/index.md)     |
+| Audit              | [audit](./audit/index.md)               |
 
 ## Prinsip implementasi lintas halaman
 

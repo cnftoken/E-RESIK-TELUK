@@ -12,38 +12,38 @@ Sekretaris bertanggung jawab memastikan data, pengguna, dokumen, dokumentasi keg
 
 ## 2. Kewenangan utama yang disepakati
 
-| No. | Kewenangan | Ruang lingkup |
-| --- | --- | --- |
-| 1 | **Mengelola pengguna** | Membuat dan mengundang akun, mengubah data pengguna, mengatur role dan hak akses, serta mengaktifkan atau menonaktifkan akun. Kewenangan ini berlaku untuk seluruh pengguna selain Ketua dan Pelindung. |
-| 2 | **Mengelola seluruh data warga** | Menambah, melihat, mengubah, memperbarui, dan mengelola data warga, termasuk NIK, nomor telepon, alamat, wilayah, serta status keanggotaan. |
-| 3 | **Mengelola administrasi organisasi** | Mengelola identitas dan informasi administrasi organisasi, surat-menyurat, pengumuman, arsip, serta dokumen organisasi. |
-| 4 | **Mengelola dokumentasi kegiatan** | Membuat, mengubah, mengelompokkan, dan mengarsipkan dokumentasi rapat serta kegiatan seluruh seksi dan wilayah. |
-| 5 | **Mengelola laporan organisasi** | Meminta, mengumpulkan, memeriksa kelengkapan, membuat, mengubah, mengarsipkan, dan mengekspor laporan administratif seluruh seksi. |
-| 6 | **Mengakses administrasi keuangan** | Membaca informasi pembayaran, tagihan, tunggakan, setoran, kas, dan laporan keuangan untuk kebutuhan administrasi. Tidak melakukan mutasi atau pengesahan transaksi. |
+| No. | Kewenangan                            | Ruang lingkup                                                                                                                                                                                           |
+| --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Mengelola pengguna**                | Membuat dan mengundang akun, mengubah data pengguna, mengatur role dan hak akses, serta mengaktifkan atau menonaktifkan akun. Kewenangan ini berlaku untuk seluruh pengguna selain Ketua dan Pelindung. |
+| 2   | **Mengelola seluruh data warga**      | Menambah, melihat, mengubah, memperbarui, dan mengelola data warga, termasuk NIK, nomor telepon, alamat, wilayah, serta status keanggotaan.                                                             |
+| 3   | **Mengelola administrasi organisasi** | Mengelola identitas dan informasi administrasi organisasi, surat-menyurat, pengumuman, arsip, serta dokumen organisasi.                                                                                 |
+| 4   | **Mengelola dokumentasi kegiatan**    | Membuat, mengubah, mengelompokkan, dan mengarsipkan dokumentasi rapat serta kegiatan seluruh seksi dan wilayah.                                                                                         |
+| 5   | **Mengelola laporan organisasi**      | Meminta, mengumpulkan, memeriksa kelengkapan, membuat, mengubah, mengarsipkan, dan mengekspor laporan administratif seluruh seksi.                                                                      |
+| 6   | **Mengakses administrasi keuangan**   | Membaca informasi pembayaran, tagihan, tunggakan, setoran, kas, dan laporan keuangan untuk kebutuhan administrasi. Tidak melakukan mutasi atau pengesahan transaksi.                                    |
 
 ## 3. Matriks kewenangan yang dituju
 
 Matriks berikut mendeskripsikan kewenangan target Sekretaris berdasarkan kesepakatan. "Penuh" berarti seluruh tindakan administratif yang disediakan modul dan sesuai aturan bisnis, bukan mengabaikan validasi atau kontrol integritas data.
 
-| Modul | Kewenangan Sekretaris |
-| --- | --- |
-| Dashboard | Melihat ringkasan organisasi dan seluruh wilayah. |
-| Data Warga/Pelanggan | Melihat, menambah, mengubah, memperbarui, dan mengelola seluruh data warga. |
-| Pengguna | Mengelola akun, undangan, role, hak akses, jabatan, dan status seluruh pengguna, kecuali akun Ketua dan Pelindung. |
-| Wilayah | Melihat, menambah, mengubah, dan mengelola data wilayah. |
-| Kategori | Melihat, menambah, mengubah, dan mengelola kategori. |
-| Tarif | Melihat informasi tarif; tidak mengusulkan, menetapkan, atau menyetujui perubahan tarif. |
-| Tagihan | Melihat tagihan; tidak membuat, menerbitkan, membatalkan, atau mengubah transaksi tagihan. |
-| Pembayaran | Melihat data pembayaran; tidak mencatat, mengubah, memverifikasi, membatalkan, atau menyetujui pembatalan pembayaran. |
-| Tunggakan | Melihat dan memantau data tunggakan. |
-| Setoran | Melihat data setoran; tidak mengajukan, mencatat, mengubah, atau memverifikasi setoran. |
-| Kas | Melihat posisi kas dan laporan kas; tidak mencatat atau mengubah transaksi kas. |
-| Operasional | Melihat informasi kegiatan serta mengelola dokumentasi dan pelaporan administratifnya. Tidak mengambil alih keputusan teknis operasional. |
-| Keluhan | Melihat dan memantau keluhan untuk kebutuhan administrasi dan koordinasi. |
-| Penyuluhan | Mengelola administrasi, dokumentasi, dan pelaporan kegiatan penyuluhan. |
-| Laporan | Mengelola laporan administratif organisasi dan seluruh seksi, termasuk meminta, mengumpulkan, memeriksa kelengkapan, mengarsipkan, serta mengekspor laporan. Akses ke data sumber mengikuti batas modul terkait. |
-| Audit Aktivitas | Melihat riwayat aktivitas sesuai akses audit yang diberikan; tidak mengubah atau menghapus audit log. |
-| Pengaturan Organisasi | Mengelola informasi dan pengaturan administrasi organisasi sesuai fungsi yang tersedia. |
+| Modul                 | Kewenangan Sekretaris                                                                                                                                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard             | Melihat ringkasan organisasi dan seluruh wilayah.                                                                                                                                                                |
+| Data Warga/Pelanggan  | Melihat, menambah, mengubah, memperbarui, dan mengelola seluruh data warga.                                                                                                                                      |
+| Pengguna              | Mengelola akun, undangan, role, hak akses, jabatan, dan status seluruh pengguna, kecuali akun Ketua dan Pelindung.                                                                                               |
+| Wilayah               | Melihat, menambah, mengubah, dan mengelola data wilayah.                                                                                                                                                         |
+| Kategori              | Melihat, menambah, mengubah, dan mengelola kategori.                                                                                                                                                             |
+| Tarif                 | Melihat informasi tarif; tidak mengusulkan, menetapkan, atau menyetujui perubahan tarif.                                                                                                                         |
+| Tagihan               | Melihat tagihan; tidak membuat, menerbitkan, membatalkan, atau mengubah transaksi tagihan.                                                                                                                       |
+| Pembayaran            | Melihat data pembayaran; tidak mencatat, mengubah, memverifikasi, membatalkan, atau menyetujui pembatalan pembayaran.                                                                                            |
+| Tunggakan             | Melihat dan memantau data tunggakan.                                                                                                                                                                             |
+| Setoran               | Melihat data setoran; tidak mengajukan, mencatat, mengubah, atau memverifikasi setoran.                                                                                                                          |
+| Kas                   | Melihat posisi kas dan laporan kas; tidak mencatat atau mengubah transaksi kas.                                                                                                                                  |
+| Operasional           | Melihat informasi kegiatan serta mengelola dokumentasi dan pelaporan administratifnya. Tidak mengambil alih keputusan teknis operasional.                                                                        |
+| Keluhan               | Melihat dan memantau keluhan untuk kebutuhan administrasi dan koordinasi.                                                                                                                                        |
+| Penyuluhan            | Mengelola administrasi, dokumentasi, dan pelaporan kegiatan penyuluhan.                                                                                                                                          |
+| Laporan               | Mengelola laporan administratif organisasi dan seluruh seksi, termasuk meminta, mengumpulkan, memeriksa kelengkapan, mengarsipkan, serta mengekspor laporan. Akses ke data sumber mengikuti batas modul terkait. |
+| Audit Aktivitas       | Melihat riwayat aktivitas sesuai akses audit yang diberikan; tidak mengubah atau menghapus audit log.                                                                                                            |
+| Pengaturan Organisasi | Mengelola informasi dan pengaturan administrasi organisasi sesuai fungsi yang tersedia.                                                                                                                          |
 
 ## 4. Batas khusus pengelolaan pengguna
 

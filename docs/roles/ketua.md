@@ -12,38 +12,38 @@ Ketua bertanggung jawab memimpin, mengelola, mengendalikan, dan mengawasi seluru
 
 ## 2. Enam kewenangan utama yang disepakati
 
-| No. | Kewenangan | Ruang lingkup |
-| --- | --- | --- |
-| 1 | **Mengelola seluruh pengguna** | Mengundang pengurus, menetapkan role saat undangan, mengaktifkan/menonaktifkan akun sesuai delegasi, mengatur penempatan wilayah petugas, serta mengelola akses berdasarkan matriks role. |
-| 2 | **Mengelola seluruh data organisasi** | Melihat, menambah, mengubah, dan mengelola data warga/pelanggan, wilayah, kategori, serta administrasi organisasi. |
-| 3 | **Mengelola seluruh keuangan** | Melihat, mencatat, memverifikasi, mengoreksi, dan mengelola pembayaran, setoran, kas, serta laporan keuangan sesuai prosedur. |
-| 4 | **Mengelola seluruh kegiatan operasional** | Membuat dan mengubah rute serta jadwal pengangkutan, menetapkan petugas, mencatat realisasi, dan menangani kendala operasional. |
-| 5 | **Mengelola seluruh pelayanan dan kegiatan** | Menangani keluhan warga, mengelola kegiatan penyuluhan, memantau tindak lanjut, dan mengendalikan pelayanan organisasi. |
-| 6 | **Mengawasi dan mengendalikan organisasi** | Mengakses seluruh laporan, memantau aktivitas pengurus, melakukan evaluasi, mengambil keputusan, dan membaca audit aktivitas. |
+| No. | Kewenangan                                   | Ruang lingkup                                                                                                                                                                             |
+| --- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Mengelola seluruh pengguna**               | Mengundang pengurus, menetapkan role saat undangan, mengaktifkan/menonaktifkan akun sesuai delegasi, mengatur penempatan wilayah petugas, serta mengelola akses berdasarkan matriks role. |
+| 2   | **Mengelola seluruh data organisasi**        | Melihat, menambah, mengubah, dan mengelola data warga/pelanggan, wilayah, kategori, serta administrasi organisasi.                                                                        |
+| 3   | **Mengelola seluruh keuangan**               | Melihat, mencatat, memverifikasi, mengoreksi, dan mengelola pembayaran, setoran, kas, serta laporan keuangan sesuai prosedur.                                                             |
+| 4   | **Mengelola seluruh kegiatan operasional**   | Membuat dan mengubah rute serta jadwal pengangkutan, menetapkan petugas, mencatat realisasi, dan menangani kendala operasional.                                                           |
+| 5   | **Mengelola seluruh pelayanan dan kegiatan** | Menangani keluhan warga, mengelola kegiatan penyuluhan, memantau tindak lanjut, dan mengendalikan pelayanan organisasi.                                                                   |
+| 6   | **Mengawasi dan mengendalikan organisasi**   | Mengakses seluruh laporan, memantau aktivitas pengurus, melakukan evaluasi, mengambil keputusan, dan membaca audit aktivitas.                                                             |
 
 ## 3. Matriks kewenangan yang dituju
 
 Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan. Istilah "akses penuh" tetap berarti seluruh tindakan yang disediakan modul dan diizinkan oleh aturan bisnis, bukan mengabaikan validasi atau kontrol integritas data.
 
-| Modul | Kewenangan Ketua |
-| --- | --- |
-| Dashboard | Melihat ringkasan seluruh organisasi dan seluruh wilayah. |
-| Data Warga/Pelanggan | Melihat, menambah, mengubah, mengaktifkan, dan menonaktifkan data. |
-| Pengguna | Melihat, mengundang, menetapkan role saat undangan, mengaktifkan/menonaktifkan akun, mengatur penempatan wilayah petugas, serta mengelola akses berdasarkan matriks role. |
-| Wilayah | Melihat, menambah, mengubah, dan menonaktifkan wilayah. |
-| Kategori | Melihat, menambah, mengubah, dan menonaktifkan kategori. |
-| Tarif | Melihat, mengelola usulan, serta menyetujui atau menolak perubahan tarif sesuai alur. |
-| Tagihan | Melihat, membuat/generate, menerbitkan, dan membatalkan tagihan sesuai aturan status. |
-| Pembayaran | Melihat, mencatat, dan memproses transaksi sesuai prosedur; menyetujui atau menolak permohonan pembatalan yang diajukan pihak lain. |
-| Tunggakan | Melihat dan memantau tunggakan serta membatalkan tunggakan dengan alasan yang diaudit. |
-| Setoran | Melihat, mengajukan, memverifikasi, dan mengoreksi setoran sesuai prosedur. |
-| Kas | Melihat dan mengawasi buku kas serta membuka kembali periode sesuai kewenangan. Pencatatan pengeluaran rutin dan penutupan periode tetap dilakukan Bendahara; persetujuan pengeluaran khusus menunggu definisi dan ambang nominal organisasi. |
-| Operasional | Mengelola rute, petugas, jadwal, realisasi pengangkutan, dokumentasi, dan kendala operasional. |
-| Keluhan | Melihat, membuat, memproses, mengubah status, dan menyelesaikan keluhan. |
-| Penyuluhan | Mengelola program, jadwal, kegiatan, peserta, dan dokumentasi penyuluhan. |
-| Laporan | Melihat dan mengekspor seluruh laporan organisasi. |
-| Audit Aktivitas | Melihat seluruh riwayat aktivitas organisasi dan pengurus. |
-| Pengaturan Organisasi | Mengakses dan mengubah pengaturan organisasi yang tersedia bagi Ketua. |
+| Modul                 | Kewenangan Ketua                                                                                                                                                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard             | Melihat ringkasan seluruh organisasi dan seluruh wilayah.                                                                                                                                                                                     |
+| Data Warga/Pelanggan  | Melihat, menambah, mengubah, mengaktifkan, dan menonaktifkan data.                                                                                                                                                                            |
+| Pengguna              | Melihat, mengundang, menetapkan role saat undangan, mengaktifkan/menonaktifkan akun, mengatur penempatan wilayah petugas, serta mengelola akses berdasarkan matriks role.                                                                     |
+| Wilayah               | Melihat, menambah, mengubah, dan menonaktifkan wilayah.                                                                                                                                                                                       |
+| Kategori              | Melihat, menambah, mengubah, dan menonaktifkan kategori.                                                                                                                                                                                      |
+| Tarif                 | Melihat, mengelola usulan, serta menyetujui atau menolak perubahan tarif sesuai alur.                                                                                                                                                         |
+| Tagihan               | Melihat, membuat/generate, menerbitkan, dan membatalkan tagihan sesuai aturan status.                                                                                                                                                         |
+| Pembayaran            | Melihat, mencatat, dan memproses transaksi sesuai prosedur; menyetujui atau menolak permohonan pembatalan yang diajukan pihak lain.                                                                                                           |
+| Tunggakan             | Melihat dan memantau tunggakan serta membatalkan tunggakan dengan alasan yang diaudit.                                                                                                                                                        |
+| Setoran               | Melihat, mengajukan, memverifikasi, dan mengoreksi setoran sesuai prosedur.                                                                                                                                                                   |
+| Kas                   | Melihat dan mengawasi buku kas serta membuka kembali periode sesuai kewenangan. Pencatatan pengeluaran rutin dan penutupan periode tetap dilakukan Bendahara; persetujuan pengeluaran khusus menunggu definisi dan ambang nominal organisasi. |
+| Operasional           | Mengelola rute, petugas, jadwal, realisasi pengangkutan, dokumentasi, dan kendala operasional.                                                                                                                                                |
+| Keluhan               | Melihat, membuat, memproses, mengubah status, dan menyelesaikan keluhan.                                                                                                                                                                      |
+| Penyuluhan            | Mengelola program, jadwal, kegiatan, peserta, dan dokumentasi penyuluhan.                                                                                                                                                                     |
+| Laporan               | Melihat dan mengekspor seluruh laporan organisasi.                                                                                                                                                                                            |
+| Audit Aktivitas       | Melihat seluruh riwayat aktivitas organisasi dan pengurus.                                                                                                                                                                                    |
+| Pengaturan Organisasi | Mengakses dan mengubah pengaturan organisasi yang tersedia bagi Ketua.                                                                                                                                                                        |
 
 ## 4. Cakupan lintas wilayah dan pengambilalihan tugas
 
@@ -101,43 +101,44 @@ Menu aktual dapat berubah mengikuti struktur navigasi aplikasi, tetapi tidak bol
 
 Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenangan target pada bagian 2–7. Ketua memperoleh permission lintas modul dan lintas wilayah, tetapi tetap tunduk pada validasi status, transaksi, audit, dan segregation of duties yang ditetapkan modul. Permission eksplisit Ketua adalah:
 
-| Permission | Fungsi |
-| --- | --- |
-| `dashboard.baca` | Membaca dashboard. |
-| `pelanggan.baca` | Membaca data pelanggan. |
-| `pelanggan.ubah` | Mengubah dan mengelola data pelanggan sesuai service. |
-| `tarif.baca` | Membaca tarif. |
-| `tarif.usul` | Membuat dan mengajukan usulan tarif; Ketua tetap tidak dapat menyetujui atau menolak usulan yang dibuat oleh akunnya sendiri. |
-| `tarif.setujui` | Menyetujui atau menolak usulan tarif sesuai alur. |
-| `tagihan.baca` | Membaca tagihan. |
-| `tagihan.generate` | Membuat/generate tagihan sesuai periode dan validasi. |
-| `tagihan.terbitkan` | Menerbitkan tagihan. |
-| `tagihan.batalkan` | Membatalkan tagihan sesuai status dan alasan. |
-| `pembayaran.baca` | Membaca pembayaran. |
-| `pembayaran.catat` | Mencatat pembayaran yang diterima sesuai validasi modul. |
-| `tunggakan.baca` | Membaca tunggakan. |
-| `tunggakan.batalkan` | Membatalkan tunggakan sesuai aturan ledger. |
-| `setoran.ajukan` | Mengajukan setoran bila diperlukan untuk pengambilalihan tugas. |
-| `setoran.verifikasi` | Memverifikasi setoran yang diajukan pengguna lain; tidak dapat memverifikasi setoran sendiri. |
-| `kas.baca` | Membaca buku kas. |
-| `wilayah.kelola` | Mengelola wilayah dan kategori. |
-| `periode.buka` | Membuka kembali periode/buku kas sesuai aturan. |
-| `operasional.tulis` | Mengelola rute, jadwal, penugasan, realisasi, dokumentasi, dan kendala operasional lintas wilayah. |
-| `penyuluhan.tulis` | Mengelola kegiatan, peserta, kehadiran, dan dokumentasi penyuluhan. |
-| `keluhan.proses` | Memproses keluhan sesuai kategori dan alur modul. |
-| `pengumuman.tulis` | Membuat dan mengelola pengumuman. |
-| `pengguna.kelola` | Mengelola pengguna dan undangan sesuai aturan yang berlaku. |
-| `pengaturan.ubah` | Mengubah pengaturan sistem. |
-| `laporan.baca` | Membaca laporan. |
-| `audit.baca` | Membaca audit log. |
-| `audit.ekspor` | Mengekspor audit log ke CSV. |
-| `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran. |
+| Permission                 | Fungsi                                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `dashboard.baca`           | Membaca dashboard.                                                                                                            |
+| `pelanggan.baca`           | Membaca data pelanggan.                                                                                                       |
+| `pelanggan.ubah`           | Mengubah dan mengelola data pelanggan sesuai service.                                                                         |
+| `tarif.baca`               | Membaca tarif.                                                                                                                |
+| `tarif.usul`               | Membuat dan mengajukan usulan tarif; Ketua tetap tidak dapat menyetujui atau menolak usulan yang dibuat oleh akunnya sendiri. |
+| `tarif.setujui`            | Menyetujui atau menolak usulan tarif sesuai alur.                                                                             |
+| `tagihan.baca`             | Membaca tagihan.                                                                                                              |
+| `tagihan.generate`         | Membuat/generate tagihan sesuai periode dan validasi.                                                                         |
+| `tagihan.terbitkan`        | Menerbitkan tagihan.                                                                                                          |
+| `tagihan.batalkan`         | Membatalkan tagihan sesuai status dan alasan.                                                                                 |
+| `pembayaran.baca`          | Membaca pembayaran.                                                                                                           |
+| `pembayaran.catat`         | Mencatat pembayaran yang diterima sesuai validasi modul.                                                                      |
+| `tunggakan.baca`           | Membaca tunggakan.                                                                                                            |
+| `tunggakan.batalkan`       | Membatalkan tunggakan sesuai aturan ledger.                                                                                   |
+| `setoran.ajukan`           | Mengajukan setoran bila diperlukan untuk pengambilalihan tugas.                                                               |
+| `setoran.verifikasi`       | Memverifikasi setoran yang diajukan pengguna lain; tidak dapat memverifikasi setoran sendiri.                                 |
+| `kas.baca`                 | Membaca buku kas.                                                                                                             |
+| `wilayah.kelola`           | Mengelola wilayah dan kategori.                                                                                               |
+| `periode.buka`             | Membuka kembali periode/buku kas sesuai aturan.                                                                               |
+| `operasional.tulis`        | Mengelola rute, jadwal, penugasan, realisasi, dokumentasi, dan kendala operasional lintas wilayah.                            |
+| `penyuluhan.tulis`         | Mengelola kegiatan, peserta, kehadiran, dan dokumentasi penyuluhan.                                                           |
+| `keluhan.proses`           | Memproses keluhan sesuai kategori dan alur modul.                                                                             |
+| `pengumuman.tulis`         | Membuat dan mengelola pengumuman.                                                                                             |
+| `pengguna.kelola`          | Mengelola pengguna dan undangan sesuai aturan yang berlaku.                                                                   |
+| `pengaturan.ubah`          | Mengubah pengaturan sistem.                                                                                                   |
+| `laporan.baca`             | Membaca laporan.                                                                                                              |
+| `audit.baca`               | Membaca audit log.                                                                                                            |
+| `audit.ekspor`             | Mengekspor audit log ke CSV.                                                                                                  |
+| `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran.                                                                                             |
 
 Persetujuan tarif juga menerapkan pemisahan pengusul dan pemberi keputusan: Ketua dapat mengusulkan tarif saat mengambil alih tugas, tetapi hanya Ketua lain yang dapat menyetujui atau menolak usulan tersebut. Nama pengusul ditampilkan pada daftar dan detail tarif serta disimpan pada kolom `diusulkanOleh`.
 
 Total permission Ketua: **29**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
 
 Batas spesifikasi yang masih berlaku:
+
 - Role akun ditetapkan saat undangan dan tidak dapat diedit bebas dari daftar pengguna (`docs/specifications/pengguna/index.md` bagian 6). Perubahan role akun aktif belum tersedia; pengangkatan dan penetapan role pengurus dilakukan melalui undangan baru sesuai kebijakan organisasi.
 - Permission diberikan berdasarkan matriks role, bukan permission kustom per akun. Pengaturan permission individual belum menjadi fitur spesifikasi.
 - Pencatatan pengeluaran rutin dan penutupan periode tetap menjadi kewenangan Bendahara; persetujuan pengeluaran khusus oleh Ketua belum dapat diaktifkan sampai definisi pengeluaran khusus dan nilai ambang diputuskan organisasi.

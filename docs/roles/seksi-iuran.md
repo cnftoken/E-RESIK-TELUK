@@ -9,20 +9,20 @@
 
 ## 2. Permission eksplisit saat ini
 
-| Permission         | Fungsi                    |
-| ------------------ | ------------------------- |
-| `dashboard.baca`   | Membaca dashboard.        |
-| `pelanggan.baca`   | Membaca data pelanggan.   |
-| `tarif.baca`       | Membaca tarif.            |
-| `pembayaran.baca`  | Membaca pembayaran.       |
-| `tagihan.baca`     | Membaca tagihan.          |
-| `tunggakan.baca`   | Membaca tunggakan.        |
-| `tagihan.generate` | Membuat/generate tagihan. |
-| `pembayaran.catat` | Memvalidasi dan mencatat pembayaran pelanggan. |
+| Permission                | Fungsi                                         |
+| ------------------------- | ---------------------------------------------- |
+| `dashboard.baca`          | Membaca dashboard.                             |
+| `pelanggan.baca`          | Membaca data pelanggan.                        |
+| `tarif.baca`              | Membaca tarif.                                 |
+| `pembayaran.baca`         | Membaca pembayaran.                            |
+| `tagihan.baca`            | Membaca tagihan.                               |
+| `tunggakan.baca`          | Membaca tunggakan.                             |
+| `tagihan.generate`        | Membuat/generate tagihan.                      |
+| `pembayaran.catat`        | Memvalidasi dan mencatat pembayaran pelanggan. |
 | `pembayaran.ajukan_batal` | Mengajukan pembatalan pembayaran kepada Ketua. |
-| `setoran.ajukan`   | Mengajukan setoran.       |
-| `keluhan.proses`   | Memproses keluhan.        |
-| `laporan.baca`     | Membaca laporan.          |
+| `setoran.ajukan`          | Mengajukan setoran.                            |
+| `keluhan.proses`          | Memproses keluhan.                             |
+| `laporan.baca`            | Membaca laporan.                               |
 
 Total: 12 permission yang tercantum pada matriks role saat ini. Target alur menempatkan pencatatan pembayaran rutin pada Seksi Iuran dan tidak mensyaratkan approval Bendahara per pembayaran. Permission eksplisit tidak dengan sendirinya menjamin pembatasan data per wilayah atau jenis keluhan; pembatasan tersebut harus ditegakkan pada query, service, dan server action.
 

@@ -17,16 +17,16 @@ Sumber data utama berada di PostgreSQL. Akses data dilakukan melalui Drizzle ORM
 
 Akses fitur ditentukan oleh role dan permission. Menu yang tidak diizinkan disembunyikan dari navigasi, dan operasi server juga memeriksa permission. Menyembunyikan menu bukan satu-satunya lapisan keamanan.
 
-| Peran                                   | Tanggung jawab dan akses utama                                                                                                                                                                 |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pelindung (`PELINDUNG`)                 | Melihat dashboard, data pelanggan, tarif, tagihan, pembayaran, tunggakan, kas, laporan, dan audit. Bersifat pemantauan.                                                                        |
-| Ketua (`KETUA`)                         | Pengawasan dan tata kelola: data pelanggan, wilayah/kategori, persetujuan tarif, pembukaan periode, pengumuman, pengguna, pengaturan, laporan, audit, serta persetujuan pembatalan pembayaran. |
-| Sekretaris (`SEKRETARIS`)               | Administrasi pelanggan, wilayah/kategori, pengguna, pengaturan, keluhan, pengumuman, pembatalan tagihan, dan laporan.                                                                          |
+| Peran                                   | Tanggung jawab dan akses utama                                                                                                                                                                                        |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pelindung (`PELINDUNG`)                 | Melihat dashboard, data pelanggan, tarif, tagihan, pembayaran, tunggakan, kas, laporan, dan audit. Bersifat pemantauan.                                                                                               |
+| Ketua (`KETUA`)                         | Pengawasan dan tata kelola: data pelanggan, wilayah/kategori, persetujuan tarif, pembukaan periode, pengumuman, pengguna, pengaturan, laporan, audit, serta persetujuan pembatalan pembayaran.                        |
+| Sekretaris (`SEKRETARIS`)               | Administrasi pelanggan, wilayah/kategori, pengguna, pengaturan, keluhan, pengumuman, pembatalan tagihan, dan laporan.                                                                                                 |
 | Bendahara (`BENDAHARA`)                 | Pengelolaan keuangan: membaca rekap pembayaran untuk rekonsiliasi, memvalidasi setoran, mengelola kas, mengusulkan tarif, dan menyusun laporan. Tidak memvalidasi atau menyetujui pembayaran pelanggan satu per satu. |
-| Seksi Iuran (`SEKSI_IURAN`)             | Operasional penagihan: memvalidasi pembayaran terhadap tagihan dan uang yang diterima, mencatat pembayaran pelanggan, mengajukan setoran, dan memproses keluhan sesuai permission/wilayah. |
-| Seksi Operasional (`SEKSI_OPERASIONAL`) | Pengelolaan operasional pengangkutan, kendala lapangan, data pelanggan yang diperlukan, keluhan, dan laporan.                                                                                  |
-| Seksi Penyuluhan (`SEKSI_PENYULUHAN`)   | Pengelolaan kegiatan penyuluhan, peserta, dokumentasi, pengumuman, dan laporan.                                                                                                                |
-| Warga (`WARGA`)                         | Mengakses portal pribadi dan mengajukan/melihat keluhan. Data pelanggan hanya tampil bila akun tertaut dengan data pelanggan.                                                                  |
+| Seksi Iuran (`SEKSI_IURAN`)             | Operasional penagihan: memvalidasi pembayaran terhadap tagihan dan uang yang diterima, mencatat pembayaran pelanggan, mengajukan setoran, dan memproses keluhan sesuai permission/wilayah.                            |
+| Seksi Operasional (`SEKSI_OPERASIONAL`) | Pengelolaan operasional pengangkutan, kendala lapangan, data pelanggan yang diperlukan, keluhan, dan laporan.                                                                                                         |
+| Seksi Penyuluhan (`SEKSI_PENYULUHAN`)   | Pengelolaan kegiatan penyuluhan, peserta, dokumentasi, pengumuman, dan laporan.                                                                                                                                       |
+| Warga (`WARGA`)                         | Mengakses portal pribadi dan mengajukan/melihat keluhan. Data pelanggan hanya tampil bila akun tertaut dengan data pelanggan.                                                                                         |
 
 ### Prinsip akses
 
@@ -457,13 +457,11 @@ Migrasi database disimpan di folder `migrations/`; setiap migrasi baru harus dit
 
 **Pemeliharaan dokumen:** perbarui dokumen ini setiap kali route, permission, status workflow, skema domain, atau integrasi operasional berubah. Jika dokumentasi dan implementasi berbeda, perilaku kode aktif menjadi acuan sampai dokumentasi diperbarui.
 
-
 ## 11. Dokumentasi detail per role
 
 ### Konsistensi navigasi dan permission modul
 
 Navigasi sidebar menggunakan pemeriksaan any-permission untuk modul yang dapat dibaca dan/atau memiliki workflow tindakan. Tagihan ditampilkan jika pengguna memiliki salah satu permission baca, generate, terbitkan, atau batalkan; Pembayaran ditampilkan untuk baca, catat, batalkan, atau persetujuan pembatalan; Tunggakan mengikuti permission baca; Setoran mengikuti permission ajukan atau verifikasi; Kas mengikuti permission baca atau tulis. Halaman Setoran hanya dapat dibuka oleh role pengaju atau verifikator. Wilayah dan Kategori ditampilkan bagi role pengurus yang memiliki `dashboard.baca`, selaras dengan guard halaman dan list action; hanya Ketua dan Sekretaris yang memiliki `wilayah.kelola` untuk mutasi. Tindakan mutasi tetap divalidasi terpisah pada server action/service.
-
 
 Dokumentasi terpisah untuk seluruh delapan role yang terdaftar pada `UserRole` tersedia di [docs/roles/README.md](./roles/README.md). Setiap dokumen mencatat permission eksplisit dari `ROLE_PERMISSIONS`, modul/fungsi, batasan, menu sidebar aktual, dan catatan implementasi. Dokumen tersebut merupakan pemetaan kondisi kode pada branch `main`, bukan rancangan kewenangan baru.
 

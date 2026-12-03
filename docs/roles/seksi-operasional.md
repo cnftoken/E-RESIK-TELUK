@@ -24,6 +24,7 @@ Dokumen ini memisahkan kewenangan organisasi yang telah disepakati dari permissi
 Seksi Operasional berwenang mengelola jadwal secara langsung tanpa meminta persetujuan Ketua untuk setiap perubahan rutin, dengan ketentuan seluruh perubahan tercatat.
 
 Kewenangan:
+
 - Membuat jadwal berdasarkan wilayah pelayanan.
 - Menentukan tanggal, waktu, frekuensi, rute, kendaraan, dan petugas yang diperlukan.
 - Mengubah atau menjadwalkan ulang kegiatan ketika ada kebutuhan operasional.
@@ -33,6 +34,7 @@ Kewenangan:
 - Menginformasikan perubahan jadwal kepada petugas terkait.
 
 Ketentuan pengendalian:
+
 - Setiap jadwal harus terkait dengan wilayah dan mencatat waktu serta pelaksana perubahan.
 - Perubahan atau pembatalan harus menyimpan alasan.
 - Jadwal dan realisasi historis tidak boleh dihapus untuk menghilangkan riwayat kegiatan.
@@ -43,6 +45,7 @@ Ketentuan pengendalian:
 Seksi Operasional berwenang mengelola rute dalam wilayah tugasnya.
 
 Kewenangan:
+
 - Membuat rute dan memberikan kode serta nama rute.
 - Menentukan wilayah yang dilayani rute.
 - Mengatur titik dan urutan lokasi pengangkutan sesuai kemampuan modul.
@@ -51,6 +54,7 @@ Kewenangan:
 - Mengevaluasi efektivitas rute dan mengusulkan perubahan cakupan wilayah kepada Ketua.
 
 Batasan:
+
 - Tidak boleh mengubah master wilayah atau batas administratif organisasi.
 - Tidak boleh mengelola rute di luar wilayah tugas.
 - Setiap perubahan rute harus dapat ditelusuri.
@@ -60,6 +64,7 @@ Batasan:
 Seksi Operasional boleh menentukan dan mengganti petugas lapangan secara langsung selama penugasan masih berada dalam wilayah tugasnya.
 
 Kewenangan:
+
 - Melihat daftar petugas lapangan yang relevan dengan wilayah tugas.
 - Menetapkan petugas pada jadwal atau rute.
 - Membagi tugas berdasarkan kebutuhan kegiatan.
@@ -67,6 +72,7 @@ Kewenangan:
 - Memantau status dan riwayat penugasan.
 
 Batasan:
+
 - Penugasan tidak memberikan kewenangan untuk membuat akun pengguna aplikasi, mengubah role, atau mengubah permission.
 - Tidak boleh menugaskan petugas untuk mengelola wilayah di luar cakupan kewenangannya.
 - Perubahan penugasan harus tercatat.
@@ -74,12 +80,14 @@ Batasan:
 ### 2.5 Pemantauan dan konfirmasi realisasi
 
 Pembagian tanggung jawab yang ditetapkan:
+
 1. Petugas lapangan mencatat hasil pekerjaan/pengangkutan yang dilaksanakan.
 2. Seksi Operasional memeriksa kelengkapan dan kesesuaian laporan.
 3. Seksi Operasional mengonfirmasi realisasi jika laporan sesuai.
 4. Jika laporan belum sesuai, Seksi Operasional meminta perbaikan atau klarifikasi dan mencatat tindak lanjutnya.
 
 Informasi realisasi sekurang-kurangnya mencakup:
+
 - Jadwal, tanggal, wilayah, dan rute.
 - Petugas yang melaksanakan pekerjaan.
 - Waktu pelaksanaan bila tersedia.
@@ -94,6 +102,7 @@ Konfirmasi realisasi harus mempertahankan identitas pencatat, pemeriksa, waktu p
 ### 2.6 Penanganan kendala operasional
 
 Seksi Operasional bertanggung jawab menerima, mencatat, mengoordinasikan, dan memantau penyelesaian kendala lapangan, antara lain:
+
 - Kendaraan atau peralatan rusak/tidak tersedia.
 - Petugas berhalangan atau tidak hadir.
 - Jalan atau lokasi tidak dapat dilalui.
@@ -102,6 +111,7 @@ Seksi Operasional bertanggung jawab menerima, mencatat, mengoordinasikan, dan me
 - Kendala lain yang berdampak pada pelayanan.
 
 Kewenangan:
+
 - Membuat catatan kendala beserta lokasi/wilayah dan jadwal terkait.
 - Menentukan tindak lanjut operasional dalam batas tugasnya.
 - Mengatur ulang jadwal, rute, atau penugasan jika diperlukan.
@@ -111,6 +121,7 @@ Kewenangan:
 ### 2.7 Kendaraan dan peralatan
 
 Seksi Operasional bertanggung jawab atas pencatatan dan pemantauan sarana operasional, termasuk:
+
 - Data identitas dan jenis kendaraan/peralatan.
 - Kondisi dan status ketersediaan.
 - Penggunaan kendaraan/peralatan pada kegiatan.
@@ -123,6 +134,7 @@ Seksi Operasional dapat mencatat kondisi, menonaktifkan sarana yang tidak layak 
 ### 2.8 Penanganan keluhan warga
 
 Seksi Operasional hanya boleh melihat dan memproses keluhan yang berkaitan dengan pengangkutan sampah dan kebersihan lingkungan, antara lain:
+
 - Sampah tidak diangkut atau tertinggal.
 - Pengangkutan terlambat atau tidak sesuai jadwal.
 - Masalah rute atau lokasi pelayanan.
@@ -130,6 +142,7 @@ Seksi Operasional hanya boleh melihat dan memproses keluhan yang berkaitan denga
 - Masalah pelayanan kebersihan lingkungan yang termasuk tanggung jawab operasional.
 
 Kewenangan:
+
 - Melihat keluhan operasional di wilayah tugas.
 - Memeriksa informasi dan riwayat keluhan.
 - Menentukan atau mengoordinasikan petugas tindak lanjut.
@@ -141,6 +154,7 @@ Keluhan tagihan, pembayaran, tunggakan, dan setoran bukan kewenangan Seksi Opera
 ### 2.9 Laporan operasional
 
 Seksi Operasional dapat membaca dan menyusun laporan yang berkaitan dengan:
+
 - Jadwal dan realisasi pengangkutan.
 - Kegiatan berdasarkan wilayah dan rute.
 - Penugasan dan aktivitas petugas.
@@ -164,6 +178,7 @@ Seksi Operasional tidak boleh mengubah atau mengelola laporan keuangan, pembayar
 ## 4. Batas kewenangan
 
 Seksi Operasional tidak berwenang untuk:
+
 - Mengakses atau mengelola kegiatan di luar wilayah tugas.
 - Mengubah data pribadi atau data administrasi warga.
 - Mengelola data master wilayah atau kategori organisasi.
@@ -177,55 +192,56 @@ Seksi Operasional tidak berwenang untuk:
 
 ## 5. Ringkasan cakupan modul yang ditetapkan
 
-| Modul | Kewenangan role |
-|---|---|
-| Dashboard | Membaca ringkasan operasional wilayah tugas |
-| Data warga/pelanggan | Membaca data yang diperlukan untuk pelayanan di wilayah tugas; tidak mengubah |
-| Wilayah dan kategori | Membaca seperlunya; tidak mengelola master |
-| Tarif, tagihan, pembayaran, tunggakan | Tidak memiliki kewenangan operasional |
-| Setoran dan kas | Tidak memiliki kewenangan |
-| Jadwal pengangkutan | Membuat, membaca, mengubah, menjadwalkan ulang, dan menonaktifkan sesuai prosedur |
-| Rute | Membuat, membaca, mengubah, dan menonaktifkan dalam wilayah tugas |
-| Penugasan petugas | Menetapkan dan mengganti petugas dalam wilayah tugas |
-| Realisasi | Memeriksa dan mengonfirmasi laporan realisasi petugas |
-| Dokumentasi | Melihat dan mengelola dokumentasi kegiatan sesuai kewenangan |
-| Kendala | Membuat, membaca, menindaklanjuti, dan memantau kendala |
-| Kendaraan/peralatan | Mencatat dan memantau kondisi, penggunaan, kerusakan, serta perawatan |
-| Keluhan | Hanya memproses keluhan pengangkutan dan kebersihan lingkungan |
-| Laporan | Membaca dan menyusun laporan operasional |
-| Pengguna dan pengaturan | Tidak memiliki kewenangan |
-| Audit | Tidak memiliki akses khusus; aktivitas role tetap harus tercatat oleh sistem |
+| Modul                                 | Kewenangan role                                                                   |
+| ------------------------------------- | --------------------------------------------------------------------------------- |
+| Dashboard                             | Membaca ringkasan operasional wilayah tugas                                       |
+| Data warga/pelanggan                  | Membaca data yang diperlukan untuk pelayanan di wilayah tugas; tidak mengubah     |
+| Wilayah dan kategori                  | Membaca seperlunya; tidak mengelola master                                        |
+| Tarif, tagihan, pembayaran, tunggakan | Tidak memiliki kewenangan operasional                                             |
+| Setoran dan kas                       | Tidak memiliki kewenangan                                                         |
+| Jadwal pengangkutan                   | Membuat, membaca, mengubah, menjadwalkan ulang, dan menonaktifkan sesuai prosedur |
+| Rute                                  | Membuat, membaca, mengubah, dan menonaktifkan dalam wilayah tugas                 |
+| Penugasan petugas                     | Menetapkan dan mengganti petugas dalam wilayah tugas                              |
+| Realisasi                             | Memeriksa dan mengonfirmasi laporan realisasi petugas                             |
+| Dokumentasi                           | Melihat dan mengelola dokumentasi kegiatan sesuai kewenangan                      |
+| Kendala                               | Membuat, membaca, menindaklanjuti, dan memantau kendala                           |
+| Kendaraan/peralatan                   | Mencatat dan memantau kondisi, penggunaan, kerusakan, serta perawatan             |
+| Keluhan                               | Hanya memproses keluhan pengangkutan dan kebersihan lingkungan                    |
+| Laporan                               | Membaca dan menyusun laporan operasional                                          |
+| Pengguna dan pengaturan               | Tidak memiliki kewenangan                                                         |
+| Audit                                 | Tidak memiliki akses khusus; aktivitas role tetap harus tercatat oleh sistem      |
 
 Tabel ini adalah ketetapan kewenangan bisnis, bukan pernyataan bahwa seluruh fungsi dan pembatasan sudah tersedia pada implementasi saat ini.
 
 ## 6. Koordinasi dengan role lain
 
-| Role | Hubungan kerja |
-|---|---|
-| Ketua | Menerima arahan, melaporkan hasil, dan meminta keputusan untuk kebijakan atau kebutuhan di luar kewenangan operasional |
-| Sekretaris | Koordinasi administrasi dan dokumentasi organisasi |
-| Bendahara | Mengajukan kebutuhan anggaran/perbaikan; persetujuan dan pencatatan pengeluaran mengikuti kewenangan Bendahara/Ketua |
-| Seksi Iuran | Koordinasi informasi pelayanan dan wilayah warga; tidak berbagi kewenangan penagihan |
-| Seksi Penyuluhan | Koordinasi kegiatan edukasi dan kebersihan lingkungan |
-| Petugas lapangan | Menerima jadwal, rute, dan penugasan; mencatat serta melaporkan hasil kegiatan |
+| Role             | Hubungan kerja                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Ketua            | Menerima arahan, melaporkan hasil, dan meminta keputusan untuk kebijakan atau kebutuhan di luar kewenangan operasional |
+| Sekretaris       | Koordinasi administrasi dan dokumentasi organisasi                                                                     |
+| Bendahara        | Mengajukan kebutuhan anggaran/perbaikan; persetujuan dan pencatatan pengeluaran mengikuti kewenangan Bendahara/Ketua   |
+| Seksi Iuran      | Koordinasi informasi pelayanan dan wilayah warga; tidak berbagi kewenangan penagihan                                   |
+| Seksi Penyuluhan | Koordinasi kegiatan edukasi dan kebersihan lingkungan                                                                  |
+| Petugas lapangan | Menerima jadwal, rute, dan penugasan; mencatat serta melaporkan hasil kegiatan                                         |
 
 ## 7. Permission eksplisit saat ini
 
 Berdasarkan `ROLE_PERMISSIONS` pada repository saat dokumentasi diperiksa, role ini memiliki 5 permission:
 
-| Permission | Fungsi |
-|---|---|
-| `dashboard.baca` | Membaca dashboard |
-| `pelanggan.baca` | Membaca data pelanggan |
+| Permission          | Fungsi                                             |
+| ------------------- | -------------------------------------------------- |
+| `dashboard.baca`    | Membaca dashboard                                  |
+| `pelanggan.baca`    | Membaca data pelanggan                             |
 | `operasional.tulis` | Mengakses dan menjalankan fungsi modul operasional |
-| `keluhan.proses` | Memproses keluhan |
-| `laporan.baca` | Membaca laporan |
+| `keluhan.proses`    | Memproses keluhan                                  |
+| `laporan.baca`      | Membaca laporan                                    |
 
 Permission aktual tersebut belum memisahkan tindakan seperti mengelola jadwal/rute, mengelola aset, mencatat realisasi, dan mengonfirmasi realisasi menjadi permission tersendiri. Pembatasan jenis keluhan operasional juga belum terlihat sebagai permission khusus.
 
 ## 8. Menu sidebar aktual
 
 Menu yang tercatat untuk role ini pada implementasi saat dokumentasi diperiksa:
+
 - Dashboard
 - Pelanggan
 - Wilayah (lihat saja)
