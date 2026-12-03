@@ -137,14 +137,22 @@ export async function closeBukuKas(id: string, _formData: FormData) {
       }
 
       const verifiedDeposits = await tx
-        .select({ totalDisetor: setoran.totalDisetor })
+        .select({
+          id: setoran.id,
+          nomorSetoran: setoran.nomorSetoran,
+          status: setoran.status,
+          totalNominal: setoran.totalNominal,
+          totalDisetor: setoran.totalDisetor,
+          alasanSelisih: setoran.alasanSelisih,
+        })
         .from(setoran)
         .where(
           and(
             eq(setoran.periode, current.periode),
             inArray(setoran.status, [SetoranStatus.DIVERIFIKASI, SetoranStatus.SELISIH])
           )
-        );
+        )
+        .orderBy(setoran.nomorSetoran);
 
       const manualTransactions = await tx
         .select({ nominal: kasTransaksi.nominal, jenis: kasTransaksi.jenis })
@@ -155,6 +163,16 @@ export async function closeBukuKas(id: string, _formData: FormData) {
         (sum, deposit) => sum + (deposit.totalDisetor ?? 0n),
         0n
       );
+      const setoranSelisih = verifiedDeposits
+        .filter((deposit) => deposit.status === SetoranStatus.SELISIH)
+        .map((deposit) => ({
+          id: deposit.id,
+          nomorSetoran: deposit.nomorSetoran,
+          totalNominal: deposit.totalNominal.toString(),
+          totalDisetor: (deposit.totalDisetor ?? 0n).toString(),
+          selisih: ((deposit.totalDisetor ?? 0n) - deposit.totalNominal).toString(),
+          alasan: deposit.alasanSelisih,
+        }));
       let totalPemasukan = totalSetoran;
       let totalPengeluaran = 0n;
 
@@ -194,6 +212,7 @@ export async function closeBukuKas(id: string, _formData: FormData) {
           totalPemasukan: totalPemasukan.toString(),
           totalPengeluaran: totalPengeluaran.toString(),
           saldoAkhir: saldoAkhir.toString(),
+          setoranSelisih,
         },
       });
 
