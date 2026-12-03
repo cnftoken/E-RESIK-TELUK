@@ -31,9 +31,7 @@ export async function listPelangganAction(params: {
   }
 
   const pelangganId =
-    session.user.role === UserRole.WARGA
-      ? await getPelangganIdForUser(session.user.id)
-      : undefined;
+    session.user.role === UserRole.WARGA ? await getPelangganIdForUser(session.user.id) : undefined;
   if (session.user.role === UserRole.WARGA && !pelangganId) return { rows: [], total: 0 };
 
   return listPelanggan({
