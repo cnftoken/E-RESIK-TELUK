@@ -197,9 +197,7 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
                 <tbody>
                   {entries.map((entry) => (
                     <tr key={entry.id} className="border-b last:border-0">
-                      <td className="p-3 whitespace-nowrap">
-                        {formatWIBDateOnly(entry.tanggal)}
-                      </td>
+                      <td className="p-3 whitespace-nowrap">{formatWIBDateOnly(entry.tanggal)}</td>
                       <td className="p-3">
                         <p className="font-medium capitalize">{entry.jenis}</p>
                         <p className="text-xs text-muted-foreground">{entry.kategori}</p>
@@ -208,7 +206,7 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
                         {entry.penerima && <p className="font-medium">{entry.penerima}</p>}
                         <p className="text-muted-foreground">{entry.keterangan}</p>
                       </td>
-                      <td className="p-3 whitespace-nowrap text-right font-mono font-semibold text-red-600">
+                      <td className="p-3 text-right font-mono font-semibold whitespace-nowrap text-red-600">
                         {formatRupiah(entry.nominal)}
                       </td>
                       <td className="p-3">{entry.nomorBukti || '—'}</td>
