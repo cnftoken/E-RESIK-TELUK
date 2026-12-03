@@ -90,9 +90,7 @@ export function canWritePengumuman(user: RoleCarrier | null | undefined): boolea
   return userHasPermission(user, Permission.PENGUMUMAN_TULIS);
 }
 
-export function getAllowedPengumumanJenis(
-  user: RoleCarrier | null | undefined
-): PengumumanJenis[] {
+export function getAllowedPengumumanJenis(user: RoleCarrier | null | undefined): PengumumanJenis[] {
   if (!user || !userHasPermission(user, Permission.PENGUMUMAN_TULIS)) return [];
   if (user.role === UserRole.KETUA || user.role === UserRole.SEKRETARIS) {
     return Object.values(PengumumanJenis);
