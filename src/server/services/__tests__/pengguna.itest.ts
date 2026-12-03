@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { db } from '@/db';
 import { auditLog, sessions, users } from '@/db/schema';
 import { UserRole } from '@/lib/domain';
-import { setPenggunaActive } from '@/server/services/pengguna';
+import { revokePenggunaSessions, setPenggunaActive } from '@/server/services/pengguna';
 
 const actorId = randomUUID();
 const targetId = randomUUID();
@@ -75,5 +75,34 @@ describe('setPenggunaActive (FR-AUT-05)', () => {
 
     expect(updated.isActive).toBe(true);
     expect(activeSessions).toHaveLength(0);
+  });
+
+  it('mencabut sesi akun yang didelegasikan dan mencatat audit', async () => {
+    await db.insert(sessions).values({
+      id: randomUUID(),
+      userId: targetId,
+      token: `test-session-${randomUUID()}`,
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+
+    const revoked = await revokePenggunaSessions(targetId, actorId, UserRole.SEKRETARIS);
+    const activeSessions = await db.select().from(sessions).where(eq(sessions.userId, targetId));
+    const auditRows = await db.select().from(auditLog).where(eq(auditLog.entityId, targetId));
+
+    expect(revoked).toBe(1);
+    expect(activeSessions).toHaveLength(0);
+    expect(auditRows.some((row) => row.action === 'PENGGUNA_CABUT_SESI')).toBe(true);
+  });
+
+  it('menolak pencabutan sesi akun di luar delegasi Sekretaris', async () => {
+    await expect(
+      revokePenggunaSessions(targetId, actorId, UserRole.BENDAHARA)
+    ).rejects.toThrow('Tidak berhak mengelola pengguna');
+  });
+
+  it('menolak pencabutan sesi akun sendiri', async () => {
+    await expect(
+      revokePenggunaSessions(actorId, actorId, UserRole.SEKRETARIS)
+    ).rejects.toThrow('Sesi akun sendiri tidak dapat dicabut dari manajemen pengguna');
   });
 });
