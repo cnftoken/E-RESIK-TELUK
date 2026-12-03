@@ -69,6 +69,14 @@ describe('buildReportAccess', () => {
     });
   });
 
+  it('tidak memberi akses laporan kepada warga meskipun warga memiliki akses profil pelanggan', () => {
+    const access = buildReportAccess({ role: UserRole.WARGA });
+
+    expect(access.canRead).toBe(false);
+    expect(access.customers).toBe(false);
+    expect(access.payments).toBe(false);
+  });
+
   it('menolak akses untuk role yang tidak dikenal', () => {
     const access = buildReportAccess({ role: 'role_tidak_dikenal' });
 
