@@ -63,6 +63,33 @@ export default async function PortalWargaPage() {
         </Card>
       </section>
 
+      <section aria-labelledby="service-title">
+        <Card>
+          <CardHeader>
+            <CardTitle id="service-title">Status layanan</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 text-sm sm:grid-cols-3">
+            <div>
+              <p className="text-muted-foreground">Status</p>
+              <p className="font-semibold capitalize">{data.customer.statusLayanan.replaceAll('_', ' ')}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Mulai layanan</p>
+              <p>{data.customer.tanggalMulaiLayanan ? formatWIB(data.customer.tanggalMulaiLayanan, 'dd MMM yyyy') : 'Belum ditetapkan'}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Mulai penagihan</p>
+              <p>{data.customer.tanggalMulaiPenagihan ? formatWIB(data.customer.tanggalMulaiPenagihan, 'dd MMM yyyy') : 'Belum ditetapkan'}</p>
+            </div>
+            {data.customer.statusLayanan === 'menunggu_aktivasi' ? (
+              <p className="text-muted-foreground sm:col-span-3">Layanan Anda belum diaktifkan. Tagihan baru akan dimulai setelah pengurus mengonfirmasi aktivasi dan tanggal mulai penagihan.</p>
+            ) : data.customer.statusLayanan === 'ditangguhkan' ? (
+              <p className="text-muted-foreground sm:col-span-3">Layanan sedang ditangguhkan. Hubungi pengurus untuk informasi lebih lanjut.</p>
+            ) : null}
+          </CardContent>
+        </Card>
+      </section>
+
       <section aria-labelledby="bills-title">
         <Card>
           <CardHeader>
