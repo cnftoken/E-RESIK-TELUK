@@ -35,7 +35,7 @@ Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi t
 
 ## 7. Formulir dan validasi
 
-Form: judul, jenis (sosialisasi/edukasi/kerja bakti/pemeriksaan kesehatan lingkungan), jadwal, lokasi, deskripsi, penanggung jawab, target, visibilitas. Validasi waktu, lokasi, status, target wilayah dan kategori.
+Form: nomor kegiatan dibuat otomatis oleh server dengan format `KGT-YYYYMM-NNNNNN`; judul, jenis (sosialisasi/edukasi/kerja bakti/pemeriksaan kesehatan lingkungan), jadwal, lokasi, deskripsi, penanggung jawab, target, dan visibilitas. Validasi waktu, lokasi, status, target wilayah dan kategori.
 
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
