@@ -18,7 +18,7 @@ Akses final harus mengikuti permission eksplisit dan guard server. Daftar role d
 Daftar: nomor pelanggan, nama, alamat singkat, RT/RW, wilayah, kategori, status, kontak tersamarkan. Detail: data identitas, NIK tersamarkan, alamat, kontak, kategori, wilayah, status, relasi akun warga, ringkasan tagihan/pembayaran sesuai permission.
 
 ## 5. Pencarian, filter, dan navigasi data
-Cari nomor pelanggan/nama/telepon secara aman; filter wilayah, kategori, status; sorting nama/nomor/status; pagination server-side. Scope wilayah diterapkan sebelum filter.
+Cari nomor pelanggan/nama/telepon secara aman; filter wilayah, kategori, status; sorting nama/nomor/status; pagination server-side. Scope wilayah diterapkan sebelum filter: Seksi Iuran dan Seksi Operasional hanya melihat pelanggan pada wilayah tugas beserta seluruh wilayah turunannya; Warga hanya melihat data pelanggan yang tertaut pada akunnya sendiri; Ketua, Sekretaris, Bendahara, dan Pelindung mengikuti permission masing-masing tanpa filter wilayah.
 
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
@@ -36,7 +36,7 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 Pelanggan aktif dapat ditagih. Nonaktif/pindah tidak boleh masuk generate tagihan baru setelah tanggal efektif yang ditetapkan. Riwayat tagihan/pembayaran tidak dihapus ketika status berubah. Perubahan status dan identitas penting diaudit.
 
 ## 9. Keamanan, privasi, dan audit
-NIK terenkripsi saat disimpan dan disamarkan pada UI/log/ekspor. Seksi Iuran/Operasional hanya dapat mengakses scope wilayah. Pelindung baca saja. Warga tidak dapat membuka modul admin.
+NIK terenkripsi saat disimpan dan disamarkan pada UI/log/ekspor. Seksi Iuran/Operasional hanya dapat mengakses scope wilayah tugas dan turunannya, dengan assignment wajib yang dikelola Ketua. Warga hanya dapat mengakses profil pelanggan yang tertaut pada akunnya sendiri. Pelindung baca saja. Warga tidak dapat membuka modul admin.
 
 ## 10. Relasi modul
 Relasi utama: wilayah, kategori, akun warga, tagihan, pembayaran, keluhan, pengangkutan/publikasi.
@@ -53,7 +53,7 @@ Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut 
 - **Konflik data:** tampilkan bahwa data berubah atau status tidak lagi memenuhi syarat; minta pengguna memuat ulang.
 
 ## 12. Kriteria penerimaan
-Tidak ada duplikasi NIK/telepon/email; nomor pelanggan permanen; scope wilayah ditegakkan di server; role baca tidak dapat mutasi; perubahan status tidak menghilangkan histori; data sensitif tersamarkan.
+Tidak ada duplikasi NIK/telepon/email; nomor pelanggan permanen; scope wilayah hierarkis ditegakkan di server; Warga hanya melihat pelanggan tertaut; role baca tidak dapat mutasi; perubahan status tidak menghilangkan histori; data sensitif tersamarkan.
 
 Tambahan wajib:
 - Uji role yang diizinkan dan role yang ditolak, termasuk akses langsung ke URL/action.
