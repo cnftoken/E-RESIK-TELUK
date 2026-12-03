@@ -55,6 +55,7 @@ Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut 
 ## 12. Kriteria penerimaan
 - Kartu saldo kas hanya tersedia bagi role dengan `kas.baca` dan menampilkan saldo buku kas periode aktif.
 - Kartu setoran hanya tersedia bagi role dengan `setoran.verifikasi` dan menghitung setoran diajukan/berselisih sesuai periode serta scope wilayah.
+- Aktivitas setoran untuk role yang hanya memiliki `setoran.ajukan` dibatasi pada setoran milik akun sendiri; role dengan `setoran.verifikasi` dapat melihat antrean sesuai cakupan wilayah.
 - Kartu keluhan hanya tersedia bagi role dengan `keluhan.proses` dan menampilkan keluhan baru/diproses sesuai scope wilayah.
 - Ringkasan operasional dan penyuluhan hanya dipanggil bagi role yang memiliki permission modul terkait.
 - Filter wilayah diterapkan pada pelanggan, tagihan, tunggakan, aktivitas, setoran, keluhan, dan operasional; data organisasi yang tidak memiliki dimensi wilayah ditandai sebagai agregat organisasi.
