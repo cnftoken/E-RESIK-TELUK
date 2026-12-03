@@ -151,7 +151,7 @@ Permission Bendahara pada matriks kode:
 | `kas.tulis`               | Mencatat transaksi/pengelolaan buku kas                                               |
 | `kas.baca`                | Membaca buku kas                                                                      |
 | `periode.tutup`           | Menutup periode/buku kas                                                              |
-| `pengaturan.ubah`         | Mengubah pengaturan sistem                                                            |
+| `pengaturan.keuangan.ubah` | Mengubah jatuh tempo, denda, rekening, dan ambang persetujuan keuangan                  |
 | `laporan.baca`            | Membaca laporan                                                                       |
 | `audit.baca`              | Membaca audit log                                                                     |
 | `audit.ekspor`            | Mengekspor audit log ke CSV                                                           |
