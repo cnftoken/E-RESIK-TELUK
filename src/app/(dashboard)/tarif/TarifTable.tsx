@@ -4,6 +4,7 @@ import { CheckCircle, Edit, Eye, XCircle } from 'lucide-react';
 import Link from 'next/link';
 
 import { DataTable } from '@/components/ui/data-table';
+import { TarifStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB } from '@/lib/wib';
 
@@ -158,7 +159,7 @@ export function TarifTable({
             </Link>
           )}
           {canApprove &&
-            row.status === 'MENUNGGU_PERSETUJUAN' &&
+            row.status === TarifStatus.MENUNGGU_PERSETUJUAN &&
             row.pengusulId !== currentUserId && (
               <>
                 <button
