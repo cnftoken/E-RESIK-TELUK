@@ -50,7 +50,6 @@ describe('operational actions region authorization', () => {
     } as Awaited<ReturnType<typeof getServerSession>>);
 
     const formData = new FormData();
-    formData.set('kode', 'R-01');
     formData.set('nama', 'Rute 01');
     formData.set('wilayahId', '123e4567-e89b-42d3-a456-426614174000');
 
@@ -59,7 +58,6 @@ describe('operational actions region authorization', () => {
     expect(result).toEqual({ success: 'Rute berhasil ditambahkan.' });
     expect(mocks.createRoute).toHaveBeenCalledWith(
       {
-        kode: 'R-01',
         nama: 'Rute 01',
         deskripsi: null,
         wilayahId: '123e4567-e89b-42d3-a456-426614174000',
