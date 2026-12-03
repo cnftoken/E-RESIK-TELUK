@@ -19,7 +19,7 @@ export default async function InvitePage() {
   if (!session?.user) redirect('/login');
   if (!canManageUsers(session.user)) redirect('/dashboard');
 
-  const wilayahResult = await listWilayahDropdownAction();
+  const wilayahResult = await listActiveWilayahAssignmentAction();
   const wilayahOptions = 'wilayah' in wilayahResult ? wilayahResult.wilayah : [];
 
   return (
