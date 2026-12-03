@@ -5,8 +5,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { getServerSession } from '@/lib/auth-server';
-import { KeluhanKategori, KeluhanStatus, Permission, UserRole } from '@/lib/domain';
-import { userHasPermission } from '@/server/auth/access';
+import { KeluhanKategori, KeluhanStatus, UserRole } from '@/lib/domain';
 import { getKeluhanCategories, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { createKeluhan, processKeluhan } from '@/server/services/keluhan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
@@ -30,11 +29,7 @@ export async function createKeluhanAction(formData: FormData) {
   }
 
   const isWarga = session.user.role === UserRole.WARGA;
-  const allowedCategories = getKeluhanCategories(session.user);
-  const canCreateAsStaff = allowedCategories.length > 0;
-  if (!isWarga && !canCreateAsStaff) {
-    return { error: 'Tidak berhak mengajukan keluhan' };
-  }
+  if (!isWarga) return { error: 'Pengurus memproses keluhan yang masuk, bukan membuat tiket warga.' };
 
   const linkedPelangganId = isWarga ? await getPelangganIdForUser(session.user.id) : null;
   if (isWarga && !linkedPelangganId) {
@@ -51,11 +46,7 @@ export async function createKeluhanAction(formData: FormData) {
   if (!parsed.success) {
     return { error: 'Data tidak valid', details: parsed.error.flatten().fieldErrors };
   }
-  if (!isWarga && !allowedCategories.includes(parsed.data.kategori)) {
-    return { error: 'Kategori keluhan berada di luar kewenangan akun Anda.' };
-  }
-
-  let id;
+  let id: string;
   try {
     const wilayahId = getUserWilayahId(session.user) ?? undefined;
     if (isFieldOfficer(session.user) && !wilayahId) {
