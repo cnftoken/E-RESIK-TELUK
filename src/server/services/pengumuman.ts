@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, ilike, isNull, lte, or } from 'drizzle-orm';
+import { and, count, desc, eq, gt, ilike, inArray, isNull, lte, or } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { pengumuman } from '@/db/schema';
@@ -63,13 +63,19 @@ export async function listPengumumanAdmin({
   page,
   pageSize,
   search,
+  allowedJenis,
 }: {
   page: number;
   pageSize: number;
   search?: string;
+  allowedJenis: readonly PengumumanJenis[];
 }): Promise<{ rows: PengumumanRow[]; total: number }> {
+  if (allowedJenis.length === 0) return { rows: [], total: 0 };
   const offset = (page - 1) * pageSize;
-  const where = search ? ilike(pengumuman.judul, `%${search}%`) : undefined;
+  const where = and(
+    inArray(pengumuman.jenis, [...allowedJenis]),
+    search ? ilike(pengumuman.judul, `%${search}%`) : undefined
+  );
 
   const [rows, totalRows] = await Promise.all([
     db
