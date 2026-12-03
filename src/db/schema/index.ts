@@ -708,18 +708,12 @@ export const pengeluaranKeuangan = pgTable(
     gajiUnikIdx: uniqueIndex('pengeluaran_keuangan_gaji_unik_idx')
       .on(table.periode, sql`lower(btrim(${table.penerima}))`)
       .where(sql`${table.jenis} = 'gaji'`),
-    nominalPositiveCheck: check(
-      'pengeluaran_keuangan_nominal_positive',
-      sql`${table.nominal} > 0`
-    ),
+    nominalPositiveCheck: check('pengeluaran_keuangan_nominal_positive', sql`${table.nominal} > 0`),
     jenisCheck: check(
       'pengeluaran_keuangan_jenis_check',
       sql`${table.jenis} in ('operasional', 'gaji', 'lainnya')`
     ),
-    periodeCheck: check(
-      'pengeluaran_keuangan_periode_check',
-      sql`length(${table.periode}) = 7`
-    ),
+    periodeCheck: check('pengeluaran_keuangan_periode_check', sql`length(${table.periode}) = 7`),
     gajiFieldsCheck: check(
       'pengeluaran_keuangan_gaji_fields_check',
       sql`
