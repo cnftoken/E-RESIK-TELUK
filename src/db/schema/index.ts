@@ -18,6 +18,7 @@ import {
 import {
   UserRole,
   PelangganStatus,
+  StatusLayananPelanggan,
   TarifStatus,
   TagihanStatus,
   PembayaranMetode,
@@ -42,6 +43,10 @@ export const userRoleEnum = pgEnum('user_role', Object.values(UserRole) as [stri
 export const pelangganStatusEnum = pgEnum(
   'pelanggan_status',
   Object.values(PelangganStatus) as [string, ...string[]]
+);
+export const statusLayananPelangganEnum = pgEnum(
+  'status_layanan_pelanggan',
+  Object.values(StatusLayananPelanggan) as [string, ...string[]]
 );
 export const tarifStatusEnum = pgEnum(
   'tarif_status',
@@ -262,6 +267,11 @@ export const pelanggan = pgTable(
     wilayahId: uuid('wilayah_id').notNull(),
     kategoriId: uuid('kategori_id').notNull(),
     status: pelangganStatusEnum('status').notNull().default(PelangganStatus.AKTIF),
+    statusLayanan: statusLayananPelangganEnum('status_layanan').notNull().default(StatusLayananPelanggan.MENUNGGU_AKTIVASI),
+    tanggalMulaiLayanan: timestamp('tanggal_mulai_layanan', { mode: 'date' }),
+    tanggalMulaiPenagihan: timestamp('tanggal_mulai_penagihan', { mode: 'date' }),
+    layananDiaktifkanPada: timestamp('layanan_diaktifkan_pada', { withTimezone: true }),
+    layananDiaktifkanOleh: uuid('layanan_diaktifkan_oleh').references(() => users.id, { onDelete: 'set null' }),
     noTelp: varchar('no_telp', { length: 20 }),
     noTelpHash: varchar('no_telp_hash', { length: 64 }),
     email: varchar('email', { length: 255 }),
