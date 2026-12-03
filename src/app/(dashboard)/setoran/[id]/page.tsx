@@ -87,7 +87,8 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
     .orderBy(pembayaran.dicatatPada);
 
   const canVerify =
-    hasPermission(session.user.role as UserRole, Permission.SETORAN_VERIFIKASI) &&
+    canVerifyRole &&
+    s.petugasId !== session.user.id &&
     s.status === SetoranStatus.DIAJUKAN;
 
   return (
