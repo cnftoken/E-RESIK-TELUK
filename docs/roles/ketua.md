@@ -8,7 +8,7 @@
 - **Cakupan kewenangan:** seluruh organisasi, seluruh wilayah, dan seluruh modul.
 - **Prinsip:** Ketua memiliki kewenangan administratif untuk menjalankan pekerjaan seluruh seksi. Ketua tidak harus meminta persetujuan role lain untuk menjalankan kewenangan administratifnya sendiri.
 
-Ketua bertanggung jawab memimpin, mengelola, mengendalikan, dan mengawasi seluruh aktivitas organisasi. Pembagian tugas antar-seksi tetap menjadi pembagian tanggung jawab utama, bukan pembatasan terhadap kewenangan Ketua.
+Ketua bertanggung jawab memimpin, mengelola, mengendalikan, dan mengawasi seluruh aktivitas organisasi. Pembagian tugas antar-seksi tetap menjadi pembagian tanggung jawab utama, bukan pembatasan terhadap kewenangan Ketua. Namun, sesuai pembatasan akses modul Keuangan internal, route `/keuangan` hanya diberikan kepada Bendahara; Ketua tidak memperoleh permission `keuangan.baca` maupun `keuangan.tulis`.
 
 ## 2. Enam kewenangan utama yang disepakati
 
