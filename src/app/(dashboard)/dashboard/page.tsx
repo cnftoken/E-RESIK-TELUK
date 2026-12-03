@@ -112,6 +112,7 @@ export default async function DashboardPage({
     cashStats,
     setoranStats,
     complaintStats,
+    permissions,
   } = result;
   const {
     activeCustomers,
@@ -152,44 +153,54 @@ export default async function DashboardPage({
 
       {/* Summary cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
-        <SummaryCard
-          title="Pelanggan Aktif"
-          value={activeCustomers.toLocaleString('id-ID')}
-          icon={<Users className="size-6 text-blue-500" />}
-          href="/pelanggan"
-        />
-        <SummaryCard
-          title="Tagihan Periode Terpilih"
-          value={formatRupiah(BigInt(currentBills.total))}
-          icon={<CreditCard className="size-6 text-green-500" />}
-          trend={`${currentBills.count} tagihan • ${realizationPct}% terbayar`}
-          href="/tagihan"
-        />
-        <SummaryCard
-          title="Realisasi"
-          value={`${realizationPct}%`}
-          icon={<TrendingUp className="size-6 text-emerald-500" />}
-          trend={
-            currentBills.total > 0
-              ? `Rp ${formatRupiah(BigInt(currentBills.paid))} dari Rp ${formatRupiah(BigInt(currentBills.total))}`
-              : 'Belum ada tagihan'
-          }
-          href="/tagihan"
-        />
-        <SummaryCard
-          title="Pembayaran Hari Ini"
-          value={formatRupiah(BigInt(todayPayments.total))}
-          icon={<CreditCard className="size-6 text-purple-500" />}
-          trend={`${todayPayments.count} transaksi`}
-          href="/pembayaran"
-        />
-        <SummaryCard
-          title="Total Tunggakan"
-          value={formatRupiah(BigInt(totalArrears.total))}
-          icon={<AlertTriangle className="size-6 text-red-500" />}
-          trend={`${totalArrears.count} tagihan tertunggak`}
-          href="/tunggakan"
-        />
+        {permissions.customers && (
+          <SummaryCard
+            title="Pelanggan Aktif"
+            value={activeCustomers.toLocaleString('id-ID')}
+            icon={<Users className="size-6 text-blue-500" />}
+            href="/pelanggan"
+          />
+        )}
+        {permissions.bills && (
+          <>
+            <SummaryCard
+              title="Tagihan Periode Terpilih"
+              value={formatRupiah(BigInt(currentBills.total))}
+              icon={<CreditCard className="size-6 text-green-500" />}
+              trend={`${currentBills.count} tagihan • ${realizationPct}% terbayar`}
+              href="/tagihan"
+            />
+            <SummaryCard
+              title="Realisasi"
+              value={`${realizationPct}%`}
+              icon={<TrendingUp className="size-6 text-emerald-500" />}
+              trend={
+                currentBills.total > 0
+                  ? `Rp ${formatRupiah(BigInt(currentBills.paid))} dari Rp ${formatRupiah(BigInt(currentBills.total))}`
+                  : 'Belum ada tagihan'
+              }
+              href="/tagihan"
+            />
+          </>
+        )}
+        {permissions.payments && (
+          <SummaryCard
+            title="Pembayaran Hari Ini"
+            value={formatRupiah(BigInt(todayPayments.total))}
+            icon={<CreditCard className="size-6 text-purple-500" />}
+            trend={`${todayPayments.count} transaksi`}
+            href="/pembayaran"
+          />
+        )}
+        {permissions.arrears && (
+          <SummaryCard
+            title="Total Tunggakan"
+            value={formatRupiah(BigInt(totalArrears.total))}
+            icon={<AlertTriangle className="size-6 text-red-500" />}
+            trend={`${totalArrears.count} tagihan tertunggak`}
+            href="/tunggakan"
+          />
+        )}
         {cashStats && (
           <SummaryCard
             title="Saldo Kas Organisasi"
@@ -221,34 +232,43 @@ export default async function DashboardPage({
 
       {/* Charts and tables */}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="overflow-hidden md:col-span-4 lg:col-span-4">
-          <CardHeader>
-            <CardTitle className="text-[15px] tracking-[-0.025em]">
-              Pendapatan 12 Bulan hingga {selectedPeriode}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <RevenueChart data={revenueByPeriode} />
-          </CardContent>
-        </Card>
+        {(permissions.payments || permissions.bills) && (
+          <Card className="overflow-hidden md:col-span-4 lg:col-span-4">
+            <CardHeader>
+              <CardTitle className="text-[15px] tracking-[-0.025em]">
+                Pendapatan 12 Bulan hingga {selectedPeriode}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <RevenueChart data={revenueByPeriode} />
+            </CardContent>
+          </Card>
+        )}
 
-        <Card className="overflow-hidden md:col-span-2 lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="text-lg">Tunggakan Terbanyak per Wilayah</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <TopArrearsTable data={topArrearsByWilayah} />
-          </CardContent>
-        </Card>
+        {permissions.arrears && (
+          <Card className="overflow-hidden md:col-span-2 lg:col-span-3">
+            <CardHeader>
+              <CardTitle className="text-lg">Tunggakan Terbanyak per Wilayah</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <TopArrearsTable data={topArrearsByWilayah} />
+            </CardContent>
+          </Card>
+        )}
 
-        <Card className="overflow-hidden md:col-span-4 lg:col-span-4">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg">Aktivitas Terbaru</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <RecentActivityTable data={recentActivity} />
-          </CardContent>
-        </Card>
+        {(permissions.payments ||
+          permissions.bills ||
+          permissions.complaints ||
+          permissions.deposits) && (
+          <Card className="overflow-hidden md:col-span-4 lg:col-span-4">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-lg">Aktivitas Terbaru</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <RecentActivityTable data={recentActivity} />
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {operationalStats && <OperationalDashboard stats={operationalStats} />}
