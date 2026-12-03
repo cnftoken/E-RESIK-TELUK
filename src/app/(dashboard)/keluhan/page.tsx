@@ -3,11 +3,16 @@ import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
-import { KeluhanStatus, UserRole } from '@/lib/domain';
+import { KeluhanKategori, KeluhanStatus, UserRole } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import { listPelangganDropdownAction } from '@/server/actions/pelanggan-list';
-import { canProcessKeluhan, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
+import {
+  canProcessKeluhan,
+  getKeluhanCategories,
+  getUserWilayahId,
+  isFieldOfficer,
+} from '@/server/auth/page-access';
 import { listKeluhanAdmin, listKeluhanByPelanggan } from '@/server/services/keluhan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
@@ -18,7 +23,7 @@ const PAGE_SIZE = 25;
 export default async function KeluhanPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; search?: string; status?: string }>;
+  searchParams: Promise<{ page?: string; search?: string; status?: string; kategori?: string }>;
 }) {
   const session = await getServerSession();
   if (!session?.user) {
@@ -50,7 +55,7 @@ export default async function KeluhanPage({
           </p>
         </div>
 
-        <KeluhanForm pelangganId={pelangganId} />
+        <KeluhanForm pelangganId={pelangganId} kategoriOptions={Object.values(KeluhanKategori)} />
 
         <Card>
           <CardHeader>
@@ -92,9 +97,15 @@ export default async function KeluhanPage({
     redirect('/dashboard');
   }
 
-  const { page = '1', search = '', status = '' } = await searchParams;
+  const { page = '1', search = '', status = '', kategori = '' } = await searchParams;
   const currentPage = Math.max(1, parseInt(page, 10) || 1);
-  const statusFilter = status && status in KeluhanStatus ? (status as KeluhanStatus) : undefined;
+  const statusFilter = status && Object.values(KeluhanStatus).includes(status as KeluhanStatus)
+    ? (status as KeluhanStatus)
+    : undefined;
+  const allowedCategories = getKeluhanCategories(session.user);
+  const kategoriFilter = allowedCategories.includes(kategori as KeluhanKategori)
+    ? (kategori as KeluhanKategori)
+    : undefined;
 
   const wilayahId = getUserWilayahId(session.user) ?? undefined;
   if (isFieldOfficer(session.user) && !wilayahId) {
@@ -108,6 +119,7 @@ export default async function KeluhanPage({
       search,
       status: statusFilter,
       wilayahId,
+      kategori: allowedCategories,
     }),
     listPelangganDropdownAction(),
   ]);
@@ -124,6 +136,7 @@ export default async function KeluhanPage({
     params.set('page', target.toString());
     if (search) params.set('search', search);
     if (status) params.set('status', status);
+    if (kategori) params.set('kategori', kategori);
     return `/keluhan?${params.toString()}`;
   };
 
@@ -137,7 +150,7 @@ export default async function KeluhanPage({
         </p>
       </div>
 
-      <KeluhanForm pelanggan={pelangganList} />
+      <KeluhanForm pelanggan={pelangganList} kategoriOptions={allowedCategories} />
 
       <Card>
         <CardHeader>
@@ -155,6 +168,26 @@ export default async function KeluhanPage({
                 defaultValue={search}
                 className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               />
+            </div>
+            <div>
+              <label className="text-sm" htmlFor="kategori">Kategori</label>
+              <select
+                id="kategori"
+                name="kategori"
+                defaultValue={kategoriFilter ?? ''}
+                className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="">Semua kategori</option>
+                {allowedCategories.map((value) => (
+                  <option key={value} value={value}>
+                    {value === KeluhanKategori.TAGIHAN_PEMBAYARAN
+                      ? 'Tagihan / Pembayaran'
+                      : value === KeluhanKategori.PENGANGKUTAN_KEBERSIHAN
+                        ? 'Pengangkutan / Kebersihan'
+                        : 'Umum / Administrasi'}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="text-sm" htmlFor="status">
@@ -190,6 +223,7 @@ export default async function KeluhanPage({
                   <tr className="border-b text-left">
                     <th className="py-2 pr-4">Nomor Tiket</th>
                     <th className="py-2 pr-4">Judul</th>
+                    <th className="py-2 pr-4">Kategori</th>
                     <th className="py-2 pr-4">Status</th>
                     <th className="py-2 pr-4">Dibuat</th>
                   </tr>
@@ -203,6 +237,7 @@ export default async function KeluhanPage({
                         </Link>
                       </td>
                       <td className="py-2 pr-4">{row.judul}</td>
+                      <td className="py-2 pr-4">{row.kategori}</td>
                       <td className="py-2 pr-4">{STATUS_LABELS[row.status] ?? row.status}</td>
                       <td className="py-2 pr-4 whitespace-nowrap">
                         {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
