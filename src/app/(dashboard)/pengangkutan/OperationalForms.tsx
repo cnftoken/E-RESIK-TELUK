@@ -52,7 +52,7 @@ export function RouteForm({ wilayah }: { wilayah: Option[] }) {
         <form action={action} className="space-y-3">
           <Feedback state={state} />
           <div className="grid gap-3 md:grid-cols-2">
-            <Input name="kode" placeholder="Kode rute" maxLength={30} required />
+            <p className="rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">Kode rute dibuat otomatis saat disimpan.</p>
             <Input name="nama" placeholder="Nama rute" maxLength={255} required />
             <select
               name="wilayahId"
