@@ -36,11 +36,11 @@ Navigasi telah diselaraskan dengan permission baca dan workflow yang relevan:
 - Tagihan ditampilkan untuk permission baca, generate, terbitkan, atau batalkan.
 - Pembayaran ditampilkan untuk permission baca/catat/pengajuan pembatalan/persetujuan pembatalan; validasi pembayaran pelanggan dilakukan Seksi Iuran, sedangkan Bendahara hanya memvalidasi setoran melalui modul Setoran.
 - Tunggakan ditampilkan berdasarkan `tunggakan.baca`.
-- Setoran ditampilkan untuk pengaju maupun verifikator.
+- Setoran ditampilkan untuk permission `setoran.baca`, `setoran.ajukan`, atau `setoran.verifikasi`; pembaca hanya dapat melihat, pengaju hanya melihat setoran sendiri, dan verifikator dapat memeriksa setoran pihak lain sesuai segregation of duties.
 - Kas ditampilkan untuk permission baca atau tulis.
 - Modul Keuangan internal (`/keuangan`) ditampilkan hanya untuk Bendahara melalui permission `keuangan.baca`; server page dan action juga memeriksa role Bendahara.
 
-Halaman Setoran juga dibatasi untuk role yang memiliki `setoran.ajukan` atau `setoran.verifikasi`. Menu Wilayah dan Kategori mengikuti `dashboard.baca`, sesuai guard halaman dan list action; seluruh role pengurus dapat melihat data master tersebut, tetapi hanya Ketua dan Sekretaris yang memiliki `wilayah.kelola` untuk melakukan perubahan. Hak mutasi tetap dibatasi oleh pemeriksaan permission masing-masing di server action/service.
+Halaman Setoran juga membedakan permission baca, pengajuan, dan verifikasi. Permission `setoran.baca` diberikan kepada Pelindung, Ketua, Sekretaris, Bendahara, dan Seksi Iuran; Sekretaris juga memiliki `kas.baca` tanpa hak mutasi. Menu Wilayah dan Kategori mengikuti `dashboard.baca`, sesuai guard halaman dan list action; seluruh role pengurus dapat melihat data master tersebut, tetapi hanya Ketua dan Sekretaris yang memiliki `wilayah.kelola` untuk melakukan perubahan. Hak mutasi tetap dibatasi oleh pemeriksaan permission masing-masing di server action/service.
 
 Beberapa halaman administratif (misalnya Pelanggan, Wilayah, dan Kategori) memakai guard akses dashboard pada tingkat halaman, lalu membatasi tindakan pengelolaan dengan permission khusus. Karena itu, kemampuan membuka halaman tidak selalu berarti boleh mengubah data.
 
