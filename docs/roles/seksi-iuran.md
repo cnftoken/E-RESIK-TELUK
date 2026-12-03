@@ -28,6 +28,8 @@ Total: 12 permission yang tercantum pada matriks role saat ini. Target alur mene
 
 ## 3. Tugas dan kewenangan yang ditetapkan
 
+Seksi Iuran melihat status layanan dan tanggal mulai penagihan sebagai dasar penagihan. Seksi Iuran tidak mengaktifkan layanan atau mengubah tanggal mulai penagihan; kewenangan aktivasi berada pada Ketua/Sekretaris melalui permission pengelolaan pelanggan.
+
 ### 3.1 Penagihan dan tagihan
 
 - Melakukan penagihan kepada warga di wilayah tugasnya berdasarkan tagihan dan tarif yang berlaku.
