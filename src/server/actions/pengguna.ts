@@ -6,7 +6,7 @@ import { headers } from 'next/headers';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { pelanggan, sessions, users } from '@/db/schema';
+import { pelanggan, sessions, users, wilayah } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { getServerSession } from '@/lib/auth-server';
 import { canManageUserRole, Permission, UserRole } from '@/lib/domain';
@@ -36,6 +36,63 @@ export async function setPenggunaActiveAction(
     return { success: true };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'Gagal memperbarui status pengguna' };
+  }
+}
+
+export async function setPenggunaWilayahAction(
+  targetUserId: string,
+  wilayahId: string | null
+): Promise<{ success: true } | { error: string }> {
+  const session = await getServerSession();
+  if (!session?.user || session.user.role !== UserRole.KETUA) {
+    return { error: 'Hanya Ketua yang dapat mengubah penempatan wilayah pengguna.' };
+  }
+
+  const parsedUserId = userIdSchema.safeParse(targetUserId);
+  const parsedWilayahId = wilayahId === null ? null : userIdSchema.safeParse(wilayahId);
+  if (!parsedUserId.success || (wilayahId !== null && !parsedWilayahId?.success)) {
+    return { error: 'Data pengguna atau wilayah tidak valid.' };
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      const [target] = await tx
+        .select({ id: users.id, role: users.role, wilayahId: users.wilayahId })
+        .from(users)
+        .where(eq(users.id, parsedUserId.data))
+        .for('update')
+        .limit(1);
+      if (!target) throw new Error('Pengguna tidak ditemukan.');
+      if (![UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(target.role as UserRole)) {
+        throw new Error('Penempatan wilayah hanya berlaku untuk Seksi Iuran dan Seksi Operasional.');
+      }
+      if (wilayahId === null) {
+        throw new Error('Wilayah wajib ditetapkan untuk petugas lapangan.');
+      }
+      const [assignedWilayah] = await tx
+        .select({ id: wilayah.id, nama: wilayah.nama })
+        .from(wilayah)
+        .where(eq(wilayah.id, parsedWilayahId!.data))
+        .limit(1);
+      if (!assignedWilayah) throw new Error('Wilayah tidak ditemukan.');
+      if (target.wilayahId === assignedWilayah.id) return;
+
+      await tx.update(users)
+        .set({ wilayahId: assignedWilayah.id, updatedAt: new Date() })
+        .where(eq(users.id, target.id));
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'PENGGUNA_UBAH_WILAYAH',
+        entitas: 'users',
+        entitasId: target.id,
+        dataLama: { role: target.role, wilayahId: target.wilayahId },
+        dataBaru: { role: target.role, wilayahId: assignedWilayah.id, wilayahNama: assignedWilayah.nama },
+      });
+    });
+    revalidatePath('/pengguna');
+    return { success: true };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Gagal mengubah penempatan wilayah.' };
   }
 }
 
