@@ -49,7 +49,7 @@ export async function listPelangganDropdownAction(): Promise<
   PelangganDropdownActionResult | { error: string }
 > {
   const session = await getServerSession();
-  if (!session?.user || !canAccessDashboard(session.user)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.PELANGGAN_BACA)) {
     return { error: 'Tidak berhak mengakses' };
   }
   const wilayahId = getUserWilayahId(session.user);
