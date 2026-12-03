@@ -19,7 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { db } from '@/db';
 import { tarif, kategori } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { Permission } from '@/lib/domain';
+import { Permission, TarifStatus } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 
 interface TarifEditPageProps {
@@ -61,7 +61,7 @@ export default async function TarifEditPage({ params, searchParams }: TarifEditP
   const t = tarifResult[0];
   const { error } = await searchParams;
 
-  if (t.status !== 'DRAFT' && t.status !== 'DITOLAK') {
+  if (t.status !== TarifStatus.DRAFT && t.status !== TarifStatus.DITOLAK) {
     redirect(`/tarif/${t.id}`);
   }
 
