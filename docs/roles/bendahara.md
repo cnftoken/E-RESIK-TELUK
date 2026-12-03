@@ -153,6 +153,7 @@ Permission Bendahara pada matriks kode:
 | `tunggakan.baca`           | Membaca tunggakan                                                                     |
 | `tarif.usul`               | Mengusulkan tarif                                                                     |
 | `pembayaran.ajukan_batal`  | Mengajukan pembatalan pembayaran; keputusan tetap pada Ketua                          |
+| `setoran.baca`             | Membaca daftar dan detail setoran.                                                        |
 | `setoran.verifikasi`       | Memvalidasi dan mengonfirmasi setoran atau mencatat selisih                           |
 | `kas.tulis`                | Mencatat transaksi/pengelolaan buku kas                                               |
 | `kas.baca`                 | Membaca buku kas                                                                      |
@@ -164,7 +165,7 @@ Permission Bendahara pada matriks kode:
 | `audit.baca`               | Membaca audit log                                                                     |
 | `audit.ekspor`             | Mengekspor audit log ke CSV                                                           |
 
-Total: **18 permission**. Bendahara tidak memiliki `pembayaran.catat`, `pembayaran.setujui_batal`, `tagihan.terbitkan`, maupun `tunggakan.batalkan`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran, penerbitan tagihan, dan pembatalan tunggakan merupakan kewenangan Ketua.
+Total: **19 permission**. Bendahara tidak memiliki `pembayaran.catat`, `pembayaran.setujui_batal`, `tagihan.terbitkan`, maupun `tunggakan.batalkan`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran, penerbitan tagihan, dan pembatalan tunggakan merupakan kewenangan Ketua.
 
 ## 9. Sumber implementasi
 
