@@ -11,11 +11,20 @@ import type { PengaturanUmum } from '@/server/services/pengaturan';
 
 const initialState: { error?: string; success?: string } = {};
 
-export function PengaturanForm({ value }: { value: PengaturanUmum }) {
+export function PengaturanForm({
+  value,
+  canEditAdministrative,
+  canEditFinancial,
+}: {
+  value: PengaturanUmum;
+  canEditAdministrative: boolean;
+  canEditFinancial: boolean;
+}) {
   const [state, action, pending] = useActionState(updatePengaturanAction, initialState);
 
   return (
     <form action={action} className="space-y-6">
+      {canEditAdministrative ? (
       <Card>
         <CardHeader>
           <CardTitle>Identitas Kelurahan</CardTitle>
@@ -53,7 +62,9 @@ export function PengaturanForm({ value }: { value: PengaturanUmum }) {
           </div>
         </CardContent>
       </Card>
+      ) : null}
 
+      {canEditFinancial ? (
       <Card>
         <CardHeader>
           <CardTitle>Ketentuan Tagihan</CardTitle>
@@ -109,7 +120,9 @@ export function PengaturanForm({ value }: { value: PengaturanUmum }) {
           </p>
         </CardContent>
       </Card>
+      ) : null}
 
+      {canEditFinancial ? (
       <Card>
         <CardHeader>
           <CardTitle>Rekening dan Persetujuan</CardTitle>
@@ -150,7 +163,9 @@ export function PengaturanForm({ value }: { value: PengaturanUmum }) {
           </div>
         </CardContent>
       </Card>
+      ) : null}
 
+      {canEditAdministrative ? (
       <Card>
         <CardHeader>
           <CardTitle>Penanda Tangan Kuitansi</CardTitle>
@@ -176,6 +191,7 @@ export function PengaturanForm({ value }: { value: PengaturanUmum }) {
           </div>
         </CardContent>
       </Card>
+      ) : null}
 
       {state.error ? (
         <p role="alert" className="text-sm text-destructive">
