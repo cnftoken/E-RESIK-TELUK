@@ -178,6 +178,12 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
     expect(hasPermission(UserRole.KETUA, Permission.SETORAN_AJUHKAN)).toBe(true);
     expect(hasPermission(UserRole.KETUA, Permission.SETORAN_VERIFIKASI)).toBe(true);
     expect(hasPermission(UserRole.KETUA, Permission.KAS_TULIS)).toBe(false);
+    expect(hasPermission(UserRole.KETUA, Permission.KEUANGAN_BACA)).toBe(false);
+    expect(hasPermission(UserRole.KETUA, Permission.KEUANGAN_TULIS)).toBe(false);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.KEUANGAN_BACA)).toBe(true);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.KEUANGAN_TULIS)).toBe(true);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.KEUANGAN_BACA)).toBe(false);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.KEUANGAN_TULIS)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PERIODE_TUTUP)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PERIODE_BUKA)).toBe(true);
   });
