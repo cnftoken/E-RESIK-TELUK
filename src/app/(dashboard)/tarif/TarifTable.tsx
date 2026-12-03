@@ -65,7 +65,9 @@ async function submitTarifAction(
 ): Promise<void> {
   const formData = new FormData();
   const alasan = prompt(
-    action === 'tolak' ? 'Alasan penolakan (minimal 5 karakter):' : 'Alasan persetujuan (minimal 5 karakter):'
+    action === 'tolak'
+      ? 'Alasan penolakan (minimal 5 karakter):'
+      : 'Alasan persetujuan (minimal 5 karakter):'
   );
   if (!alasan || alasan.trim().length < 5 || alasan.trim().length > 1000) {
     window.alert('Alasan wajib diisi antara 5 sampai 1000 karakter.');
