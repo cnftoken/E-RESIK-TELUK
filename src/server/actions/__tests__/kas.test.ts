@@ -75,6 +75,9 @@ describe('reopenBukuKas', () => {
 
 describe('closeBukuKas', () => {
   it('includes reconciled deposit discrepancies in the closing audit record', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'bendahara-id', role: UserRole.BENDAHARA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
     const query = (rows: unknown[]) => {
       const builder: Record<string, unknown> = {};
       for (const method of ['from', 'where', 'for', 'limit', 'orderBy']) {
