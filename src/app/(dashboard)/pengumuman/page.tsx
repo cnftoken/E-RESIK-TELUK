@@ -8,7 +8,7 @@ import { formatWIB } from '@/lib/wib';
 import { listKategoriDropdownAction } from '@/server/actions/kategori-list';
 import { listPengumumanAction } from '@/server/actions/pengumuman-list';
 import { listWilayahDropdownAction } from '@/server/actions/wilayah-list';
-import { canWritePengumuman } from '@/server/auth/page-access';
+import { canWritePengumuman, getAllowedPengumumanJenis } from '@/server/auth/page-access';
 
 import { PengumumanForm } from './PengumumanForm';
 
@@ -24,6 +24,7 @@ export default async function PengumumanPage({
     redirect('/dashboard');
   }
 
+  const jenisOptions = getAllowedPengumumanJenis(session.user);
   const { page = '1' } = await searchParams;
   const currentPage = Math.max(1, parseInt(page, 10) || 1);
   const [pengumumanResult, wilayahResult, kategoriResult] = await Promise.all([
@@ -51,7 +52,7 @@ export default async function PengumumanPage({
         </p>
       </div>
 
-      <PengumumanForm wilayah={wilayahList} kategori={kategoriList} />
+      <PengumumanForm wilayah={wilayahList} kategori={kategoriList} jenisOptions={jenisOptions} />
 
       <Card>
         <CardHeader>
