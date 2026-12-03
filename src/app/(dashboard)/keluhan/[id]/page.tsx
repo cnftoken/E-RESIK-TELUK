@@ -63,7 +63,7 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-xs text-muted-foreground">
-              Kategori: {KELUHAN_KATEGORI_LABELS[row.kategori]}
+              Kategori: {KELUHAN_KATEGORI_LABELS[row.kategori as KeluhanKategori]}
             </p>
             <p className="text-sm whitespace-pre-wrap">{row.deskripsi}</p>
             <p className="text-xs text-muted-foreground">
