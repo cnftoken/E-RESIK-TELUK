@@ -53,20 +53,6 @@ describe('POST /api/laporan/export/jobs/[id]/process (FR-LAP-07)', () => {
     sessionMock.mockResolvedValue({
       user: { id: ownerId, role: UserRole.KETUA },
     } as Awaited<ReturnType<typeof getServerSession>>);
-    reportAccessMock.mockResolvedValue({
-      canRead: false,
-      scope: 'all',
-      wilayahId: null,
-      revenue: false,
-      arrears: false,
-      payments: false,
-      customers: false,
-      deposits: false,
-      collections: false,
-      operations: false,
-      education: false,
-    });
-
     const response = await POST(
       new Request(`http://localhost/api/laporan/export/jobs/${jobId}/process`, {
         method: 'POST',
@@ -83,6 +69,20 @@ describe('POST /api/laporan/export/jobs/[id]/process (FR-LAP-07)', () => {
     sessionMock.mockResolvedValue({
       user: { id: ownerId, role: UserRole.WARGA },
     } as Awaited<ReturnType<typeof getServerSession>>);
+
+    reportAccessMock.mockResolvedValue({
+      canRead: false,
+      scope: 'all',
+      wilayahId: null,
+      revenue: false,
+      arrears: false,
+      payments: false,
+      customers: false,
+      deposits: false,
+      collections: false,
+      operations: false,
+      education: false,
+    });
 
     const response = await POST(
       new Request(`http://localhost/api/laporan/export/jobs/${jobId}/process`, {
