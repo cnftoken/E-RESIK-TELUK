@@ -183,7 +183,11 @@ export async function assignVehicleRegionAction(
   if (!parsed.success) return { error: 'Data penempatan kendaraan tidak valid.' };
 
   const user = await getServerSession();
-  if (!user?.user || user.user.role !== UserRole.KETUA) {
+  if (
+    !user?.user ||
+    user.user.role !== UserRole.KETUA ||
+    !userHasPermission(user.user, Permission.OPERASIONAL_TULIS)
+  ) {
     return { error: 'Hanya Ketua yang dapat mengubah penempatan wilayah kendaraan.' };
   }
   try {
