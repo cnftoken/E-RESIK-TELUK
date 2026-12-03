@@ -9,7 +9,7 @@ import {
   hashPhoneNumber,
   normalizePhoneNumber,
 } from '@/lib/crypto';
-import { PelangganStatus, UserRole, Permission, hasPermission } from '@/lib/domain';
+import { PelangganStatus, StatusLayananPelanggan, UserRole, Permission, hasPermission } from '@/lib/domain';
 import { withAudit } from '@/server/services/audit';
 import { generateNomorPelanggan } from '@/server/services/nomor-pelanggan';
 
@@ -41,6 +41,10 @@ export interface PelangganRow {
   wilayahId: string;
   kategoriId: string;
   status: PelangganStatus;
+  statusLayanan: StatusLayananPelanggan;
+  tanggalMulaiLayanan: Date | null;
+  tanggalMulaiPenagihan: Date | null;
+  layananDiaktifkanPada: Date | null;
   noTelp: string | null;
   email: string | null;
   createdAt: Date;
@@ -252,6 +256,10 @@ export async function getPelangganById(id: string): Promise<PelangganRow | null>
       wilayahId: pelanggan.wilayahId,
       kategoriId: pelanggan.kategoriId,
       status: pelanggan.status,
+      statusLayanan: pelanggan.statusLayanan,
+      tanggalMulaiLayanan: pelanggan.tanggalMulaiLayanan,
+      tanggalMulaiPenagihan: pelanggan.tanggalMulaiPenagihan,
+      layananDiaktifkanPada: pelanggan.layananDiaktifkanPada,
       noTelp: pelanggan.noTelp,
       email: pelanggan.email,
       userId: pelanggan.userId,
@@ -441,6 +449,11 @@ export async function updatePelanggan(
     if (input.kategoriId !== undefined) updateData.kategoriId = input.kategoriId;
     if (input.status !== undefined) {
       updateData.status = input.status;
+      if (input.status === PelangganStatus.NONAKTIF) {
+        updateData.statusLayanan = StatusLayananPelanggan.NONAKTIF;
+      } else if (input.status === PelangganStatus.PINDAH) {
+        updateData.statusLayanan = StatusLayananPelanggan.PINDAH;
+      }
       userUpdateData.isActive = input.status === PelangganStatus.AKTIF;
     }
     if (input.noTelp !== undefined) {
@@ -509,7 +522,15 @@ export async function updatePelangganStatus(
   const row = await db.transaction(async (tx) => {
     const [updated] = await tx
       .update(pelanggan)
-      .set({ status, updatedAt: new Date() })
+      .set({
+        status,
+        ...(status === PelangganStatus.NONAKTIF
+          ? { statusLayanan: StatusLayananPelanggan.NONAKTIF }
+          : status === PelangganStatus.PINDAH
+            ? { statusLayanan: StatusLayananPelanggan.PINDAH }
+            : {}),
+        updatedAt: new Date(),
+      })
       .where(eq(pelanggan.id, id))
       .returning();
 
@@ -536,4 +557,91 @@ export async function updatePelangganStatus(
   });
 
   return row as unknown as PelangganRow;
+}
+
+
+export async function updateStatusLayananPelanggan(
+  id: string,
+  statusLayanan: StatusLayananPelanggan,
+  tanggalMulaiLayanan: string | null,
+  tanggalMulaiPenagihan: string | null,
+  actorId: string
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({
+        id: pelanggan.id,
+        status: pelanggan.status,
+        statusLayanan: pelanggan.statusLayanan,
+        tanggalMulaiLayanan: pelanggan.tanggalMulaiLayanan,
+        tanggalMulaiPenagihan: pelanggan.tanggalMulaiPenagihan,
+      })
+      .from(pelanggan)
+      .where(eq(pelanggan.id, id))
+      .for('update')
+      .limit(1);
+
+    if (!current) throw new Error('Pelanggan tidak ditemukan.');
+    if (
+      statusLayanan === StatusLayananPelanggan.AKTIF &&
+      current.status !== PelangganStatus.AKTIF
+    ) {
+      throw new Error('Status pelanggan harus Aktif sebelum layanan dapat diaktifkan.');
+    }
+
+    const mulaiLayanan = tanggalMulaiLayanan
+      ? new Date(`${tanggalMulaiLayanan}T00:00:00.000Z`)
+      : current.tanggalMulaiLayanan;
+    const mulaiPenagihan = tanggalMulaiPenagihan
+      ? new Date(`${tanggalMulaiPenagihan}T00:00:00.000Z`)
+      : current.tanggalMulaiPenagihan;
+
+    if (statusLayanan === StatusLayananPelanggan.AKTIF) {
+      if (!tanggalMulaiLayanan || !tanggalMulaiPenagihan) {
+        throw new Error('Tanggal mulai layanan dan tanggal mulai penagihan wajib diisi.');
+      }
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(tanggalMulaiLayanan) ||
+          !/^\\d{4}-\\d{2}-\\d{2}$/.test(tanggalMulaiPenagihan) ||
+          Number.isNaN(mulaiLayanan?.getTime()) ||
+          Number.isNaN(mulaiPenagihan?.getTime())) {
+        throw new Error('Format tanggal layanan tidak valid.');
+      }
+      if (mulaiPenagihan < mulaiLayanan) {
+        throw new Error('Tanggal mulai penagihan tidak boleh sebelum tanggal mulai layanan.');
+      }
+    }
+
+    await tx
+      .update(pelanggan)
+      .set({
+        statusLayanan,
+        ...(statusLayanan === StatusLayananPelanggan.AKTIF
+          ? {
+              tanggalMulaiLayanan: mulaiLayanan,
+              tanggalMulaiPenagihan: mulaiPenagihan,
+              layananDiaktifkanPada: new Date(),
+              layananDiaktifkanOleh: actorId,
+            }
+          : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(pelanggan.id, id));
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'PELANGGAN_LAYANAN_STATUS_UPDATE',
+      entitas: 'pelanggan',
+      entitasId: id,
+      dataLama: {
+        statusLayanan: current.statusLayanan,
+        tanggalMulaiLayanan: current.tanggalMulaiLayanan?.toISOString().slice(0, 10) ?? null,
+        tanggalMulaiPenagihan: current.tanggalMulaiPenagihan?.toISOString().slice(0, 10) ?? null,
+      },
+      dataBaru: {
+        statusLayanan,
+        tanggalMulaiLayanan: mulaiLayanan?.toISOString().slice(0, 10) ?? null,
+        tanggalMulaiPenagihan: mulaiPenagihan?.toISOString().slice(0, 10) ?? null,
+      },
+    });
+  });
 }
