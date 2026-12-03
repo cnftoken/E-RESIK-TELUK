@@ -16,10 +16,14 @@ const mocks = vi.hoisted(() => ({
   listPelanggan: vi.fn(),
   listTagihan: vi.fn(),
   listTunggakan: vi.fn(),
+  getWilayahScopeIds: vi.fn(),
+  getPelangganIdForUser: vi.fn(),
 }));
 
 vi.mock('@/lib/auth-server', () => ({ getServerSession: vi.fn() }));
 vi.mock('@/server/services/buku-kas-list', () => ({ listBukuKas: mocks.listBukuKas }));
+vi.mock('@/server/services/wilayah-scope', () => ({ getWilayahScopeIds: mocks.getWilayahScopeIds }));
+vi.mock('@/server/services/portal-warga', () => ({ getPelangganIdForUser: mocks.getPelangganIdForUser }));
 vi.mock('@/server/services/pelanggan-list', () => ({
   listPelanggan: mocks.listPelanggan,
   listPelangganDropdown: vi.fn(),
@@ -43,6 +47,7 @@ describe('server-side list authorization', () => {
       user: { role: UserRole.SEKSI_IURAN, wilayahId: 'region-a' },
     } as Awaited<ReturnType<typeof getServerSession>>);
     listPelangganMock.mockResolvedValue({ rows: [], total: 0 });
+    mocks.getWilayahScopeIds.mockResolvedValue(['region-a', 'region-a-child']);
 
     await listPelangganAction({ page: 1, pageSize: 25 });
 
@@ -51,7 +56,26 @@ describe('server-side list authorization', () => {
       pageSize: 25,
       search: undefined,
       status: undefined,
-      wilayahId: 'region-a',
+      wilayahIds: ['region-a', 'region-a-child'],
+    });
+  });
+
+  it('limits residents to their own linked customer record', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'resident-user', role: UserRole.WARGA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    mocks.getPelangganIdForUser.mockResolvedValue('customer-own');
+    listPelangganMock.mockResolvedValue({ rows: [], total: 1 });
+
+    await listPelangganAction({ page: 1 });
+
+    expect(listPelangganMock).toHaveBeenCalledWith({
+      pelangganId: 'customer-own',
+      page: 1,
+      pageSize: undefined,
+      search: undefined,
+      status: undefined,
+      wilayahIds: undefined,
     });
   });
 
