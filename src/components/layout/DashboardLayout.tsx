@@ -150,7 +150,12 @@ const navigation = [
     name: 'Keluhan',
     href: '/keluhan',
     icon: Megaphone,
-    permission: Permission.KELUAHAN_PROSES,
+    permission: [
+      Permission.KELUAHAN_PROSES,
+      Permission.KELUHAN_UMUM_PROSES,
+      Permission.KELUHAN_IURAN_PROSES,
+      Permission.KELUHAN_OPERASIONAL_PROSES,
+    ],
     allowWarga: true,
   },
   {
