@@ -22,7 +22,7 @@ const createBukuKasSchema = z.object({
 
 const kasTransaksiSchema = z
   .object({
-    jenis: z.enum(['PEMASUKAN', 'PENGELUARAN']),
+    jenis: z.literal('PEMASUKAN'),
     nominal: z
       .string()
       .regex(/^[1-9]\d{0,14}$/, 'Nominal harus berupa angka bulat positif maksimal 15 digit'),
