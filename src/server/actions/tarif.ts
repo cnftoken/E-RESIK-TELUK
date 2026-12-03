@@ -1,6 +1,6 @@
 'use server';
 
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, ne, or, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -88,6 +88,7 @@ export async function createTarif(formData: FormData) {
           nama,
           kategoriId,
           nominal: BigInt(nominal),
+          diusulkanOleh: session.user.id,
           status: TarifStatus.DRAFT,
           berlakuMulai: new Date(berlakuMulai),
           berlakuSampai: berlakuSampai ? new Date(berlakuSampai) : null,
@@ -167,6 +168,7 @@ export async function updateTarif(id: string, formData: FormData) {
           berlakuMulai: new Date(berlakuMulai),
           berlakuSampai: berlakuSampai ? new Date(berlakuSampai) : null,
           catatan,
+          diusulkanOleh: session.user.id,
           status: TarifStatus.DRAFT,
         })
         .where(eq(tarif.id, id));
@@ -217,29 +219,39 @@ export async function approveTarif(id: string) {
   }
 
   const currentTarif = current[0];
-  if (currentTarif.status !== 'MENUNGGU_PERSETUJUAN') {
+  if (currentTarif.status !== TarifStatus.MENUNGGU_PERSETUJUAN) {
     return { error: 'Tarif tidak dalam status menunggu persetujuan' };
+  }
+  if (currentTarif.diusulkanOleh === session.user.id) {
+    return { error: 'Pengusul tarif tidak boleh menyetujui usulannya sendiri.' };
   }
 
   try {
     await db.transaction(async (tx) => {
-      await tx
+      const [updated] = await tx
         .update(tarif)
         .set({
           status: TarifStatus.DISETUJUI,
           approvedBy: session.user.id,
           approvedAt: new Date(),
         })
-        .where(eq(tarif.id, id));
+        .where(
+          and(
+            eq(tarif.id, id),
+            eq(tarif.status, TarifStatus.MENUNGGU_PERSETUJUAN),
+            or(isNull(tarif.diusulkanOleh), ne(tarif.diusulkanOleh, session.user.id))
+          )
+        )
+        .returning({ id: tarif.id });
+      if (!updated) throw new Error('Tarif berubah atau tidak dapat disetujui oleh pengusulnya sendiri.');
 
       await withAudit(tx, {
         userId: session.user.id,
         aksi: 'TARIF_APPROVE',
         entitas: 'tarif',
         entitasId: id,
-        dataLama: { status: currentTarif.status },
+        dataLama: { status: currentTarif.status, diusulkanOleh: currentTarif.diusulkanOleh },
         dataBaru: { status: TarifStatus.DISETUJUI, approvedBy: session.user.id },
-      });
 
       revalidatePath('/tarif');
       revalidatePath(`/tarif/${id}`);
@@ -272,13 +284,16 @@ export async function rejectTarif(id: string, formData: FormData) {
   }
 
   const currentTarif = current[0];
-  if (currentTarif.status !== 'MENUNGGU_PERSETUJUAN') {
+  if (currentTarif.status !== TarifStatus.MENUNGGU_PERSETUJUAN) {
     return { error: 'Tarif tidak dalam status menunggu persetujuan' };
+  }
+  if (currentTarif.diusulkanOleh === session.user.id) {
+    return { error: 'Pengusul tarif tidak boleh menolak usulannya sendiri.' };
   }
 
   try {
     await db.transaction(async (tx) => {
-      await tx
+      const [updated] = await tx
         .update(tarif)
         .set({
           status: TarifStatus.DITOLAK,
@@ -287,14 +302,22 @@ export async function rejectTarif(id: string, formData: FormData) {
           catatan:
             `${currentTarif.catatan ?? ''}\n\n--- Penolakan ---\n${parsed.data.alasan}`.trim(),
         })
-        .where(eq(tarif.id, id));
+        .where(
+          and(
+            eq(tarif.id, id),
+            eq(tarif.status, TarifStatus.MENUNGGU_PERSETUJUAN),
+            or(isNull(tarif.diusulkanOleh), ne(tarif.diusulkanOleh, session.user.id))
+          )
+        )
+        .returning({ id: tarif.id });
+      if (!updated) throw new Error('Tarif berubah atau tidak dapat diputuskan oleh pengusulnya sendiri.');
 
       await withAudit(tx, {
         userId: session.user.id,
         aksi: 'TARIF_REJECT',
         entitas: 'tarif',
         entitasId: id,
-        dataLama: { status: currentTarif.status },
+        dataLama: { status: currentTarif.status, diusulkanOleh: currentTarif.diusulkanOleh },
         dataBaru: { status: TarifStatus.DITOLAK, alasan: parsed.data.alasan },
       });
 
@@ -331,6 +354,7 @@ export async function submitForApproval(id: string) {
         .update(tarif)
         .set({
           status: TarifStatus.MENUNGGU_PERSETUJUAN,
+          diusulkanOleh: session.user.id,
         })
         .where(eq(tarif.id, id));
 
