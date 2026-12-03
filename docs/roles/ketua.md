@@ -35,7 +35,7 @@ Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan.
 | Tarif | Melihat, mengelola usulan, serta menyetujui atau menolak perubahan tarif sesuai alur. |
 | Tagihan | Melihat, membuat/generate, menerbitkan, dan membatalkan tagihan sesuai aturan status. |
 | Pembayaran | Melihat, mencatat, dan memproses transaksi sesuai prosedur; menyetujui atau menolak permohonan pembatalan yang diajukan pihak lain. |
-| Tunggakan | Melihat, memantau, dan menindaklanjuti tunggakan. |
+| Tunggakan | Melihat dan memantau tunggakan serta membatalkan tunggakan dengan alasan yang diaudit. |
 | Setoran | Melihat, mengajukan, memverifikasi, dan mengoreksi setoran sesuai prosedur. |
 | Kas | Melihat dan mengawasi buku kas serta membuka kembali periode sesuai kewenangan. Pencatatan pengeluaran rutin dan penutupan periode tetap dilakukan Bendahara; persetujuan pengeluaran khusus menunggu definisi dan ambang nominal organisasi. |
 | Operasional | Mengelola rute, petugas, jadwal, realisasi pengangkutan, dokumentasi, dan kendala operasional. |
