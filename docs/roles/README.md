@@ -38,6 +38,7 @@ Navigasi telah diselaraskan dengan permission baca dan workflow yang relevan:
 - Tunggakan ditampilkan berdasarkan `tunggakan.baca`.
 - Setoran ditampilkan untuk pengaju maupun verifikator.
 - Kas ditampilkan untuk permission baca atau tulis.
+- Modul Keuangan internal (`/keuangan`) ditampilkan hanya untuk Bendahara melalui permission `keuangan.baca`; server page dan action juga memeriksa role Bendahara.
 
 Halaman Setoran juga dibatasi untuk role yang memiliki `setoran.ajukan` atau `setoran.verifikasi`. Menu Wilayah dan Kategori mengikuti `dashboard.baca`, sesuai guard halaman dan list action; seluruh role pengurus dapat melihat data master tersebut, tetapi hanya Ketua dan Sekretaris yang memiliki `wilayah.kelola` untuk melakukan perubahan. Hak mutasi tetap dibatasi oleh pemeriksaan permission masing-masing di server action/service.
 
