@@ -202,8 +202,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.SETORAN_AJUHKAN,
     Permission.SETORAN_VERIFIKASI,
     Permission.KAS_BACA,
-    Permission.KAS_TULIS,
-    Permission.PERIODE_TUTUP,
     Permission.WILAYAH_KELOLA,
     Permission.PERIODE_BUKA,
     Permission.OPERASIONAL_TULIS,
