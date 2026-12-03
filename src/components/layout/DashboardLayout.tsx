@@ -67,6 +67,7 @@ const navigation = [
     href: '/pelanggan',
     icon: Users,
     permission: Permission.PELANGGAN_BACA,
+    hideWarga: true,
   },
   {
     section: 'Data & Administrasi',
@@ -216,13 +217,14 @@ export function DashboardLayout({ children, user }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const filteredNav = navigation.filter(
     (item) =>
-      ('wargaOnly' in item && item.wargaOnly && user.role === UserRole.WARGA) ||
+      !('hideWarga' in item && item.hideWarga && user.role === UserRole.WARGA) &&
+      (('wargaOnly' in item && item.wargaOnly && user.role === UserRole.WARGA) ||
       (!('wargaOnly' in item) &&
         hasAnyPermission(
           user.role as UserRole,
           Array.isArray(item.permission) ? item.permission : [item.permission]
         )) ||
-      ('allowWarga' in item && item.allowWarga && user.role === UserRole.WARGA)
+      ('allowWarga' in item && item.allowWarga && user.role === UserRole.WARGA))
   );
   const sections = [...new Set(filteredNav.map((item) => item.section))];
 
