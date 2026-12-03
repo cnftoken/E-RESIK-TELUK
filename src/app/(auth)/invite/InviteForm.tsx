@@ -5,7 +5,9 @@ import { FormEvent, useState } from 'react';
 import { canInviteRole, UserRole } from '@/lib/domain';
 import { inviteUserAction } from '@/server/actions/auth';
 
-export function InviteForm({ actorRole }: { actorRole: string }) {
+interface WilayahOption { id: string; nama: string }
+
+export function InviteForm({ actorRole, wilayahOptions }: { actorRole: string; wilayahOptions: WilayahOption[] }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<UserRole>(UserRole.SEKSI_IURAN);
   const [wilayahId, setWilayahId] = useState('');
@@ -14,6 +16,8 @@ export function InviteForm({ actorRole }: { actorRole: string }) {
   const [invitationUrl, setInvitationUrl] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const needsWilayah = role === UserRole.SEKSI_IURAN || role === UserRole.SEKSI_OPERASIONAL;
 
   const roleOptions = [
     { value: UserRole.PELINDUNG, label: 'Pelindung' },
@@ -129,21 +133,30 @@ export function InviteForm({ actorRole }: { actorRole: string }) {
         </select>
       </div>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-foreground">Wilayah (Opsional)</label>
-        <input
-          type="text"
-          name="wilayahId"
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-          placeholder="ID wilayah (uuid)"
-          onChange={(e) => setWilayahId(e.target.value)}
-          value={wilayahId}
-          disabled={isLoading}
-        />
-        <p className="text-xs text-muted-foreground">
-          Kosongkan jika pengguna tidak terbatas pada wilayah tertentu
-        </p>
-      </div>
+      {needsWilayah ? (
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-foreground" htmlFor="wilayahId">Wilayah tugas</label>
+          <select
+            id="wilayahId"
+            name="wilayahId"
+            required
+            value={wilayahId}
+            onChange={(e) => setWilayahId(e.target.value)}
+            disabled={isLoading}
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          >
+            <option value="">Pilih wilayah tugas</option>
+            {wilayahOptions.map((item) => (
+              <option key={item.id} value={item.id}>{item.nama}</option>
+            ))}
+          </select>
+          {wilayahOptions.length === 0 ? (
+            <p className="text-xs text-destructive">Belum ada wilayah aktif. Buat atau aktifkan wilayah terlebih dahulu.</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">Akun hanya dapat mengakses pelanggan dan pekerjaan pada wilayah ini.</p>
+          )}
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         <button
