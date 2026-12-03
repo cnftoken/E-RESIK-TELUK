@@ -2,7 +2,12 @@
 
 import { Button } from '@/components/ui/button';
 
-export default function KeuanganError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function KeuanganError({
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   return (
     <div className="mx-auto flex min-h-[50vh] max-w-xl flex-col items-center justify-center gap-4 text-center">
       <h2 className="text-xl font-semibold">Modul Keuangan tidak dapat dimuat</h2>
