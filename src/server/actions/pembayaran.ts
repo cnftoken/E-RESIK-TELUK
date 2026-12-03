@@ -137,7 +137,7 @@ export async function createPembayaran(formData: FormData) {
 
 export async function cancelPembayaran(id: string, formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_BATALKAN)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.PEMBAYARAN_AJUKAN_BATAL)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
