@@ -13,7 +13,21 @@ CREATE TABLE IF NOT EXISTS tunggakan_tindak_lanjut (
 );
 
 CREATE INDEX IF NOT EXISTS tunggakan_tindak_lanjut_parent_date_idx
-  ON tunggakan_tindak_lanjut (tunggakan_id, tanggal DESC);
+  ON tunggakan_tindak_lanjut (tunggakan_id, tanggal);
 
 CREATE INDEX IF NOT EXISTS tunggakan_tindak_lanjut_petugas_idx
   ON tunggakan_tindak_lanjut (petugas_id);
+
+CREATE OR REPLACE FUNCTION prevent_tunggakan_follow_up_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  RAISE EXCEPTION 'tunggakan follow-up history is append-only';
+END;
+$$;
+
+CREATE TRIGGER tunggakan_follow_up_append_only
+BEFORE UPDATE OR DELETE ON tunggakan_tindak_lanjut
+FOR EACH ROW
+EXECUTE FUNCTION prevent_tunggakan_follow_up_mutation();
