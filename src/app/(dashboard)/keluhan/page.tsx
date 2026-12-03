@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { KeluhanKategori, KeluhanStatus, UserRole } from '@/lib/domain';
-import { STATUS_LABELS } from '@/lib/domain/labels';
+import { KELUHAN_KATEGORI_LABELS, STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
 import {
   canProcessKeluhan,
@@ -74,7 +74,7 @@ export default async function KeluhanPage({
                       {row.nomorTiket} · {row.judul}
                     </Link>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {row.kategori} · {STATUS_LABELS[row.status] ?? row.status} ·{' '}
+                      {KELUHAN_KATEGORI_LABELS[row.kategori]} · {STATUS_LABELS[row.status] ?? row.status} ·{' '}
                       {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
                     </p>
                     {row.catatanPenanganan ? (
@@ -169,11 +169,7 @@ export default async function KeluhanPage({
                 <option value="">Semua kategori</option>
                 {allowedCategories.map((value) => (
                   <option key={value} value={value}>
-                    {value === KeluhanKategori.TAGIHAN_PEMBAYARAN
-                      ? 'Tagihan / Pembayaran'
-                      : value === KeluhanKategori.PENGANGKUTAN_KEBERSIHAN
-                        ? 'Pengangkutan / Kebersihan'
-                        : 'Umum / Administrasi'}
+{KELUHAN_KATEGORI_LABELS[value]}
                   </option>
                 ))}
               </select>
@@ -226,7 +222,7 @@ export default async function KeluhanPage({
                         </Link>
                       </td>
                       <td className="py-2 pr-4">{row.judul}</td>
-                      <td className="py-2 pr-4">{row.kategori}</td>
+                      <td className="py-2 pr-4">{KELUHAN_KATEGORI_LABELS[row.kategori]}</td>
                       <td className="py-2 pr-4">{STATUS_LABELS[row.status] ?? row.status}</td>
                       <td className="py-2 pr-4 whitespace-nowrap">
                         {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
