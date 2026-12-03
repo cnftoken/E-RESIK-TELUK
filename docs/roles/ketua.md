@@ -34,7 +34,7 @@ Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan.
 | Kategori | Melihat, menambah, mengubah, dan menonaktifkan kategori. |
 | Tarif | Melihat, mengelola usulan, serta menyetujui atau menolak perubahan tarif sesuai alur. |
 | Tagihan | Melihat, membuat/generate, menerbitkan, dan membatalkan tagihan sesuai aturan status. |
-| Pembayaran | Melihat, mencatat, memverifikasi, mengajukan atau memproses pembatalan sesuai prosedur, dan menyetujui pembatalan bila alur mensyaratkannya. |
+| Pembayaran | Melihat, mencatat, dan memproses transaksi sesuai prosedur; menyetujui atau menolak permohonan pembatalan yang diajukan pihak lain. |
 | Tunggakan | Melihat, memantau, dan menindaklanjuti tunggakan. |
 | Setoran | Melihat, mengajukan, memverifikasi, dan mengoreksi setoran sesuai prosedur. |
 | Kas | Melihat dan mengawasi buku kas; menyetujui hanya pengeluaran khusus di atas ambang nominal yang ditetapkan; koreksi tetap melalui mekanisme penyesuaian yang sah. |
@@ -97,11 +97,11 @@ Menu aktual dapat berubah mengikuti struktur navigasi aplikasi, tetapi tidak bol
 
 ## 8. Status implementasi saat ini
 
-**Penting: bagian ini membedakan kesepakatan rancangan dari perilaku kode saat ini.** Enam kewenangan dan matriks pada bagian 2–6 adalah target kewenangan Ketua yang disepakati dalam pembahasan. Semuanya belum otomatis berarti sudah tersedia di aplikasi.
+**Penting: bagian ini membedakan kewenangan yang telah diberikan pada lapisan permission dari fitur modul yang masih mengikuti kesiapan implementasi masing-masing.** Matriks permission Ketua sudah diselaraskan dengan kewenangan pada bagian 2–7. Setiap modul tetap harus mempertahankan validasi bisnis, audit, batas status, dan kontrol integritas datanya.
 
 Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenangan target pada bagian 2–7. Ketua memperoleh permission lintas modul dan lintas wilayah, tetapi tetap tunduk pada validasi status, transaksi, audit, dan segregation of duties yang ditetapkan modul. Permission eksplisit Ketua adalah:
 
-| Permission saat ini | Fungsi |
+| Permission | Fungsi |
 | --- | --- |
 | `dashboard.baca` | Membaca dashboard. |
 | `pelanggan.baca` | Membaca data pelanggan. |
