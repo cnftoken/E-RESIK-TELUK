@@ -25,17 +25,19 @@ const createTarifSchema = z
     message: 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
   });
 
-const editTarifSchema = z.object({
-  nama: z.string().min(1).max(100),
-  kategoriId: z.string().uuid(),
-  nominal: z.coerce.number().int().positive(),
-  berlakuMulai: z.iso.date(),
-  berlakuSampai: z.iso.date().optional().nullable(),
-  catatan: z.string().max(1000).optional().nullable(),
-}).refine((data) => !data.berlakuSampai || data.berlakuSampai >= data.berlakuMulai, {
-  path: ['berlakuSampai'],
-  message: 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
-});
+const editTarifSchema = z
+  .object({
+    nama: z.string().min(1).max(100),
+    kategoriId: z.string().uuid(),
+    nominal: z.coerce.number().int().positive(),
+    berlakuMulai: z.iso.date(),
+    berlakuSampai: z.iso.date().optional().nullable(),
+    catatan: z.string().max(1000).optional().nullable(),
+  })
+  .refine((data) => !data.berlakuSampai || data.berlakuSampai >= data.berlakuMulai, {
+    path: ['berlakuSampai'],
+    message: 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
+  });
 
 const rejectTarifSchema = z.object({
   alasan: z.string().min(1).max(1000),
