@@ -18,7 +18,7 @@ Akses final harus mengikuti permission eksplisit dan guard server. Daftar role d
 Daftar: nomor pelanggan, nama, alamat singkat, RT/RW, wilayah, kategori, status, kontak tersamarkan. Detail: data identitas, NIK tersamarkan, alamat, kontak, kategori, wilayah, status, relasi akun warga, ringkasan tagihan/pembayaran sesuai permission.
 
 ## 5. Pencarian, filter, dan navigasi data
-Cari nomor pelanggan/nama/telepon secara aman; filter wilayah, kategori, status; sorting nama/nomor/status; pagination server-side. Scope wilayah diterapkan sebelum filter: Seksi Iuran dan Seksi Operasional hanya melihat pelanggan pada wilayah tugas beserta seluruh wilayah turunannya; Warga hanya melihat data pelanggan yang tertaut pada akunnya sendiri; Ketua, Sekretaris, Bendahara, dan Pelindung mengikuti permission masing-masing tanpa filter wilayah.
+Cari nomor pelanggan/nama/telepon secara aman; filter wilayah, kategori, status; sorting nama/nomor/status; pagination server-side. Scope wilayah diterapkan sebelum filter: Seksi Iuran dan Seksi Operasional hanya melihat pelanggan pada wilayah tugas pada wilayah tugas yang ditetapkan; Warga hanya melihat data pelanggan yang tertaut pada akunnya sendiri; Ketua, Sekretaris, Bendahara, dan Pelindung mengikuti permission masing-masing tanpa filter wilayah.
 
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
@@ -53,7 +53,7 @@ Perubahan lintas modul harus konsisten dalam transaksi database bila menyangkut 
 - **Konflik data:** tampilkan bahwa data berubah atau status tidak lagi memenuhi syarat; minta pengguna memuat ulang.
 
 ## 12. Kriteria penerimaan
-Tidak ada duplikasi NIK/telepon/email; nomor pelanggan permanen; scope wilayah hierarkis ditegakkan di server; Warga hanya melihat pelanggan tertaut; role baca tidak dapat mutasi; perubahan status tidak menghilangkan histori; data sensitif tersamarkan.
+Tidak ada duplikasi NIK/telepon/email; nomor pelanggan permanen; scope wilayah ditegakkan di server; Warga hanya melihat pelanggan tertaut; role baca tidak dapat mutasi; perubahan status tidak menghilangkan histori; data sensitif tersamarkan.
 
 Tambahan wajib:
 - Uji role yang diizinkan dan role yang ditolak, termasuk akses langsung ke URL/action.
