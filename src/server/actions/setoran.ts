@@ -355,7 +355,10 @@ export async function verifySetoran(id: string, _formData: FormData) {
           .select({ id: pembayaran.id })
           .from(pembayaran)
           .where(
-            inArray(pembayaran.id, paymentIds.map((payment) => payment.id))
+            inArray(
+              pembayaran.id,
+              paymentIds.map((payment) => payment.id)
+            )
           )
           .orderBy(pembayaran.id)
           .for('update');
