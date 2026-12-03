@@ -135,3 +135,8 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 | `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran. |
 
 Total permission Ketua: **30**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
+
+Batas spesifikasi yang masih berlaku:
+- Role akun ditetapkan saat undangan dan tidak dapat diedit bebas dari daftar pengguna (`docs/specifications/pengguna/index.md` bagian 6). Karena belum ada alur transisi role yang terdefinisi, perubahan role akun aktif belum dibuka sebagai tindakan UI/API. Pengangkatan dan penetapan role pengurus dilakukan melalui undangan.
+- Permission diberikan berdasarkan matriks role, bukan permission kustom per akun. Pengaturan permission individual belum menjadi fitur spesifikasi.
+- Persetujuan pengeluaran khusus di atas ambang nominal belum dapat diaktifkan sampai definisi pengeluaran khusus dan nilai ambang diputuskan organisasi.
