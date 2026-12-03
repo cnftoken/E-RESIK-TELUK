@@ -2,7 +2,7 @@ import { and, count, desc, eq, ilike, inArray, sql } from 'drizzle-orm';
 
 import { db } from '@/db';
 import { keluhan, nomorUrut, pelanggan } from '@/db/schema';
-import { KeluhanStatus } from '@/lib/domain';
+import { KeluhanKategori, KeluhanStatus } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { withAudit } from '@/server/services/audit';
 
@@ -10,6 +10,7 @@ export interface CreateKeluhanInput {
   pelangganId: string;
   judul: string;
   deskripsi: string;
+  kategori: KeluhanKategori;
 }
 
 export interface ProcessKeluhanInput {
@@ -68,6 +69,7 @@ export async function createKeluhan(
         pelangganId: input.pelangganId,
         judul: input.judul,
         deskripsi: input.deskripsi,
+        kategori: input.kategori,
         status: KeluhanStatus.BARU,
       })
       .returning({ id: keluhan.id });
@@ -79,7 +81,12 @@ export async function createKeluhan(
       aksi: 'KELUAHAN_CREATE',
       entitas: 'keluhan',
       entitasId: newId,
-      dataBaru: { nomorTiket: tiket, pelangganId: input.pelangganId, status: KeluhanStatus.BARU },
+      dataBaru: {
+        nomorTiket: tiket,
+        pelangganId: input.pelangganId,
+        kategori: input.kategori,
+        status: KeluhanStatus.BARU,
+      },
     });
 
     return { id: newId, nomorTiket: tiket };
@@ -92,17 +99,21 @@ export async function listKeluhanAdmin({
   search,
   status,
   wilayahId,
+  kategori,
 }: {
   page: number;
   pageSize: number;
   search?: string;
   status?: KeluhanStatus;
   wilayahId?: string;
+  kategori: readonly KeluhanKategori[];
 }): Promise<{ rows: KeluhanRow[]; total: number }> {
   const offset = (page - 1) * pageSize;
   const clauses = [];
   if (search) clauses.push(ilike(keluhan.judul, `%${search}%`));
   if (status) clauses.push(eq(keluhan.status, status));
+  if (kategori.length === 0) return { rows: [], total: 0 };
+  clauses.push(inArray(keluhan.kategori, [...kategori]));
   if (wilayahId) {
     clauses.push(
       inArray(
@@ -127,13 +138,19 @@ export async function listKeluhanAdmin({
   return { rows, total: totalRows[0]?.value ?? 0 };
 }
 
-export async function getKeluhan(id: string, wilayahId?: string): Promise<KeluhanRow | null> {
+export async function getKeluhan(
+  id: string,
+  wilayahId: string | undefined,
+  kategori: readonly KeluhanKategori[]
+): Promise<KeluhanRow | null> {
+  if (kategori.length === 0) return null;
   const rows = await db
     .select()
     .from(keluhan)
     .where(
       and(
         eq(keluhan.id, id),
+        inArray(keluhan.kategori, [...kategori]),
         wilayahId
           ? inArray(
               keluhan.pelangganId,
@@ -161,7 +178,8 @@ export async function processKeluhan(
   id: string,
   input: ProcessKeluhanInput,
   actorId: string,
-  wilayahId?: string
+  wilayahId: string | undefined,
+  kategori: readonly KeluhanKategori[]
 ): Promise<void> {
   const now = new Date();
   await db.transaction(async (tx) => {
@@ -171,6 +189,7 @@ export async function processKeluhan(
       .where(
         and(
           eq(keluhan.id, id),
+          inArray(keluhan.kategori, [...kategori]),
           wilayahId
             ? inArray(
                 keluhan.pelangganId,
