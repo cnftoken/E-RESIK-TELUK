@@ -96,7 +96,9 @@ export default async function TunggakanDetailPage({ params }: TunggakanDetailPag
             jatuhTempo: tagihan.jatuhTempo,
           })
           .from(tagihan)
-          .where(inArray(tagihan.id, tagihanIds))
+          .where(
+            and(inArray(tagihan.id, tagihanIds), eq(tagihan.pelangganId, t.pelangganId))
+          )
           .orderBy(tagihan.jatuhTempo)
       : [];
 
