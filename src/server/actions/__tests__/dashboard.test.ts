@@ -76,12 +76,38 @@ describe('getDashboardAction', () => {
         arrears: false,
         complaints: true,
         deposits: false,
+        depositOwnerId: undefined,
       }
     );
     expect(operationalStatsMock).toHaveBeenCalledWith('region-a');
     expect(cashStatsMock).not.toHaveBeenCalled();
     expect(setoranStatsMock).not.toHaveBeenCalled();
     expect(complaintStatsMock).toHaveBeenCalledWith('region-a');
+  });
+
+  it('limits Iuran dashboard deposit activity to the signed-in submitter', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'iuran-user', role: UserRole.SEKSI_IURAN, wilayahId: 'region-a' },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    await getDashboardAction({ periode: '2026-06' });
+
+    expect(dashboardStatsMock).toHaveBeenCalledWith(
+      {
+        periode: '2026-06',
+        wilayahId: 'region-a',
+      },
+      {
+        customers: true,
+        bills: true,
+        payments: true,
+        arrears: true,
+        complaints: true,
+        deposits: true,
+        depositOwnerId: 'iuran-user',
+      }
+    );
+    expect(setoranStatsMock).not.toHaveBeenCalled();
   });
 
   it('does not query any regions when a field officer has no assigned region', async () => {
@@ -116,6 +142,7 @@ describe('getDashboardAction', () => {
         arrears: true,
         complaints: true,
         deposits: true,
+        depositOwnerId: undefined,
       }
     );
     expect(operationalStatsMock).toHaveBeenCalledWith('region-c');
