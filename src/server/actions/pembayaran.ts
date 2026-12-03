@@ -278,6 +278,24 @@ export async function approvePembayaranCancel(id: string) {
 
   try {
     await db.transaction(async (tx) => {
+      const [lockedRequest] = await tx
+        .select()
+        .from(permintaanPersetujuan)
+        .where(
+          and(
+            eq(permintaanPersetujuan.id, request.id),
+            eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU)
+          )
+        )
+        .for('update')
+        .limit(1);
+      if (!lockedRequest) {
+        throw new Error('Permintaan pembatalan sudah diproses oleh pengguna lain.');
+      }
+      if (lockedRequest.diajukanOleh === session.user.id) {
+        throw new Error('Pengaju permintaan tidak boleh menyetujui pembatalannya sendiri.');
+      }
+
       // Lock the payment row
       const paymentRows = await tx
         .select()
@@ -480,6 +498,24 @@ export async function rejectPembayaranCancel(id: string, formData: FormData) {
 
   try {
     await db.transaction(async (tx) => {
+      const [lockedRequest] = await tx
+        .select()
+        .from(permintaanPersetujuan)
+        .where(
+          and(
+            eq(permintaanPersetujuan.id, request.id),
+            eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU)
+          )
+        )
+        .for('update')
+        .limit(1);
+      if (!lockedRequest) {
+        throw new Error('Permintaan pembatalan sudah diproses oleh pengguna lain.');
+      }
+      if (lockedRequest.diajukanOleh === session.user.id) {
+        throw new Error('Pengaju permintaan tidak boleh memutuskan permintaannya sendiri.');
+      }
+
       await tx
         .update(permintaanPersetujuan)
         .set({
