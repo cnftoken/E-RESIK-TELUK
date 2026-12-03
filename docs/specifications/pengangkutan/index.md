@@ -41,7 +41,7 @@ Validasi client memberikan umpan balik awal. Validasi server adalah sumber keben
 
 ## 8. Aturan bisnis dan alur
 
-Status jadwal: draft, dipublikasikan, selesai, dibatalkan. Realisasi: selesai, sebagian, batal. Kendala: buka, ditangani, selesai. Petugas mencatat hasil; Seksi Operasional memeriksa dan mengonfirmasi. Riwayat jadwal/realisasi tidak ditimpa. Foto hanya dapat diunggah setelah realisasi tercatat.
+Status jadwal: draft, dipublikasikan, selesai, dibatalkan. Realisasi: selesai, sebagian, batal. Kendala: buka, ditangani, selesai. Petugas lapangan mencatat hasil; Seksi Operasional memeriksa dan mengonfirmasi. Pemisahan autentikasi pencatat dan pemeriksa menunggu model akun petugas lapangan ditetapkan sesuai keputusan bisnis. Riwayat jadwal/realisasi tidak ditimpa. Foto hanya dapat diunggah setelah realisasi tercatat.
 
 ## 9. Keamanan, privasi, dan audit
 
