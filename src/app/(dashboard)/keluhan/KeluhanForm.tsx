@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { KeluhanKategori } from '@/lib/domain';
 import { createKeluhanAction } from '@/server/actions/keluhan';
 
 interface FormState {
@@ -21,9 +22,11 @@ interface Option {
 export function KeluhanForm({
   pelanggan,
   pelangganId,
+  kategoriOptions,
 }: {
   pelanggan?: Option[];
   pelangganId?: string;
+  kategoriOptions: KeluhanKategori[];
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(
     async (_previous, formData) => createKeluhanAction(formData),
@@ -69,6 +72,28 @@ export function KeluhanForm({
               ) : null}
             </div>
           )}
+
+          <div>
+            <Label htmlFor="kategori">Kategori Keluhan *</Label>
+            <select
+              id="kategori"
+              name="kategori"
+              required
+              defaultValue=""
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            >
+              <option value="" disabled>Pilih kategori</option>
+              {kategoriOptions.map((kategori) => (
+                <option key={kategori} value={kategori}>
+                  {kategori === KeluhanKategori.TAGIHAN_PEMBAYARAN
+                    ? 'Tagihan / Pembayaran'
+                    : kategori === KeluhanKategori.PENGANGKUTAN_KEBERSIHAN
+                      ? 'Pengangkutan / Kebersihan'
+                      : 'Umum / Administrasi'}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div>
             <Label htmlFor="judul">Judul *</Label>
