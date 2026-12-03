@@ -188,7 +188,14 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                 t.status === TarifStatus.MENUNGGU_PERSETUJUAN &&
                 t.proposerId !== session.user.id && (
                   <div className="flex gap-2 border-t pt-2">
-                    <form action={`/api/tarif/${t.id}/setujui`} method="POST">
+                    <form action={`/api/tarif/${t.id}/setujui`} method="POST" className="flex flex-col gap-2">
+                      <Input
+                        name="alasan"
+                        required
+                        minLength={5}
+                        maxLength={1000}
+                        placeholder="Alasan persetujuan (wajib)"
+                      />
                       <Button
                         type="submit"
                         variant="default"
