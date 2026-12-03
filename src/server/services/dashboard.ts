@@ -329,7 +329,7 @@ export async function getDashboardStats(params: DashboardParams): Promise<Dashbo
       })
       .from(setoran)
       .leftJoin(users, eq(setoran.petugasId, users.id))
-       .where(getSetoranWilayahFilter(wilayahId))
+      .where(getSetoranWilayahFilter(wilayahId))
       .orderBy(desc(setoran.createdAt))
       .limit(20),
   ]);
