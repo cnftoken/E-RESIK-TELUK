@@ -607,7 +607,9 @@ export async function updateStatusLayananPelanggan(
       if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(tanggalMulaiLayanan) ||
           !/^\\d{4}-\\d{2}-\\d{2}$/.test(tanggalMulaiPenagihan) ||
           Number.isNaN(mulaiLayanan?.getTime()) ||
-          Number.isNaN(mulaiPenagihan?.getTime())) {
+          Number.isNaN(mulaiPenagihan?.getTime()) ||
+          mulaiLayanan?.toISOString().slice(0, 10) !== tanggalMulaiLayanan ||
+          mulaiPenagihan?.toISOString().slice(0, 10) !== tanggalMulaiPenagihan) {
         throw new Error('Format tanggal layanan tidak valid.');
       }
       if (mulaiPenagihan < mulaiLayanan) {
