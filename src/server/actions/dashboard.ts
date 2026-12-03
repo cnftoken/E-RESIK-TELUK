@@ -1,7 +1,8 @@
 'use server';
 
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
+import { Permission } from '@/lib/domain';
+import { userHasPermission } from '@/server/auth/access';
 import { canAccessDashboard, getWilayahFilter, isFieldOfficer } from '@/server/auth/page-access';
 import {
   getDashboardPeriodOptions,
@@ -45,10 +46,12 @@ export async function getDashboardAction(params: {
       periode: params.periode,
       wilayahId: effectiveWilayahId,
     }),
-    session.user.role === UserRole.SEKSI_OPERASIONAL && effectiveWilayahId
-      ? getOperationalDashboardStats(effectiveWilayahId)
+    userHasPermission(session.user, Permission.OPERASIONAL_TULIS)
+      ? getOperationalDashboardStats(fieldOfficer ? effectiveWilayahId : undefined)
       : undefined,
-    session.user.role === UserRole.SEKSI_PENYULUHAN ? getEducationDashboardStats() : undefined,
+    userHasPermission(session.user, Permission.PENYULUHAN_TULIS)
+      ? getEducationDashboardStats()
+      : undefined,
   ]);
 
   return { wilayahList, stats, operationalStats, educationStats };
