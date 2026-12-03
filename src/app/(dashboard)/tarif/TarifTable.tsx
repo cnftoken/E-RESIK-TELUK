@@ -160,25 +160,25 @@ export function TarifTable({
           {canApprove &&
             row.status === 'MENUNGGU_PERSETUJUAN' &&
             row.pengusulId !== currentUserId && (
-            <>
-              <button
-                className="btn btn-sm btn-ghost hover:text-green-600"
-                title="Setujui"
-                onClick={() => submitTarifAction(row.id, 'setujui', 'Setujui tarif ini?')}
-              >
-                <CheckCircle className="size-4 text-green-600" />
-              </button>
-              <button
-                className="btn btn-sm btn-ghost hover:text-red-600"
-                title="Tolak"
-                onClick={() =>
-                  submitTarifAction(row.id, 'tolak', 'Tolak tarif ini? Wajib isi alasan.')
-                }
-              >
-                <XCircle className="size-4 text-red-600" />
-              </button>
-            </>
-          )}
+              <>
+                <button
+                  className="btn btn-sm btn-ghost hover:text-green-600"
+                  title="Setujui"
+                  onClick={() => submitTarifAction(row.id, 'setujui', 'Setujui tarif ini?')}
+                >
+                  <CheckCircle className="size-4 text-green-600" />
+                </button>
+                <button
+                  className="btn btn-sm btn-ghost hover:text-red-600"
+                  title="Tolak"
+                  onClick={() =>
+                    submitTarifAction(row.id, 'tolak', 'Tolak tarif ini? Wajib isi alasan.')
+                  }
+                >
+                  <XCircle className="size-4 text-red-600" />
+                </button>
+              </>
+            )}
         </div>
       ),
     },
