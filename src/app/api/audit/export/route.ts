@@ -14,7 +14,7 @@ function csvCell(value: string | number | Date | null): string {
 
 export async function GET(request: Request) {
   const session = await getServerSession();
-  if (!session?.user || !userHasPermission(session.user, Permission.AUDIT_BACA)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.AUDIT_EKSPOR)) {
     return NextResponse.json({ error: 'Tidak berwenang mengekspor audit' }, { status: 403 });
   }
 
