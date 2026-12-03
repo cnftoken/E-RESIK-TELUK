@@ -6,7 +6,6 @@ import { getServerSession } from '@/lib/auth-server';
 import { KeluhanKategori, KeluhanStatus, UserRole } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import { formatWIB } from '@/lib/wib';
-import { listPelangganDropdownAction } from '@/server/actions/pelanggan-list';
 import {
   canProcessKeluhan,
   getKeluhanCategories,
@@ -75,7 +74,7 @@ export default async function KeluhanPage({
                       {row.nomorTiket} · {row.judul}
                     </Link>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {STATUS_LABELS[row.status] ?? row.status} ·{' '}
+                      {row.kategori} · {STATUS_LABELS[row.status] ?? row.status} ·{' '}
                       {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}
                     </p>
                     {row.catatanPenanganan ? (
@@ -112,8 +111,7 @@ export default async function KeluhanPage({
     redirect('/dashboard');
   }
 
-  const [{ rows, total }, pelangganResult] = await Promise.all([
-    listKeluhanAdmin({
+  const { rows, total } = await listKeluhanAdmin({
       page: currentPage,
       pageSize: PAGE_SIZE,
       search,
@@ -121,15 +119,7 @@ export default async function KeluhanPage({
       wilayahId,
       kategori: allowedCategories,
       kategoriFilter,
-    }),
-    listPelangganDropdownAction(),
-  ]);
-
-  if ('error' in pelangganResult) {
-    redirect('/dashboard');
-  }
-
-  const pelangganList = pelangganResult.pelanggan;
+    });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const pageHref = (target: number) => {
@@ -150,8 +140,6 @@ export default async function KeluhanPage({
           BR-23.
         </p>
       </div>
-
-      <KeluhanForm pelanggan={pelangganList} kategoriOptions={allowedCategories} />
 
       <Card>
         <CardHeader>
