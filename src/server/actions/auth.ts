@@ -209,6 +209,24 @@ export async function acceptInvitationAction(formData: FormData) {
         throw new Error('Undangan tidak lagi memiliki otorisasi peran yang valid');
       }
 
+      const requiresWilayah = [
+        UserRole.SEKSI_IURAN,
+        UserRole.SEKSI_OPERASIONAL,
+      ].includes(currentInvitation.role as UserRole);
+      if (requiresWilayah && !currentInvitation.wilayahId) {
+        throw new Error('Undangan petugas belum memiliki wilayah tugas.');
+      }
+      if (currentInvitation.wilayahId) {
+        const [assignedWilayah] = await tx
+          .select({ isActive: wilayah.isActive })
+          .from(wilayah)
+          .where(eq(wilayah.id, currentInvitation.wilayahId))
+          .limit(1);
+        if (!assignedWilayah?.isActive) {
+          throw new Error('Wilayah tugas pada undangan sudah tidak aktif. Minta undangan baru.');
+        }
+      }
+
       await tx.delete(sessions).where(eq(sessions.userId, userResult.id));
       await tx
         .update(users)
