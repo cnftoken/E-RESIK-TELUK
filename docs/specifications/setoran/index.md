@@ -13,7 +13,7 @@ Merekonsiliasi pembayaran yang dikumpulkan petugas dengan uang yang diserahkan k
 
 ## 3. Aktor dan hak akses
 
-Seksi Iuran mengajukan setoran atas pembayaran yang telah divalidasi terhadap tagihan, diterima, dan dicatat oleh petugas. Ketua dapat mengambil alih pengajuan setoran hanya atas pembayaran yang dicatat oleh akun Ketua sendiri. Bendahara memvalidasi setoran—bukan memvalidasi ulang pembayaran pelanggan—dengan mencocokkan rekap transaksi di sistem terhadap uang fisik yang diserahkan, lalu mengonfirmasi atau mencatat selisih. Ketua juga dapat memverifikasi setoran yang diajukan akun lain sebagai eskalasi, tetapi tidak dapat memverifikasi setoran sendiri. Pelindung membaca sesuai permission.
+Seksi Iuran mengajukan setoran atas pembayaran yang telah divalidasi terhadap tagihan, diterima, dan dicatat oleh petugas. Ketua dapat mengambil alih pengajuan setoran hanya atas pembayaran yang dicatat oleh akun Ketua sendiri. Bendahara memvalidasi setoran—bukan memvalidasi ulang pembayaran pelanggan—dengan mencocokkan rekap transaksi di sistem terhadap uang fisik yang diserahkan, lalu mengonfirmasi atau mencatat selisih. Ketua juga dapat memverifikasi setoran yang diajukan akun lain sebagai eskalasi, tetapi tidak dapat memverifikasi setoran sendiri. Pelindung, Sekretaris, Bendahara, Ketua, dan Seksi Iuran memiliki akses baca sesuai permission masing-masing; akses baca tidak memberikan hak mengajukan atau memverifikasi. Sekretaris hanya membaca dan tidak melakukan mutasi transaksi.
 
 ## 4. Ringkasan tampilan dan data
 
