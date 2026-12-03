@@ -23,7 +23,7 @@ Daftar jadwal: tanggal/waktu, wilayah, rute, kendaraan, petugas, status, realisa
 
 ## 5. Pencarian, filter, dan navigasi data
 
-Filter tanggal, wilayah, rute, status jadwal/realisasi, petugas, kendaraan. Seksi Operasional hanya scope wilayah tugas. Kendaraan wajib memiliki wilayah layanan yang sama dengan jadwal; kendaraan lama yang belum dipetakan harus ditetapkan oleh Ketua. Cari kode/nama rute atau petugas.
+Filter tanggal, wilayah, rute, status jadwal/realisasi, petugas, kendaraan. Seksi Operasional hanya scope wilayah tugas. Rute, kendaraan, dan petugas lapangan wajib memiliki wilayah layanan yang sama dengan jadwal; data lama yang belum dipetakan harus ditetapkan oleh Ketua. Cari kode/nama rute atau petugas.
 
 Semua filter diterapkan di server. Pagination harus stabil dan tidak boleh memuat seluruh dataset ke browser. Filter tidak boleh menghapus batas akses role, pemilik, atau wilayah.
 
