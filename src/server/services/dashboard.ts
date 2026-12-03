@@ -120,6 +120,7 @@ export interface DashboardAccess {
   arrears: boolean;
   complaints: boolean;
   deposits: boolean;
+  depositOwnerId?: string;
 }
 
 export interface DashboardParams {
@@ -360,7 +361,12 @@ export async function getDashboardStats(
           })
           .from(setoran)
           .leftJoin(users, eq(setoran.petugasId, users.id))
-          .where(getSetoranWilayahFilter(wilayahId))
+          .where(
+            and(
+              getSetoranWilayahFilter(wilayahId),
+              access.depositOwnerId ? eq(setoran.petugasId, access.depositOwnerId) : undefined
+            )
+          )
           .orderBy(desc(setoran.createdAt))
           .limit(20)
       : Promise.resolve([]),
