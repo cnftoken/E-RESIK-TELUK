@@ -56,6 +56,7 @@ describe('server-side list authorization', () => {
       pageSize: 25,
       search: undefined,
       status: undefined,
+      pelangganId: undefined,
       wilayahIds: ['region-a', 'region-a-child'],
     });
   });
