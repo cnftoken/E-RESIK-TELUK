@@ -5,6 +5,7 @@ import { UserRole } from '@/lib/domain';
 import { countReportRows, getReports } from '@/server/services/laporan';
 import { createReportExportJob } from '@/server/services/laporan-export';
 import { consumeReportExportRateLimit } from '@/server/services/report-export-rate-limit';
+import { getReportAccessForUser } from '@/server/services/laporan-access';
 
 import { GET, POST } from './route';
 
@@ -20,6 +21,7 @@ vi.mock('@/server/services/report-export-rate-limit', () => ({
 vi.mock('@/server/services/audit', () => ({ createAuditLog: vi.fn() }));
 vi.mock('@/server/services/laporan-access', () => ({
   getReportAccessForUser: vi.fn().mockResolvedValue({
+    canRead: true,
     scope: 'all',
     wilayahId: null,
     revenue: true,
@@ -38,6 +40,7 @@ const reportsMock = vi.mocked(getReports);
 const countRowsMock = vi.mocked(countReportRows);
 const createJobMock = vi.mocked(createReportExportJob);
 const rateLimitMock = vi.mocked(consumeReportExportRateLimit);
+const reportAccessMock = vi.mocked(getReportAccessForUser);
 
 const emptyReports = {
   revenue: [],
@@ -58,6 +61,30 @@ afterEach(() => {
 });
 
 describe('GET /api/laporan/export (FR-LAP-07)', () => {
+  it('menolak sesi lama jika akses laporan sudah dicabut atau akun dinonaktifkan', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01', role: UserRole.KETUA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+    reportAccessMock.mockResolvedValue({
+      canRead: false,
+      scope: 'all',
+      wilayahId: null,
+      revenue: false,
+      arrears: false,
+      payments: false,
+      customers: false,
+      deposits: false,
+      collections: false,
+      operations: false,
+      education: false,
+    });
+
+    const response = await GET(new Request('http://localhost/api/laporan/export'));
+
+    expect(response.status).toBe(403);
+    expect(countRowsMock).not.toHaveBeenCalled();
+  });
+
   it('FR-LAP-07: membatasi permintaan ekspor kedua dalam jendela 15 menit', async () => {
     sessionMock.mockResolvedValue({
       user: { id: 'd1c4a0f2-7c9a-4a17-b64c-81c4f4ed9a01', role: UserRole.KETUA },
