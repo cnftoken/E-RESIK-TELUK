@@ -101,7 +101,8 @@ export default async function SetoranPage({
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Daftar Setoran</CardTitle>
           <div className="flex items-center gap-2">
-            <form action="/setoran/export" method="GET" className="flex items-center gap-2">
+            {(canSubmit || canVerify) && (
+              <form action="/setoran/export" method="GET" className="flex items-center gap-2">
               <Input type="hidden" name="search" value={search} />
               <Input type="hidden" name="status" value={status} />
               <Input type="hidden" name="periode" value={periode} />
@@ -112,7 +113,8 @@ export default async function SetoranPage({
                 <Download className="mr-2 size-4" />
                 Ekspor CSV
               </Button>
-            </form>
+              </form>
+            )}
           </div>
         </CardHeader>
         <CardContent>
