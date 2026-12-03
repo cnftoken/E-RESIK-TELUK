@@ -8,7 +8,6 @@ import { Permission } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import {
   createWilayah,
-  deleteWilayah,
   listWilayah,
   updateWilayah,
   getWilayahById,
@@ -87,24 +86,6 @@ export async function updateWilayahAction(id: string, formData: FormData) {
       return { error: error.message };
     }
     return { error: 'Gagal memperbarui wilayah' };
-  }
-}
-
-export async function deleteWilayahAction(id: string) {
-  const session = await getServerSession();
-  if (!session?.user || !isAuthorized(session.user)) {
-    return { error: 'Tidak berhak mengakses' };
-  }
-
-  try {
-    await deleteWilayah(id, session.user.id);
-    revalidatePath('/wilayah');
-    return { success: true };
-  } catch (error) {
-    if (error instanceof Error) {
-      return { error: error.message };
-    }
-    return { error: 'Gagal menghapus wilayah' };
   }
 }
 
