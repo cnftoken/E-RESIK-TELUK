@@ -39,7 +39,6 @@ export interface OperationalActionState {
 }
 
 const routeSchema = z.object({
-  kode: z.string().trim().min(1, 'Kode rute wajib diisi').max(30),
   nama: z.string().trim().min(1, 'Nama rute wajib diisi').max(255),
   deskripsi: z.string().trim().max(2000).nullable(),
   wilayahId: z.string().uuid('Pilih wilayah yang valid'),
@@ -139,7 +138,6 @@ export async function createRouteAction(
   formData: FormData
 ): Promise<OperationalActionState> {
   const parsed = routeSchema.safeParse({
-    kode: formData.get('kode'),
     nama: formData.get('nama'),
     deskripsi: formData.get('deskripsi') || null,
     wilayahId: formData.get('wilayahId'),
