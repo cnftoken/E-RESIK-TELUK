@@ -35,6 +35,8 @@ Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi t
 
 ## 7. Formulir dan validasi
 
+Generate dan pembuatan draft hanya boleh memasukkan pelanggan dengan status administrasi aktif, status layanan aktif, serta tanggal mulai penagihan pada atau sebelum hari pertama periode tagihan. Tanggal mulai layanan dan tanggal mulai penagihan dikelola pada detail pelanggan, bukan di form tagihan. Tidak ada prorata otomatis: tanggal penagihan di tengah bulan membuat periode tagihan pertama menjadi bulan berikutnya.
+
 Generate menerima periode dan filter opsional wilayah/kategori. Validasi periode, pelanggan aktif, kategori, tarif disetujui yang berlaku, dan idempotensi. Nomor tagihan unik. Draft/terbitkan memvalidasi ulang data dan snapshot nominal/jatuh tempo.
 
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
