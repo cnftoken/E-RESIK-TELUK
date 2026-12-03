@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
   if (
     !session?.user ||
     !(
+      hasPermission(session.user.role as UserRole, Permission.SETORAN_BACA) ||
       hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN) ||
       hasPermission(session.user.role as UserRole, Permission.SETORAN_VERIFIKASI)
     )
