@@ -67,7 +67,6 @@ describe('payment cancellation segregation of duties', () => {
   });
 });
 
-
 describe('payment cancellation and draft deposits', () => {
   function createTransaction(deposit: { status: SetoranStatus; totalDisetor: bigint | null }) {
     const makeQuery = (rows: unknown[]) => {
