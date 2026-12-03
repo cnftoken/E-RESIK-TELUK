@@ -14,6 +14,8 @@ import { listPenggunaAction } from '@/server/actions/pengguna-list';
 import { canManageUsers } from '@/server/auth/page-access';
 
 import { PenggunaStatusButton } from './PenggunaStatusButton';
+import { PenggunaWilayahButton } from './PenggunaWilayahButton';
+import { listWilayahDropdownAction } from '@/server/actions/wilayah-list';
 import { ResetPelangganPasswordButton } from './ResetPelangganPasswordButton';
 
 const PAGE_SIZE = 25;
@@ -42,6 +44,8 @@ export default async function PenggunaPage({
   }
 
   const { rows: penggunaResult, total } = result;
+  const wilayahResult = await listWilayahDropdownAction();
+  const wilayahOptions = 'wilayah' in wilayahResult ? wilayahResult.wilayah : [];
 
   const columns = [
     {
@@ -103,6 +107,9 @@ export default async function PenggunaPage({
         <div className="flex items-center gap-2">
           {row.role === UserRole.WARGA && row.pelangganId && row.id !== session.user.id ? (
             <ResetPelangganPasswordButton userId={row.id} />
+          ) : null}
+          {session.user.role === UserRole.KETUA && [UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(row.role) ? (
+            <PenggunaWilayahButton userId={row.id} wilayahId={row.wilayahId} wilayahOptions={wilayahOptions} />
           ) : null}
           {row.id !== session.user.id ? (
             <PenggunaStatusButton userId={row.id} isActive={row.isActive} />
