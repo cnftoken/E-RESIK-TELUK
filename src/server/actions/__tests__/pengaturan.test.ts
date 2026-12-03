@@ -72,14 +72,18 @@ describe('updatePengaturanAction role boundaries', () => {
       })
     );
 
-    expect(updateSettingsMock).toHaveBeenCalledWith('sekretaris-id', {
-      namaKelurahan: 'Kelurahan Baru',
-      alamat: 'Jalan Administrasi',
-      kontak: '',
-      kopSurat: '',
-      penandaTanganNama: '',
-      penandaTanganJabatan: '',
-    }, 'Penyesuaian data administrasi hasil rapat.');
+    expect(updateSettingsMock).toHaveBeenCalledWith(
+      'sekretaris-id',
+      {
+        namaKelurahan: 'Kelurahan Baru',
+        alamat: 'Jalan Administrasi',
+        kontak: '',
+        kopSurat: '',
+        penandaTanganNama: '',
+        penandaTanganJabatan: '',
+      },
+      'Penyesuaian data administrasi hasil rapat.'
+    );
   });
 
   it('Bendahara hanya dapat mengubah kelompok keuangan meski mengirim field administratif', async () => {
@@ -103,16 +107,20 @@ describe('updatePengaturanAction role boundaries', () => {
       })
     );
 
-    expect(updateSettingsMock).toHaveBeenCalledWith('bendahara-id', {
-      tanggalJatuhTempo: 15,
-      dendaAktif: true,
-      dendaPerPeriode: '1000',
-      dendaMaksimum: '5000',
-      namaBank: 'Bank Organisasi',
-      nomorRekening: '1234567890',
-      namaPemilikRekening: 'Organisasi',
-      ambangPersetujuanPembatalan: '750000',
-    }, 'Penyesuaian kebijakan keuangan organisasi.');
+    expect(updateSettingsMock).toHaveBeenCalledWith(
+      'bendahara-id',
+      {
+        tanggalJatuhTempo: 15,
+        dendaAktif: true,
+        dendaPerPeriode: '1000',
+        dendaMaksimum: '5000',
+        namaBank: 'Bank Organisasi',
+        nomorRekening: '1234567890',
+        namaPemilikRekening: 'Organisasi',
+        ambangPersetujuanPembatalan: '750000',
+      },
+      'Penyesuaian kebijakan keuangan organisasi.'
+    );
   });
 
   it('Ketua dapat mengubah seluruh kelompok pengaturan', async () => {
@@ -147,7 +155,8 @@ describe('updatePengaturanAction role boundaries', () => {
         namaKelurahan: 'Kelurahan Baru',
         tanggalJatuhTempo: 18,
         namaBank: 'Bank Organisasi',
-      }), 'Perubahan pengaturan sesuai keputusan pengurus.'
+      }),
+      'Perubahan pengaturan sesuai keputusan pengurus.'
     );
   });
 
@@ -167,7 +176,10 @@ describe('updatePengaturanAction role boundaries', () => {
       user: { id: 'warga-id', role: 'warga' },
     } as Awaited<ReturnType<typeof getServerSession>>);
 
-    const result = await updatePengaturanAction({}, formData({ alasanPerubahan: 'Perubahan tidak sah.', namaKelurahan: 'Tidak Sah' }));
+    const result = await updatePengaturanAction(
+      {},
+      formData({ alasanPerubahan: 'Perubahan tidak sah.', namaKelurahan: 'Tidak Sah' })
+    );
 
     expect(result.error).toBeTruthy();
     expect(updateSettingsMock).not.toHaveBeenCalled();
