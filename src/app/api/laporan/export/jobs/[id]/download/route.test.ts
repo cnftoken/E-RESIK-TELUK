@@ -16,6 +16,21 @@ vi.mock('@/server/services/audit', () => ({ createAuditLog: vi.fn() }));
 vi.mock('@/server/services/laporan-export-links', () => ({
   verifyReportExportDownloadToken: vi.fn(),
 }));
+vi.mock('@/server/services/laporan-access', () => ({
+  getReportAccessForUser: vi.fn().mockResolvedValue({
+    canRead: true,
+    scope: 'all',
+    wilayahId: null,
+    revenue: true,
+    arrears: true,
+    payments: true,
+    customers: true,
+    deposits: true,
+    collections: true,
+    operations: true,
+    education: true,
+  }),
+}));
 
 const sessionMock = vi.mocked(getServerSession);
 const storageMock = vi.mocked(getStorage);
@@ -33,6 +48,7 @@ describe('GET /api/laporan/export/jobs/[id]/download (FR-LAP-07)', () => {
         role: UserRole.WARGA,
       },
     } as Awaited<ReturnType<typeof getServerSession>>);
+    vi.mocked((await import('@/server/services/laporan-access')).getReportAccessForUser).mockResolvedValue({ canRead: false, scope: 'all', wilayahId: null, revenue: false, arrears: false, payments: false, customers: false, deposits: false, collections: false, operations: false, education: false });
 
     const response = await GET(
       new Request(
