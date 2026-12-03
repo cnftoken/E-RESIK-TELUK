@@ -441,9 +441,7 @@ export async function setOperationalAssetActive(
               .where(
                 and(
                   eq(petugasLapangan.id, id),
-                  assignedWilayahId
-                    ? eq(petugasLapangan.wilayahId, assignedWilayahId)
-                    : undefined
+                  assignedWilayahId ? eq(petugasLapangan.wilayahId, assignedWilayahId) : undefined
                 )
               )
               .returning({ id: petugasLapangan.id });
