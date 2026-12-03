@@ -98,7 +98,7 @@ export async function getDashboardAction(params: {
     ),
     permissions.operational ? getOperationalDashboardStats(effectiveWilayahId) : undefined,
     permissions.education ? getEducationDashboardStats() : undefined,
-    permissions.cash ? getCashDashboardStats() : undefined,
+    permissions.cash ? getCashDashboardStats(params.periode) : undefined,
     canVerifyDeposits ? getSetoranDashboardStats(params.periode, effectiveWilayahId) : undefined,
     permissions.complaints ? getComplaintDashboardStats(effectiveWilayahId) : undefined,
   ]);
