@@ -50,6 +50,7 @@ or use `db:push` to force a schema change on production data.
 - `0029` ensures the resident-registration review-state and attempt-counter constraints exist on databases created from the migration history. It adds only missing constraints and rejects pre-existing invalid rows instead of rewriting them.
 - `0030` adds the customer service lifecycle, separate service activation and billing start dates, and preserves current active customers by backfilling their existing registration date. New customers start in `menunggu_aktivasi` and are excluded from invoice generation until explicitly activated.
 - `0031` adds append-only expense records for operational spending, monthly salary/honor payments, and other expenses. Each record is linked atomically to an outgoing cash-book journal transaction, with period, positive-amount, salary-recipient uniqueness, and referential constraints.
+- `0032` adds an optional region assignment to operational vehicles. Existing vehicles remain unassigned until the Ketua maps them; region-bound operational users can only list, activate, or schedule vehicles assigned to their own region.
 
 ## Run
 
