@@ -2,6 +2,8 @@
 
 import { useActionState } from 'react';
 
+import { Button } from '@/components/ui/button';
+
 import { addTunggakanFollowUp } from '@/server/actions/tunggakan';
 
 type FollowUpState = { success?: string; error?: string } | null;
@@ -66,9 +68,9 @@ export function TunggakanFollowUpForm({
         </p>
       ) : null}
       <div className="flex justify-end">
-        <button type="submit" disabled={pending} className="btn btn-primary">
+        <Button type="submit" disabled={pending}>
           {pending ? 'Menyimpan...' : 'Simpan Tindak Lanjut'}
-        </button>
+        </Button>
       </div>
     </form>
   );
