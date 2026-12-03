@@ -14,10 +14,13 @@ import { withAudit } from '@/server/services/audit';
 const createTarifSchema = z.object({
   nama: z.string().min(1).max(100),
   kategoriId: z.string().uuid(),
-  nominal: z.coerce.number().int().nonnegative(),
+  nominal: z.coerce.number().int().positive(),
   berlakuMulai: z.iso.date(),
   berlakuSampai: z.iso.date().optional().nullable(),
   catatan: z.string().max(1000).optional().nullable(),
+}).refine((data) => !data.berlakuSampai || data.berlakuSampai >= data.berlakuMulai, {
+  path: ['berlakuSampai'],
+  message: 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
 });
 
 const editTarifSchema = z.object({
@@ -27,6 +30,9 @@ const editTarifSchema = z.object({
   berlakuMulai: z.iso.date(),
   berlakuSampai: z.iso.date().optional().nullable(),
   catatan: z.string().max(1000).optional().nullable(),
+}).refine((data) => !data.berlakuSampai || data.berlakuSampai >= data.berlakuMulai, {
+  path: ['berlakuSampai'],
+  message: 'Tanggal akhir tidak boleh sebelum tanggal mulai.',
 });
 
 const rejectTarifSchema = z.object({
@@ -57,7 +63,7 @@ export async function createTarif(formData: FormData) {
   const kat = await db
     .select({ id: kategori.id })
     .from(kategori)
-    .where(eq(kategori.id, kategoriId))
+    .where(and(eq(kategori.id, kategoriId), eq(kategori.isActive, true)))
     .limit(1);
 
   if (kat.length === 0) {
