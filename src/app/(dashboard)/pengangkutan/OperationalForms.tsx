@@ -217,7 +217,9 @@ export function FieldStaffForm({ wilayah }: { wilayah: Option[] }) {
               defaultValue=""
               className="h-10 rounded-md border bg-background px-3 text-sm"
             >
-              <option value="" disabled>Pilih wilayah</option>
+              <option value="" disabled>
+                Pilih wilayah
+              </option>
               {wilayah.map((row) => (
                 <option key={row.id} value={row.id}>
                   {row.nama}
@@ -463,7 +465,9 @@ export function FieldStaffRegionForm({
       >
         <option value="" disabled>Pilih wilayah</option>
         {wilayah.map((row) => (
-          <option key={row.id} value={row.id}>{row.nama}</option>
+          <option key={row.id} value={row.id}>
+            {row.nama}
+          </option>
         ))}
       </select>
       <Button type="submit" disabled={pending} variant="outline" size="sm">
