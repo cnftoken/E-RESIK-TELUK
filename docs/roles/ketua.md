@@ -119,6 +119,7 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 | `pembayaran.catat`         | Mencatat pembayaran yang diterima sesuai validasi modul.                                                                      |
 | `tunggakan.baca`           | Membaca tunggakan.                                                                                                            |
 | `tunggakan.batalkan`       | Membatalkan tunggakan sesuai aturan ledger.                                                                                   |
+| `setoran.baca`             | Membaca daftar dan detail setoran lintas wilayah.                                                                               |
 | `setoran.ajukan`           | Mengajukan setoran bila diperlukan untuk pengambilalihan tugas.                                                               |
 | `setoran.verifikasi`       | Memverifikasi setoran yang diajukan pengguna lain; tidak dapat memverifikasi setoran sendiri.                                 |
 | `kas.baca`                 | Membaca buku kas.                                                                                                             |
@@ -137,7 +138,7 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 
 Persetujuan tarif juga menerapkan pemisahan pengusul dan pemberi keputusan: Ketua dapat mengusulkan tarif saat mengambil alih tugas, tetapi hanya Ketua lain yang dapat menyetujui atau menolak usulan tersebut. Nama pengusul ditampilkan pada daftar dan detail tarif serta disimpan pada kolom `diusulkanOleh`.
 
-Total permission Ketua: **29**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
+Total permission Ketua: **30**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
 
 Batas spesifikasi yang masih berlaku:
 
