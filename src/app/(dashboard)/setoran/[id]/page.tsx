@@ -270,7 +270,8 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
         </CardHeader>
         <CardContent className="flex gap-4">
           <Button variant="outline" asChild>
-            <Link href={`/api/setoran/${id}/cetak`} target="_blank">
+            {(canSubmit || canVerifyRole) && (
+          <Link href={`/api/setoran/${id}/cetak`} target="_blank">
               <Download className="mr-2 size-4" />
               Cetak Bukti Setoran
             </Link>
