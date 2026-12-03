@@ -30,7 +30,9 @@ export function PenggunaWilayahButton({
       !window.confirm(
         `Pindahkan cakupan tugas pengguna ke ${label}? Akses data akan mengikuti wilayah baru.`
       )
-    ) return;
+    ) {
+      return;
+    }
 
     setError(null);
     startTransition(async () => {
@@ -52,14 +54,20 @@ export function PenggunaWilayahButton({
         onChange={(event) => changeWilayah(event.target.value)}
         className="h-9 rounded-md border border-input bg-background px-2 text-xs"
       >
-        <option value="" disabled>Belum ditetapkan</option>
+        <option value="" disabled>
+          Belum ditetapkan
+        </option>
         {wilayahOptions.map((item) => (
           <option key={item.id} value={item.id}>
-          {item.nama}
-        </option>
+            {item.nama}
+          </option>
         ))}
       </select>
-      {error ? <span role="alert" className="text-xs text-destructive">{error}</span> : null}
+      {error ? (
+        <span role="alert" className="text-xs text-destructive">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }
