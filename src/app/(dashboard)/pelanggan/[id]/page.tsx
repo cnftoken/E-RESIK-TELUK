@@ -8,6 +8,9 @@ import { maskEncryptedNIK } from '@/lib/crypto';
 import { formatWIB } from '@/lib/wib';
 import { canAccessDashboard, getUserWilayahId, isFieldOfficer } from '@/server/auth/page-access';
 import { canManagePelanggan, getPelangganById } from '@/server/services/pelanggan';
+import { UserRole } from '@/lib/domain';
+import { getPelangganIdForUser } from '@/server/services/portal-warga';
+import { getWilayahScopeIds } from '@/server/services/wilayah-scope';
 
 export default async function DetailPelangganPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession();
@@ -17,8 +20,13 @@ export default async function DetailPelangganPage({ params }: { params: Promise<
   if (!pelanggan) notFound();
 
   const wilayahScope = getUserWilayahId(session.user);
-  if (isFieldOfficer(session.user) && (!wilayahScope || pelanggan.wilayahId !== wilayahScope))
-    notFound();
+  if (isFieldOfficer(session.user)) {
+    if (!wilayahScope || !(await getWilayahScopeIds(wilayahScope)).includes(pelanggan.wilayahId)) notFound();
+  }
+  if (session.user.role === UserRole.WARGA) {
+    const ownPelangganId = await getPelangganIdForUser(session.user.id);
+    if (!ownPelangganId || ownPelangganId !== pelanggan.id) notFound();
+  }
 
   const canEdit = canManagePelanggan(session.user.role);
   const nikMasked = maskEncryptedNIK({
