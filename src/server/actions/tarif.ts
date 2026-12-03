@@ -141,7 +141,7 @@ export async function updateTarif(id: string, formData: FormData) {
   }
 
   const currentTarif = current[0];
-  if (currentTarif.status !== 'DRAFT' && currentTarif.status !== 'DITOLAK') {
+  if (currentTarif.status !== TarifStatus.DRAFT && currentTarif.status !== TarifStatus.DITOLAK) {
     return { error: 'Tarif tidak dapat diedit pada status ini' };
   }
 
@@ -346,7 +346,7 @@ export async function submitForApproval(id: string) {
   }
 
   const currentTarif = current[0];
-  if (currentTarif.status !== 'DRAFT' && currentTarif.status !== 'DITOLAK') {
+  if (currentTarif.status !== TarifStatus.DRAFT && currentTarif.status !== TarifStatus.DITOLAK) {
     return { error: 'Hanya tarif Draft atau Ditolak yang dapat diajukan' };
   }
 
