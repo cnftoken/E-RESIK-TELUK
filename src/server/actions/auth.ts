@@ -42,7 +42,9 @@ export async function inviteUserAction(formData: FormData) {
   if (!canInviteRole(session.user.role, parsed.data.role)) {
     return { error: 'Peran tersebut hanya dapat ditetapkan oleh Ketua.' };
   }
-  const requiresWilayah = [UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(parsed.data.role);
+  const requiresWilayah = [UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(
+    parsed.data.role
+  );
   if (requiresWilayah && !parsed.data.wilayahId) {
     return { error: 'Wilayah wajib ditetapkan untuk Seksi Iuran dan Seksi Operasional.' };
   }
@@ -80,7 +82,9 @@ export async function inviteUserAction(formData: FormData) {
         .from(wilayah)
         .where(eq(wilayah.id, wilayahId))
         .limit(1);
-      if (!assignedWilayah || !assignedWilayah.isActive) return { error: 'Wilayah aktif yang dipilih tidak ditemukan.' };
+      if (!assignedWilayah || !assignedWilayah.isActive) {
+        return { error: 'Wilayah aktif yang dipilih tidak ditemukan.' };
+      }
     }
 
     // Generate cryptographic invitation token
