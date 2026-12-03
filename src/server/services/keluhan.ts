@@ -170,6 +170,72 @@ export async function getKeluhan(
   return rows[0] ?? null;
 }
 
+export async function forwardKeluhan(
+  id: string,
+  kategoriBaru: KeluhanKategori,
+  actorId: string,
+  wilayahId: string | undefined,
+  kategoriDiizinkan: readonly KeluhanKategori[]
+): Promise<void> {
+  if (kategoriDiizinkan.length === 0 || kategoriDiizinkan.includes(kategoriBaru)) {
+    throw new Error('KATEGORI_TUJUAN_TIDAK_VALID');
+  }
+
+  await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select()
+      .from(keluhan)
+      .where(
+        and(
+          eq(keluhan.id, id),
+          inArray(keluhan.kategori, [...kategoriDiizinkan]),
+          inArray(keluhan.status, [KeluhanStatus.BARU, KeluhanStatus.DIPROSES]),
+          wilayahId
+            ? inArray(
+                keluhan.pelangganId,
+                tx
+                  .select({ id: pelanggan.id })
+                  .from(pelanggan)
+                  .where(eq(pelanggan.wilayahId, wilayahId))
+              )
+            : undefined
+        )
+      )
+      .limit(1)
+      .for('update');
+    if (!current) throw new Error('KELUAHAN_TIDAK_DITEMUKAN');
+
+    await tx
+      .update(keluhan)
+      .set({
+        kategori: kategoriBaru,
+        status: KeluhanStatus.BARU,
+        ditanganiOleh: null,
+        ditanganiPada: null,
+        selesaiPada: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(keluhan.id, id));
+
+    await withAudit(tx, {
+      userId: actorId,
+      aksi: 'KELUAHAN_FORWARD',
+      entitas: 'keluhan',
+      entitasId: id,
+      dataLama: {
+        kategori: current.kategori,
+        status: current.status,
+        ditanganiOleh: current.ditanganiOleh,
+      },
+      dataBaru: {
+        kategori: kategoriBaru,
+        status: KeluhanStatus.BARU,
+        diteruskanOleh: actorId,
+      },
+    });
+  });
+}
+
 export async function listKeluhanByPelanggan(pelangganId: string): Promise<KeluhanRow[]> {
   return db
     .select()
@@ -205,9 +271,30 @@ export async function processKeluhan(
             : undefined
         )
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
     if (current.length === 0) {
       throw new Error('KELUAHAN_TIDAK_DITEMUKAN');
+    }
+
+    const allowedTransitions: Record<KeluhanStatus, KeluhanStatus[]> = {
+      [KeluhanStatus.BARU]: [KeluhanStatus.DIPROSES, KeluhanStatus.DITOLAK],
+      [KeluhanStatus.DIPROSES]: [
+        KeluhanStatus.DIPROSES,
+        KeluhanStatus.SELESAI,
+        KeluhanStatus.DITOLAK,
+      ],
+      [KeluhanStatus.SELESAI]: [],
+      [KeluhanStatus.DITOLAK]: [],
+    };
+    if (!allowedTransitions[current[0].status].includes(input.status)) {
+      throw new Error('TRANSISI_STATUS_KELUHAN_TIDAK_VALID');
+    }
+    if (
+      (input.status === KeluhanStatus.SELESAI || input.status === KeluhanStatus.DITOLAK) &&
+      !input.catatanPenanganan?.trim()
+    ) {
+      throw new Error('CATATAN_PENYELESAIAN_WAJIB');
     }
 
     await tx
@@ -230,8 +317,12 @@ export async function processKeluhan(
       aksi: 'KELUAHAN_PROCESS',
       entitas: 'keluhan',
       entitasId: id,
-      dataLama: { status: current[0].status },
-      dataBaru: { status: input.status, ditanganiOleh: input.ditanganiOleh },
+      dataLama: { status: current[0].status, kategori: current[0].kategori },
+      dataBaru: {
+        status: input.status,
+        kategori: current[0].kategori,
+        ditanganiOleh: input.ditanganiOleh,
+      },
     });
   });
 }
