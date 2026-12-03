@@ -120,6 +120,7 @@ export default async function KeluhanPage({
       status: statusFilter,
       wilayahId,
       kategori: allowedCategories,
+      kategoriFilter,
     }),
     listPelangganDropdownAction(),
   ]);
