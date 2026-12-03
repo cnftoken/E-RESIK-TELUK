@@ -188,24 +188,33 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                 t.status === 'MENUNGGU_PERSETUJUAN' &&
                 t.proposerId !== session.user.id && (
                   <div className="flex gap-2 border-t pt-2">
-                  <form action={`/api/tarif/${t.id}/setujui`} method="POST">
-                    <Button
-                      type="submit"
-                      variant="default"
-                      className="bg-green-600 text-white hover:bg-green-700"
+                    <form action={`/api/tarif/${t.id}/setujui`} method="POST">
+                      <Button
+                        type="submit"
+                        variant="default"
+                        className="bg-green-600 text-white hover:bg-green-700"
+                      >
+                        <CheckCircle className="mr-2 size-4" />
+                        Setujui
+                      </Button>
+                    </form>
+                    <form
+                      action={`/api/tarif/${t.id}/tolak`}
+                      method="POST"
+                      className="flex gap-2"
                     >
-                      <CheckCircle className="mr-2 size-4" />
-                      Setujui
-                    </Button>
-                  </form>
-                  <form action={`/api/tarif/${t.id}/tolak`} method="POST" className="flex gap-2">
-                    <Input name="alasan" required minLength={1} placeholder="Alasan penolakan" />
-                    <Button type="submit" variant="destructive" className="btn-destructive">
-                      <XCircle className="mr-2 size-4" />
-                      Tolak
-                    </Button>
-                  </form>
-                </div>
+                      <Input
+                        name="alasan"
+                        required
+                        minLength={1}
+                        placeholder="Alasan penolakan"
+                      />
+                      <Button type="submit" variant="destructive" className="btn-destructive">
+                        <XCircle className="mr-2 size-4" />
+                        Tolak
+                      </Button>
+                    </form>
+                  </div>
               )}
             </dl>
           </CardContent>
