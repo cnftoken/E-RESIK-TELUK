@@ -27,9 +27,9 @@ describe('listSetoranAction filters', () => {
       user: { id: 'bendahara-id', role: UserRole.BENDAHARA },
     } as Awaited<ReturnType<typeof getServerSession>>);
 
-    await expect(
-      listSetoranAction({ tanggalDari: '2026-02-31' })
-    ).resolves.toEqual({ error: 'Rentang tanggal setoran tidak valid.' });
+    await expect(listSetoranAction({ tanggalDari: '2026-02-31' })).resolves.toEqual({
+      error: 'Rentang tanggal setoran tidak valid.',
+    });
     expect(listSetoranMock).not.toHaveBeenCalled();
   });
 
