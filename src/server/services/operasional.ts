@@ -228,10 +228,7 @@ export async function assignRouteRegion(id: string, wilayahId: string, actorId: 
     }
     if (route.wilayahId === wilayahId) return;
 
-    await tx
-      .update(rute)
-      .set({ wilayahId, updatedAt: new Date() })
-      .where(eq(rute.id, id));
+    await tx.update(rute).set({ wilayahId, updatedAt: new Date() }).where(eq(rute.id, id));
     await withAudit(tx, {
       userId: actorId,
       aksi: 'assign_region',
@@ -313,11 +310,7 @@ export async function assignVehicleRegion(id: string, wilayahId: string, actorId
   });
 }
 
-export async function assignFieldStaffRegion(
-  id: string,
-  wilayahId: string,
-  actorId: string
-) {
+export async function assignFieldStaffRegion(id: string, wilayahId: string, actorId: string) {
   return db.transaction(async (tx) => {
     const [staff] = await tx
       .select({ id: petugasLapangan.id, wilayahId: petugasLapangan.wilayahId })
