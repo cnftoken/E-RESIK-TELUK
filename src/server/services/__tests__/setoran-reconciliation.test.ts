@@ -132,11 +132,11 @@ describe('draft setoran payment detachment', () => {
   it('reduces the draft deposit and records an audit event when other payments remain', async () => {
     const executor = createExecutor(
       {
-      id: 'deposit-id',
-      nomorSetoran: 'STR-202612-000001',
-      totalNominal: 150000n,
-      totalDisetor: null,
-      status: SetoranStatus.DIAJUKAN,
+        id: 'deposit-id',
+        nomorSetoran: 'STR-202612-000001',
+        totalNominal: 150000n,
+        totalDisetor: null,
+        status: SetoranStatus.DIAJUKAN,
       },
       [50000n, 100000n]
     );
