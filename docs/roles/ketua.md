@@ -23,6 +23,8 @@ Ketua bertanggung jawab memimpin, mengelola, mengendalikan, dan mengawasi seluru
 
 ## 3. Matriks kewenangan yang dituju
 
+Ketua dapat mengaktifkan, menangguhkan, dan mengubah status layanan pelanggan melalui detail pelanggan. Aktivasi wajib menetapkan tanggal mulai layanan dan tanggal mulai penagihan; keduanya tercatat dalam audit.
+
 Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan. Istilah "akses penuh" tetap berarti seluruh tindakan yang disediakan modul dan diizinkan oleh aturan bisnis, bukan mengabaikan validasi atau kontrol integritas data.
 
 | Modul                 | Kewenangan Ketua                                                                                                                                                                                                                              |
