@@ -474,6 +474,7 @@ export async function approvePembayaranCancel(id: string) {
 
     revalidatePath('/pembayaran');
     revalidatePath('/tagihan');
+    revalidatePath('/setoran');
     revalidatePath('/dashboard');
     return { success: true };
   } catch (error) {
