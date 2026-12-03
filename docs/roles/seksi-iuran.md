@@ -20,11 +20,12 @@
 | `tagihan.generate`        | Membuat/generate tagihan.                      |
 | `pembayaran.catat`        | Memvalidasi dan mencatat pembayaran pelanggan. |
 | `pembayaran.ajukan_batal` | Mengajukan pembatalan pembayaran kepada Ketua. |
+| `setoran.baca`            | Membaca daftar dan detail setoran milik sendiri.     |
 | `setoran.ajukan`          | Mengajukan setoran.                            |
 | `keluhan.proses`          | Memproses keluhan.                             |
 | `laporan.baca`            | Membaca laporan.                               |
 
-Total: 12 permission yang tercantum pada matriks role saat ini. Target alur menempatkan pencatatan pembayaran rutin pada Seksi Iuran dan tidak mensyaratkan approval Bendahara per pembayaran. Permission eksplisit tidak dengan sendirinya menjamin pembatasan data per wilayah atau jenis keluhan; pembatasan tersebut harus ditegakkan pada query, service, dan server action.
+Total: 13 permission yang tercantum pada matriks role saat ini. Target alur menempatkan pencatatan pembayaran rutin pada Seksi Iuran dan tidak mensyaratkan approval Bendahara per pembayaran. Permission eksplisit tidak dengan sendirinya menjamin pembatasan data per wilayah atau jenis keluhan; pembatasan tersebut harus ditegakkan pada query, service, dan server action.
 
 ## 3. Tugas dan kewenangan yang ditetapkan
 
