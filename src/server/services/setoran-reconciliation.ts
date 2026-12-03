@@ -70,7 +70,6 @@ export function areSetoranPaymentsConsistent(
   );
 }
 
-
 export async function detachPaymentFromDraftSetoran(
   tx: SetoranExecutor,
   input: { pembayaranId: string; nominal: bigint; userId: string; alasan: string }
