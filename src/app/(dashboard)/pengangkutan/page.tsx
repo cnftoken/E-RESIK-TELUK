@@ -69,7 +69,11 @@ export default async function PengangkutanPage() {
                     <p className="text-xs text-amber-700">Wilayah rute belum ditetapkan.</p>
                   ) : null}
                   {session.user.role === UserRole.KETUA ? (
-                    <RouteRegionForm id={route.id} wilayahId={route.wilayahId} wilayah={data.wilayahList} />
+                    <RouteRegionForm
+                      id={route.id}
+                      wilayahId={route.wilayahId}
+                      wilayah={data.wilayahList}
+                    />
                   ) : null}
                 </div>
                 <AssetActiveForm kind="rute" id={route.id} aktif={route.aktif} />
@@ -121,7 +125,11 @@ export default async function PengangkutanPage() {
                     <p className="text-xs text-amber-700">Wilayah petugas belum ditetapkan.</p>
                   ) : null}
                   {session.user.role === UserRole.KETUA ? (
-                    <FieldStaffRegionForm id={staff.id} wilayahId={staff.wilayahId} wilayah={data.wilayahList} />
+                    <FieldStaffRegionForm
+                      id={staff.id}
+                      wilayahId={staff.wilayahId}
+                      wilayah={data.wilayahList}
+                    />
                   ) : null}
                 </div>
                 <AssetActiveForm kind="petugas_lapangan" id={staff.id} aktif={staff.aktif} />
