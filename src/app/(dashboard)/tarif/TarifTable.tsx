@@ -15,6 +15,7 @@ export interface TarifRow {
   kategoriNama: string | null;
   pengusulId: string | null;
   pengusulNama: string | null;
+  penyetujuNama: string | null;
   nominal: string;
   status: string;
   berlakuMulai: string;
@@ -121,6 +122,11 @@ export function TarifTable({
       render: (row: TarifRow) => row.pengusulNama ?? '-',
     },
     {
+      key: 'penyetuju',
+      header: 'Pemberi Persetujuan',
+      render: (row: TarifRow) => row.penyetujuNama ?? '-',
+    },
+    {
       key: 'nominal',
       header: 'Nominal',
       render: (row: TarifRow) => (
@@ -149,7 +155,8 @@ export function TarifTable({
           >
             <Eye className="size-4" />
           </Link>
-          {canEdit && (
+          {canEdit &&
+            (row.status === TarifStatus.DRAFT || row.status === TarifStatus.DITOLAK) && (
             <Link
               href={`/tarif/${row.id}/edit`}
               className="btn btn-sm btn-ghost hover:text-primary"
