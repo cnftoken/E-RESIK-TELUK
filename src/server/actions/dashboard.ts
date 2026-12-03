@@ -62,7 +62,11 @@ export async function getDashboardAction(params: {
     bills: userHasPermission(session.user, Permission.TAGIHAN_BACA),
     payments: userHasPermission(session.user, Permission.PEMBAYARAN_BACA),
     arrears: userHasPermission(session.user, Permission.TUNGGAKAN_BACA),
-    complaints: userHasPermission(session.user, Permission.KELUAHAN_PROSES),
+    complaints:
+      userHasPermission(session.user, Permission.KELUAHAN_PROSES) ||
+      userHasPermission(session.user, Permission.KELUHAN_UMUM_PROSES) ||
+      userHasPermission(session.user, Permission.KELUHAN_IURAN_PROSES) ||
+      userHasPermission(session.user, Permission.KELUHAN_OPERASIONAL_PROSES),
     deposits:
       userHasPermission(session.user, Permission.SETORAN_BACA) ||
       userHasPermission(session.user, Permission.SETORAN_AJUHKAN) ||
