@@ -109,6 +109,7 @@ const expectedMigrations = [
   '0029_registration_integrity_constraints.sql',
   '0030_customer_service_lifecycle.sql',
   '0031_modul_keuangan_pengeluaran.sql',
+  '0032_operasional_vehicle_region.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -200,6 +201,7 @@ const expectedIndexes = [
   'rute_wilayah_idx',
   'rute_aktif_idx',
   'kendaraan_aktif_idx',
+  'kendaraan_wilayah_idx',
   'petugas_lapangan_wilayah_idx',
   'petugas_lapangan_aktif_idx',
   'pengangkutan_kendaraan_jadwal_unique',
