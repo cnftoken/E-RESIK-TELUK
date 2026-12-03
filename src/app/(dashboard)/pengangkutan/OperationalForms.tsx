@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { KendalaOperasionalStatus, PengangkutanRealisasiStatus } from '@/lib/domain';
 import { STATUS_LABELS } from '@/lib/domain/labels';
 import {
+  assignVehicleRegionAction,
   createFieldStaffAction,
   createIssueAction,
   createRouteAction,
@@ -82,7 +83,7 @@ export function RouteForm({ wilayah }: { wilayah: Option[] }) {
   );
 }
 
-export function VehicleForm() {
+export function VehicleForm({ wilayah }: { wilayah: Option[] }) {
   const [state, action, pending] = useActionState(createVehicleAction, initialState);
   return (
     <Card>
@@ -92,10 +93,19 @@ export function VehicleForm() {
       <CardContent>
         <form action={action} className="space-y-3">
           <Feedback state={state} />
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2">
             <Input name="nomorPolisi" placeholder="Nomor polisi" maxLength={20} required />
             <Input name="jenis" placeholder="Jenis kendaraan" maxLength={100} required />
             <Input name="kapasitas" type="number" min={1} placeholder="Kapasitas (opsional)" />
+            <select
+              name="wilayahId"
+              required
+              defaultValue=""
+              className="h-10 rounded-md border bg-background px-3 text-sm"
+            >
+              <option value="" disabled>Pilih wilayah kendaraan</option>
+              {wilayah.map((row) => <option key={row.id} value={row.id}>{row.nama}</option>)}
+            </select>
           </div>
           <Button type="submit" disabled={pending} className="btn btn-primary">
             Tambah kendaraan
@@ -103,6 +113,39 @@ export function VehicleForm() {
         </form>
       </CardContent>
     </Card>
+  );
+}
+
+export function VehicleRegionForm({
+  id,
+  wilayahId,
+  wilayah,
+}: {
+  id: string;
+  wilayahId: string | null;
+  wilayah: Option[];
+}) {
+  const [state, action, pending] = useActionState(assignVehicleRegionAction, initialState);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="id" value={id} />
+      <select
+        name="wilayahId"
+        required
+        defaultValue={wilayahId ?? ''}
+        aria-label="Wilayah kendaraan"
+        className="h-9 rounded-md border bg-background px-2 text-xs"
+      >
+        <option value="" disabled>Pilih wilayah</option>
+        {wilayah.map((row) => (
+          <option key={row.id} value={row.id}>{row.nama}</option>
+        ))}
+      </select>
+      <Button type="submit" disabled={pending} variant="outline" size="sm">
+        Tetapkan wilayah
+      </Button>
+      <Feedback state={state} />
+    </form>
   );
 }
 
