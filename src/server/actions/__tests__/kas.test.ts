@@ -73,7 +73,6 @@ describe('reopenBukuKas', () => {
   });
 });
 
-
 describe('closeBukuKas', () => {
   it('includes reconciled deposit discrepancies in the closing audit record', async () => {
     const query = (rows: unknown[]) => {
@@ -97,7 +96,18 @@ describe('closeBukuKas', () => {
     const tx = {
       select: vi
         .fn()
-        .mockReturnValueOnce(query([{ status: BukuKasStatus.DRAFT, periode: '2026-12', saldoAwal: 500000n, totalPemasukan: 0n, totalPengeluaran: 0n, saldoAkhir: 500000n }]))
+        .mockReturnValueOnce(
+          query([
+            {
+              status: BukuKasStatus.DRAFT,
+              periode: '2026-12',
+              saldoAwal: 500000n,
+              totalPemasukan: 0n,
+              totalPengeluaran: 0n,
+              saldoAkhir: 500000n,
+            },
+          ])
+        )
         .mockReturnValueOnce(query([]))
         .mockReturnValueOnce(query([discrepancy]))
         .mockReturnValueOnce(query([])),
