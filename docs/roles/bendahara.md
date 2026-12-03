@@ -135,31 +135,29 @@ Menu hanya mengatur navigasi. Seluruh akses data dan mutasi wajib diperiksa kemb
 
 ## 8. Permission implementasi saat ini
 
-Permission Bendahara yang tercatat di repository pada saat dokumen ini diperbarui:
+Permission Bendahara pada matriks kode:
 
 | Permission | Fungsi |
 |---|---|
 | `dashboard.baca` | Membaca dashboard |
-| `pelanggan.baca` | Membaca pelanggan |
+| `pelanggan.baca` | Membaca data pelanggan untuk rekonsiliasi |
 | `tarif.baca` | Membaca tarif |
-| `pembayaran.baca` | Membaca rekap/detail pembayaran untuk rekonsiliasi (bukan validasi transaksi pelanggan) |
+| `pembayaran.baca` | Membaca rekap/detail pembayaran; bukan mencatat atau memvalidasi pembayaran pelanggan |
 | `tagihan.baca` | Membaca tagihan |
 | `tunggakan.baca` | Membaca tunggakan |
 | `tarif.usul` | Mengusulkan tarif |
-| `tagihan.terbitkan` | Menerbitkan tagihan sesuai implementasi saat ini |
-| `pembayaran.catat` | Mencatat pembayaran pada implementasi saat ini; target bisnis menempatkan pencatatan rutin pada Seksi Iuran |
-| `pembayaran.batalkan` | Permission pembatalan saat ini; harus dibatasi menjadi pengajuan, bukan eksekusi tanpa persetujuan Ketua |
-| `pembayaran.setujui_batal` | Persetujuan pembatalan saat ini; bertentangan dengan ketetapan bahwa Ketua adalah approver |
-| `setoran.verifikasi` | Verifikasi setoran; target alur disederhanakan menjadi konfirmasi setoran atau pencatatan selisih |
-| `kas.tulis` | Menulis transaksi/pengelolaan buku kas |
+| `tagihan.terbitkan` | Menerbitkan tagihan sesuai matriks saat ini |
+| `pembayaran.ajukan_batal` | Mengajukan pembatalan pembayaran; keputusan tetap pada Ketua |
+| `tunggakan.batalkan` | Membatalkan tunggakan sesuai kewenangan saat ini |
+| `setoran.verifikasi` | Memvalidasi dan mengonfirmasi setoran atau mencatat selisih |
+| `kas.tulis` | Mencatat transaksi/pengelolaan buku kas |
 | `kas.baca` | Membaca buku kas |
 | `periode.tutup` | Menutup periode/buku kas |
-| `pengaturan.ubah` | Mengubah pengaturan sistem; cakupan perlu dibatasi agar tidak menjadi akses administrasi umum |
+| `pengaturan.ubah` | Mengubah pengaturan sistem |
 | `laporan.baca` | Membaca laporan |
 | `audit.baca` | Membaca audit log |
 
-Total: 18 permission yang tercatat saat dokumentasi diperiksa. Tabel ini membedakan target bisnis dari permission aktual; perubahan kode/permission belum dilakukan dalam pembaruan dokumen ini.
-
+Total: **17 permission**. Bendahara tidak memiliki `pembayaran.catat` maupun `pembayaran.setujui_batal`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran berada pada Ketua. Permission `tunggakan.batalkan` dipisahkan dari pengajuan pembatalan pembayaran agar tidak terjadi tumpang tindih kewenangan.
 ## 9. Sumber implementasi
 
 - `src/lib/domain/index.ts` — definisi permission dan matriks role.
