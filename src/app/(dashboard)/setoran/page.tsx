@@ -39,9 +39,10 @@ export default async function SetoranPage({
   if (!session?.user) {
     redirect('/dashboard');
   }
+  const canRead = hasPermission(session.user.role as UserRole, Permission.SETORAN_BACA);
   const canSubmit = hasPermission(session.user.role as UserRole, Permission.SETORAN_AJUHKAN);
   const canVerify = hasPermission(session.user.role as UserRole, Permission.SETORAN_VERIFIKASI);
-  if (!canSubmit && !canVerify) {
+  if (!canRead && !canSubmit && !canVerify) {
     redirect('/dashboard');
   }
 
