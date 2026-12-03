@@ -82,12 +82,16 @@ describe('FR-SYS-01 pengaturan umum', () => {
 
   it('mempertahankan pengaturan denda yang konsisten', async () => {
     await expect(
-      updatePengaturanUmum(actorId, {
-        ...DEFAULT_PENGATURAN,
-        dendaAktif: true,
-        dendaPerPeriode: '10000',
-        dendaMaksimum: '5000',
-      }, 'Pengujian validasi nominal denda yang tidak konsisten.')
+      updatePengaturanUmum(
+        actorId,
+        {
+          ...DEFAULT_PENGATURAN,
+          dendaAktif: true,
+          dendaPerPeriode: '10000',
+          dendaMaksimum: '5000',
+        },
+        'Pengujian validasi nominal denda yang tidak konsisten.'
+      )
     ).rejects.toThrow();
   });
 });
