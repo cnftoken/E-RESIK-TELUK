@@ -117,6 +117,19 @@ describe('GET /api/laporan/export (FR-LAP-07)', () => {
     sessionMock.mockResolvedValue({
       user: { role: UserRole.WARGA },
     } as Awaited<ReturnType<typeof getServerSession>>);
+    reportAccessMock.mockResolvedValue({
+      canRead: false,
+      scope: 'all',
+      wilayahId: null,
+      revenue: false,
+      arrears: false,
+      payments: false,
+      customers: false,
+      deposits: false,
+      collections: false,
+      operations: false,
+      education: false,
+    });
 
     const response = await GET(new Request('http://localhost/api/laporan/export'));
 
