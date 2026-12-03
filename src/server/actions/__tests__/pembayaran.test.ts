@@ -63,6 +63,16 @@ describe('payment authorization', () => {
     expect(mocks.dbSelect).not.toHaveBeenCalled();
   });
 
+  it('denies payment recording to the treasurer', async () => {
+    sessionMock.mockResolvedValue({
+      user: { id: 'treasurer-id', role: UserRole.BENDAHARA },
+    } as Awaited<ReturnType<typeof getServerSession>>);
+
+    const formData = new FormData();
+    expect(await createPembayaran(formData)).toEqual({ error: 'Tidak berhak mengakses' });
+    expect(recordPaymentMock).not.toHaveBeenCalled();
+  });
+
   it('TC-09: limits payment lists to the assigned region for fee officers', async () => {
     sessionMock.mockResolvedValue({
       user: { role: UserRole.SEKSI_IURAN, wilayahId: 'region-a' },
