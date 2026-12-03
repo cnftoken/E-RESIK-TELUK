@@ -127,8 +127,8 @@ export default async function TarifTambahPage({
                   name="nominal"
                   type="number"
                   required
-                  min="0"
-                  step="1000"
+                  min="1"
+                  step="1"
                   placeholder="Contoh: 25000"
                   inputMode="numeric"
                 />
