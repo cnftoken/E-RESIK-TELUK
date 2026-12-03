@@ -11,6 +11,7 @@ import {
   setoran,
   setoranPembayaran,
   pembayaran,
+  permintaanPersetujuan,
   nomorUrut,
   users,
   pelanggan,
@@ -19,6 +20,7 @@ import { getServerSession } from '@/lib/auth-server';
 import {
   BukuKasStatus,
   PembayaranMetode,
+  PermintaanPersetujuanStatus,
   Permission,
   SetoranStatus,
   UserRole,
@@ -123,6 +125,26 @@ export async function createSetoran(formData: FormData) {
       if (paymentRows.length !== pembayaranIds.length) {
         return {
           error: 'Pembayaran harus berupa pembayaran tunai aktif yang dicatat oleh akun Anda',
+        };
+      }
+
+      const pendingCancellation = await tx
+        .select({ id: permintaanPersetujuan.id })
+        .from(permintaanPersetujuan)
+        .where(
+          and(
+            eq(permintaanPersetujuan.jenis, 'PEMBAYARAN_BATAL'),
+            eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
+            inArray(
+              sql<string>`${permintaanPersetujuan.payload}->>'pembayaranId'`,
+              pembayaranIds
+            )
+          )
+        )
+        .limit(1);
+      if (pendingCancellation.length > 0) {
+        return {
+          error: 'Pembayaran dengan permintaan pembatalan tertunda tidak dapat diserahkan sebagai setoran.',
         };
       }
 
