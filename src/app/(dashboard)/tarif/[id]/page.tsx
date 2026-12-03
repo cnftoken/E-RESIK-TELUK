@@ -206,7 +206,7 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                       </Button>
                     </form>
                   </div>
-              )}
+                )}
             </dl>
           </CardContent>
         </Card>
