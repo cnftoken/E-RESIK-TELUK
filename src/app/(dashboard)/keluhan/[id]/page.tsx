@@ -79,6 +79,11 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
     );
   }
 
+  const availableTransitions =
+    row.status === KeluhanStatus.BARU
+      ? [KeluhanStatus.DIPROSES, KeluhanStatus.DITOLAK]
+      : [KeluhanStatus.DIPROSES, KeluhanStatus.SELESAI, KeluhanStatus.DITOLAK];
+
   return (
     <div className="space-y-6">
       <Link href="/keluhan" className="text-sm text-primary hover:underline">
@@ -147,8 +152,9 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
             </form>
           ) : null}
 
-          <form
-            action={processKeluhanAction.bind(null, row.id)}
+          {row.status === KeluhanStatus.BARU || row.status === KeluhanStatus.DIPROSES ? (
+            <form
+              action={processKeluhanAction.bind(null, row.id)}
             className="space-y-3 border-t pt-4"
           >
             <div className="grid gap-3 md:grid-cols-2">
@@ -162,7 +168,7 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
                   defaultValue={row.status}
                   className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
-                  {Object.values(KeluhanStatus).map((s) => (
+                  {availableTransitions.map((s) => (
                     <option key={s} value={s}>
                       {STATUS_LABELS[s] ?? s}
                     </option>
@@ -189,7 +195,8 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
             <Button type="submit" className="btn btn-primary">
               Simpan Penanganan
             </Button>
-          </form>
+            </form>
+          ) : null}
         </CardContent>
       </Card>
     </div>
