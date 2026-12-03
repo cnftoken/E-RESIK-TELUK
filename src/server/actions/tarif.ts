@@ -297,7 +297,7 @@ export async function rejectTarif(id: string, formData: FormData) {
           approvedBy: session.user.id,
           approvedAt: new Date(),
           catatan:
-            `${currentTarif.catatan ?? ''}\\n\\n--- Penolakan ---\\n${parsed.data.alasan}`.trim(),
+            `${currentTarif.catatan ?? ''}\n\n--- Penolakan ---\n${parsed.data.alasan}`.trim(),
         })
         .where(
           and(
