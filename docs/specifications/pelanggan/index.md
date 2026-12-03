@@ -35,7 +35,7 @@ Setiap tombol hanya ditampilkan untuk aktor yang berhak, tetapi setiap operasi t
 
 ## 7. Formulir dan validasi
 
-Form: nama lengkap, NIK, alamat, RT/RW, wilayah, kategori, nomor telepon, email. Validasi wajib, format NIK/telepon, keunikan NIK/telepon/email, wilayah dan kategori aktif. Nomor pelanggan dibuat otomatis oleh server dengan format `PLG-YYYY-NNNNNN`, menggunakan penghitung transaksional yang aman terhadap pendaftaran bersamaan, dan tidak berubah saat nomor kontak diperbarui. Password awal tidak dibagikan; reset dilakukan setelah verifikasi identitas.
+Form: nama lengkap, NIK, alamat, RT/RW, wilayah, kategori, nomor telepon, email. Validasi wajib, format NIK/telepon, keunikan NIK/telepon/email, wilayah dan kategori aktif. Nomor pelanggan dibuat otomatis oleh server dengan format `PLG-YYYY-NNNNNN`, menggunakan penghitung transaksional yang aman terhadap pendaftaran bersamaan, dan tidak berubah saat nomor kontak diperbarui. Migrasi data mengubah nomor lama yang sebelumnya berasal dari telepon menjadi nomor pelanggan permanen dengan urutan per tahun pendaftaran. Password awal tidak dibagikan; reset dilakukan setelah verifikasi identitas.
 
 Validasi client memberikan umpan balik awal. Validasi server adalah sumber kebenaran dan harus menghasilkan pesan yang dapat dipahami tanpa membocorkan detail internal.
 
