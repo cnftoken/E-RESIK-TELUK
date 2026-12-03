@@ -26,7 +26,7 @@ const createTarifSchema = z.object({
 const editTarifSchema = z.object({
   nama: z.string().min(1).max(100),
   kategoriId: z.string().uuid(),
-  nominal: z.coerce.number().int().nonnegative(),
+  nominal: z.coerce.number().int().positive(),
   berlakuMulai: z.iso.date(),
   berlakuSampai: z.iso.date().optional().nullable(),
   catatan: z.string().max(1000).optional().nullable(),
