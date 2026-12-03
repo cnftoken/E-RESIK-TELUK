@@ -73,7 +73,6 @@ export async function getDashboardAction(params: {
       userHasPermission(session.user, Permission.KELUHAN_IURAN_PROSES) ||
       userHasPermission(session.user, Permission.KELUHAN_OPERASIONAL_PROSES),
     deposits:
-      userHasPermission(session.user, Permission.SETORAN_BACA) ||
       userHasPermission(session.user, Permission.SETORAN_AJUHKAN) ||
       userHasPermission(session.user, Permission.SETORAN_VERIFIKASI),
     cash: userHasPermission(session.user, Permission.KAS_BACA),
