@@ -88,11 +88,11 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
         <div className="flex gap-2">
           {canEdit &&
             (t.status === TarifStatus.DRAFT || t.status === TarifStatus.DITOLAK) && (
-            <Link href={`/tarif/${t.id}/edit`} className="btn btn-outline">
-              <Edit className="mr-2 size-4" />
-              Edit
-            </Link>
-          )}
+              <Link href={`/tarif/${t.id}/edit`} className="btn btn-outline">
+                <Edit className="mr-2 size-4" />
+                Edit
+              </Link>
+            )}
         </div>
       </div>
 
