@@ -146,8 +146,8 @@ export default async function TarifEditPage({ params, searchParams }: TarifEditP
                   name="nominal"
                   type="number"
                   required
-                  min="0"
-                  step="1000"
+                  min="1"
+                  step="1"
                   defaultValue={t.nominal.toString()}
                   inputMode="numeric"
                 />
