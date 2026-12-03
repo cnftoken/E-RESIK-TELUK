@@ -604,7 +604,8 @@ export async function updateStatusLayananPelanggan(
       if (!tanggalMulaiLayanan || !tanggalMulaiPenagihan) {
         throw new Error('Tanggal mulai layanan dan tanggal mulai penagihan wajib diisi.');
       }
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(tanggalMulaiLayanan) ||
+      if (!mulaiLayanan || !mulaiPenagihan ||
+          !/^\\d{4}-\\d{2}-\\d{2}$/.test(tanggalMulaiLayanan) ||
           !/^\\d{4}-\\d{2}-\\d{2}$/.test(tanggalMulaiPenagihan) ||
           Number.isNaN(mulaiLayanan?.getTime()) ||
           Number.isNaN(mulaiPenagihan?.getTime()) ||
