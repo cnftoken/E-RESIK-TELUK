@@ -11,7 +11,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
-import { listWilayahDropdownAction } from '@/server/actions/wilayah-list';
+import { listActiveWilayahAssignmentAction } from '@/server/actions/wilayah-list';
 import { canManageUsers } from '@/server/auth/page-access';
 
 import { PenggunaStatusButton } from './PenggunaStatusButton';
