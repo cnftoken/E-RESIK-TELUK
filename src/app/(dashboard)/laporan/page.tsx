@@ -96,10 +96,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
       ? params.tanggalSelesai!
       : defaultEnd;
 
-  const reports = await getReports(
-    { periode, tanggalMulai, tanggalSelesai },
-    access
-  );
+  const reports = await getReports({ periode, tanggalMulai, tanggalSelesai }, access);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
