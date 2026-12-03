@@ -41,7 +41,7 @@ export function LayananPelangganForm({
     setSuccess('');
     startTransition(async () => {
       const result = await updatePelangganServiceAction(formData);
-      if ('error' in result) {
+      if ('error' in result && typeof result.error === 'string') {
         setError(result.error);
         return;
       }
