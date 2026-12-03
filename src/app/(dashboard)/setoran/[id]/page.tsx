@@ -27,9 +27,10 @@ export default async function SetoranDetailPage({ params }: SetoranDetailPagePro
     redirect('/login');
   }
   const role = session.user.role as UserRole;
+  const canRead = hasPermission(role, Permission.SETORAN_BACA);
   const canSubmit = hasPermission(role, Permission.SETORAN_AJUHKAN);
   const canVerifyRole = hasPermission(role, Permission.SETORAN_VERIFIKASI);
-  if (!canSubmit && !canVerifyRole) {
+  if (!canRead && !canSubmit && !canVerifyRole) {
     redirect('/dashboard');
   }
 
