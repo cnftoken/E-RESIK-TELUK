@@ -11,11 +11,11 @@ import { getServerSession } from '@/lib/auth-server';
 import { UserRole } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { listPenggunaAction } from '@/server/actions/pengguna-list';
+import { listWilayahDropdownAction } from '@/server/actions/wilayah-list';
 import { canManageUsers } from '@/server/auth/page-access';
 
 import { PenggunaStatusButton } from './PenggunaStatusButton';
 import { PenggunaWilayahButton } from './PenggunaWilayahButton';
-import { listWilayahDropdownAction } from '@/server/actions/wilayah-list';
 import { ResetPelangganPasswordButton } from './ResetPelangganPasswordButton';
 
 const PAGE_SIZE = 25;
@@ -108,7 +108,8 @@ export default async function PenggunaPage({
           {row.role === UserRole.WARGA && row.pelangganId && row.id !== session.user.id ? (
             <ResetPelangganPasswordButton userId={row.id} />
           ) : null}
-          {session.user.role === UserRole.KETUA && [UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(row.role) ? (
+          {session.user.role === UserRole.KETUA &&
+          [UserRole.SEKSI_IURAN, UserRole.SEKSI_OPERASIONAL].includes(row.role) ? (
             <PenggunaWilayahButton userId={row.id} wilayahId={row.wilayahId} wilayahOptions={wilayahOptions} />
           ) : null}
           {row.id !== session.user.id ? (
