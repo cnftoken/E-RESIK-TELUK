@@ -43,7 +43,7 @@ Matriks berikut mendeskripsikan kewenangan target Sekretaris berdasarkan kesepak
 | Penyuluhan            | Mengelola administrasi, dokumentasi, dan pelaporan kegiatan penyuluhan.                                                                                                                                          |
 | Laporan               | Mengelola laporan administratif organisasi dan seluruh seksi, termasuk meminta, mengumpulkan, memeriksa kelengkapan, mengarsipkan, serta mengekspor laporan. Akses ke data sumber mengikuti batas modul terkait. |
 | Audit Aktivitas       | Melihat riwayat aktivitas sesuai akses audit yang diberikan; tidak mengubah atau menghapus audit log.                                                                                                            |
-| Pengaturan Organisasi | Mengelola informasi dan pengaturan administrasi organisasi sesuai fungsi yang tersedia.                                                                                                                          |
+| Pengaturan Organisasi | Mengubah identitas kelurahan, alamat/kontak, kop surat, dan penanda tangan; tidak mengubah konfigurasi keuangan.                                                                                                 |
 
 ## 4. Batas khusus pengelolaan pengguna
 
@@ -80,8 +80,9 @@ Sekretaris dapat mengelola administrasi, dokumentasi, dan pelaporan kegiatan lin
 2. **Lintas wilayah:** kewenangan administrasi berlaku untuk seluruh wilayah organisasi, tidak terbatas pada satu wilayah kerja.
 3. **Lintas seksi:** Sekretaris dapat meminta dan mengumpulkan dokumen serta laporan dari seluruh seksi, memeriksa kelengkapannya, dan mengelola arsip organisasi.
 4. **Pemisahan tugas:** akses baca keuangan tidak memberikan kewenangan mutasi, verifikasi, atau persetujuan transaksi.
-5. **Akuntabilitas:** perubahan data dan tindakan penting harus tercatat berdasarkan identitas pelaku, waktu, objek, serta perubahan yang dilakukan.
-6. **Integritas riwayat:** dokumen dan riwayat transaksi penting tidak boleh dihapus untuk menghilangkan jejak aktivitas. Koreksi data/transaksi harus mengikuti mekanisme yang menjaga riwayat.
+5. **Pengaturan terbatas:** Sekretaris hanya dapat mengubah identitas organisasi, kop surat, dan penanda tangan; konfigurasi tagihan, denda, rekening, serta ambang persetujuan keuangan tidak dapat diubah.
+6. **Akuntabilitas:** perubahan data dan tindakan penting harus tercatat berdasarkan identitas pelaku, waktu, objek, serta perubahan yang dilakukan.
+7. **Integritas riwayat:** dokumen dan riwayat transaksi penting tidak boleh dihapus untuk menghilangkan jejak aktivitas. Koreksi data/transaksi harus mengikuti mekanisme yang menjaga riwayat.
 
 ## 7. Menu yang dituju untuk Sekretaris
 
