@@ -209,10 +209,15 @@ export async function closeBukuKas(id: string, _formData: FormData) {
   }
 }
 
-export async function reopenBukuKas(id: string, _formData: FormData) {
+export async function reopenBukuKas(id: string, formData: FormData) {
   const session = await getServerSession();
   if (!session?.user || !userHasPermission(session.user, Permission.PERIODE_BUKA)) {
     return { error: 'Tidak berhak mengakses' };
+  }
+
+  const alasan = formData.get('alasan');
+  if (typeof alasan !== 'string' || alasan.trim().length < 5 || alasan.trim().length > 1000) {
+    return { error: 'Alasan pembukaan kembali wajib diisi (5–1.000 karakter).' };
   }
 
   try {
@@ -244,7 +249,7 @@ export async function reopenBukuKas(id: string, _formData: FormData) {
         entitas: 'buku_kas',
         entitasId: id,
         dataLama: { status: current.status },
-        dataBaru: { status: BukuKasStatus.DIBUKA_KEMBALI },
+        dataBaru: { status: BukuKasStatus.DIBUKA_KEMBALI, alasan: alasan.trim() },
       });
       return { success: true as const };
     });
