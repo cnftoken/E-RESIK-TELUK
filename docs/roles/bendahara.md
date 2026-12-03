@@ -141,20 +141,20 @@ Permission Bendahara pada matriks kode:
 | ------------------------- | ------------------------------------------------------------------------------------- |
 | `dashboard.baca`          | Membaca dashboard                                                                     |
 | `pelanggan.baca`          | Membaca data pelanggan untuk rekonsiliasi                                             |
-| `tarif.baca`              | Membaca tarif                                                                         |
-| `pembayaran.baca`         | Membaca rekap/detail pembayaran; bukan mencatat atau memvalidasi pembayaran pelanggan |
-| `tagihan.baca`            | Membaca tagihan                                                                       |
-| `tunggakan.baca`          | Membaca tunggakan                                                                     |
-| `tarif.usul`              | Mengusulkan tarif                                                                     |
-| `pembayaran.ajukan_batal` | Mengajukan pembatalan pembayaran; keputusan tetap pada Ketua                          |
-| `setoran.verifikasi`      | Memvalidasi dan mengonfirmasi setoran atau mencatat selisih                           |
-| `kas.tulis`               | Mencatat transaksi/pengelolaan buku kas                                               |
-| `kas.baca`                | Membaca buku kas                                                                      |
-| `periode.tutup`           | Menutup periode/buku kas                                                              |
-| `pengaturan.keuangan.ubah` | Mengubah jatuh tempo, denda, rekening, dan ambang persetujuan keuangan                  |
-| `laporan.baca`            | Membaca laporan                                                                       |
-| `audit.baca`              | Membaca audit log                                                                     |
-| `audit.ekspor`            | Mengekspor audit log ke CSV                                                           |
+| `tarif.baca`               | Membaca tarif                                                                         |
+| `pembayaran.baca`          | Membaca rekap/detail pembayaran; bukan mencatat atau memvalidasi pembayaran pelanggan |
+| `tagihan.baca`             | Membaca tagihan                                                                       |
+| `tunggakan.baca`           | Membaca tunggakan                                                                     |
+| `tarif.usul`               | Mengusulkan tarif                                                                     |
+| `pembayaran.ajukan_batal`  | Mengajukan pembatalan pembayaran; keputusan tetap pada Ketua                          |
+| `setoran.verifikasi`       | Memvalidasi dan mengonfirmasi setoran atau mencatat selisih                           |
+| `kas.tulis`                | Mencatat transaksi/pengelolaan buku kas                                               |
+| `kas.baca`                 | Membaca buku kas                                                                      |
+| `periode.tutup`            | Menutup periode/buku kas                                                              |
+| `pengaturan.keuangan.ubah` | Mengubah jatuh tempo, denda, rekening, dan ambang persetujuan keuangan                |
+| `laporan.baca`             | Membaca laporan                                                                       |
+| `audit.baca`               | Membaca audit log                                                                     |
+| `audit.ekspor`             | Mengekspor audit log ke CSV                                                           |
 
 Total: **16 permission**. Bendahara tidak memiliki `pembayaran.catat`, `pembayaran.setujui_batal`, `tagihan.terbitkan`, maupun `tunggakan.batalkan`. Pencatatan pembayaran berada pada Seksi Iuran; persetujuan pembatalan pembayaran, penerbitan tagihan, dan pembatalan tunggakan merupakan kewenangan Ketua.
 
