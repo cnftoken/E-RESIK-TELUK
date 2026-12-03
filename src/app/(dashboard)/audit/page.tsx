@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
+import { Permission, UserRole, hasPermission } from '@/lib/domain';
 import { formatWIB } from '@/lib/wib';
 import { canViewAudit } from '@/server/auth/page-access';
 import { listAuditLogs } from '@/server/services/audit';
@@ -47,7 +47,7 @@ export default async function AuditPage({
     to: filters.to,
   });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const canExport = [UserRole.KETUA, UserRole.BENDAHARA].includes(session.user.role as UserRole);
+  const canExport = hasPermission(session.user.role as UserRole, Permission.AUDIT_EKSPOR);
   const exportParams = new URLSearchParams();
   for (const key of ['search', 'actor', 'action', 'entity', 'from', 'to'] as const) {
     const value = filters[key];
