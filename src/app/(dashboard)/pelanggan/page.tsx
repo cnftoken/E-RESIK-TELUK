@@ -65,19 +65,21 @@ export default async function PelangganPage({
               Tambah Pelanggan
             </Link>
           )}
-          <div className="flex items-center gap-2">
-            <a href="/pelanggan/import" className="btn btn-outline">
-              <Upload className="mr-2 size-4" />
-              Impor CSV
-            </a>
-            <a
-              href={`/pelanggan/export?${search ? `search=${search}&` : ''}${status ? `status=${status}` : ''}`}
-              className="btn btn-outline"
-            >
-              <Download className="mr-2 size-4" />
-              Ekspor
-            </a>
-          </div>
+          {canManagePelanggan(session.user.role) ? (
+            <div className="flex items-center gap-2">
+              <a href="/pelanggan/import" className="btn btn-outline">
+                <Upload className="mr-2 size-4" />
+                Impor CSV
+              </a>
+              <a
+                href={`/pelanggan/export?${search ? `search=${search}&` : ''}${status ? `status=${status}` : ''}`}
+                className="btn btn-outline"
+              >
+                <Download className="mr-2 size-4" />
+                Ekspor
+              </a>
+            </div>
+          ) : null}
         </div>
       </div>
 
