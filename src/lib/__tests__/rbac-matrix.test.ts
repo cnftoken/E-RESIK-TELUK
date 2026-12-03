@@ -44,6 +44,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.TUNGGAKAN_BACA,
     Permission.SETORAN_BACA,
     Permission.TUNGGAKAN_BATALKAN,
+    Permission.TUNGGAKAN_PROSES,
     Permission.SETORAN_AJUHKAN,
     Permission.SETORAN_VERIFIKASI,
     Permission.KAS_BACA,
@@ -103,6 +104,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.PEMBAYARAN_BACA,
     Permission.TAGIHAN_BACA,
     Permission.TUNGGAKAN_BACA,
+    Permission.TUNGGAKAN_PROSES,
     Permission.SETORAN_BACA,
     Permission.TAGIHAN_GENERATE,
     Permission.PEMBAYARAN_CATAT,
@@ -184,6 +186,14 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
     expect(hasPermission(UserRole.SEKSI_OPERASIONAL, Permission.KELUHAN_IURAN_PROSES)).toBe(false);
   });
 
+  it('limits arrears follow-up to Ketua and Seksi Iuran', () => {
+    expect(hasPermission(UserRole.KETUA, Permission.TUNGGAKAN_PROSES)).toBe(true);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.TUNGGAKAN_PROSES)).toBe(true);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.TUNGGAKAN_PROSES)).toBe(false);
+    expect(hasPermission(UserRole.SEKRETARIS, Permission.TUNGGAKAN_PROSES)).toBe(false);
+    expect(hasPermission(UserRole.SEKSI_OPERASIONAL, Permission.TUNGGAKAN_PROSES)).toBe(false);
+  });
+
   it('restricts audit access to Ketua and Pelindung', () => {
     expect(hasPermission(UserRole.KETUA, Permission.AUDIT_BACA)).toBe(true);
     expect(hasPermission(UserRole.KETUA, Permission.AUDIT_EKSPOR)).toBe(true);
@@ -199,7 +209,7 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
   });
 
   it('grants Ketua all module permissions while preserving protected operations', () => {
-    expect(getPermissions(UserRole.KETUA)).toHaveLength(30);
+    expect(getPermissions(UserRole.KETUA)).toHaveLength(31);
     expect(hasPermission(UserRole.KETUA, Permission.PEMBAYARAN_AJUKAN_BATAL)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PELANGGAN_HAPUS)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.SETORAN_AJUHKAN)).toBe(true);
