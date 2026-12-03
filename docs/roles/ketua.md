@@ -107,7 +107,7 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 | `pelanggan.baca` | Membaca data pelanggan. |
 | `pelanggan.ubah` | Mengubah dan mengelola data pelanggan sesuai service. |
 | `tarif.baca` | Membaca tarif. |
-| `tarif.usul` | Membuat dan mengajukan usulan tarif sesuai alur modul. |
+| `tarif.usul` | Membuat dan mengajukan usulan tarif; Ketua tetap tidak dapat menyetujui atau menolak usulan yang dibuat oleh akunnya sendiri. |
 | `tarif.setujui` | Menyetujui atau menolak usulan tarif sesuai alur. |
 | `tagihan.baca` | Membaca tagihan. |
 | `tagihan.generate` | Membuat/generate tagihan sesuai periode dan validasi. |
@@ -133,6 +133,8 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 | `laporan.baca` | Membaca laporan. |
 | `audit.baca` | Membaca audit log. |
 | `pembayaran.setujui_batal` | Menyetujui pembatalan pembayaran. |
+
+Persetujuan tarif juga menerapkan pemisahan pengusul dan pemberi keputusan: Ketua dapat mengusulkan tarif saat mengambil alih tugas, tetapi hanya Ketua lain yang dapat menyetujui atau menolak usulan tersebut. Nama pengusul ditampilkan pada daftar dan detail tarif serta disimpan pada kolom `diusulkanOleh`.
 
 Total permission Ketua: **30**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
 
