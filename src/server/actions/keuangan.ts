@@ -18,7 +18,9 @@ const schema = z.object({
   jenis: z.enum(['operasional', 'gaji', 'lainnya']),
   kategori: z.string().trim().min(2).max(100),
   penerima: z.string().trim().max(255).optional(),
-  nominal: z.string().regex(/^[1-9]\d{0,14}$/, 'Nominal harus berupa bilangan bulat positif maksimal 15 digit.'),
+  nominal: z
+    .string()
+    .regex(/^[1-9]\d{0,14}$/, 'Nominal harus berupa bilangan bulat positif maksimal 15 digit.'),
   nomorBukti: z.string().trim().max(100).optional(),
   keterangan: z.string().trim().min(3).max(500),
 });
@@ -78,10 +80,14 @@ export async function createKeuanganExpenseAction(
 
       if (!book) return { error: 'Buku kas untuk periode ini tidak ditemukan.' } as const;
       if (book.periode !== periode) {
-        return { error: 'Tanggal transaksi harus berada pada periode buku kas yang dipilih.' } as const;
+        return {
+          error: 'Tanggal transaksi harus berada pada periode buku kas yang dipilih.',
+        } as const;
       }
       if (book.status !== BukuKasStatus.DRAFT && book.status !== BukuKasStatus.DIBUKA_KEMBALI) {
-        return { error: 'Buku kas sudah ditutup. Buka kembali periode sebelum mencatat transaksi.' } as const;
+        return {
+          error: 'Buku kas sudah ditutup. Buka kembali periode sebelum mencatat transaksi.',
+        } as const;
       }
 
       const deposits = await tx
