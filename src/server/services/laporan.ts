@@ -106,7 +106,13 @@ export async function getReports(filters: ReportFilters, access: ReportAccess) {
       .innerJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
       .innerJoin(wilayah, eq(pelanggan.wilayahId, wilayah.id))
       .innerJoin(kategori, eq(pelanggan.kategoriId, kategori.id))
-      .where(and(eq(tagihan.periode, filters.periode), inArray(tagihan.status, issuedStatuses), customerScope(access, access.revenue)))
+      .where(
+        and(
+          eq(tagihan.periode, filters.periode),
+          inArray(tagihan.status, issuedStatuses),
+          customerScope(access, access.revenue)
+        )
+      )
       .groupBy(tagihan.periode, wilayah.nama, kategori.nama)
       .orderBy(wilayah.nama, kategori.nama),
 
@@ -310,12 +316,14 @@ export async function getReports(filters: ReportFilters, access: ReportAccess) {
         and(
           gte(penyuluhan.tanggal, paymentStart),
           lt(penyuluhan.tanggal, paymentEnd),
-          access.education ? inArray(penyuluhan.status, [
-            PenyuluhanStatus.TERJADWAL,
-            PenyuluhanStatus.BERLANGSUNG,
-            PenyuluhanStatus.SELESAI,
-            PenyuluhanStatus.DIBATALKAN,
-          ]) : sql`false`
+          access.education
+            ? inArray(penyuluhan.status, [
+                PenyuluhanStatus.TERJADWAL,
+                PenyuluhanStatus.BERLANGSUNG,
+                PenyuluhanStatus.SELESAI,
+                PenyuluhanStatus.DIBATALKAN,
+              ])
+            : sql`false`
         )
       )
       .groupBy(penyuluhan.status, sql`2`)
