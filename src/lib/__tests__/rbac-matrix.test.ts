@@ -71,9 +71,6 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.TUNGGAKAN_BACA,
     Permission.TARIFF_USUL,
     Permission.TAGIHAN_TERBITKAN,
-    Permission.PEMBAYARAN_CATAT,
-    Permission.PEMBAYARAN_BATALKAN,
-    Permission.PEMBAYARAN_SETUJUI_BATAL,
     Permission.SETORAN_VERIFIKASI,
     Permission.KAS_TULIS,
     Permission.PERIODE_TUTUP,
@@ -91,6 +88,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.TUNGGAKAN_BACA,
     Permission.TAGIHAN_GENERATE,
     Permission.PEMBAYARAN_CATAT,
+    Permission.PEMBAYARAN_BATALKAN,
     Permission.SETORAN_AJUHKAN,
     Permission.KELUAHAN_PROSES,
     Permission.LAPORAN_BACA,
@@ -160,10 +158,13 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
   });
 
   it('keeps maker-checker separation for payment cancellation', () => {
-    expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_BATALKAN)).toBe(true);
-    expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(true);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_CATAT)).toBe(false);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_BATALKAN)).toBe(false);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(false);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.PEMBAYARAN_CATAT)).toBe(true);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.PEMBAYARAN_BATALKAN)).toBe(true);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(true);
-    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.PEMBAYARAN_BATALKAN)).toBe(false);
   });
 });
 
