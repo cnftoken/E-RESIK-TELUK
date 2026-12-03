@@ -100,6 +100,8 @@ export async function listTagihan(params: TagihanListParams = {}): Promise<Tagih
   const allPeriodes = await db
     .selectDistinct({ periode: tagihan.periode })
     .from(tagihan)
+    .leftJoin(pelanggan, eq(tagihan.pelangganId, pelanggan.id))
+    .where(wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined)
     .orderBy(desc(tagihan.periode))
     .limit(24);
 
