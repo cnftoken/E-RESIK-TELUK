@@ -16,7 +16,7 @@ Dokumen ini memisahkan kewenangan organisasi yang telah disepakati dari permissi
 - Seksi Operasional hanya boleh melihat dan mengelola kegiatan pada wilayah tugas akunnya.
 - Pembatasan berlaku untuk data warga yang diperlukan untuk pelayanan, jadwal, rute, penugasan petugas, realisasi, dokumentasi, kendala, keluhan operasional, serta laporan operasional.
 - Seksi Operasional tidak boleh melihat atau mengelola data operasional wilayah lain.
-- Akun wajib memiliki satu `wilayahId` aktif yang ditetapkan saat undangan atau diubah oleh Ketua melalui Manajemen Pengguna. Wilayah tugas mencakup wilayah tersebut beserta seluruh turunannya. Jika wilayah tugas belum ditetapkan, akses operasional harus ditolak; kondisi tersebut tidak boleh dianggap sebagai izin mengakses seluruh wilayah.
+- Akun wajib memiliki satu `wilayahId` aktif yang ditetapkan saat undangan atau diubah oleh Ketua melalui Manajemen Pengguna. Wilayah tugas membatasi akses pada pelanggan dan kegiatan yang terdaftar tepat pada wilayah tersebut. Jika wilayah tugas belum ditetapkan, akses operasional harus ditolak; kondisi tersebut tidak boleh dianggap sebagai izin mengakses seluruh wilayah.
 - Pembatasan harus ditegakkan pada query, service, server action, endpoint, dan laporan di sisi server, bukan hanya dengan menyembunyikan data pada UI.
 
 ### 2.2 Pengelolaan jadwal pengangkutan
