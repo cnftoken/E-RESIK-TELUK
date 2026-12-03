@@ -1,7 +1,11 @@
 import { redirect } from 'next/navigation';
 
 import { getServerSession } from '@/lib/auth-server';
-import { canManageSettings } from '@/server/auth/page-access';
+import {
+  canManageAdministrativeSettings,
+  canManageFinancialSettings,
+  canManageSettings,
+} from '@/server/auth/page-access';
 import { getPengaturanUmum } from '@/server/services/pengaturan';
 
 import { PengaturanForm } from './PengaturanForm';
@@ -22,7 +26,11 @@ export default async function PengaturanPage() {
           Identitas kelurahan, ketentuan tagihan, rekening, persetujuan, dan penanda tangan.
         </p>
       </div>
-      <PengaturanForm value={pengaturan} />
+      <PengaturanForm
+        value={pengaturan}
+        canEditAdministrative={canManageAdministrativeSettings(session.user)}
+        canEditFinancial={canManageFinancialSettings(session.user)}
+      />
     </div>
   );
 }
