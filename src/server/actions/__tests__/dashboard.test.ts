@@ -64,10 +64,20 @@ describe('getDashboardAction', () => {
     await getDashboardAction({ periode: '2026-06', wilayahId: 'region-b' });
 
     expect(wilayahListMock).toHaveBeenCalledWith('region-a');
-    expect(dashboardStatsMock).toHaveBeenCalledWith({
-      periode: '2026-06',
-      wilayahId: 'region-a',
-    });
+    expect(dashboardStatsMock).toHaveBeenCalledWith(
+      {
+        periode: '2026-06',
+        wilayahId: 'region-a',
+      },
+      {
+        customers: true,
+        bills: false,
+        payments: false,
+        arrears: false,
+        complaints: true,
+        deposits: false,
+      }
+    );
     expect(operationalStatsMock).toHaveBeenCalledWith('region-a');
     expect(cashStatsMock).not.toHaveBeenCalled();
     expect(setoranStatsMock).not.toHaveBeenCalled();
@@ -94,10 +104,20 @@ describe('getDashboardAction', () => {
     await getDashboardAction({ periode: '2026-06', wilayahId: 'region-c' });
 
     expect(wilayahListMock).toHaveBeenCalledWith(undefined);
-    expect(dashboardStatsMock).toHaveBeenCalledWith({
-      periode: '2026-06',
-      wilayahId: 'region-c',
-    });
+    expect(dashboardStatsMock).toHaveBeenCalledWith(
+      {
+        periode: '2026-06',
+        wilayahId: 'region-c',
+      },
+      {
+        customers: true,
+        bills: true,
+        payments: true,
+        arrears: true,
+        complaints: true,
+        deposits: true,
+      }
+    );
     expect(operationalStatsMock).toHaveBeenCalledWith('region-c');
     expect(educationStatsMock).toHaveBeenCalledWith();
     expect(cashStatsMock).toHaveBeenCalledWith();
