@@ -177,7 +177,7 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                   </div>
                 </>
               )}
-              {canEdit && (t.status === 'DRAFT' || t.status === 'DITOLAK') && (
+              {canEdit && (t.status === TarifStatus.DRAFT || t.status === TarifStatus.DITOLAK) && (
                 <form action={`/api/tarif/${t.id}/ajukan`} method="POST" className="border-t pt-2">
                   <Button type="submit" className="btn-primary">
                     Ajukan Persetujuan
@@ -185,7 +185,7 @@ export default async function TarifDetailPage({ params, searchParams }: TarifDet
                 </form>
               )}
               {canApprove &&
-                t.status === 'MENUNGGU_PERSETUJUAN' &&
+                t.status === TarifStatus.MENUNGGU_PERSETUJUAN &&
                 t.proposerId !== session.user.id && (
                   <div className="flex gap-2 border-t pt-2">
                     <form action={`/api/tarif/${t.id}/setujui`} method="POST">
