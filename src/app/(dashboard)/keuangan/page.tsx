@@ -186,33 +186,33 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
               <table className="w-full min-w-[760px] text-sm">
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
-                    <th className="px-3 py-3 font-medium">Tanggal</th>
-                    <th className="px-3 py-3 font-medium">Jenis / Kategori</th>
-                    <th className="px-3 py-3 font-medium">Penerima / Keterangan</th>
-                    <th className="px-3 py-3 text-right font-medium">Nominal</th>
-                    <th className="px-3 py-3 font-medium">Bukti</th>
-                    <th className="px-3 py-3 font-medium">Pencatat</th>
+                    <th className="p-3 font-medium">Tanggal</th>
+                    <th className="p-3 font-medium">Jenis / Kategori</th>
+                    <th className="p-3 font-medium">Penerima / Keterangan</th>
+                    <th className="p-3 text-right font-medium">Nominal</th>
+                    <th className="p-3 font-medium">Bukti</th>
+                    <th className="p-3 font-medium">Pencatat</th>
                   </tr>
                 </thead>
                 <tbody>
                   {entries.map((entry) => (
                     <tr key={entry.id} className="border-b last:border-0">
-                      <td className="whitespace-nowrap px-3 py-3">
+                      <td className="p-3 whitespace-nowrap">
                         {formatWIBDateOnly(entry.tanggal)}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="p-3">
                         <p className="font-medium capitalize">{entry.jenis}</p>
                         <p className="text-xs text-muted-foreground">{entry.kategori}</p>
                       </td>
-                      <td className="max-w-xs px-3 py-3">
+                      <td className="max-w-xs p-3">
                         {entry.penerima && <p className="font-medium">{entry.penerima}</p>}
                         <p className="text-muted-foreground">{entry.keterangan}</p>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-right font-mono font-semibold text-red-600">
+                      <td className="p-3 whitespace-nowrap text-right font-mono font-semibold text-red-600">
                         {formatRupiah(entry.nominal)}
                       </td>
-                      <td className="px-3 py-3">{entry.nomorBukti || '—'}</td>
-                      <td className="px-3 py-3">{entry.pencatat}</td>
+                      <td className="p-3">{entry.nomorBukti || '—'}</td>
+                      <td className="p-3">{entry.pencatat}</td>
                     </tr>
                   ))}
                 </tbody>
