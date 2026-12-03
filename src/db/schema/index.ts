@@ -268,11 +268,15 @@ export const pelanggan = pgTable(
     wilayahId: uuid('wilayah_id').notNull(),
     kategoriId: uuid('kategori_id').notNull(),
     status: pelangganStatusEnum('status').notNull().default(PelangganStatus.AKTIF),
-    statusLayanan: statusLayananPelangganEnum('status_layanan').notNull().default(StatusLayananPelanggan.MENUNGGU_AKTIVASI),
+    statusLayanan: statusLayananPelangganEnum('status_layanan')
+      .notNull()
+      .default(StatusLayananPelanggan.MENUNGGU_AKTIVASI),
     tanggalMulaiLayanan: date('tanggal_mulai_layanan', { mode: 'date' }),
     tanggalMulaiPenagihan: date('tanggal_mulai_penagihan', { mode: 'date' }),
     layananDiaktifkanPada: timestamp('layanan_diaktifkan_pada', { withTimezone: true }),
-    layananDiaktifkanOleh: uuid('layanan_diaktifkan_oleh').references(() => users.id, { onDelete: 'set null' }),
+    layananDiaktifkanOleh: uuid('layanan_diaktifkan_oleh').references(() => users.id, {
+      onDelete: 'set null',
+    }),
     noTelp: varchar('no_telp', { length: 20 }),
     noTelpHash: varchar('no_telp_hash', { length: 64 }),
     email: varchar('email', { length: 255 }),
