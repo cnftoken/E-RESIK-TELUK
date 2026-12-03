@@ -56,6 +56,7 @@ export async function getDashboardAction(params: {
     return { error: 'Wilayah belum ditetapkan untuk akun petugas ini' };
   }
   const effectiveWilayahId = fieldOfficer ? (userWilayahId ?? undefined) : params.wilayahId;
+  const canVerifyDeposits = userHasPermission(session.user, Permission.SETORAN_VERIFIKASI);
   const permissions = {
     customers: userHasPermission(session.user, Permission.PELANGGAN_BACA),
     bills: userHasPermission(session.user, Permission.TAGIHAN_BACA),
@@ -92,14 +93,13 @@ export async function getDashboardAction(params: {
         arrears: permissions.arrears,
         complaints: permissions.complaints,
         deposits: permissions.deposits,
+        depositOwnerId: permissions.deposits && !canVerifyDeposits ? session.user.id : undefined,
       }
     ),
     permissions.operational ? getOperationalDashboardStats(effectiveWilayahId) : undefined,
     permissions.education ? getEducationDashboardStats() : undefined,
     permissions.cash ? getCashDashboardStats() : undefined,
-    userHasPermission(session.user, Permission.SETORAN_VERIFIKASI)
-      ? getSetoranDashboardStats(params.periode, effectiveWilayahId)
-      : undefined,
+    canVerifyDeposits ? getSetoranDashboardStats(params.periode, effectiveWilayahId) : undefined,
     permissions.complaints ? getComplaintDashboardStats(effectiveWilayahId) : undefined,
   ]);
 
