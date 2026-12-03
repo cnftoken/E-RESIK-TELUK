@@ -306,6 +306,9 @@ export async function verifySetoran(id: string, _formData: FormData) {
       if (!current) {
         return { error: 'Setoran tidak ditemukan' };
       }
+      if (current.petugasId === session.user.id) {
+        return { error: 'Pengaju setoran tidak boleh memverifikasi setoran sendiri.' };
+      }
       if (current.status !== SetoranStatus.DIAJUKAN) {
         return { error: 'Setoran sudah diverifikasi atau ditolak' };
       }
