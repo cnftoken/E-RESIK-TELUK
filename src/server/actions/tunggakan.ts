@@ -7,7 +7,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { tunggakan, tagihan, pelanggan, nomorUrut, users } from '@/db/schema';
+import { tunggakan, tunggakanTindakLanjut, tagihan, pelanggan, nomorUrut, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, TunggakanStatus, TagihanStatus, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
@@ -156,7 +156,7 @@ export async function createTunggakan(formData: FormData) {
 
 export async function startPenagihan(id: string, _formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_GENERATE)) {
+  if (!session?.user || !userHasPermission(session.user, Permission.TUNGGAKAN_PROSES)) {
     return { error: 'Tidak berhak mengakses' };
   }
 
@@ -207,6 +207,111 @@ export async function startPenagihan(id: string, _formData: FormData) {
     return { success: true };
   } catch {
     return { error: 'Gagal memulai penagihan' };
+  }
+}
+
+const followUpSchema = z.object({
+  tanggal: z
+    .string()
+    .regex(/^\\d{4}-\\d{2}-\\d{2}$/)
+    .refine((value) => {
+      const date = new Date(`${value}T00:00:00+07:00`);
+      return Number.isFinite(date.getTime()) && format(date, 'yyyy-MM-dd') === value;
+    }, 'Tanggal tindak lanjut tidak valid'),
+  hasil: z.string().trim().min(1).max(80),
+  catatan: z.string().trim().min(1).max(2000),
+});
+
+export async function addTunggakanFollowUp(id: string, formData: FormData) {
+  const session = await getServerSession();
+  if (!session?.user || !userHasPermission(session.user, Permission.TUNGGAKAN_PROSES)) {
+    return { error: 'Tidak berhak mengakses' };
+  }
+
+  const parsed = followUpSchema.safeParse({
+    tanggal: formData.get('tanggal'),
+    hasil: formData.get('hasil'),
+    catatan: formData.get('catatan'),
+  });
+  if (!parsed.success) {
+    return { error: 'Tanggal, hasil, dan catatan tindak lanjut wajib diisi dengan benar.' };
+  }
+
+  const isFeeOfficer = session.user.role === UserRole.SEKSI_IURAN;
+  const wilayahId = isFeeOfficer ? (session.user.wilayahId ?? undefined) : undefined;
+  if (isFeeOfficer && !wilayahId) {
+    return { error: 'Wilayah belum ditetapkan untuk akun petugas ini.' };
+  }
+
+  const now = new Date();
+  try {
+    await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({
+          id: tunggakan.id,
+          status: tunggakan.status,
+          ditagihOleh: tunggakan.ditagihOleh,
+          ditagihPada: tunggakan.ditagihPada,
+        })
+        .from(tunggakan)
+        .innerJoin(pelanggan, eq(tunggakan.pelangganId, pelanggan.id))
+        .where(
+          and(
+            eq(tunggakan.id, id),
+            wilayahId ? eq(pelanggan.wilayahId, wilayahId) : undefined
+          )
+        )
+        .for('update')
+        .limit(1);
+
+      if (!current) throw new Error('Tunggakan tidak ditemukan.');
+      if (
+        current.status !== TunggakanStatus.TERBUKA &&
+        current.status !== TunggakanStatus.DALAM_PENAGIHAN
+      ) {
+        throw new Error('Tindak lanjut hanya dapat dicatat untuk tunggakan yang masih aktif.');
+      }
+
+      const tanggal = new Date(`${parsed.data.tanggal}T00:00:00+07:00`);
+      await tx.insert(tunggakanTindakLanjut).values({
+        tunggakanId: id,
+        petugasId: session.user.id,
+        tanggal,
+        hasil: parsed.data.hasil,
+        catatan: parsed.data.catatan,
+      });
+
+      await tx
+        .update(tunggakan)
+        .set({
+          status: TunggakanStatus.DALAM_PENAGIHAN,
+          ditagihOleh: current.ditagihOleh ?? session.user.id,
+          ditagihPada: current.ditagihPada ?? now,
+          updatedAt: now,
+        })
+        .where(eq(tunggakan.id, id));
+
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'TUNGGAKAN_FOLLOW_UP',
+        entitas: 'tunggakan',
+        entitasId: id,
+        dataBaru: {
+          tanggal: tanggal.toISOString(),
+          hasil: parsed.data.hasil,
+          catatan: parsed.data.catatan,
+          status: TunggakanStatus.DALAM_PENAGIHAN,
+        },
+      });
+    });
+
+    revalidatePath('/tunggakan');
+    revalidatePath(`/tunggakan/${id}`);
+    return { success: 'Tindak lanjut penagihan berhasil dicatat.' };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : 'Gagal mencatat tindak lanjut penagihan.',
+    };
   }
 }
 
