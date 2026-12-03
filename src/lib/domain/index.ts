@@ -169,6 +169,7 @@ export enum Permission {
   PENGGUNA_KELOLA = 'pengguna.kelola',
   PENGATURAN_UBAH = 'pengaturan.ubah',
   AUDIT_BACA = 'audit.baca',
+  AUDIT_EKSPOR = 'audit.ekspor',
   DASHBOARD_BACA = 'dashboard.baca',
 }
 
@@ -212,6 +213,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PENGATURAN_UBAH,
     Permission.LAPORAN_BACA,
     Permission.AUDIT_BACA,
+    Permission.AUDIT_EKSPOR,
     Permission.PEMBAYARAN_SETUJUI_BATAL,
   ],
   [UserRole.SEKRETARIS]: [
@@ -245,6 +247,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PENGATURAN_UBAH,
     Permission.LAPORAN_BACA,
     Permission.AUDIT_BACA,
+    Permission.AUDIT_EKSPOR,
   ],
   [UserRole.SEKSI_IURAN]: [
     Permission.DASHBOARD_BACA,
