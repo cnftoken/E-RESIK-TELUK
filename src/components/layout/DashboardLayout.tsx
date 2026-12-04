@@ -100,7 +100,8 @@ const navigation = [
       Permission.TAGIHAN_BACA,
       Permission.TAGIHAN_GENERATE,
       Permission.TAGIHAN_TERBITKAN,
-      Permission.TAGIHAN_BATALKAN,
+      Permission.TAGIHAN_AJUKAN_BATAL,
+      Permission.TAGIHAN_SETUJUI_BATAL,
     ],
   },
   {

@@ -94,7 +94,7 @@ export default async function PersetujuanPage() {
                 typeof parsed.nomorTagihan === 'string' &&
                 typeof parsed.pelangganNama === 'string' &&
                 typeof parsed.periode === 'string' &&
-                typeof parsed.nominal === 'string' && /^\\d+$/.test(parsed.nominal) &&
+                typeof parsed.nominal === 'string' && /^\d+$/.test(parsed.nominal) &&
                 typeof parsed.alasan === 'string'
               ) cancellation = parsed;
             } catch {
