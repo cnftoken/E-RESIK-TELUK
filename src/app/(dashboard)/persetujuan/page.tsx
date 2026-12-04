@@ -158,6 +158,7 @@ export default async function PersetujuanPage() {
                     </dl>
                     <Link href={`/tagihan/${cancellation.tagihanId}`} className="text-sm text-primary hover:underline">Lihat detail tagihan</Link>
                     <ExpenseApprovalDecisionForm requestId={request.id} submitLabel="Setujui Pembatalan Tagihan" />
+                  </>
                 ) : isReport && report ? (
                   <>
                     <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
