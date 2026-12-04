@@ -10,7 +10,7 @@ import { pelanggan, permintaanPersetujuan, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { Permission, TagihanStatus, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
-import { withAudit } from '@/server/audit';
+import { withAudit } from '@/server/services/audit';
 import { generateTagihanForPeriod } from '@/server/services/tagihan';
 import { createTagihanDraft, publishTagihan } from '@/server/services/tagihan';
 
