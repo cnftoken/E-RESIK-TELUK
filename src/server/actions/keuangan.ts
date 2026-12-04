@@ -233,6 +233,7 @@ const monthlyReportPayloadSchema = z.object({
   saldoAkhir: z.string().regex(/^\d+$/),
   expenseCount: z.number().int().nonnegative(),
   submittedAt: z.string().datetime(),
+  closedAt: z.string().datetime(),
 });
 
 export type MonthlyReportActionState = { error?: string; success?: boolean };
@@ -264,12 +265,12 @@ export async function submitMonthlyFinanceReportAction(
         .for('update')
         .limit(1);
       if (!book) return { error: 'Buku kas untuk periode ini belum tersedia.' } as const;
-      if (book.status !== BukuKasStatus.DITUTUP || !book.ditutupPada) {
+      if (book.status !== BukuKasStatus.DITUTUP || !book.ditutupPada || book.ditutupPada.toISOString() !== report.closedAt) {
         return { error: 'Buku kas harus ditutup sebelum laporan diajukan untuk pengesahan.' } as const;
       }
 
       const priorRequests = await tx
-        .select({ payload: permintaanPersetujuan.payload, status: permintaanPersetujuan.status })
+        .select({ payload: permintaanPersetujuan.payload, status: permintaanPersetujuan.status, diputuskanPada: permintaanPersetujuan.diputuskanPada })
         .from(permintaanPersetujuan)
         .where(eq(permintaanPersetujuan.jenis, 'laporan_keuangan_bulanan'));
       const hasActiveReport = priorRequests.some((request) => {
@@ -282,6 +283,18 @@ export async function submitMonthlyFinanceReportAction(
       });
       if (hasActiveReport) {
         return { error: 'Laporan periode ini sudah pernah diajukan atau disahkan.' } as const;
+      }
+      const needsReclose = priorRequests.some((request) => {
+        try {
+          const payload = JSON.parse(request.payload) as { periode?: unknown };
+          return payload.periode === periode && request.status === PermintaanPersetujuanStatus.DITOLAK &&
+            (!request.diputuskanPada || !book.ditutupPada || book.ditutupPada <= request.diputuskanPada);
+        } catch {
+          return false;
+        }
+      });
+      if (needsReclose) {
+        return { error: 'Buku kas harus dibuka kembali, dikoreksi, lalu ditutup ulang sebelum laporan diajukan kembali.' } as const;
       }
 
       const expenses = await tx
@@ -303,6 +316,7 @@ export async function submitMonthlyFinanceReportAction(
         saldoAkhir: book.saldoAkhir.toString(),
         expenseCount: expenses.length,
         submittedAt: new Date().toISOString(),
+        closedAt: book.ditutupPada.toISOString(),
       };
       await tx.insert(permintaanPersetujuan).values({
         id: requestId,

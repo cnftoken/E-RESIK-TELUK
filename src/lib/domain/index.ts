@@ -214,7 +214,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.SETORAN_BACA,
     Permission.KAS_BACA,
     Permission.LAPORAN_BACA,
-    Permission.LAPORAN_PENGESAHKAN,
     Permission.AUDIT_BACA,
   ],
   [UserRole.KETUA]: [
@@ -249,6 +248,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PENGGUNA_KELOLA,
     Permission.PENGATURAN_UBAH,
     Permission.LAPORAN_BACA,
+    Permission.LAPORAN_PENGESAHKAN,
     Permission.AUDIT_BACA,
     Permission.AUDIT_EKSPOR,
     Permission.PEMBAYARAN_SETUJUI_BATAL,
