@@ -204,6 +204,8 @@ export async function createKeuanganExpenseAction(
     if ('error' in result) return result;
     revalidatePath('/keuangan');
     revalidatePath('/persetujuan');
+    revalidatePath('/laporan');
+    revalidatePath('/dashboard');
     revalidatePath('/kas');
     revalidatePath('/kas/' + data.bukuKasId);
     return { success: true, pendingApproval: 'pendingApproval' in result && result.pendingApproval };
@@ -219,6 +221,114 @@ export async function createKeuanganExpenseAction(
   }
 }
 
+
+
+const monthlyReportPayloadSchema = z.object({
+  version: z.literal(1),
+  periode: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  bukuKasId: z.string().uuid(),
+  saldoAwal: z.string().regex(/^\d+$/),
+  totalPemasukan: z.string().regex(/^\d+$/),
+  totalPengeluaran: z.string().regex(/^\d+$/),
+  saldoAkhir: z.string().regex(/^\d+$/),
+  expenseCount: z.number().int().nonnegative(),
+  submittedAt: z.string().datetime(),
+});
+
+export type MonthlyReportActionState = { error?: string; success?: boolean };
+
+export async function submitMonthlyFinanceReportAction(
+  _previousState: MonthlyReportActionState,
+  formData: FormData
+): Promise<MonthlyReportActionState> {
+  const session = await getServerSession();
+  if (
+    !session?.user ||
+    session.user.role !== UserRole.BENDAHARA ||
+    !userHasPermission(session.user, Permission.LAPORAN_AJUKAN_PENGESAHAN)
+  ) {
+    return { error: 'Hanya Bendahara yang dapat mengajukan pengesahan laporan.' };
+  }
+
+  const periode = formData.get('periode')?.toString() ?? '';
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(periode)) {
+    return { error: 'Periode laporan tidak valid.' };
+  }
+
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [book] = await tx
+        .select()
+        .from(bukuKas)
+        .where(eq(bukuKas.periode, periode))
+        .for('update')
+        .limit(1);
+      if (!book) return { error: 'Buku kas untuk periode ini belum tersedia.' } as const;
+      if (book.status !== BukuKasStatus.DITUTUP || !book.ditutupPada) {
+        return { error: 'Buku kas harus ditutup sebelum laporan diajukan untuk pengesahan.' } as const;
+      }
+
+      const priorRequests = await tx
+        .select({ payload: permintaanPersetujuan.payload, status: permintaanPersetujuan.status })
+        .from(permintaanPersetujuan)
+        .where(eq(permintaanPersetujuan.jenis, 'laporan_keuangan_bulanan'));
+      const hasActiveReport = priorRequests.some((request) => {
+        try {
+          const payload = JSON.parse(request.payload) as { periode?: unknown };
+          return payload.periode === periode && request.status !== PermintaanPersetujuanStatus.DITOLAK;
+        } catch {
+          return false;
+        }
+      });
+      if (hasActiveReport) {
+        return { error: 'Laporan periode ini sudah pernah diajukan atau disahkan.' } as const;
+      }
+
+      const expenses = await tx
+        .select({ id: pengeluaranKeuangan.id })
+        .from(pengeluaranKeuangan)
+        .where(eq(pengeluaranKeuangan.bukuKasId, book.id));
+      if (book.saldoAwal + book.totalPemasukan - book.totalPengeluaran !== book.saldoAkhir) {
+        return { error: 'Saldo akhir buku kas tidak konsisten. Periksa buku kas sebelum mengajukan laporan.' } as const;
+      }
+
+      const requestId = randomUUID();
+      const snapshot = {
+        version: 1,
+        periode,
+        bukuKasId: book.id,
+        saldoAwal: book.saldoAwal.toString(),
+        totalPemasukan: book.totalPemasukan.toString(),
+        totalPengeluaran: book.totalPengeluaran.toString(),
+        saldoAkhir: book.saldoAkhir.toString(),
+        expenseCount: expenses.length,
+        submittedAt: new Date().toISOString(),
+      };
+      await tx.insert(permintaanPersetujuan).values({
+        id: requestId,
+        jenis: 'laporan_keuangan_bulanan',
+        payload: JSON.stringify(snapshot),
+        diajukanOleh: session.user.id,
+      });
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'LAPORAN_KEUANGAN_AJUKAN_PENGESAHAN',
+        entitas: 'permintaan_persetujuan',
+        entitasId: requestId,
+        dataBaru: snapshot,
+      });
+      return { success: true as const };
+    });
+
+    if ('error' in result) return result;
+    revalidatePath('/laporan');
+    revalidatePath('/persetujuan');
+    revalidatePath('/dashboard');
+    return result;
+  } catch {
+    return { error: 'Pengajuan pengesahan laporan gagal disimpan.' };
+  }
+}
 
 const decisionSchema = z.object({
   keputusan: z.enum(['setujui', 'tolak']),
@@ -248,9 +358,9 @@ export async function decideExpenseApprovalAction(
   if (
     !session?.user ||
     session.user.role !== UserRole.KETUA ||
-    !userHasPermission(session.user, Permission.PENGELUARAN_SETUJUI)
+    !userHasPermission(session.user, Permission.PERSETUJUAN_BACA)
   ) {
-    return { error: 'Hanya Ketua yang berwenang memutus pengajuan pengeluaran.' };
+    return { error: 'Hanya Ketua yang berwenang memutus pengajuan.' };
   }
 
   const parsedDecision = decisionSchema.safeParse({
@@ -271,8 +381,16 @@ export async function decideExpenseApprovalAction(
         .where(eq(permintaanPersetujuan.id, requestId))
         .for('update')
         .limit(1);
-      if (!request || request.jenis !== 'pengeluaran_keuangan') {
-        return { error: 'Pengajuan pengeluaran tidak ditemukan.' } as const;
+      if (!request || !['pengeluaran_keuangan', 'laporan_keuangan_bulanan'].includes(request.jenis)) {
+        return { error: 'Pengajuan tidak ditemukan.' } as const;
+      }
+      const isMonthlyReport = request.jenis === 'laporan_keuangan_bulanan';
+      if (
+        isMonthlyReport
+          ? !userHasPermission(session.user, Permission.LAPORAN_PENGESAHKAN)
+          : !userHasPermission(session.user, Permission.PENGELUARAN_SETUJUI)
+      ) {
+        return { error: 'Akun tidak memiliki kewenangan untuk memutus jenis pengajuan ini.' } as const;
       }
       if (request.status !== PermintaanPersetujuanStatus.MENUNGGU) {
         return { error: 'Pengajuan ini sudah diputuskan.' } as const;
@@ -294,11 +412,64 @@ export async function decideExpenseApprovalAction(
           .where(eq(permintaanPersetujuan.id, request.id));
         await withAudit(tx, {
           userId: session.user.id,
-          aksi: 'KEUANGAN_PENGELUARAN_TOLAK',
+          aksi: isMonthlyReport ? 'LAPORAN_KEUANGAN_TOLAK_PENGESAHAN' : 'KEUANGAN_PENGELUARAN_TOLAK',
           entitas: 'permintaan_persetujuan',
           entitasId: request.id,
           dataLama: { status: request.status },
           dataBaru: { status: PermintaanPersetujuanStatus.DITOLAK, alasan: alasan!.trim() },
+        });
+        return { success: true as const, keputusan };
+      }
+
+      if (isMonthlyReport) {
+        let rawReport: unknown;
+        try {
+          rawReport = JSON.parse(request.payload);
+        } catch {
+          return { error: 'Snapshot laporan rusak dan tidak dapat diproses.' } as const;
+        }
+        const reportResult = monthlyReportPayloadSchema.safeParse(rawReport);
+        if (!reportResult.success) {
+          return { error: 'Snapshot laporan tidak lengkap atau tidak valid.' } as const;
+        }
+        const report = reportResult.data;
+        const [book] = await tx
+          .select()
+          .from(bukuKas)
+          .where(eq(bukuKas.id, report.bukuKasId))
+          .for('update')
+          .limit(1);
+        if (!book || book.periode !== report.periode || book.status !== BukuKasStatus.DITUTUP || !book.ditutupPada) {
+          return { error: 'Buku kas telah berubah atau tidak lagi berstatus ditutup.' } as const;
+        }
+        if (
+          book.saldoAwal.toString() !== report.saldoAwal ||
+          book.totalPemasukan.toString() !== report.totalPemasukan ||
+          book.totalPengeluaran.toString() !== report.totalPengeluaran ||
+          book.saldoAkhir.toString() !== report.saldoAkhir
+        ) {
+          return { error: 'Isi buku kas berubah setelah laporan diajukan. Ajukan ulang laporan terbaru.' } as const;
+        }
+        await tx.update(permintaanPersetujuan).set({
+          status: PermintaanPersetujuanStatus.DISETUJUI,
+          diputuskanOleh: session.user.id,
+          diputuskanPada: new Date(),
+          alasan: alasan?.trim() || 'Laporan keuangan disahkan Ketua.',
+          updatedAt: new Date(),
+        }).where(eq(permintaanPersetujuan.id, request.id));
+        await withAudit(tx, {
+          userId: session.user.id,
+          aksi: 'LAPORAN_KEUANGAN_DISAHKAN',
+          entitas: 'permintaan_persetujuan',
+          entitasId: request.id,
+          dataBaru: {
+            periode: report.periode,
+            saldoAwal: report.saldoAwal,
+            totalPemasukan: report.totalPemasukan,
+            totalPengeluaran: report.totalPengeluaran,
+            saldoAkhir: report.saldoAkhir,
+            expenseCount: report.expenseCount,
+          },
         });
         return { success: true as const, keputusan };
       }

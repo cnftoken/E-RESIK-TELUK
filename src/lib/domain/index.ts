@@ -192,6 +192,8 @@ export enum Permission {
   KELUHAN_OPERASIONAL_PROSES = 'keluhan.operasional.proses',
   PENGUMUMAN_TULIS = 'pengumuman.tulis',
   LAPORAN_BACA = 'laporan.baca',
+  LAPORAN_AJUKAN_PENGESAHAN = 'laporan.ajukan_pengesahan',
+  LAPORAN_PENGESAHKAN = 'laporan.pengesahkan',
   PENGGUNA_KELOLA = 'pengguna.kelola',
   PENGATURAN_UBAH = 'pengaturan.ubah',
   PENGATURAN_ADMIN_UBAH = 'pengaturan.admin.ubah',
@@ -212,6 +214,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.SETORAN_BACA,
     Permission.KAS_BACA,
     Permission.LAPORAN_BACA,
+    Permission.LAPORAN_PENGESAHKAN,
     Permission.AUDIT_BACA,
   ],
   [UserRole.KETUA]: [
@@ -285,6 +288,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PERIODE_TUTUP,
     Permission.PENGATURAN_KEUANGAN_UBAH,
     Permission.LAPORAN_BACA,
+    Permission.LAPORAN_AJUKAN_PENGESAHAN,
   ],
   [UserRole.SEKSI_IURAN]: [
     Permission.DASHBOARD_BACA,
