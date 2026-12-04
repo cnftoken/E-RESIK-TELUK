@@ -9,7 +9,7 @@ import { getReports } from '@/server/services/laporan';
 import { getReportAccessForUser } from '@/server/services/laporan-access';
 
 import { LaporanExportActions } from './LaporanExportActions';
-import { LaporanPengesahanForm } from './LaporanPengesahanForm';
+import { LaporanPengesahanForm } from '../persetujuan/LaporanPengesahanForm';
 
 type SearchParams = Promise<{
   periode?: string;
