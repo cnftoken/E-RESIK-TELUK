@@ -33,7 +33,12 @@ export function canViewTunggakan(user: RoleCarrier | null | undefined): boolean 
 }
 
 export function canAccessKeuangan(user: RoleCarrier | null | undefined): boolean {
-  return user?.role === UserRole.BENDAHARA && userHasPermission(user, Permission.KEUANGAN_BACA);
+  if (user?.role === UserRole.BENDAHARA) return userHasPermission(user, Permission.KEUANGAN_BACA);
+  return user?.role === UserRole.KETUA && userHasPermission(user, Permission.KEUANGAN_DETAIL_BACA);
+}
+
+export function canWriteKeuangan(user: RoleCarrier | null | undefined): boolean {
+  return user?.role === UserRole.BENDAHARA && userHasPermission(user, Permission.KEUANGAN_TULIS);
 }
 
 export function canViewBukuKas(user: RoleCarrier | null | undefined): boolean {

@@ -10,7 +10,7 @@ import { getServerSession } from '@/lib/auth-server';
 import { BukuKasStatus } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatPeriod, formatWIBDateOnly, getCurrentPeriod, tanggalWib } from '@/lib/wib';
-import { canAccessKeuangan } from '@/server/auth/page-access';
+import { canAccessKeuangan, canWriteKeuangan } from '@/server/auth/page-access';
 
 import { KeuanganExpenseForm } from './KeuanganExpenseForm';
 
@@ -159,11 +159,11 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
         </Card>
       </div>
 
-      <KeuanganExpenseForm
-        cashBooks={cashBooks}
-        selectedPeriod={periode}
-        defaultDate={defaultDate}
-      />
+      {canWriteKeuangan(session.user) ? (
+        <KeuanganExpenseForm cashBooks={cashBooks} selectedPeriod={periode} defaultDate={defaultDate} />
+      ) : (
+        <Card><CardHeader><CardTitle>Mode pengawasan Ketua</CardTitle><CardDescription>Ketua dapat memeriksa rincian seluruh pengeluaran dan bukti pencatatan. Pencatatan maupun perubahan transaksi tetap menjadi tanggung jawab Bendahara.</CardDescription></CardHeader></Card>
+      )}
 
       <Card>
         <CardHeader>

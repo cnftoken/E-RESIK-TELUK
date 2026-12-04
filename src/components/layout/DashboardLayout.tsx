@@ -144,7 +144,7 @@ const navigation = [
     name: 'Keuangan',
     href: '/keuangan',
     icon: Wallet,
-    permission: Permission.KEUANGAN_BACA,
+    permission: [Permission.KEUANGAN_BACA, Permission.KEUANGAN_DETAIL_BACA],
   },
   {
     section: 'Operasional',
