@@ -1,7 +1,7 @@
 'use server';
 
 import { randomUUID } from 'node:crypto';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -12,7 +12,7 @@ import { Permission, TagihanStatus, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/audit';
 import { generateTagihanForPeriod } from '@/server/services/tagihan';
-import { createTagihanDraft, publishTagihan, cancelTagihan } from '@/server/services/tagihan';
+import { createTagihanDraft, publishTagihan } from '@/server/services/tagihan';
 
 const generateTagihanSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
@@ -155,7 +155,8 @@ export async function publishTagihanAction(formData: FormData) {
 }
 
 const cancelSchema = z.object({
-  alasan: z.string().trim().min(1, 'Alasan wajib diisi'),
+  id: z.string().uuid(),
+  alasan: z.string().trim().min(5, 'Alasan wajib diisi minimal 5 karakter').max(1000),
 });
 
 export async function cancelTagihanAction(formData: FormData) {

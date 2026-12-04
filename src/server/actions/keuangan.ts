@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { bukuKas, kasTransaksi, pengeluaranKeuangan, pelanggan, permintaanPersetujuan, setoran, tagihan } from '@/db/schema';
+import { bukuKas, kasTransaksi, pengeluaranKeuangan, permintaanPersetujuan, setoran, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import {
   BATAS_PERSETUJUAN_PENGELUARAN,

@@ -109,7 +109,7 @@ export default async function TagihanDetailPage({ params }: TagihanDetailPagePro
 
   const sisaTagihan = t.nominal - t.dibayar;
   const canPublish = userHasPermission(session.user, Permission.TAGIHAN_TERBITKAN);
-  const canCancel = userHasPermission(session.user, Permission.TAGIHAN_BATALKAN);
+  const canCancel = userHasPermission(session.user, Permission.TAGIHAN_AJUKAN_BATAL);
   const canRecordPayment = userHasPermission(session.user, Permission.PEMBAYARAN_CATAT);
 
   const pembayaranResult = await db
