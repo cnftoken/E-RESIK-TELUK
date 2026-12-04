@@ -83,3 +83,14 @@ Tambahan wajib:
 ## 13. Ketentuan perubahan spesifikasi
 
 Perubahan aturan bisnis harus direview dan dicatat sebelum implementasi. Perubahan implementasi yang menyimpang dari dokumen ini harus dianggap sebagai gap, bukan otomatis mengubah spesifikasi. Aturan yang ditandai **Perlu keputusan bisnis** tidak boleh diputuskan diam-diam oleh implementer.
+
+
+## 14. Dashboard khusus Ketua dan Bendahara
+
+### Ketua
+Dashboard Ketua memprioritaskan kondisi organisasi, keuangan, pembayaran, tunggakan, operasional, keluhan, penyuluhan, aktivitas terbaru, dan pengawasan/persetujuan. Ketua dapat membuka rincian transaksi keuangan secara read-only.
+
+### Bendahara
+Dashboard Bendahara memprioritaskan saldo kas, pemasukan/pengeluaran periode, setoran yang perlu diverifikasi, selisih, pengajuan pengeluaran, dan laporan yang perlu diajukan.
+
+Perbedaan dashboard tidak mengubah kewenangan mutasi pada modul sumber; seluruh data tetap mengikuti permission server.

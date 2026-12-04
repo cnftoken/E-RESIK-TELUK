@@ -76,3 +76,14 @@ Tambahan wajib:
 ## 13. Ketentuan perubahan spesifikasi
 
 Perubahan aturan bisnis harus direview dan dicatat sebelum implementasi. Perubahan implementasi yang menyimpang dari dokumen ini harus dianggap sebagai gap, bukan otomatis mengubah spesifikasi. Aturan yang ditandai **Perlu keputusan bisnis** tidak boleh diputuskan diam-diam oleh implementer.
+
+
+## 14. Kebijakan akun kas dan rekonsiliasi yang disepakati
+
+- Saldo organisasi dipisahkan per akun: Kas Tunai, Rekening Bank, dan Dompet Digital. Akun tambahan dapat dibuat sesuai kebutuhan.
+- Transfer antar-akun harus mencatat akun sumber dan tujuan dengan nominal seimbang; transfer bukan pemasukan atau pengeluaran organisasi.
+- Rekonsiliasi dilakukan per akun/periode dan mencatat saldo sistem, saldo aktual, selisih, alasan, dan bukti.
+- Bendahara mengajukan penyesuaian. Ketua menyetujui/menolak/meminta revisi. Saldo hanya berubah melalui jurnal penyesuaian setelah persetujuan.
+- Jurnal lama tidak diubah atau dihapus.
+
+**Status implementasi:** modul saat ini masih menggunakan satu buku kas per periode. Akun multi-sumber, transfer antar-akun, dan approval rekonsiliasi belum aktif.

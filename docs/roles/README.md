@@ -57,3 +57,8 @@ Setiap perubahan role atau permission harus memperbarui:
 4. Dokumen role terdampak dan matriks ini.
 
 Dokumentasi ini dibuat dari inspeksi source code repository, bukan pengujian login langsung untuk setiap role. Validasi perilaku runtime dan pengujian matriks akses masih perlu dilakukan secara terpisah.
+
+
+## Catatan pembaruan role Ketua dan Bendahara
+
+Ketua kini memiliki permission baca khusus untuk membuka rincian pengeluaran pada `/keuangan` dalam mode read-only. Bendahara tetap menjadi satu-satunya role yang dapat mencatat pengeluaran. Dashboard menampilkan nama role pada judul halaman. Kebijakan approval Rp100.000, pengesahan laporan bulanan, akun kas multi-sumber, rekonsiliasi dengan approval, dan kategori keuangan tersendiri sudah ditetapkan dalam spesifikasi tetapi belum seluruhnya tersedia pada kode.

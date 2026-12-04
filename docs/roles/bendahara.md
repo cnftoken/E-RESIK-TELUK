@@ -173,3 +173,15 @@ Total: **17 permission**. Bendahara tidak memiliki `audit.baca` atau `audit.eksp
 Permission `keuangan.baca` dan `keuangan.tulis` hanya diberikan kepada Bendahara. Ketua tidak diberi akses ke route `/keuangan`; pengawasan keuangan dilakukan melalui kewenangan dan laporan pada modul yang sudah tersedia.
 
 Implementasi modul Keuangan berada di `src/app/(dashboard)/keuangan`, `src/server/actions/keuangan.ts`, dan tabel `pengeluaran_keuangan` yang terhubung ke jurnal buku kas.
+
+
+## 10. Kesepakatan tambahan
+
+- Dashboard Bendahara berfokus pada saldo, pemasukan/pengeluaran, setoran, rekonsiliasi, dan laporan periode.
+- Pengeluaran di bawah Rp100.000 dapat direalisasikan tanpa approval. Pengeluaran Rp100.000 atau lebih harus diajukan ke Ketua dan tidak boleh masuk jurnal sebagai realisasi sebelum disetujui.
+- Bendahara menyusun dan mengajukan laporan keuangan bulanan; pengesahan hanya dilakukan Ketua.
+- Buku kas akan dipisahkan berdasarkan akun penyimpanan dana: Kas Tunai, Rekening Bank, dan Dompet Digital. Transfer antar-akun merupakan mutasi internal, bukan pemasukan/pengeluaran organisasi.
+- Rekonsiliasi dilakukan per akun. Selisih diajukan dengan alasan dan bukti; Bendahara tidak mengubah saldo langsung. Penyesuaian hanya diposting setelah persetujuan Ketua.
+- Bendahara mengelola kategori pemasukan/pengeluaran melalui master kategori keuangan tersendiri, terpisah dari `/kategori` (kategori pelanggan). Kategori yang sudah digunakan tidak dihapus, hanya dinonaktifkan.
+
+**Status:** akses baca rincian pengeluaran oleh Ketua sudah tersedia. Approval pengeluaran, akun kas multi-sumber, transfer antar-akun, approval rekonsiliasi, pengesahan laporan, dan master kategori keuangan belum aktif.

@@ -146,3 +146,17 @@ Batas spesifikasi yang masih berlaku:
 - Role akun ditetapkan saat undangan dan tidak dapat diedit bebas dari daftar pengguna (`docs/specifications/pengguna/index.md` bagian 6). Perubahan role akun aktif belum tersedia; pengangkatan dan penetapan role pengurus dilakukan melalui undangan baru sesuai kebijakan organisasi.
 - Permission diberikan berdasarkan matriks role, bukan permission kustom per akun. Pengaturan permission individual belum menjadi fitur spesifikasi.
 - Pencatatan pengeluaran rutin dan penutupan periode tetap menjadi kewenangan Bendahara; persetujuan pengeluaran khusus oleh Ketua belum dapat diaktifkan sampai definisi pengeluaran khusus dan nilai ambang diputuskan organisasi.
+
+
+## 9. Kesepakatan tambahan
+
+- Dashboard Ketua menggunakan ringkasan lintas bidang dan antrean pengawasan/persetujuan.
+- Ketua memiliki akses baca terperinci ke `/keuangan`, termasuk tanggal, kategori, penerima, nominal, nomor bukti, keterangan, dan pencatat. Akses ini read-only; pencatatan tetap khusus Bendahara.
+- Pengeluaran di bawah Rp100.000 dapat dicatat langsung oleh Bendahara. Pengeluaran tepat Rp100.000 atau lebih wajib disetujui Ketua sebelum direalisasikan.
+- Laporan keuangan bulanan diajukan Bendahara dan disahkan Ketua sebelum menjadi laporan resmi. Laporan yang disahkan dikunci; koreksi dilakukan melalui revisi berversi.
+- Ketua memutus permohonan pembatalan tagihan yang diajukan Seksi Iuran; tagihan yang sudah dibayar tidak dapat dibatalkan melalui mekanisme ini.
+- Penyesuaian saldo dari selisih rekonsiliasi harus diajukan Bendahara dengan alasan dan bukti, lalu disetujui Ketua sebelum jurnal koreksi diposting.
+- Perpindahan wilayah, penggabungan pelanggan ganda, dan penonaktifan pelanggan memerlukan persetujuan Ketua. Perubahan kontak/alamat rutin dapat dilakukan petugas berwenang dan diaudit.
+- Pengaju tidak dapat menyetujui pengajuannya sendiri. Setiap keputusan harus mencatat aktor, waktu, alasan, dan status.
+
+**Status:** akses baca rincian pengeluaran Ketua telah diaktifkan secara read-only. Workflow approval pengeluaran, laporan, rekonsiliasi, pembatalan tagihan, dan perubahan pelanggan masih belum aktif dan membutuhkan implementasi backend/UI tersendiri.

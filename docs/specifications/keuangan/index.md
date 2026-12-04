@@ -84,3 +84,13 @@ Pembayaran gaji dicatat sebagai bukti bahwa pembayaran telah dilakukan secara ma
 - Satu penerima tidak dapat dicatat dua kali sebagai gaji pada periode yang sama, termasuk variasi kapitalisasi/spasi.
 - Penutupan buku kas menghitung pengeluaran Keuangan tepat satu kali.
 - Riwayat, audit, kondisi kosong, validasi, dan pesan kegagalan tersedia.
+
+
+## 11. Kebijakan persetujuan dan akses pengawasan
+
+- Batas pengeluaran mandiri Bendahara adalah **kurang dari Rp100.000**.
+- Pengeluaran tepat Rp100.000 atau lebih wajib diajukan dan disetujui Ketua sebelum jurnal pengeluaran dan realisasi dibuat.
+- Pengaju tidak dapat menyetujui pengajuannya sendiri. Penolakan atau permintaan revisi wajib memiliki alasan.
+- Ketua memiliki akses baca seluruh rincian pengeluaran, termasuk bukti, penerima, kategori, tanggal, nominal, pencatat, dan referensi jurnal. Ketua tidak memiliki form mutasi.
+
+**Status implementasi:** pembacaan detail oleh Ketua tersedia secara read-only. Gate approval Rp100.000 belum aktif; pengeluaran besar belum diblokir sampai workflow persetujuan selesai diimplementasikan.
