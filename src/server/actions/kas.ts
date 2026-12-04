@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { bukuKas, kasTransaksi, setoran } from '@/db/schema';
+import { bukuKas, kasTransaksi, permintaanPersetujuan, setoran } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { BukuKasStatus, Permission, SetoranStatus } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
@@ -250,6 +250,27 @@ export async function reopenBukuKas(id: string, formData: FormData) {
       if (!current) return { error: 'Buku kas tidak ditemukan' };
       if (current.status !== BukuKasStatus.DITUTUP) {
         return { error: 'Buku kas tidak dalam status ditutup' };
+      }
+
+      const approvedReports = await tx
+        .select({ payload: permintaanPersetujuan.payload })
+        .from(permintaanPersetujuan)
+        .where(
+          and(
+            eq(permintaanPersetujuan.jenis, 'laporan_keuangan_bulanan'),
+            eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.DISETUJUI)
+          )
+        );
+      const alreadyCertified = approvedReports.some((request) => {
+        try {
+          const payload = JSON.parse(request.payload) as { bukuKasId?: unknown };
+          return payload.bukuKasId === id;
+        } catch {
+          return false;
+        }
+      });
+      if (alreadyCertified) {
+        return { error: 'Laporan periode ini sudah disahkan Ketua. Pembukaan kembali memerlukan proses koreksi laporan resmi.' };
       }
 
       await tx
