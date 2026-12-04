@@ -190,8 +190,3 @@ Implementasi modul Keuangan berada di `src/app/(dashboard)/keuangan`, `src/serve
 ## Pengajuan pengeluaran berambang (aktif)
 
 Bendahara dapat langsung mencatat pengeluaran di bawah Rp100.000. Pengeluaran Rp100.000 atau lebih disimpan sebagai permintaan persetujuan dan belum mengubah saldo/buku kas. Realisasi baru dibuat ketika Ketua menyetujui. Penolakan menyimpan alasan dan tidak menghasilkan jurnal.
-
-
-## Pengajuan pengeluaran berambang (aktif)
-
-Bendahara dapat langsung mencatat pengeluaran di bawah Rp100.000. Pengeluaran Rp100.000 atau lebih disimpan sebagai permintaan persetujuan dan belum mengubah saldo/buku kas. Realisasi baru dibuat ketika Ketua menyetujui. Penolakan menyimpan alasan dan tidak menghasilkan jurnal.

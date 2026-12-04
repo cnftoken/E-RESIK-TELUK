@@ -62,3 +62,9 @@ Dokumentasi ini dibuat dari inspeksi source code repository, bukan pengujian log
 ## Catatan pembaruan role Ketua dan Bendahara
 
 Ketua kini memiliki permission baca khusus untuk membuka rincian pengeluaran pada `/keuangan` dalam mode read-only. Bendahara tetap menjadi satu-satunya role yang dapat mencatat pengeluaran. Dashboard menampilkan nama role pada judul halaman. Kebijakan approval Rp100.000, pengesahan laporan bulanan, akun kas multi-sumber, rekonsiliasi dengan approval, dan kategori keuangan tersendiri sudah ditetapkan dalam spesifikasi tetapi belum seluruhnya tersedia pada kode.
+
+
+| Permission | Ketua | Bendahara | Fungsi |
+|---|---:|---:|---|
+| `persetujuan.baca` | Ya | Tidak | Membaca antrean persetujuan pengeluaran. |
+| `pengeluaran.setujui` | Ya | Tidak | Menyetujui atau menolak pengeluaran minimal Rp100.000. |

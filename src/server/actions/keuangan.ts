@@ -348,6 +348,9 @@ export async function decideExpenseApprovalAction(requestId: string, formData: F
         if (transaction.jenis === 'PENGELUARAN') available -= transaction.nominal;
       }
       const nominal = BigInt(data.nominal);
+      if (nominal < 100_000n) {
+        return { error: 'Nominal pengajuan tidak memenuhi batas persetujuan Ketua.' } as const;
+      }
       if (nominal > available) {
         return { error: 'Saldo kas tidak mencukupi untuk menyetujui pengeluaran ini.' } as const;
       }
