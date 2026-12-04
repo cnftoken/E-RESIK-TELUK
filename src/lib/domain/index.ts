@@ -9,6 +9,8 @@ export enum UserRole {
   WARGA = 'warga',
 }
 
+export const BATAS_PERSETUJUAN_PENGELUARAN = 100_000n;
+
 export enum PendaftaranWargaStatus {
   PENDING = 'pending',
   APPROVED = 'approved',

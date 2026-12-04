@@ -10,6 +10,7 @@ import { db } from '@/db';
 import { bukuKas, kasTransaksi, pengeluaranKeuangan, permintaanPersetujuan, setoran } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import {
+  BATAS_PERSETUJUAN_PENGELUARAN,
   BukuKasStatus,
   PermintaanPersetujuanStatus,
   Permission,
@@ -119,7 +120,7 @@ export async function createKeuanganExpenseAction(
         if (transaction.jenis === 'PENGELUARAN') saldoTersedia -= transaction.nominal;
       }
       const nominal = BigInt(data.nominal);
-      if (nominal >= 100_000n) {
+      if (nominal >= BATAS_PERSETUJUAN_PENGELUARAN) {
         const requestId = randomUUID();
         await tx.insert(permintaanPersetujuan).values({
           id: requestId,
@@ -354,7 +355,7 @@ export async function decideExpenseApprovalAction(
         if (transaction.jenis === 'PENGELUARAN') available -= transaction.nominal;
       }
       const nominal = BigInt(data.nominal);
-      if (nominal < 100_000n) {
+      if (nominal < BATAS_PERSETUJUAN_PENGELUARAN) {
         return { error: 'Nominal pengajuan tidak memenuhi batas persetujuan Ketua.' } as const;
       }
       if (nominal > available) {

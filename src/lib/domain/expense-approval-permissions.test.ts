@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { hasPermission, Permission, UserRole } from '@/lib/domain';
+import {
+  BATAS_PERSETUJUAN_PENGELUARAN,
+  hasPermission,
+  Permission,
+  UserRole,
+} from '@/lib/domain';
 
 describe('expense approval permissions', () => {
+  it('requires approval at exactly Rp100,000 and above', () => {
+    expect(BATAS_PERSETUJUAN_PENGELUARAN).toBe(100_000n);
+  });
+
   it('grants approval queue and decision permissions only to the chair', () => {
     expect(hasPermission(UserRole.KETUA, Permission.PERSETUJUAN_BACA)).toBe(true);
     expect(hasPermission(UserRole.KETUA, Permission.PENGELUARAN_SETUJUI)).toBe(true);
