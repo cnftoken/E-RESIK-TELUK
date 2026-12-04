@@ -9,7 +9,7 @@ import { PermintaanPersetujuanStatus, Permission, UserRole } from '@/lib/domain'
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIBDateOnly } from '@/lib/wib';
 import { userHasPermission } from '@/server/auth/access';
-import { decideExpenseApprovalAction } from '@/server/actions/keuangan';
+import { ExpenseApprovalDecisionForm } from './ExpenseApprovalDecisionForm';
 
 interface ExpensePayload {
   tanggal: string;
@@ -109,21 +109,7 @@ export default async function PersetujuanPage() {
                       <div><dt className="text-muted-foreground">Nomor bukti</dt><dd className="font-medium">{payload.nomorBukti || '—'}</dd></div>
                       <div className="sm:col-span-2"><dt className="text-muted-foreground">Keterangan</dt><dd className="font-medium">{payload.keterangan}</dd></div>
                     </dl>
-                    <form action={decideExpenseApprovalAction.bind(null, request.id)} className="space-y-3 border-t pt-4">
-                      <label className="block space-y-1 text-sm">
-                        <span>Catatan keputusan (opsional untuk persetujuan)</span>
-                        <textarea name="alasan" rows={2} maxLength={1000} className="w-full rounded-md border bg-background px-3 py-2" placeholder="Catatan pemeriksaan Ketua" />
-                      </label>
-                      <div className="flex flex-wrap gap-2">
-                        <button name="keputusan" value="setujui" className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-                          Setujui dan Realisasikan
-                        </button>
-                        <button name="keputusan" value="tolak" className="rounded-md border border-destructive px-4 py-2 text-sm font-medium text-destructive">
-                          Tolak Pengajuan
-                        </button>
-                      </div>
-                      <p className="text-xs text-muted-foreground">Saldo dan status buku kas divalidasi ulang sebelum jurnal dibuat.</p>
-                    </form>
+                    <ExpenseApprovalDecisionForm requestId={request.id} />
                   </>
                 )}
               </CardContent>

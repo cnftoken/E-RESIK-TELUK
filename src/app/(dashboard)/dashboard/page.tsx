@@ -14,9 +14,9 @@ import {
 import { redirect } from 'next/navigation';
 
 import { DashboardFilters } from '@/components/dashboard/dashboard-filters';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
 import { permintaanPersetujuan } from '@/db/schema';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
 import { PermintaanPersetujuanStatus, UserRole } from '@/lib/domain';
 import { getRoleLabel, getStatusLabel } from '@/lib/domain/labels';
@@ -257,7 +257,7 @@ export default async function DashboardPage({
             title={session.user.role === UserRole.KETUA ? 'Persetujuan Pengeluaran' : 'Pengajuan Pengeluaran'}
             value={pendingExpenseApprovals}
             icon={<ClipboardCheck className="size-6 text-amber-600" />}
-            trend={session.user.role === UserRole.KETUA ? 'Menunggu keputusan Ketua' : 'Menunggu keputusan Ketua'}
+            trend="Menunggu keputusan Ketua"
             href={session.user.role === UserRole.KETUA ? '/persetujuan' : '/keuangan'}
           />
         </div>

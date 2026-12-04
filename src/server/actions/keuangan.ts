@@ -236,7 +236,13 @@ const expenseApprovalPayloadSchema = z.object({
   periode: z.string().regex(/^\d{4}-\d{2}$/),
 });
 
-export async function decideExpenseApprovalAction(requestId: string, formData: FormData) {
+export type ExpenseApprovalActionState = { error?: string; success?: boolean };
+
+export async function decideExpenseApprovalAction(
+  requestId: string,
+  _previousState: ExpenseApprovalActionState,
+  formData: FormData
+): Promise<ExpenseApprovalActionState> {
   const session = await getServerSession();
   if (
     !session?.user ||
