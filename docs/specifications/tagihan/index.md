@@ -80,3 +80,13 @@ Tambahan wajib:
 ## 13. Ketentuan perubahan spesifikasi
 
 Perubahan aturan bisnis harus direview dan dicatat sebelum implementasi. Perubahan implementasi yang menyimpang dari dokumen ini harus dianggap sebagai gap, bukan otomatis mengubah spesifikasi. Aturan yang ditandai **Perlu keputusan bisnis** tidak boleh diputuskan diam-diam oleh implementer.
+
+
+## 15. Pembatalan tagihan melalui maker-checker
+
+- Seksi Iuran mengajukan pembatalan tagihan melalui detail tagihan dengan alasan minimal 5 karakter.
+- Server membatasi pengajuan pada wilayah kerja petugas, status tagihan `TERBIT`, dan saldo dibayar nol.
+- Permohonan disimpan pada `permintaan_persetujuan` jenis `tagihan_batal` beserta snapshot nomor tagihan, pelanggan, wilayah, periode, nominal, dan alasan.
+- Ketua memutus melalui `/persetujuan`; pengaju tidak dapat menyetujui pengajuannya sendiri.
+- Saat disetujui, server mengunci tagihan, memvalidasi ulang snapshot/status/pembayaran, membatalkan tagihan secara transaksional, memperbarui permintaan, dan menulis audit log.
+- Penolakan wajib disertai alasan. Tagihan tidak dihapus secara fisik dan histori tetap tersedia.

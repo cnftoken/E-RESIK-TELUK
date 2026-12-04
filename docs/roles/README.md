@@ -80,3 +80,9 @@ Ketua kini memiliki permission baca khusus untuk membuka rincian pengeluaran pad
 |---|---:|---:|---|
 | `laporan.ajukan_pengesahan` | Tidak | Ya | Mengajukan snapshot laporan keuangan bulanan. |
 | `laporan.pengesahkan` | Ya | Tidak | Mengesahkan atau menolak laporan bulanan. |
+
+
+| Permission | Ketua | Seksi Iuran | Fungsi |
+|---|---:|---:|---|
+| `tagihan.ajukan_batal` | Tidak | Ya | Mengajukan pembatalan tagihan pelanggan dalam wilayah tugas. |
+| `tagihan.setujui_batal` | Ya | Tidak | Menyetujui atau menolak permohonan pembatalan tagihan. |

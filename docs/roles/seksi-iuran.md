@@ -120,3 +120,8 @@ Menu yang tercantum untuk role ini pada implementasi saat dokumentasi diperiksa:
 - Laporan
 
 Tampilan menu bukan pengganti pemeriksaan otorisasi pada halaman dan backend. Setiap menu dan tindakan tetap harus mengikuti permission serta cakupan wilayah.
+
+
+## Pengajuan pembatalan tagihan (aktif)
+
+Seksi Iuran dapat mengajukan pembatalan tagihan terbit yang belum dibayar, hanya untuk pelanggan di wilayah tugas akun tersebut. Alasan minimal 5 karakter wajib diisi. Pengajuan tidak mengubah tagihan sampai Ketua menyetujui. Pengajuan aktif yang sama tidak dapat dikirim berulang.

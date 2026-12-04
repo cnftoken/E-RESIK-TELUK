@@ -176,3 +176,8 @@ Ketua mengesahkan snapshot laporan keuangan bulanan melalui menu Persetujuan. Se
 ## Pengesahan laporan keuangan bulanan (aktif)
 
 Ketua mengesahkan snapshot laporan keuangan bulanan melalui menu Persetujuan. Sebelum disahkan, sistem memeriksa buku kas masih berstatus ditutup dan seluruh total serta waktu penutupan masih sama dengan snapshot. Keputusan disimpan dalam riwayat persetujuan dan audit log.
+
+
+## Persetujuan pembatalan tagihan (aktif)
+
+Ketua memutus permohonan pembatalan tagihan melalui menu `/persetujuan`. Ketua tidak membatalkan tagihan secara langsung dari halaman tagihan. Sebelum menyetujui, sistem memeriksa kembali bahwa tagihan masih terbit, belum memiliki pembayaran, dan identitas/periode/nominal masih cocok dengan snapshot permohonan. Pembatalan mempertahankan histori tagihan dan mencatat alasan serta aktor pada audit log.

@@ -481,3 +481,8 @@ Bendahara mengajukan snapshot laporan melalui `/laporan` setelah buku kas ditutu
 ### Audit dan integritas
 
 Pengajuan, keputusan, dan alasan dicatat pada audit log. Pengaju tidak dapat memutus pengajuannya sendiri. Status persetujuan hanya dapat berubah satu kali dari menunggu ke disetujui/ditolak. Permintaan yang ditolak tidak membuat jurnal pengeluaran.
+
+
+## Pembatalan tagihan warga
+
+Seksi Iuran hanya mengajukan pembatalan tagihan terbit yang belum dibayar dan berada pada wilayah tugasnya. Ketua memeriksa snapshot pengajuan, membuka detail tagihan, lalu menyetujui atau menolak. Persetujuan mengubah status menjadi dibatalkan tanpa menghapus histori; penolakan wajib disertai alasan. Seluruh tindakan dicatat dalam audit log.
