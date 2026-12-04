@@ -1,4 +1,4 @@
-import { and, count, eq } from 'drizzle-orm';
+import { and, count, eq, inArray } from 'drizzle-orm';
 
 import {
   AlertTriangle,
@@ -101,7 +101,9 @@ export default async function DashboardPage({
   let pendingExpenseApprovals = 0;
   if (session.user.role === UserRole.KETUA || session.user.role === UserRole.BENDAHARA) {
     const filters = [
-      eq(permintaanPersetujuan.jenis, 'pengeluaran_keuangan'),
+      session.user.role === UserRole.KETUA
+        ? inArray(permintaanPersetujuan.jenis, ['pengeluaran_keuangan', 'laporan_keuangan_bulanan'])
+        : eq(permintaanPersetujuan.jenis, 'pengeluaran_keuangan'),
       eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
     ];
     if (session.user.role === UserRole.BENDAHARA) {
@@ -254,7 +256,7 @@ export default async function DashboardPage({
       {(session.user.role === UserRole.KETUA || session.user.role === UserRole.BENDAHARA) && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
-            title={session.user.role === UserRole.KETUA ? 'Persetujuan Pengeluaran' : 'Pengajuan Pengeluaran'}
+            title={session.user.role === UserRole.KETUA ? 'Persetujuan Menunggu' : 'Pengajuan Pengeluaran'}
             value={pendingExpenseApprovals}
             icon={<ClipboardCheck className="size-6 text-amber-600" />}
             trend="Menunggu keputusan Ketua"

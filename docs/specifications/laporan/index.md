@@ -90,3 +90,13 @@ Tambahan wajib:
 ## 13. Ketentuan perubahan spesifikasi
 
 Perubahan aturan bisnis harus direview dan dicatat sebelum implementasi. Perubahan implementasi yang menyimpang dari dokumen ini harus dianggap sebagai gap, bukan otomatis mengubah spesifikasi. Aturan yang ditandai **Perlu keputusan bisnis** tidak boleh diputuskan diam-diam oleh implementer.
+
+
+## 14. Pengesahan laporan keuangan bulanan
+
+- Bendahara hanya dapat mengajukan laporan untuk buku kas berstatus `DITUTUP`.
+- Snapshot tersimpan sebagai `laporan_keuangan_bulanan` pada antrean persetujuan dan memuat saldo awal, total pemasukan, total pengeluaran, saldo akhir, jumlah transaksi pengeluaran, waktu pengajuan, dan waktu penutupan.
+- Sistem memeriksa invariant saldo sebelum pengajuan.
+- Satu periode hanya boleh memiliki satu pengajuan aktif atau disahkan. Penolakan menyimpan alasan; pengajuan ulang mensyaratkan buku kas dibuka kembali, dikoreksi, dan ditutup ulang.
+- Ketua mengesahkan melalui `/persetujuan`; sebelum menyetujui, sistem mengunci buku kas dan membandingkan status, waktu penutupan, serta total dengan snapshot.
+- Pengesahan dan penolakan dicatat di audit log tanpa mengubah jurnal kas.

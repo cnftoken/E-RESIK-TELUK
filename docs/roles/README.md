@@ -68,3 +68,9 @@ Ketua kini memiliki permission baca khusus untuk membuka rincian pengeluaran pad
 |---|---:|---:|---|
 | `persetujuan.baca` | Ya | Tidak | Membaca antrean persetujuan pengeluaran. |
 | `pengeluaran.setujui` | Ya | Tidak | Menyetujui atau menolak pengeluaran minimal Rp100.000. |
+
+
+| Permission | Ketua | Bendahara | Fungsi |
+|---|---:|---:|---|
+| `laporan.ajukan_pengesahan` | Tidak | Ya | Mengajukan snapshot laporan keuangan bulanan. |
+| `laporan.pengesahkan` | Ya | Tidak | Mengesahkan atau menolak laporan bulanan. |

@@ -111,3 +111,8 @@ Pembayaran gaji dicatat sebagai bukti bahwa pembayaran telah dilakukan secara ma
 ## 13. Riwayat pengajuan Bendahara
 
 Halaman `/keuangan` menampilkan maksimal 20 pengajuan pengeluaran milik Bendahara yang sedang masuk maupun telah diputuskan. Informasi mencakup nominal, status, waktu pengajuan/keputusan, dan alasan Ketua. Query dibatasi dengan `diajukan_oleh = session.user.id`; Bendahara tidak dapat membaca pengajuan milik akun lain.
+
+
+## 14. Pengesahan laporan bulanan (diimplementasikan)
+
+Laporan diajukan Bendahara setelah buku kas ditutup. Ketua hanya dapat mengesahkan snapshot yang masih cocok dengan buku kas tertutup; perubahan status, waktu penutupan, atau total menghalangi pengesahan. Laporan yang disahkan menjadi catatan resmi periode tanpa mengubah transaksi keuangan.

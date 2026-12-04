@@ -193,3 +193,8 @@ Bendahara dapat langsung mencatat pengeluaran di bawah Rp100.000. Pengeluaran Rp
 
 
 Dashboard Bendahara juga menampilkan riwayat 20 pengajuan pengeluaran terakhir milik akun sendiri, termasuk nominal, status, waktu keputusan, dan alasan Ketua. Data pengajuan Bendahara lain tidak ikut ditampilkan.
+
+
+## Pengajuan pengesahan laporan bulanan (aktif)
+
+Bendahara dapat mengajukan laporan melalui `/laporan` setelah buku kas ditutup. Snapshot mencakup saldo awal, total pemasukan, total pengeluaran, saldo akhir, jumlah transaksi pengeluaran, dan waktu penutupan. Satu periode hanya memiliki satu pengajuan aktif/disahkan; laporan yang ditolak hanya dapat diajukan kembali setelah buku kas dibuka kembali, dikoreksi, lalu ditutup ulang.

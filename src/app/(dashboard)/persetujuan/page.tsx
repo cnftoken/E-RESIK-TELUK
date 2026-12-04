@@ -96,10 +96,10 @@ export default async function PersetujuanPage() {
               const parsed = JSON.parse(request.payload);
               if (
                 typeof parsed.periode === 'string' &&
-                typeof parsed.saldoAwal === 'string' &&
-                typeof parsed.totalPemasukan === 'string' &&
-                typeof parsed.totalPengeluaran === 'string' &&
-                typeof parsed.saldoAkhir === 'string' &&
+                typeof parsed.saldoAwal === 'string' && /^\\d+$/.test(parsed.saldoAwal) &&
+                typeof parsed.totalPemasukan === 'string' && /^\\d+$/.test(parsed.totalPemasukan) &&
+                typeof parsed.totalPengeluaran === 'string' && /^\\d+$/.test(parsed.totalPengeluaran) &&
+                typeof parsed.saldoAkhir === 'string' && /^\\d+$/.test(parsed.saldoAkhir) &&
                 typeof parsed.expenseCount === 'number'
               ) report = parsed;
             } catch {
