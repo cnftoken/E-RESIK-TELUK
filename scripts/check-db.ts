@@ -776,6 +776,7 @@ async function verifyMigration(connectionString: string): Promise<void> {
           'tagihan_saldo_historis_no_insert',
           'pembayaran_reversal_state_check',
           'pembayaran_alokasi_reversal_state_check',
+          'tunggakan_follow_up_append_only',
         ],
       ]
     );
