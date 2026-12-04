@@ -60,7 +60,7 @@ export default async function PersetujuanPage() {
     .from(permintaanPersetujuan)
     .innerJoin(users, eq(permintaanPersetujuan.diajukanOleh, users.id))
     .where(and(
-      inArray(permintaanPersetujuan.jenis, ['pengeluaran_keuangan', 'laporan_keuangan_bulanan']),
+      inArray(permintaanPersetujuan.jenis, ['pengeluaran_keuangan', 'laporan_keuangan_bulanan', 'tagihan_batal']),
       eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU)
     ))
     .orderBy(asc(permintaanPersetujuan.createdAt));
@@ -83,7 +83,24 @@ export default async function PersetujuanPage() {
           </Card>
         ) : requests.map((request) => {
           const isReport = request.jenis === 'laporan_keuangan_bulanan';
-          const payload = isReport ? null : parsePayload(request.payload);
+          const isTagihanCancellation = request.jenis === 'tagihan_batal';
+          const payload = isReport || isTagihanCancellation ? null : parsePayload(request.payload);
+          let cancellation: { tagihanId: string; nomorTagihan: string; pelangganNama: string; periode: string; nominal: string; alasan: string } | null = null;
+          if (isTagihanCancellation) {
+            try {
+              const parsed = JSON.parse(request.payload);
+              if (
+                typeof parsed.tagihanId === 'string' &&
+                typeof parsed.nomorTagihan === 'string' &&
+                typeof parsed.pelangganNama === 'string' &&
+                typeof parsed.periode === 'string' &&
+                typeof parsed.nominal === 'string' && /^\\d+$/.test(parsed.nominal) &&
+                typeof parsed.alasan === 'string'
+              ) cancellation = parsed;
+            } catch {
+              cancellation = null;
+            }
+          }
           let report: {
             periode: string;
             bukuKasId: string;
@@ -109,17 +126,17 @@ export default async function PersetujuanPage() {
               report = null;
             }
           }
-          const valid = isReport ? report !== null : payload !== null;
+          const valid = isReport ? report !== null : isTagihanCancellation ? cancellation !== null : payload !== null;
           return (
             <Card key={request.id}>
               <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <CardTitle>
-                      {isReport ? `Pengesahan Laporan Keuangan ${report?.periode ?? ''}` : payload?.kategori ?? 'Pengajuan tidak valid'}
+                      {isReport ? `Pengesahan Laporan Keuangan ${report?.periode ?? ''}` : isTagihanCancellation ? `Pembatalan Tagihan ${cancellation?.nomorTagihan ?? ''}` : payload?.kategori ?? 'Pengajuan tidak valid'}
                     </CardTitle>
                     <CardDescription>
-                      {isReport ? 'Laporan bulanan' : 'Pengajuan pengeluaran'} · Diajukan {formatWIBDateOnly(request.createdAt)} oleh {request.applicantName}
+                      {isReport ? 'Laporan bulanan' : isTagihanCancellation ? 'Permohonan pembatalan tagihan' : 'Pengajuan pengeluaran'} · Diajukan {formatWIBDateOnly(request.createdAt)} oleh {request.applicantName}
                     </CardDescription>
                   </div>
                   {payload && <p className="text-xl font-semibold">{formatRupiah(BigInt(payload.nominal))}</p>}
@@ -130,6 +147,17 @@ export default async function PersetujuanPage() {
                   <p role="alert" className="text-sm text-destructive">
                     Snapshot pengajuan tidak valid. Pengajuan tidak dapat diputuskan melalui halaman ini.
                   </p>
+                ) : isTagihanCancellation && cancellation ? (
+                  <>
+                    <dl className="grid gap-3 text-sm sm:grid-cols-2">
+                      <div><dt className="text-muted-foreground">Nomor tagihan</dt><dd className="font-medium">{cancellation.nomorTagihan}</dd></div>
+                      <div><dt className="text-muted-foreground">Pelanggan</dt><dd className="font-medium">{cancellation.pelangganNama}</dd></div>
+                      <div><dt className="text-muted-foreground">Periode</dt><dd className="font-medium">{cancellation.periode}</dd></div>
+                      <div><dt className="text-muted-foreground">Nominal</dt><dd className="font-semibold">{formatRupiah(BigInt(cancellation.nominal))}</dd></div>
+                      <div className="sm:col-span-2"><dt className="text-muted-foreground">Alasan pengajuan</dt><dd className="font-medium">{cancellation.alasan}</dd></div>
+                    </dl>
+                    <Link href={`/tagihan/${cancellation.tagihanId}`} className="text-sm text-primary hover:underline">Lihat detail tagihan</Link>
+                    <ExpenseApprovalDecisionForm requestId={request.id} submitLabel="Setujui Pembatalan Tagihan" />
                 ) : isReport && report ? (
                   <>
                     <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">

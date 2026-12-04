@@ -40,7 +40,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.TAGIHAN_BACA,
     Permission.TAGIHAN_GENERATE,
     Permission.TAGIHAN_TERBITKAN,
-    Permission.TAGIHAN_BATALKAN,
+    Permission.TAGIHAN_SETUJUI_BATAL,
     Permission.TUNGGAKAN_BACA,
     Permission.SETORAN_BACA,
     Permission.TUNGGAKAN_BATALKAN,
@@ -112,6 +112,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.TUNGGAKAN_PROSES,
     Permission.SETORAN_BACA,
     Permission.TAGIHAN_GENERATE,
+    Permission.TAGIHAN_AJUKAN_BATAL,
     Permission.PEMBAYARAN_CATAT,
     Permission.PEMBAYARAN_AJUKAN_BATAL,
     Permission.SETORAN_AJUHKAN,
@@ -257,6 +258,9 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
     expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_CATAT)).toBe(false);
     expect(hasPermission(UserRole.BENDAHARA, Permission.TUNGGAKAN_BATALKAN)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.TUNGGAKAN_BATALKAN)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.TAGIHAN_SETUJUI_BATAL)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.TAGIHAN_BATALKAN)).toBe(false);
+    expect(hasPermission(UserRole.SEKSI_IURAN, Permission.TAGIHAN_AJUKAN_BATAL)).toBe(true);
     expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_AJUKAN_BATAL)).toBe(true);
     expect(hasPermission(UserRole.BENDAHARA, Permission.PEMBAYARAN_SETUJUI_BATAL)).toBe(false);
     expect(hasPermission(UserRole.SEKSI_IURAN, Permission.PEMBAYARAN_CATAT)).toBe(true);

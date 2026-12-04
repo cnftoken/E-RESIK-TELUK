@@ -102,7 +102,7 @@ export default async function DashboardPage({
   if (session.user.role === UserRole.KETUA || session.user.role === UserRole.BENDAHARA) {
     const filters = [
       session.user.role === UserRole.KETUA
-        ? inArray(permintaanPersetujuan.jenis, ['pengeluaran_keuangan', 'laporan_keuangan_bulanan'])
+        ? inArray(permintaanPersetujuan.jenis, ['pengeluaran_keuangan', 'laporan_keuangan_bulanan', 'tagihan_batal'])
         : eq(permintaanPersetujuan.jenis, 'pengeluaran_keuangan'),
       eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
     ];
