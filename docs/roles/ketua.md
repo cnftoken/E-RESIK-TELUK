@@ -161,3 +161,8 @@ Batas spesifikasi yang masih berlaku:
 - Pengaju tidak dapat menyetujui pengajuannya sendiri. Setiap keputusan harus mencatat aktor, waktu, alasan, dan status.
 
 **Status:** akses baca rincian pengeluaran Ketua telah diaktifkan secara read-only. Workflow approval pengeluaran, laporan, rekonsiliasi, pembatalan tagihan, dan perubahan pelanggan masih belum aktif dan membutuhkan implementasi backend/UI tersendiri.
+
+
+## Persetujuan pengeluaran (aktif)
+
+Ketua memiliki `persetujuan.baca` dan `pengeluaran.setujui`. Menu `/persetujuan` menampilkan pengajuan pengeluaran Bendahara dengan nominal minimal Rp100.000. Ketua dapat menyetujui atau menolak; penolakan wajib disertai alasan. Pengaju tidak dapat memutus pengajuannya sendiri. Saat disetujui, server mengunci pengajuan dan buku kas, memeriksa ulang status periode serta kecukupan saldo, lalu membuat jurnal kas dan detail pengeluaran dalam transaksi database yang sama. Pengajuan yang ditolak tidak membuat jurnal. Semua keputusan dicatat pada audit log.

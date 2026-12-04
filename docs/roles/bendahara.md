@@ -185,3 +185,8 @@ Implementasi modul Keuangan berada di `src/app/(dashboard)/keuangan`, `src/serve
 - Bendahara mengelola kategori pemasukan/pengeluaran melalui master kategori keuangan tersendiri, terpisah dari `/kategori` (kategori pelanggan). Kategori yang sudah digunakan tidak dihapus, hanya dinonaktifkan.
 
 **Status:** akses baca rincian pengeluaran oleh Ketua sudah tersedia. Approval pengeluaran, akun kas multi-sumber, transfer antar-akun, approval rekonsiliasi, pengesahan laporan, dan master kategori keuangan belum aktif.
+
+
+## Pengajuan pengeluaran berambang (aktif)
+
+Bendahara dapat langsung mencatat pengeluaran di bawah Rp100.000. Pengeluaran Rp100.000 atau lebih disimpan sebagai permintaan persetujuan dan belum mengubah saldo/buku kas. Realisasi baru dibuat ketika Ketua menyetujui. Penolakan menyimpan alasan dan tidak menghasilkan jurnal.

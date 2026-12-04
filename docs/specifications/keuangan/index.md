@@ -95,3 +95,14 @@ Pembayaran gaji dicatat sebagai bukti bahwa pembayaran telah dilakukan secara ma
 - Ketua memiliki akses baca seluruh rincian pengeluaran, termasuk bukti, penerima, kategori, tanggal, nominal, pencatat, dan referensi jurnal. Ketua tidak memiliki form mutasi.
 
 **Status implementasi:** pembacaan detail oleh Ketua tersedia secara read-only. Gate approval Rp100.000 belum aktif; pengeluaran besar belum diblokir sampai workflow persetujuan selesai diimplementasikan.
+
+
+## 12. Workflow persetujuan pengeluaran (diimplementasikan)
+
+- Pengeluaran di bawah Rp100.000 diposting langsung oleh Bendahara.
+- Pengeluaran Rp100.000 atau lebih membuat baris `permintaan_persetujuan` jenis `pengeluaran_keuangan`; payload divalidasi ulang saat keputusan.
+- Antrean Ketua tersedia pada `/persetujuan`. Hanya Ketua dengan permission `persetujuan.baca` yang dapat membukanya.
+- Keputusan dilakukan Ketua dengan `pengeluaran.setujui`. Pengaju tidak boleh memutus permintaannya sendiri. Penolakan memerlukan alasan minimal 5 karakter.
+- Persetujuan mengunci permintaan dan buku kas, memeriksa status periode, tanggal/periode dan saldo terkini, lalu memasukkan `kas_transaksi` dan `pengeluaran_keuangan` serta memperbarui permintaan secara atomik.
+- Permintaan yang ditolak tidak membuat transaksi kas. Kegagalan validasi atau saldo tidak cukup membiarkan permintaan tetap menunggu.
+- Audit mencatat pengajuan, persetujuan, dan penolakan.

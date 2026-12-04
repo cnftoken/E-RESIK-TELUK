@@ -46,8 +46,7 @@ export function KeuanganExpenseForm({
       <CardHeader>
         <CardTitle>Catat Pengeluaran</CardTitle>
         <CardDescription>
-          Pengeluaran akan langsung masuk ke buku kas periode yang dipilih. Transaksi gaji dicatat
-          per penerima dan hanya satu kali untuk setiap penerima dalam satu bulan.
+          Pengeluaran di bawah Rp100.000 langsung dicatat. Pengeluaran Rp100.000 atau lebih menunggu persetujuan Ketua sebelum masuk buku kas. Transaksi gaji dicatat per penerima dan hanya satu kali untuk setiap penerima dalam satu bulan.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -180,7 +179,7 @@ export function KeuanganExpenseForm({
             )}
             {state.success && (
               <p role="status" className="text-sm text-green-700 sm:col-span-2">
-                Pengeluaran berhasil dicatat ke buku kas.
+                {state.pendingApproval ? 'Pengajuan pengeluaran dikirim ke Ketua untuk persetujuan.' : 'Pengeluaran berhasil dicatat ke buku kas.'}
               </p>
             )}
             <div className="flex justify-end sm:col-span-2">
