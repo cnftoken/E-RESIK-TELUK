@@ -466,3 +466,18 @@ Navigasi sidebar menggunakan pemeriksaan any-permission untuk modul yang dapat d
 Dokumentasi terpisah untuk seluruh delapan role yang terdaftar pada `UserRole` tersedia di [docs/roles/README.md](./roles/README.md). Setiap dokumen mencatat permission eksplisit dari `ROLE_PERMISSIONS`, modul/fungsi, batasan, menu sidebar aktual, dan catatan implementasi. Dokumen tersebut merupakan pemetaan kondisi kode pada branch `main`, bukan rancangan kewenangan baru.
 
 Catatan audit: filter menu kini diselaraskan dengan permission baca dan workflow. Akses halaman, cakupan data, dan tindakan backend tetap memiliki guard masing-masing; dokumentasi role mencatat perbedaan antara akses baca dan hak mutasi.
+
+
+## Persetujuan Pengeluaran dan Pengesahan Laporan Keuangan
+
+### Pengeluaran
+
+Bendahara dapat mencatat pengeluaran di bawah Rp100.000 secara langsung. Pengeluaran mulai Rp100.000 wajib menjadi permintaan persetujuan Ketua dan belum membuat jurnal kas. Ketua memutuskan melalui `/persetujuan`; persetujuan memeriksa ulang status buku kas dan saldo dalam transaksi database yang sama dengan pembuatan jurnal. Penolakan wajib memiliki alasan. Bendahara melihat riwayat permintaannya di `/keuangan`.
+
+### Laporan bulanan
+
+Bendahara mengajukan snapshot laporan melalui `/laporan` setelah buku kas ditutup. Snapshot mencakup saldo awal, pemasukan, pengeluaran, saldo akhir, jumlah transaksi pengeluaran, serta waktu penutupan. Ketua memeriksa snapshot dan dapat membuka rincian buku kas sebelum mengesahkan. Sistem menolak pengesahan bila buku kas telah berubah. Setelah laporan disahkan, buku kas tidak dapat dibuka kembali melalui aksi biasa. Koreksi laporan resmi memerlukan proses koreksi berversi yang terpisah.
+
+### Audit dan integritas
+
+Pengajuan, keputusan, dan alasan dicatat pada audit log. Pengaju tidak dapat memutus pengajuannya sendiri. Status persetujuan hanya dapat berubah satu kali dari menunggu ke disetujui/ditolak. Permintaan yang ditolak tidak membuat jurnal pengeluaran.
