@@ -171,3 +171,8 @@ Ketua memiliki `persetujuan.baca` dan `pengeluaran.setujui`. Menu `/persetujuan`
 ## Pengesahan laporan keuangan bulanan (aktif)
 
 Ketua mengesahkan snapshot laporan keuangan bulanan melalui menu Persetujuan. Sebelum disahkan, sistem memeriksa buku kas masih berstatus ditutup dan seluruh total serta waktu penutupan masih sama dengan snapshot. Keputusan disimpan dalam riwayat persetujuan dan audit log.
+
+
+## Pengesahan laporan keuangan bulanan (aktif)
+
+Ketua mengesahkan snapshot laporan keuangan bulanan melalui menu Persetujuan. Sebelum disahkan, sistem memeriksa buku kas masih berstatus ditutup dan seluruh total serta waktu penutupan masih sama dengan snapshot. Keputusan disimpan dalam riwayat persetujuan dan audit log.

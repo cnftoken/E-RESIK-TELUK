@@ -116,3 +116,8 @@ Halaman `/keuangan` menampilkan maksimal 20 pengajuan pengeluaran milik Bendahar
 ## 14. Pengesahan laporan bulanan (diimplementasikan)
 
 Laporan diajukan Bendahara setelah buku kas ditutup. Ketua hanya dapat mengesahkan snapshot yang masih cocok dengan buku kas tertutup; perubahan status, waktu penutupan, atau total menghalangi pengesahan. Laporan yang disahkan menjadi catatan resmi periode tanpa mengubah transaksi keuangan.
+
+
+## 14. Pengesahan laporan bulanan (diimplementasikan)
+
+Laporan diajukan Bendahara setelah buku kas ditutup. Ketua hanya dapat mengesahkan snapshot yang masih cocok dengan buku kas tertutup; perubahan status, waktu penutupan, atau total menghalangi pengesahan. Laporan yang disahkan menjadi catatan resmi periode tanpa mengubah transaksi keuangan. Buku kas yang sudah memiliki laporan disahkan tidak dapat dibuka kembali melalui aksi pembukaan biasa.

@@ -99,3 +99,8 @@ Perbedaan dashboard tidak mengubah kewenangan mutasi pada modul sumber; seluruh 
 ## 15. Kartu pengajuan pengeluaran
 
 Dashboard Ketua menampilkan jumlah permintaan pengeluaran yang masih menunggu keputusan dan mengarahkan ke `/persetujuan`. Dashboard Bendahara menampilkan jumlah pengajuan milik akun Bendahara yang masih menunggu dan mengarahkan ke `/keuangan`. Query menggunakan `permintaan_persetujuan` dengan filter jenis dan status di server; Bendahara tidak dapat melihat antrean milik Bendahara lain.
+
+
+## 16. Monitoring pengesahan laporan
+
+Dashboard Ketua menghitung pengajuan pengeluaran dan laporan keuangan bulanan yang masih menunggu keputusan. Bendahara hanya melihat jumlah pengajuan pengeluaran milik akunnya sendiri; riwayat status lengkap tersedia pada halaman Keuangan.

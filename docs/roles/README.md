@@ -74,3 +74,9 @@ Ketua kini memiliki permission baca khusus untuk membuka rincian pengeluaran pad
 |---|---:|---:|---|
 | `laporan.ajukan_pengesahan` | Tidak | Ya | Mengajukan snapshot laporan keuangan bulanan. |
 | `laporan.pengesahkan` | Ya | Tidak | Mengesahkan atau menolak laporan bulanan. |
+
+
+| Permission | Ketua | Bendahara | Fungsi |
+|---|---:|---:|---|
+| `laporan.ajukan_pengesahan` | Tidak | Ya | Mengajukan snapshot laporan keuangan bulanan. |
+| `laporan.pengesahkan` | Ya | Tidak | Mengesahkan atau menolak laporan bulanan. |
