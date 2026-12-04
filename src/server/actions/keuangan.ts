@@ -20,6 +20,7 @@ import {
 } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
+import { cancelTagihan } from '@/server/services/tagihan';
 
 const schema = z.object({
   bukuKasId: z.string().uuid(),
