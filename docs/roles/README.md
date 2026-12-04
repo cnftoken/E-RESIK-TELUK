@@ -38,7 +38,7 @@ Navigasi telah diselaraskan dengan permission baca dan workflow yang relevan:
 - Tunggakan ditampilkan berdasarkan `tunggakan.baca`.
 - Setoran ditampilkan untuk permission `setoran.baca`, `setoran.ajukan`, atau `setoran.verifikasi`; pembaca hanya dapat melihat, pengaju hanya melihat setoran sendiri, dan verifikator dapat memeriksa setoran pihak lain. Ekspor/rekap laporan setoran memerlukan `setoran.ajukan` atau `setoran.verifikasi`.
 - Kas ditampilkan untuk permission baca atau tulis.
-- Modul Keuangan internal (`/keuangan`) ditampilkan hanya untuk Bendahara melalui permission `keuangan.baca`; server page dan action juga memeriksa role Bendahara.
+- Modul Keuangan (`/keuangan`) ditampilkan untuk Bendahara melalui `keuangan.baca` dan untuk Ketua melalui `keuangan.detail.baca` dalam mode read-only. Server page membedakan akses baca dan mutasi; server action mutasi tetap hanya menerima Bendahara.
 - Keluhan dirutekan berdasarkan kategori terstruktur; Sekretaris menangani umum/administrasi, Seksi Iuran tagihan/pembayaran, Seksi Operasional pengangkutan/kebersihan, dan Ketua seluruh kategori. Query, detail, forwarding, dan server action membatasi kategori serta wilayah.
 - Seksi Penyuluhan hanya dapat membuat, melihat, menerbitkan, dan mengarsipkan pengumuman jenis umum/penyuluhan; Ketua dan Sekretaris dapat mengelola semua jenis.
 - Halaman Audit hanya dapat diakses Ketua dan Pelindung sesuai spesifikasi `docs/specifications/audit`; aktivitas role lain tetap dicatat tanpa memberi akses baca audit.

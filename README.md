@@ -152,7 +152,7 @@ pnpm check:readiness
 
 ## 💰 Modul Keuangan
 
-Modul Keuangan tersedia melalui route `/keuangan` dan hanya dapat diakses role Bendahara. Modul ini mencatat pengeluaran operasional, gaji bulanan per penerima, honor, serta pengeluaran lainnya. Setiap pencatatan terhubung secara atomik ke jurnal Buku Kas dan audit log. Buku kas harus berada pada periode yang sama dan belum ditutup; pengeluaran yang melebihi saldo tersedia ditolak. Terapkan migrasi terbaru melalui `pnpm db:migrate` sebelum menggunakan fitur ini. Pengujian matriks role memastikan permission modul tidak diberikan kepada role lain.
+Modul Keuangan tersedia melalui route `/keuangan`. Bendahara mencatat pengeluaran operasional, gaji bulanan per penerima, honor, serta pengeluaran lainnya; Ketua dapat membaca seluruh rincian secara read-only. Setiap pencatatan terhubung secara atomik ke jurnal Buku Kas dan audit log. Buku kas harus berada pada periode yang sama dan belum ditutup; pengeluaran yang melebihi saldo tersedia ditolak. Terapkan migrasi terbaru melalui `pnpm db:migrate` sebelum menggunakan fitur ini. Pengujian matriks role memastikan permission modul tidak diberikan kepada role lain.
 
 ## 📊 Ekspor Laporan
 

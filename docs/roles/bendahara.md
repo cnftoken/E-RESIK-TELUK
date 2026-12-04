@@ -170,7 +170,7 @@ Total: **17 permission**. Bendahara tidak memiliki `audit.baca` atau `audit.eksp
 - `src/server/actions/setoran.ts`, `pembayaran.ts`, dan modul kas — operasi transaksi keuangan.
 - `src/components/layout/DashboardLayout.tsx` — navigasi.
 
-Permission `keuangan.baca` dan `keuangan.tulis` hanya diberikan kepada Bendahara. Ketua tidak diberi akses ke route `/keuangan`; pengawasan keuangan dilakukan melalui kewenangan dan laporan pada modul yang sudah tersedia.
+Permission `keuangan.baca` dan `keuangan.tulis` untuk operasional modul tetap diberikan kepada Bendahara. Ketua memiliki permission terpisah `keuangan.detail.baca` yang hanya membuka tampilan baca rincian pengeluaran; seluruh server action mutasi tetap mensyaratkan role Bendahara dan `keuangan.tulis`.
 
 Implementasi modul Keuangan berada di `src/app/(dashboard)/keuangan`, `src/server/actions/keuangan.ts`, dan tabel `pengeluaran_keuangan` yang terhubung ke jurnal buku kas.
 

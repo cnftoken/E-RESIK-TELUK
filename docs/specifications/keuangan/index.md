@@ -13,9 +13,10 @@ Mencatat pengeluaran organisasi secara terstruktur, termasuk kebutuhan operasion
 
 ## 3. Aktor dan hak akses
 
-- **Bendahara:** satu-satunya role yang dapat membuka /keuangan, membaca data, dan mencatat transaksi.
-- **Ketua, Pelindung, Sekretaris, seluruh Seksi, dan Warga:** tidak memiliki akses ke route, data, maupun server action modul ini.
-- Akses ditegakkan pada navigasi, server page, dan server action. Pemeriksaan role Bendahara dilakukan bersama permission keuangan.baca atau keuangan.tulis; menyembunyikan menu bukan kontrol keamanan.
+- **Bendahara:** membaca data dan mencatat transaksi melalui `keuangan.baca` dan `keuangan.tulis`.
+- **Ketua:** membaca seluruh rincian transaksi melalui `keuangan.detail.baca` dalam mode read-only; tidak dapat memanggil mutasi.
+- **Role lain:** tidak memiliki akses ke route maupun data modul ini.
+- Akses ditegakkan pada navigasi, server page, dan server action. Server action mutasi mensyaratkan role Bendahara dan `keuangan.tulis`.
 
 ## 4. Ringkasan tampilan
 
