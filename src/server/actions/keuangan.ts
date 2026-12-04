@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { bukuKas, kasTransaksi, pengeluaranKeuangan, permintaanPersetujuan, setoran, tagihan } from '@/db/schema';
+import { bukuKas, kasTransaksi, pengeluaranKeuangan, pelanggan, permintaanPersetujuan, setoran, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import {
   BATAS_PERSETUJUAN_PENGELUARAN,
@@ -465,6 +465,15 @@ export async function decideExpenseApprovalAction(
           .where(eq(tagihan.id, data.tagihanId))
           .for('update')
           .limit(1);
+        const [customer] = await tx
+          .select({ wilayahId: pelanggan.wilayahId })
+          .from(pelanggan)
+          .where(eq(pelanggan.id, data.pelangganId))
+          .for('update')
+          .limit(1);
+        if (!customer || customer.wilayahId !== data.wilayahId) {
+          return { error: 'Wilayah pelanggan berubah sejak pengajuan. Permohonan harus diajukan ulang oleh petugas wilayah yang sesuai.' } as const;
+        }
         if (
           !invoice ||
           invoice.nomorTagihan !== data.nomorTagihan ||
