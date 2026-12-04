@@ -11,7 +11,7 @@ import {
 
 const initialState: ExpenseApprovalActionState = {};
 
-export function ExpenseApprovalDecisionForm({ requestId }: { requestId: string }) {
+export function ExpenseApprovalDecisionForm({ requestId, submitLabel = 'Setujui dan Realisasikan' }: { requestId: string; submitLabel?: string }) {
   const router = useRouter();
   const action = decideExpenseApprovalAction.bind(null, requestId);
   const [state, formAction, pending] = useActionState(action, initialState);
@@ -36,7 +36,7 @@ export function ExpenseApprovalDecisionForm({ requestId }: { requestId: string }
       {state.success && <p role="status" className="text-sm text-green-700">Keputusan berhasil disimpan.</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" name="keputusan" value="setujui" disabled={pending}>
-          {pending ? 'Memproses...' : 'Setujui dan Realisasikan'}
+          {pending ? 'Memproses...' : submitLabel}
         </Button>
         <Button type="submit" name="keputusan" value="tolak" variant="destructive" disabled={pending}>
           Tolak Pengajuan

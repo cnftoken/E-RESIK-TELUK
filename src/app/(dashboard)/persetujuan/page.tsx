@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,6 +51,7 @@ export default async function PersetujuanPage() {
   const requests = await db
     .select({
       id: permintaanPersetujuan.id,
+      jenis: permintaanPersetujuan.jenis,
       payload: permintaanPersetujuan.payload,
       createdAt: permintaanPersetujuan.createdAt,
       applicantName: users.name,
@@ -58,7 +59,7 @@ export default async function PersetujuanPage() {
     .from(permintaanPersetujuan)
     .innerJoin(users, eq(permintaanPersetujuan.diajukanOleh, users.id))
     .where(and(
-      eq(permintaanPersetujuan.jenis, 'pengeluaran_keuangan'),
+      inArray(permintaanPersetujuan.jenis, ['pengeluaran_keuangan', 'laporan_keuangan_bulanan']),
       eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU)
     ))
     .orderBy(asc(permintaanPersetujuan.createdAt));
@@ -66,9 +67,9 @@ export default async function PersetujuanPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Persetujuan Pengeluaran</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Persetujuan</h1>
         <p className="text-muted-foreground">
-          Pengeluaran minimal Rp100.000 harus disetujui sebelum direalisasikan ke buku kas.
+          Periksa pengajuan pengeluaran dan laporan keuangan bulanan sebelum mengambil keputusan.
         </p>
       </div>
       <div className="grid gap-4">
@@ -80,26 +81,64 @@ export default async function PersetujuanPage() {
             </CardContent>
           </Card>
         ) : requests.map((request) => {
-          const payload = parsePayload(request.payload);
+          const isReport = request.jenis === 'laporan_keuangan_bulanan';
+          const payload = isReport ? null : parsePayload(request.payload);
+          let report: {
+            periode: string;
+            saldoAwal: string;
+            totalPemasukan: string;
+            totalPengeluaran: string;
+            saldoAkhir: string;
+            expenseCount: number;
+          } | null = null;
+          if (isReport) {
+            try {
+              const parsed = JSON.parse(request.payload);
+              if (
+                typeof parsed.periode === 'string' &&
+                typeof parsed.saldoAwal === 'string' &&
+                typeof parsed.totalPemasukan === 'string' &&
+                typeof parsed.totalPengeluaran === 'string' &&
+                typeof parsed.saldoAkhir === 'string' &&
+                typeof parsed.expenseCount === 'number'
+              ) report = parsed;
+            } catch {
+              report = null;
+            }
+          }
+          const valid = isReport ? report !== null : payload !== null;
           return (
             <Card key={request.id}>
               <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <CardTitle>{payload?.kategori ?? 'Pengajuan tidak valid'}</CardTitle>
+                    <CardTitle>
+                      {isReport ? `Pengesahan Laporan Keuangan ${report?.periode ?? ''}` : payload?.kategori ?? 'Pengajuan tidak valid'}
+                    </CardTitle>
                     <CardDescription>
-                      Diajukan {formatWIBDateOnly(request.createdAt)} oleh {request.applicantName}
+                      {isReport ? 'Laporan bulanan' : 'Pengajuan pengeluaran'} · Diajukan {formatWIBDateOnly(request.createdAt)} oleh {request.applicantName}
                     </CardDescription>
                   </div>
                   {payload && <p className="text-xl font-semibold">{formatRupiah(BigInt(payload.nominal))}</p>}
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                {!payload ? (
+                {!valid ? (
                   <p role="alert" className="text-sm text-destructive">
-                    Payload pengajuan tidak valid. Pengajuan tidak dapat diputuskan melalui halaman ini.
+                    Snapshot pengajuan tidak valid. Pengajuan tidak dapat diputuskan melalui halaman ini.
                   </p>
-                ) : (
+                ) : isReport && report ? (
+                  <>
+                    <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                      <div><dt className="text-muted-foreground">Saldo awal</dt><dd className="font-semibold">{formatRupiah(BigInt(report.saldoAwal))}</dd></div>
+                      <div><dt className="text-muted-foreground">Total pemasukan</dt><dd className="font-semibold">{formatRupiah(BigInt(report.totalPemasukan))}</dd></div>
+                      <div><dt className="text-muted-foreground">Total pengeluaran</dt><dd className="font-semibold">{formatRupiah(BigInt(report.totalPengeluaran))}</dd></div>
+                      <div><dt className="text-muted-foreground">Saldo akhir</dt><dd className="font-semibold">{formatRupiah(BigInt(report.saldoAkhir))}</dd></div>
+                      <div><dt className="text-muted-foreground">Transaksi pengeluaran</dt><dd className="font-semibold">{report.expenseCount}</dd></div>
+                    </dl>
+                    <ExpenseApprovalDecisionForm requestId={request.id} submitLabel="Sahkan Laporan" />
+                  </>
+                ) : payload ? (
                   <>
                     <dl className="grid gap-3 text-sm sm:grid-cols-2">
                       <div><dt className="text-muted-foreground">Periode</dt><dd className="font-medium">{payload.periode}</dd></div>
@@ -111,11 +150,11 @@ export default async function PersetujuanPage() {
                     </dl>
                     <ExpenseApprovalDecisionForm requestId={request.id} />
                   </>
-                )}
+                ) : null}
               </CardContent>
             </Card>
           );
-        })}
+        })})}
       </div>
     </div>
   );

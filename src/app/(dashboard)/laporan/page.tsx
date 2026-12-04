@@ -2,12 +2,14 @@ import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
+import { UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { getCurrentPeriod } from '@/lib/wib';
 import { getReports } from '@/server/services/laporan';
 import { getReportAccessForUser } from '@/server/services/laporan-access';
 
 import { LaporanExportActions } from './LaporanExportActions';
+import { LaporanPengesahanForm } from './LaporanPengesahanForm';
 
 type SearchParams = Promise<{
   periode?: string;
@@ -107,6 +109,13 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
           penyuluhan.
         </p>
       </div>
+
+      {session.user.role === UserRole.BENDAHARA && (
+        <Card>
+          <CardHeader><CardTitle>Pengesahan Laporan Keuangan Bulanan</CardTitle></CardHeader>
+          <CardContent><LaporanPengesahanForm defaultPeriod={periode} /></CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
