@@ -35,7 +35,7 @@ Matriks berikut mendeskripsikan kewenangan target Ketua berdasarkan kesepakatan.
 | Wilayah               | Melihat, menambah, mengubah, dan menonaktifkan wilayah.                                                                                                                                                                                       |
 | Kategori              | Melihat, menambah, mengubah, dan menonaktifkan kategori.                                                                                                                                                                                      |
 | Tarif                 | Melihat, mengelola usulan, serta menyetujui atau menolak perubahan tarif sesuai alur.                                                                                                                                                         |
-| Tagihan               | Melihat, membuat/generate, menerbitkan, dan membatalkan tagihan sesuai aturan status.                                                                                                                                                         |
+| Tagihan               | Melihat, membuat/generate, menerbitkan, serta menyetujui atau menolak permohonan pembatalan tagihan.                                                                                                                                                         |
 | Pembayaran            | Melihat, mencatat, dan memproses transaksi sesuai prosedur; menyetujui atau menolak permohonan pembatalan yang diajukan pihak lain.                                                                                                           |
 | Tunggakan             | Melihat, memulai, dan mengawasi tindak lanjut tunggakan serta membatalkan tunggakan dengan alasan yang diaudit.                                                                                                                                                        |
 | Setoran               | Melihat, mengajukan, memverifikasi, dan mengoreksi setoran sesuai prosedur.                                                                                                                                                                   |
@@ -115,7 +115,7 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 | `tagihan.baca`             | Membaca tagihan.                                                                                                              |
 | `tagihan.generate`         | Membuat/generate tagihan sesuai periode dan validasi.                                                                         |
 | `tagihan.terbitkan`        | Menerbitkan tagihan.                                                                                                          |
-| `tagihan.batalkan`         | Membatalkan tagihan sesuai status dan alasan.                                                                                 |
+| `tagihan.setujui_batal`    | Menyetujui atau menolak permohonan pembatalan tagihan dari Seksi Iuran.                                                      |
 | `pembayaran.baca`          | Membaca pembayaran.                                                                                                           |
 | `pembayaran.catat`         | Mencatat pembayaran yang diterima sesuai validasi modul.                                                                      |
 | `tunggakan.baca`           | Membaca tunggakan.                                                                                                            |
@@ -140,7 +140,7 @@ Matriks permission Ketua pada implementasi sekarang diselaraskan dengan kewenang
 
 Persetujuan tarif juga menerapkan pemisahan pengusul dan pemberi keputusan: Ketua dapat mengusulkan tarif saat mengambil alih tugas, tetapi hanya Ketua lain yang dapat menyetujui atau menolak usulan tersebut. Nama pengusul ditampilkan pada daftar dan detail tarif serta disimpan pada kolom `diusulkanOleh`.
 
-Total permission Ketua: **30**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
+Total permission Ketua: **35**. Ketua tidak diberi `pembayaran.ajukan_batal`: permohonan pembatalan dibuat oleh pihak yang mengajukan, sedangkan Ketua menjadi approver melalui `pembayaran.setujui_batal`. Ketua juga tidak dapat mengonfirmasi setoran yang diajukannya sendiri.
 
 Batas spesifikasi yang masih berlaku:
 
@@ -160,7 +160,7 @@ Batas spesifikasi yang masih berlaku:
 - Perpindahan wilayah, penggabungan pelanggan ganda, dan penonaktifan pelanggan memerlukan persetujuan Ketua. Perubahan kontak/alamat rutin dapat dilakukan petugas berwenang dan diaudit.
 - Pengaju tidak dapat menyetujui pengajuannya sendiri. Setiap keputusan harus mencatat aktor, waktu, alasan, dan status.
 
-**Status:** akses baca rincian pengeluaran Ketua telah diaktifkan secara read-only. Workflow laporan, rekonsiliasi, pembatalan tagihan, dan perubahan pelanggan masih belum aktif dan membutuhkan implementasi backend/UI tersendiri.
+**Status:** akses baca rincian pengeluaran Ketua telah diaktifkan secara read-only. Workflow laporan dan rekonsiliasi sudah tersedia untuk pengesahan laporan; rekonsiliasi, perubahan pelanggan, dan workflow koreksi laporan resmi masih memerlukan pengembangan lanjutan.
 
 
 ## Persetujuan pengeluaran (aktif)

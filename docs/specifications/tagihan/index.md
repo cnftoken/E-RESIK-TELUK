@@ -90,3 +90,6 @@ Perubahan aturan bisnis harus direview dan dicatat sebelum implementasi. Perubah
 - Ketua memutus melalui `/persetujuan`; pengaju tidak dapat menyetujui pengajuannya sendiri.
 - Saat disetujui, server mengunci tagihan, memvalidasi ulang snapshot/status/pembayaran, membatalkan tagihan secara transaksional, memperbarui permintaan, dan menulis audit log.
 - Penolakan wajib disertai alasan. Tagihan tidak dihapus secara fisik dan histori tetap tersedia.
+
+
+Status implementasi pembatalan: alur maker-checker sudah aktif. Permission langsung `tagihan.batalkan` tidak diberikan kepada role operasional; Seksi Iuran menggunakan `tagihan.ajukan_batal` dan Ketua menggunakan `tagihan.setujui_batal`.

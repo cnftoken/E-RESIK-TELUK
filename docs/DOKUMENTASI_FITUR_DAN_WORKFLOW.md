@@ -486,3 +486,6 @@ Pengajuan, keputusan, dan alasan dicatat pada audit log. Pengaju tidak dapat mem
 ## Pembatalan tagihan warga
 
 Seksi Iuran hanya mengajukan pembatalan tagihan terbit yang belum dibayar dan berada pada wilayah tugasnya. Ketua memeriksa snapshot pengajuan, membuka detail tagihan, lalu menyetujui atau menolak. Persetujuan mengubah status menjadi dibatalkan tanpa menghapus histori; penolakan wajib disertai alasan. Seluruh tindakan dicatat dalam audit log.
+
+
+Alur pembatalan tagihan sudah menggunakan maker-checker: Seksi Iuran mengajukan dalam wilayah tugas, Ketua memutus dari antrean Persetujuan, dan sistem memvalidasi ulang status/pembayaran sebelum membatalkan.

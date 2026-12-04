@@ -125,3 +125,6 @@ Tampilan menu bukan pengganti pemeriksaan otorisasi pada halaman dan backend. Se
 ## Pengajuan pembatalan tagihan (aktif)
 
 Seksi Iuran dapat mengajukan pembatalan tagihan terbit yang belum dibayar, hanya untuk pelanggan di wilayah tugas akun tersebut. Alasan minimal 5 karakter wajib diisi. Pengajuan tidak mengubah tagihan sampai Ketua menyetujui. Pengajuan aktif yang sama tidak dapat dikirim berulang.
+
+
+Permission tambahan Seksi Iuran: `tagihan.ajukan_batal` — mengajukan pembatalan tagihan terbit yang belum dibayar dalam wilayah tugas. Seksi Iuran tidak dapat menyetujui atau membatalkan tagihan langsung.
