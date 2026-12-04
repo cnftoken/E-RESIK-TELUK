@@ -20,6 +20,7 @@ import {
   MapPin,
   Tag,
   Wallet,
+  ClipboardCheck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -138,6 +139,13 @@ const navigation = [
     href: '/kas',
     icon: BookOpen,
     permission: [Permission.KAS_BACA, Permission.KAS_TULIS],
+  },
+  {
+    section: 'Keuangan',
+    name: 'Persetujuan',
+    href: '/persetujuan',
+    icon: ClipboardCheck,
+    permission: Permission.PERSETUJUAN_BACA,
   },
   {
     section: 'Keuangan',
