@@ -158,7 +158,7 @@ export default async function PersetujuanPage() {
               </CardContent>
             </Card>
           );
-        })})}
+        })}
       </div>
     </div>
   );
