@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -85,6 +86,7 @@ export default async function PersetujuanPage() {
           const payload = isReport ? null : parsePayload(request.payload);
           let report: {
             periode: string;
+            bukuKasId: string;
             saldoAwal: string;
             totalPemasukan: string;
             totalPengeluaran: string;
@@ -96,6 +98,7 @@ export default async function PersetujuanPage() {
               const parsed = JSON.parse(request.payload);
               if (
                 typeof parsed.periode === 'string' &&
+                typeof parsed.bukuKasId === 'string' &&
                 typeof parsed.saldoAwal === 'string' && /^\d+$/.test(parsed.saldoAwal) &&
                 typeof parsed.totalPemasukan === 'string' && /^\d+$/.test(parsed.totalPemasukan) &&
                 typeof parsed.totalPengeluaran === 'string' && /^\d+$/.test(parsed.totalPengeluaran) &&
@@ -136,6 +139,7 @@ export default async function PersetujuanPage() {
                       <div><dt className="text-muted-foreground">Saldo akhir</dt><dd className="font-semibold">{formatRupiah(BigInt(report.saldoAkhir))}</dd></div>
                       <div><dt className="text-muted-foreground">Transaksi pengeluaran</dt><dd className="font-semibold">{report.expenseCount}</dd></div>
                     </dl>
+                    <Link href={`/kas/${report.bukuKasId}`} className="text-sm text-primary hover:underline">Lihat rincian buku kas dan transaksi</Link>
                     <ExpenseApprovalDecisionForm requestId={request.id} submitLabel="Sahkan Laporan" />
                   </>
                 ) : payload ? (

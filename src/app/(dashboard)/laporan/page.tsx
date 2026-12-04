@@ -1,8 +1,11 @@
+import { and, desc, eq } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { db } from '@/db';
+import { permintaanPersetujuan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
+import { PermintaanPersetujuanStatus, UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { getCurrentPeriod } from '@/lib/wib';
 import { getReports } from '@/server/services/laporan';
@@ -100,6 +103,25 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
 
   const reports = await getReports({ periode, tanggalMulai, tanggalSelesai }, access);
 
+  const reportApprovalHistory = session.user.role === UserRole.BENDAHARA
+    ? await db
+        .select({
+          id: permintaanPersetujuan.id,
+          payload: permintaanPersetujuan.payload,
+          status: permintaanPersetujuan.status,
+          createdAt: permintaanPersetujuan.createdAt,
+          diputuskanPada: permintaanPersetujuan.diputuskanPada,
+          alasan: permintaanPersetujuan.alasan,
+        })
+        .from(permintaanPersetujuan)
+        .where(and(
+          eq(permintaanPersetujuan.jenis, 'laporan_keuangan_bulanan'),
+          eq(permintaanPersetujuan.diajukanOleh, session.user.id)
+        ))
+        .orderBy(desc(permintaanPersetujuan.createdAt))
+        .limit(12)
+    : [];
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div>
@@ -114,6 +136,46 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
         <Card>
           <CardHeader><CardTitle>Pengesahan Laporan Keuangan Bulanan</CardTitle></CardHeader>
           <CardContent><LaporanPengesahanForm defaultPeriod={periode} /></CardContent>
+        </Card>
+      )}
+
+      {session.user.role === UserRole.BENDAHARA && reportApprovalHistory.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Riwayat Pengesahan Laporan</CardTitle>
+            <CardDescription>12 pengajuan laporan keuangan terbaru milik akun ini.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="divide-y">
+              {reportApprovalHistory.map((item) => {
+                let reportPeriod = 'Periode tidak diketahui';
+                try {
+                  const payload = JSON.parse(item.payload) as { periode?: unknown };
+                  if (typeof payload.periode === 'string') reportPeriod = payload.periode;
+                } catch {
+                  reportPeriod = 'Snapshot tidak valid';
+                }
+                const label = item.status === PermintaanPersetujuanStatus.MENUNGGU
+                  ? 'Menunggu persetujuan'
+                  : item.status === PermintaanPersetujuanStatus.DISETUJUI
+                    ? 'Disahkan'
+                    : 'Ditolak';
+                return (
+                  <div key={item.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                    <div>
+                      <p className="font-medium">Laporan {reportPeriod}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Diajukan {formatWIBDateOnly(item.createdAt)}
+                        {item.diputuskanPada ? ` · Diputuskan ${formatWIBDateOnly(item.diputuskanPada)}` : ''}
+                      </p>
+                      {item.alasan && <p className="mt-1 text-sm text-muted-foreground">{item.alasan}</p>}
+                    </div>
+                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">{label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
         </Card>
       )}
 
