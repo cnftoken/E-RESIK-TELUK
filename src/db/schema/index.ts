@@ -1,6 +1,7 @@
 import { relations, sql } from 'drizzle-orm';
 import {
   pgTable,
+  foreignKey,
   uuid,
   varchar,
   text,

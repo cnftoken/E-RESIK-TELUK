@@ -17,7 +17,13 @@ import {
 import { getKeluhan } from '@/server/services/keluhan';
 import { getPelangganIdForUser } from '@/server/services/portal-warga';
 
-export default async function KeluhanDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function KeluhanDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
   const session = await getServerSession();
   if (!session?.user) {
     redirect('/login');
@@ -116,7 +122,7 @@ export default async function KeluhanDetailPage({ params }: { params: Promise<{ 
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-xs text-muted-foreground">
-            Kategori: {KELUHAN_KATEGORI_LABELS[row.kategori]}
+            Kategori: {KELUHAN_KATEGORI_LABELS[row.kategori as KeluhanKategori]}
           </p>
           <p className="text-sm whitespace-pre-wrap">{row.deskripsi}</p>
           <p className="text-xs text-muted-foreground">

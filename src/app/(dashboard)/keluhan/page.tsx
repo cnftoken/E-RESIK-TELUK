@@ -228,7 +228,7 @@ export default async function KeluhanPage({
                         </Link>
                       </td>
                       <td className="py-2 pr-4">{row.judul}</td>
-                      <td className="py-2 pr-4">{KELUHAN_KATEGORI_LABELS[row.kategori]}</td>
+                      <td className="py-2 pr-4">{KELUHAN_KATEGORI_LABELS[row.kategori as KeluhanKategori]}</td>
                       <td className="py-2 pr-4">{STATUS_LABELS[row.status] ?? row.status}</td>
                       <td className="py-2 pr-4 whitespace-nowrap">
                         {formatWIB(row.createdAt, 'dd MMM yyyy HH:mm')}

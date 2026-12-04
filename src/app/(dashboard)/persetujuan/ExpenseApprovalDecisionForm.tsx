@@ -4,9 +4,12 @@ import { useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
-import { decideExpenseApprovalAction } from '@/server/actions/keuangan';
+import {
+  decideExpenseApprovalAction,
+  type ExpenseApprovalActionState,
+} from '@/server/actions/keuangan';
 
-const initialState = {};
+const initialState: ExpenseApprovalActionState = {};
 
 export function ExpenseApprovalDecisionForm({ requestId }: { requestId: string }) {
   const router = useRouter();

@@ -288,7 +288,8 @@ export async function processKeluhan(
       [KeluhanStatus.SELESAI]: [],
       [KeluhanStatus.DITOLAK]: [],
     };
-    if (!allowedTransitions[current[0].status].includes(input.status)) {
+    const currentStatus = current[0].status as KeluhanStatus;
+    if (!allowedTransitions[currentStatus]?.includes(input.status)) {
       throw new Error('TRANSISI_STATUS_KELUHAN_TIDAK_VALID');
     }
     if (
