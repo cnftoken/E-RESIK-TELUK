@@ -184,7 +184,7 @@ Implementasi modul Keuangan berada di `src/app/(dashboard)/keuangan`, `src/serve
 - Rekonsiliasi dilakukan per akun. Selisih diajukan dengan alasan dan bukti; Bendahara tidak mengubah saldo langsung. Penyesuaian hanya diposting setelah persetujuan Ketua.
 - Bendahara mengelola kategori pemasukan/pengeluaran melalui master kategori keuangan tersendiri, terpisah dari `/kategori` (kategori pelanggan). Kategori yang sudah digunakan tidak dihapus, hanya dinonaktifkan.
 
-**Status:** akses baca rincian pengeluaran oleh Ketua sudah tersedia. Approval pengeluaran, akun kas multi-sumber, transfer antar-akun, approval rekonsiliasi, pengesahan laporan, dan master kategori keuangan belum aktif.
+**Status:** akses baca rincian pengeluaran oleh Ketua sudah tersedia. Approval pengeluaran sudah aktif. Akun kas multi-sumber, transfer antar-akun, approval rekonsiliasi, pengesahan laporan, dan master kategori keuangan belum aktif.
 
 
 ## Pengajuan pengeluaran berambang (aktif)

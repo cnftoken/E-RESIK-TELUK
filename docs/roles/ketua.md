@@ -160,7 +160,7 @@ Batas spesifikasi yang masih berlaku:
 - Perpindahan wilayah, penggabungan pelanggan ganda, dan penonaktifan pelanggan memerlukan persetujuan Ketua. Perubahan kontak/alamat rutin dapat dilakukan petugas berwenang dan diaudit.
 - Pengaju tidak dapat menyetujui pengajuannya sendiri. Setiap keputusan harus mencatat aktor, waktu, alasan, dan status.
 
-**Status:** akses baca rincian pengeluaran Ketua telah diaktifkan secara read-only. Workflow approval pengeluaran, laporan, rekonsiliasi, pembatalan tagihan, dan perubahan pelanggan masih belum aktif dan membutuhkan implementasi backend/UI tersendiri.
+**Status:** akses baca rincian pengeluaran Ketua telah diaktifkan secara read-only. Workflow laporan, rekonsiliasi, pembatalan tagihan, dan perubahan pelanggan masih belum aktif dan membutuhkan implementasi backend/UI tersendiri.
 
 
 ## Persetujuan pengeluaran (aktif)

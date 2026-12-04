@@ -94,7 +94,7 @@ Pembayaran gaji dicatat sebagai bukti bahwa pembayaran telah dilakukan secara ma
 - Pengaju tidak dapat menyetujui pengajuannya sendiri. Penolakan atau permintaan revisi wajib memiliki alasan.
 - Ketua memiliki akses baca seluruh rincian pengeluaran, termasuk bukti, penerima, kategori, tanggal, nominal, pencatat, dan referensi jurnal. Ketua tidak memiliki form mutasi.
 
-**Status implementasi:** pembacaan detail oleh Ketua tersedia secara read-only. Gate approval Rp100.000 belum aktif; pengeluaran besar belum diblokir sampai workflow persetujuan selesai diimplementasikan.
+**Status implementasi:** pembacaan detail oleh Ketua tersedia secara read-only. Gate approval Rp100.000 sudah aktif melalui antrean persetujuan Ketua; detail workflow dijelaskan pada bagian 12.
 
 
 ## 12. Workflow persetujuan pengeluaran (diimplementasikan)

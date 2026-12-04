@@ -94,3 +94,8 @@ Dashboard Ketua memprioritaskan kondisi organisasi, keuangan, pembayaran, tungga
 Dashboard Bendahara memprioritaskan saldo kas, pemasukan/pengeluaran periode, setoran yang perlu diverifikasi, selisih, pengajuan pengeluaran, dan laporan yang perlu diajukan.
 
 Perbedaan dashboard tidak mengubah kewenangan mutasi pada modul sumber; seluruh data tetap mengikuti permission server.
+
+
+## 15. Kartu pengajuan pengeluaran
+
+Dashboard Ketua menampilkan jumlah permintaan pengeluaran yang masih menunggu keputusan dan mengarahkan ke `/persetujuan`. Dashboard Bendahara menampilkan jumlah pengajuan milik akun Bendahara yang masih menunggu dan mengarahkan ke `/keuangan`. Query menggunakan `permintaan_persetujuan` dengan filter jenis dan status di server; Bendahara tidak dapat melihat antrean milik Bendahara lain.

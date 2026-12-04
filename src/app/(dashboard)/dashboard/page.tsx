@@ -1,3 +1,5 @@
+import { and, count, eq } from 'drizzle-orm';
+
 import {
   AlertTriangle,
   CalendarDays,
@@ -7,13 +9,16 @@ import {
   Users,
   TrendingUp,
   Wallet,
+  ClipboardCheck,
 } from 'lucide-react';
 import { redirect } from 'next/navigation';
 
 import { DashboardFilters } from '@/components/dashboard/dashboard-filters';
+import { db } from '@/db';
+import { permintaanPersetujuan } from '@/db/schema';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServerSession } from '@/lib/auth-server';
-import { UserRole } from '@/lib/domain';
+import { PermintaanPersetujuanStatus, UserRole } from '@/lib/domain';
 import { getRoleLabel, getStatusLabel } from '@/lib/domain/labels';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatWIB, getCurrentPeriod } from '@/lib/wib';
@@ -92,6 +97,22 @@ export default async function DashboardPage({
     periode: selectedPeriode,
     wilayahId: selectedWilayah,
   });
+
+  let pendingExpenseApprovals = 0;
+  if (session.user.role === UserRole.KETUA || session.user.role === UserRole.BENDAHARA) {
+    const filters = [
+      eq(permintaanPersetujuan.jenis, 'pengeluaran_keuangan'),
+      eq(permintaanPersetujuan.status, PermintaanPersetujuanStatus.MENUNGGU),
+    ];
+    if (session.user.role === UserRole.BENDAHARA) {
+      filters.push(eq(permintaanPersetujuan.diajukanOleh, session.user.id));
+    }
+    const [pending] = await db
+      .select({ total: count() })
+      .from(permintaanPersetujuan)
+      .where(and(...filters));
+    pendingExpenseApprovals = pending?.total ?? 0;
+  }
 
   if ('error' in result) {
     return (
@@ -229,6 +250,18 @@ export default async function DashboardPage({
           />
         )}
       </div>
+
+      {(session.user.role === UserRole.KETUA || session.user.role === UserRole.BENDAHARA) && (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <SummaryCard
+            title={session.user.role === UserRole.KETUA ? 'Persetujuan Pengeluaran' : 'Pengajuan Pengeluaran'}
+            value={pendingExpenseApprovals}
+            icon={<ClipboardCheck className="size-6 text-amber-600" />}
+            trend={session.user.role === UserRole.KETUA ? 'Menunggu keputusan Ketua' : 'Menunggu keputusan Ketua'}
+            href={session.user.role === UserRole.KETUA ? '/persetujuan' : '/keuangan'}
+          />
+        </div>
+      )}
 
       {/* Charts and tables */}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-7">
