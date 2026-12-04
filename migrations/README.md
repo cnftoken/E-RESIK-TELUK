@@ -52,7 +52,8 @@ or use `db:push` to force a schema change on production data.
 - `0031` adds append-only expense records for operational spending, monthly salary/honor payments, and other expenses. Each record is linked atomically to an outgoing cash-book journal transaction, with period, positive-amount, salary-recipient uniqueness, and referential constraints.
 - `0032` adds an optional region assignment to operational vehicles. Existing vehicles remain unassigned until the Ketua maps them; region-bound operational users can only list, activate, or schedule vehicles assigned to their own region.
 - `0033` classifies complaints into billing/payment, transport/cleanliness, and general/administrative categories. Server-side routing limits each section to its assigned category; legacy complaints default to general/administrative.
-- `0034` adds append-only follow-up history for arrears collection, linked to the arrears record and the staff account that recorded each contact.
+- `0034` creates follow-up history for arrears collection, linked to the arrears record and the staff account that recorded each contact.
+- `0035` adds the append-only database trigger for arrears follow-up history. Do not edit an applied migration; subsequent changes belong in a new migration.
 
 ## Run
 

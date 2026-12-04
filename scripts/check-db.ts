@@ -113,6 +113,7 @@ const expectedMigrations = [
   '0032_operasional_vehicle_region.sql',
   '0033_keluhan_category_routing.sql',
   '0034_tunggakan_follow_up_history.sql',
+  '0035_tunggakan_follow_up_append_only.sql',
 ];
 
 const expectedEnums: Record<string, string[]> = {
@@ -775,7 +776,6 @@ async function verifyMigration(connectionString: string): Promise<void> {
           'tagihan_saldo_historis_no_insert',
           'pembayaran_reversal_state_check',
           'pembayaran_alokasi_reversal_state_check',
-      'tunggakan_follow_up_append_only',
         ],
       ]
     );
@@ -797,6 +797,7 @@ async function verifyMigration(connectionString: string): Promise<void> {
       'tagihan_saldo_historis_no_insert',
       'pembayaran_reversal_state_check',
       'pembayaran_alokasi_reversal_state_check',
+      'tunggakan_follow_up_append_only',
     ];
     const missingTriggers = requiredTriggers.filter((name) => !actualTriggers.has(name));
     if (missingTriggers.length > 0) {
