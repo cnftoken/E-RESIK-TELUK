@@ -265,7 +265,7 @@ export async function submitMonthlyFinanceReportAction(
         .for('update')
         .limit(1);
       if (!book) return { error: 'Buku kas untuk periode ini belum tersedia.' } as const;
-      if (book.status !== BukuKasStatus.DITUTUP || !book.ditutupPada || book.ditutupPada.toISOString() !== report.closedAt) {
+      if (book.status !== BukuKasStatus.DITUTUP || !book.ditutupPada) {
         return { error: 'Buku kas harus ditutup sebelum laporan diajukan untuk pengesahan.' } as const;
       }
 
@@ -453,7 +453,7 @@ export async function decideExpenseApprovalAction(
           .where(eq(bukuKas.id, report.bukuKasId))
           .for('update')
           .limit(1);
-        if (!book || book.periode !== report.periode || book.status !== BukuKasStatus.DITUTUP || !book.ditutupPada) {
+        if (!book || book.periode !== report.periode || book.status !== BukuKasStatus.DITUTUP || !book.ditutupPada || book.ditutupPada.toISOString() !== report.closedAt) {
           return { error: 'Buku kas telah berubah atau tidak lagi berstatus ditutup.' } as const;
         }
         if (
