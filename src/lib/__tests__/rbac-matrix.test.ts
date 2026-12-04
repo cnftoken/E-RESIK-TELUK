@@ -48,6 +48,9 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.SETORAN_AJUHKAN,
     Permission.SETORAN_VERIFIKASI,
     Permission.KAS_BACA,
+    Permission.KEUANGAN_DETAIL_BACA,
+    Permission.PERSETUJUAN_BACA,
+    Permission.PENGELUARAN_SETUJUI,
     Permission.WILAYAH_KELOLA,
     Permission.PERIODE_BUKA,
     Permission.OPERASIONAL_TULIS,
@@ -57,6 +60,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.PENGGUNA_KELOLA,
     Permission.PENGATURAN_UBAH,
     Permission.LAPORAN_BACA,
+    Permission.LAPORAN_PENGESAHKAN,
     Permission.AUDIT_BACA,
     Permission.AUDIT_EKSPOR,
     Permission.PEMBAYARAN_SETUJUI_BATAL,
@@ -96,6 +100,7 @@ const EXPECTED: Record<UserRole, Permission[]> = {
     Permission.PERIODE_TUTUP,
     Permission.PENGATURAN_KEUANGAN_UBAH,
     Permission.LAPORAN_BACA,
+    Permission.LAPORAN_AJUKAN_PENGESAHAN,
   ],
   [UserRole.SEKSI_IURAN]: [
     Permission.DASHBOARD_BACA,
@@ -209,16 +214,23 @@ describe('RBAC matrix (PRD 4.2 / Lampiran B)', () => {
   });
 
   it('grants Ketua all module permissions while preserving protected operations', () => {
-    expect(getPermissions(UserRole.KETUA)).toHaveLength(31);
+    expect(getPermissions(UserRole.KETUA)).toHaveLength(35);
     expect(hasPermission(UserRole.KETUA, Permission.PEMBAYARAN_AJUKAN_BATAL)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.PELANGGAN_HAPUS)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.SETORAN_AJUHKAN)).toBe(true);
     expect(hasPermission(UserRole.KETUA, Permission.SETORAN_VERIFIKASI)).toBe(true);
     expect(hasPermission(UserRole.KETUA, Permission.KAS_TULIS)).toBe(false);
     expect(hasPermission(UserRole.KETUA, Permission.KEUANGAN_BACA)).toBe(false);
+    expect(hasPermission(UserRole.KETUA, Permission.KEUANGAN_DETAIL_BACA)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.PERSETUJUAN_BACA)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.PENGELUARAN_SETUJUI)).toBe(true);
+    expect(hasPermission(UserRole.KETUA, Permission.LAPORAN_PENGESAHKAN)).toBe(true);
     expect(hasPermission(UserRole.KETUA, Permission.KEUANGAN_TULIS)).toBe(false);
     expect(hasPermission(UserRole.BENDAHARA, Permission.KEUANGAN_BACA)).toBe(true);
     expect(hasPermission(UserRole.BENDAHARA, Permission.KEUANGAN_TULIS)).toBe(true);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.LAPORAN_AJUKAN_PENGESAHAN)).toBe(true);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PERSETUJUAN_BACA)).toBe(false);
+    expect(hasPermission(UserRole.BENDAHARA, Permission.PENGELUARAN_SETUJUI)).toBe(false);
     expect(hasPermission(UserRole.SEKRETARIS, Permission.KEUANGAN_BACA)).toBe(false);
     expect(hasPermission(UserRole.SEKRETARIS, Permission.KAS_BACA)).toBe(true);
     expect(hasPermission(UserRole.SEKRETARIS, Permission.SETORAN_BACA)).toBe(true);
