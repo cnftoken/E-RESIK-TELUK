@@ -226,14 +226,14 @@ const decisionSchema = z.object({
 
 const expenseApprovalPayloadSchema = z.object({
   bukuKasId: z.string().uuid(),
-  tanggal: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+  tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   jenis: z.enum(['operasional', 'gaji', 'lainnya']),
   kategori: z.string().min(2).max(100),
   penerima: z.string().nullable(),
-  nominal: z.string().regex(/^[1-9]\\d{0,14}$/),
+  nominal: z.string().regex(/^[1-9]\d{0,14}$/),
   nomorBukti: z.string().nullable(),
   keterangan: z.string().min(3).max(500),
-  periode: z.string().regex(/^\\d{4}-\\d{2}$/),
+  periode: z.string().regex(/^\d{4}-\d{2}$/),
 });
 
 export async function decideExpenseApprovalAction(requestId: string, formData: FormData) {
