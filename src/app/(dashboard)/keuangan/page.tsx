@@ -5,9 +5,9 @@ import { redirect } from 'next/navigation';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { db } from '@/db';
-import { bukuKas, pengeluaranKeuangan, users } from '@/db/schema';
+import { bukuKas, pengeluaranKeuangan, permintaanPersetujuan, users } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { BukuKasStatus } from '@/lib/domain';
+import { BukuKasStatus, PermintaanPersetujuanStatus, UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
 import { formatPeriod, formatWIBDateOnly, getCurrentPeriod, tanggalWib } from '@/lib/wib';
 import { canAccessKeuangan, canWriteKeuangan } from '@/server/auth/page-access';
@@ -46,7 +46,7 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
       ),
   ]);
 
-  const [cashBooks, entries] = await Promise.all([
+  const [cashBooks, entries, ownRequests] = await Promise.all([
     db
       .select({ id: bukuKas.id, periode: bukuKas.periode, status: bukuKas.status })
       .from(bukuKas)
@@ -74,6 +74,26 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
       .where(eq(pengeluaranKeuangan.periode, periode))
       .orderBy(desc(pengeluaranKeuangan.tanggal), desc(pengeluaranKeuangan.dicatatPada))
       .limit(100),
+    session.user.role === UserRole.BENDAHARA
+      ? db
+          .select({
+            id: permintaanPersetujuan.id,
+            status: permintaanPersetujuan.status,
+            createdAt: permintaanPersetujuan.createdAt,
+            diputuskanPada: permintaanPersetujuan.diputuskanPada,
+            alasan: permintaanPersetujuan.alasan,
+            payload: permintaanPersetujuan.payload,
+          })
+          .from(permintaanPersetujuan)
+          .where(
+            and(
+              eq(permintaanPersetujuan.jenis, 'pengeluaran_keuangan'),
+              eq(permintaanPersetujuan.diajukanOleh, session.user.id)
+            )
+          )
+          .orderBy(desc(permintaanPersetujuan.createdAt))
+          .limit(20)
+      : Promise.resolve([]),
   ]);
 
   const total = BigInt(summary[0]?.total ?? '0');
@@ -163,6 +183,53 @@ export default async function KeuanganPage({ searchParams }: KeuanganPageProps) 
         <KeuanganExpenseForm cashBooks={cashBooks} selectedPeriod={periode} defaultDate={defaultDate} />
       ) : (
         <Card><CardHeader><CardTitle>Mode pengawasan Ketua</CardTitle><CardDescription>Ketua dapat memeriksa rincian seluruh pengeluaran dan bukti pencatatan. Pencatatan maupun perubahan transaksi tetap menjadi tanggung jawab Bendahara.</CardDescription></CardHeader></Card>
+      )}
+
+      {session.user.role === UserRole.BENDAHARA && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Pengajuan Persetujuan Saya</CardTitle>
+            <CardDescription>Riwayat pengeluaran yang memerlukan keputusan Ketua.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {ownRequests.length === 0 ? (
+              <p className="py-5 text-center text-sm text-muted-foreground">Belum ada pengajuan persetujuan.</p>
+            ) : (
+              <div className="divide-y">
+                {ownRequests.map((request) => {
+                  let nominal = 'Nominal tidak tersedia';
+                  try {
+                    const payload = JSON.parse(request.payload) as { nominal?: unknown };
+                    if (typeof payload.nominal === 'string' && /^\d+$/.test(payload.nominal)) {
+                      nominal = formatRupiah(BigInt(payload.nominal));
+                    }
+                  } catch {
+                    nominal = 'Data pengajuan tidak valid';
+                  }
+                  const statusLabel =
+                    request.status === PermintaanPersetujuanStatus.MENUNGGU
+                      ? 'Menunggu persetujuan'
+                      : request.status === PermintaanPersetujuanStatus.DISETUJUI
+                        ? 'Disetujui'
+                        : 'Ditolak';
+                  return (
+                    <div key={request.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                      <div>
+                        <p className="font-medium">{nominal}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Diajukan {formatWIBDateOnly(request.createdAt)}
+                          {request.diputuskanPada ? ` · Diputuskan ${formatWIBDateOnly(request.diputuskanPada)}` : ''}
+                        </p>
+                        {request.alasan && <p className="mt-1 text-sm text-muted-foreground">{request.alasan}</p>}
+                      </div>
+                      <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">{statusLabel}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       <Card>

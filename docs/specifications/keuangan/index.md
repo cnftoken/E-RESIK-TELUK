@@ -106,3 +106,8 @@ Pembayaran gaji dicatat sebagai bukti bahwa pembayaran telah dilakukan secara ma
 - Persetujuan mengunci permintaan dan buku kas, memeriksa status periode, tanggal/periode dan saldo terkini, lalu memasukkan `kas_transaksi` dan `pengeluaran_keuangan` serta memperbarui permintaan secara atomik.
 - Permintaan yang ditolak tidak membuat transaksi kas. Kegagalan validasi atau saldo tidak cukup membiarkan permintaan tetap menunggu.
 - Audit mencatat pengajuan, persetujuan, dan penolakan.
+
+
+## 13. Riwayat pengajuan Bendahara
+
+Halaman `/keuangan` menampilkan maksimal 20 pengajuan pengeluaran milik Bendahara yang sedang masuk maupun telah diputuskan. Informasi mencakup nominal, status, waktu pengajuan/keputusan, dan alasan Ketua. Query dibatasi dengan `diajukan_oleh = session.user.id`; Bendahara tidak dapat membaca pengajuan milik akun lain.
