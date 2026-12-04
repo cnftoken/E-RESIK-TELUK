@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { db } from '@/db';
-import { bukuKas, kasTransaksi, pengeluaranKeuangan, permintaanPersetujuan, setoran } from '@/db/schema';
+import { bukuKas, kasTransaksi, pengeluaranKeuangan, pelanggan, permintaanPersetujuan, setoran, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import {
   BATAS_PERSETUJUAN_PENGELUARAN,
@@ -15,6 +15,7 @@ import {
   PermintaanPersetujuanStatus,
   Permission,
   SetoranStatus,
+  TagihanStatus,
   UserRole,
 } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
@@ -395,14 +396,17 @@ export async function decideExpenseApprovalAction(
         .where(eq(permintaanPersetujuan.id, requestId))
         .for('update')
         .limit(1);
-      if (!request || !['pengeluaran_keuangan', 'laporan_keuangan_bulanan'].includes(request.jenis)) {
+      if (!request || !['pengeluaran_keuangan', 'laporan_keuangan_bulanan', 'tagihan_batal'].includes(request.jenis)) {
         return { error: 'Pengajuan tidak ditemukan.' } as const;
       }
       const isMonthlyReport = request.jenis === 'laporan_keuangan_bulanan';
+      const isTagihanCancellation = request.jenis === 'tagihan_batal';
       if (
         isMonthlyReport
           ? !userHasPermission(session.user, Permission.LAPORAN_PENGESAHKAN)
-          : !userHasPermission(session.user, Permission.PENGELUARAN_SETUJUI)
+          : isTagihanCancellation
+            ? !userHasPermission(session.user, Permission.TAGIHAN_SETUJUI_BATAL)
+            : !userHasPermission(session.user, Permission.PENGELUARAN_SETUJUI)
       ) {
         return { error: 'Akun tidak memiliki kewenangan untuk memutus jenis pengajuan ini.' } as const;
       }
@@ -426,11 +430,65 @@ export async function decideExpenseApprovalAction(
           .where(eq(permintaanPersetujuan.id, request.id));
         await withAudit(tx, {
           userId: session.user.id,
-          aksi: isMonthlyReport ? 'LAPORAN_KEUANGAN_TOLAK_PENGESAHAN' : 'KEUANGAN_PENGELUARAN_TOLAK',
+          aksi: isMonthlyReport ? 'LAPORAN_KEUANGAN_TOLAK_PENGESAHAN' : isTagihanCancellation ? 'TAGIHAN_TOLAK_PEMBATALAN' : 'KEUANGAN_PENGELUARAN_TOLAK',
           entitas: 'permintaan_persetujuan',
           entitasId: request.id,
           dataLama: { status: request.status },
           dataBaru: { status: PermintaanPersetujuanStatus.DITOLAK, alasan: alasan!.trim() },
+        });
+        return { success: true as const, keputusan };
+      }
+
+      if (isTagihanCancellation) {
+        let rawCancellation: unknown;
+        try {
+          rawCancellation = JSON.parse(request.payload);
+        } catch {
+          return { error: 'Snapshot permohonan pembatalan rusak.' } as const;
+        }
+        const cancellation = z.object({
+          tagihanId: z.string().uuid(),
+          nomorTagihan: z.string().min(1),
+          pelangganId: z.string().uuid(),
+          pelangganNama: z.string().min(1),
+          wilayahId: z.string().uuid(),
+          periode: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+          nominal: z.string().regex(/^\d+$/),
+          alasan: z.string().min(5).max(1000),
+        }).safeParse(rawCancellation);
+        if (!cancellation.success) return { error: 'Data permohonan pembatalan tidak valid.' } as const;
+        const data = cancellation.data;
+        const [invoice] = await tx
+          .select()
+          .from(tagihan)
+          .where(eq(tagihan.id, data.tagihanId))
+          .for('update')
+          .limit(1);
+        if (
+          !invoice ||
+          invoice.nomorTagihan !== data.nomorTagihan ||
+          invoice.pelangganId !== data.pelangganId ||
+          invoice.periode !== data.periode ||
+          invoice.nominal.toString() !== data.nominal ||
+          invoice.status !== TagihanStatus.TERBIT ||
+          invoice.dibayar > 0n
+        ) {
+          return { error: 'Tagihan berubah, sudah dibayar, atau tidak lagi dapat dibatalkan.' } as const;
+        }
+        await cancelTagihan({ id: invoice.id, alasan: data.alasan, actorId: session.user.id }, tx);
+        await tx.update(permintaanPersetujuan).set({
+          status: PermintaanPersetujuanStatus.DISETUJUI,
+          diputuskanOleh: session.user.id,
+          diputuskanPada: new Date(),
+          alasan: alasan?.trim() || 'Pembatalan tagihan disetujui Ketua.',
+          updatedAt: new Date(),
+        }).where(eq(permintaanPersetujuan.id, request.id));
+        await withAudit(tx, {
+          userId: session.user.id,
+          aksi: 'TAGIHAN_PEMBATALAN_DISETUJUI',
+          entitas: 'tagihan',
+          entitasId: invoice.id,
+          dataBaru: { requestId: request.id, alasan: data.alasan, status: TagihanStatus.DIBATALKAN },
         });
         return { success: true as const, keputusan };
       }

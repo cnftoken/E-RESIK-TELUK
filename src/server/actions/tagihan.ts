@@ -1,11 +1,16 @@
 'use server';
 
+import { randomUUID } from 'node:crypto';
+import { and, eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
+import { db } from '@/db';
+import { pelanggan, permintaanPersetujuan, tagihan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { Permission, UserRole } from '@/lib/domain';
+import { Permission, TagihanStatus, UserRole } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
+import { withAudit } from '@/server/audit';
 import { generateTagihanForPeriod } from '@/server/services/tagihan';
 import { createTagihanDraft, publishTagihan, cancelTagihan } from '@/server/services/tagihan';
 
@@ -155,33 +160,91 @@ const cancelSchema = z.object({
 
 export async function cancelTagihanAction(formData: FormData) {
   const session = await getServerSession();
-  if (!session?.user || !userHasPermission(session.user, Permission.TAGIHAN_BATALKAN)) {
-    return { error: 'Tidak berhak mengakses' };
+  if (
+    !session?.user ||
+    session.user.role !== UserRole.SEKSI_IURAN ||
+    !userHasPermission(session.user, Permission.TAGIHAN_AJUKAN_BATAL)
+  ) {
+    return { error: 'Hanya Seksi Iuran yang dapat mengajukan pembatalan tagihan.' };
   }
 
-  const id = formData.get('id');
-  const alasan = formData.get('alasan');
-
-  const parsed = cancelSchema.safeParse({ alasan });
-  if (!parsed.success) {
-    return { error: 'Alasan wajib diisi' };
-  }
-
-  if (typeof id !== 'string') {
-    return { error: 'ID tagihan tidak valid' };
-  }
+  const parsed = cancelSchema.safeParse({
+    id: formData.get('id'),
+    alasan: formData.get('alasan'),
+  });
+  if (!parsed.success) return { error: 'ID tagihan dan alasan pembatalan wajib valid.' };
+  if (!session.user.wilayahId) return { error: 'Wilayah belum ditetapkan untuk akun Seksi Iuran.' };
 
   try {
-    await cancelTagihan({ id, alasan: parsed.data.alasan, actorId: session.user.id });
+    const result = await db.transaction(async (tx) => {
+      const [invoice] = await tx
+        .select()
+        .from(tagihan)
+        .where(eq(tagihan.id, parsed.data.id))
+        .for('update')
+        .limit(1);
+      if (!invoice) return { error: 'Tagihan tidak ditemukan.' } as const;
+      if (invoice.status !== TagihanStatus.TERBIT || invoice.dibayar > 0n) {
+        return { error: 'Hanya tagihan terbit yang belum dibayar yang dapat diajukan untuk pembatalan.' } as const;
+      }
 
+      const [customer] = await tx
+        .select({ id: pelanggan.id, nama: pelanggan.nama, wilayahId: pelanggan.wilayahId })
+        .from(pelanggan)
+        .where(eq(pelanggan.id, invoice.pelangganId))
+        .limit(1);
+      if (!customer || customer.wilayahId !== session.user.wilayahId) {
+        return { error: 'Tagihan tidak ditemukan pada wilayah tugas akun ini.' } as const;
+      }
+
+      const existing = await tx
+        .select({ payload: permintaanPersetujuan.payload, status: permintaanPersetujuan.status })
+        .from(permintaanPersetujuan)
+        .where(eq(permintaanPersetujuan.jenis, 'tagihan_batal'));
+      const duplicate = existing.some((item) => {
+        try {
+          const payload = JSON.parse(item.payload) as { tagihanId?: unknown };
+          return payload.tagihanId === invoice.id && item.status !== 'ditolak';
+        } catch {
+          return false;
+        }
+      });
+      if (duplicate) return { error: 'Permohonan pembatalan tagihan ini masih diproses atau sudah disetujui.' } as const;
+
+      const requestId = randomUUID();
+      const snapshot = {
+        tagihanId: invoice.id,
+        nomorTagihan: invoice.nomorTagihan,
+        pelangganId: customer.id,
+        pelangganNama: customer.nama,
+        wilayahId: customer.wilayahId,
+        periode: invoice.periode,
+        nominal: invoice.nominal.toString(),
+        alasan: parsed.data.alasan,
+      };
+      await tx.insert(permintaanPersetujuan).values({
+        id: requestId,
+        jenis: 'tagihan_batal',
+        payload: JSON.stringify(snapshot),
+        diajukanOleh: session.user.id,
+      });
+      await withAudit(tx, {
+        userId: session.user.id,
+        aksi: 'TAGIHAN_AJUKAN_PEMBATALAN',
+        entitas: 'permintaan_persetujuan',
+        entitasId: requestId,
+        dataBaru: snapshot,
+      });
+      return { success: 'Permohonan pembatalan tagihan berhasil diajukan kepada Ketua.' } as const;
+    });
+
+    if ('error' in result) return result;
     revalidatePath('/tagihan');
+    revalidatePath('/tagihan/' + parsed.data.id);
+    revalidatePath('/persetujuan');
     revalidatePath('/dashboard');
-
-    return { success: 'Tagihan berhasil dibatalkan' };
-  } catch (error) {
-    if (error instanceof Error) {
-      return { error: error.message };
-    }
-    return { error: 'Gagal membatalkan tagihan' };
+    return result;
+  } catch {
+    return { error: 'Gagal mengajukan pembatalan tagihan.' };
   }
 }
