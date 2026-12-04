@@ -7,7 +7,7 @@ import { permintaanPersetujuan } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
 import { PermintaanPersetujuanStatus, UserRole } from '@/lib/domain';
 import { formatRupiah } from '@/lib/rupiah';
-import { getCurrentPeriod } from '@/lib/wib';
+import { formatWIBDateOnly, getCurrentPeriod } from '@/lib/wib';
 import { getReports } from '@/server/services/laporan';
 import { getReportAccessForUser } from '@/server/services/laporan-access';
 
