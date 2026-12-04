@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { db } from '@/db';
 import { bukuKas, kasTransaksi, permintaanPersetujuan, setoran } from '@/db/schema';
 import { getServerSession } from '@/lib/auth-server';
-import { BukuKasStatus, Permission, SetoranStatus } from '@/lib/domain';
+import { BukuKasStatus, PermintaanPersetujuanStatus, Permission, SetoranStatus } from '@/lib/domain';
 import { userHasPermission } from '@/server/auth/access';
 import { withAudit } from '@/server/services/audit';
 
